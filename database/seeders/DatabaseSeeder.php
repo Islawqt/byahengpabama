@@ -14,9 +14,11 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        $this->call([
-            CorridorSeeder::class,
-            DemoSeeder::class,
-        ]);
+        $this->call(CorridorSeeder::class);
+
+        // Demo accounts and buses only belong on a local demo machine.
+        if (app()->isLocal()) {
+            $this->call(DemoSeeder::class);
+        }
     }
 }

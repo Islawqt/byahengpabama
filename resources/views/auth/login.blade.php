@@ -11,8 +11,6 @@
         }
         body { background: var(--bg) !important; font-family: 'IBM Plex Sans', sans-serif !important; }
     </style>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <div style="min-height:100vh; display:flex; align-items:center; justify-content:center; padding:20px;">
         <div style="width:100%; max-width:380px;">

@@ -35,12 +35,13 @@
     },
     "scripts": {
         "setup": [
-            "composer install",
+            "@php scripts/preflight.php",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
-            "@php artisan key:generate",
-            "@php artisan migrate --force",
-            "npm install",
-            "npm run build"
+            "composer install --no-interaction --prefer-dist",
+            "npm ci --no-audit --no-fund",
+            "npm run build",
+            "@php artisan config:clear",
+            "@php artisan app:install"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",

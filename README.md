@@ -21,21 +21,25 @@ admins) under **Admin → Accounts**.
 
 ## Running it locally
 
-Requirements: PHP 8.2+, Composer, Node.js 18+.
+**On Windows (the demo laptop):** follow [docs/DEMO.md](docs/DEMO.md). In short:
 
-```bash
-composer setup                   # installs dependencies, creates .env, migrates, builds assets
-php artisan migrate:fresh --seed # loads the route and the demo data below
-composer dev                     # serves the app at http://localhost:8000
+```bat
+setup.bat    :: once: checks your tools, installs everything, builds the database
+demo.bat     :: every demo: fresh data, prints the phone address and logins, starts the server
 ```
 
-If you already had the project set up before roles were added, just run
-`php artisan migrate:fresh --seed`. It rebuilds the local database with the new
-tables.
+**On macOS/Linux:** `composer setup`, then `php artisan demo:reset` and
+`php artisan serve --host=0.0.0.0`.
 
-`composer dev` also runs Vite, the queue worker and the log viewer. To run only
-the web server, use `php artisan serve`. The Blade assets are then served from
-the last `npm run build`.
+The app uses SQLite by default and makes no requests to the internet while it
+runs, so the demo works offline. Built CSS/JS (`npm run build`) is always used;
+the Vite dev server is not needed.
+
+| Command | What it does |
+| --- | --- |
+| `php artisan demo:check` | Checks the database, APP_KEY, built assets, timezone, OPcache and demo data, with a fix for each problem. |
+| `php artisan demo:reset` | Wipes and reseeds demo data timed relative to now (APP_ENV=local only). |
+| `php artisan demo:simulate` | Files an inspector report every 20 s so buses move (APP_ENV=local only). |
 
 ## Demo accounts
 
@@ -46,25 +50,11 @@ Every demo account uses the password **`password`**.
 | Admin | Pabama Admin | `admin@byahengpabama.test` |
 | Line Inspector | Jose Cañete | `jcanete@byahengpabama.test` |
 | Line Inspector | Rosa Domingo | `rdomingo@byahengpabama.test` |
-| Line Inspector | Mario Villaflor | `mvillaflor@byahengpabama.test` |
 
-The seeder also adds five buses (07, 14, 22, 31, 45) with a few recent
-checkpoint reports, so the passenger and admin pages have something to show.
-The reports are timed relative to when you seed. Run
-`php artisan migrate:fresh --seed` again before a demo so they look current.
+The demo data has buses in every state: in transit, waiting at a terminal,
+arrived, not reported for hours, never reported, and out of service.
 
 **Change these passwords (or delete the accounts) before the app is used for real.**
-
-### A two-minute demo
-
-1. Open `/passenger` on your phone-sized window. Set **I'm waiting at**
-   to Maramag and **Going to** to Kibawe. You see the buses coming and the fare.
-2. In another browser (or a private window), log in as `jcanete@…`. Pick
-   Bus 22, tap **Manolo Fortich**, and press **Mark Bus 22 at Manolo Fortich**.
-3. The passenger page (which refreshes every 30 seconds) now shows Bus 22
-   in transit with a new ETA.
-4. Log in as `admin@…` to see the report under **Bus Tracking**, add a bus,
-   or create an inspector account.
 
 ## How the numbers work
 
@@ -85,7 +75,7 @@ All settings live in `config/byahe.php`.
 ## Tests
 
 ```bash
-composer test
+composer test    # clears cached settings first; plain "php artisan test" refuses to run while settings are cached
 ```
 
 The tests cover role access, account creation, checkpoint reporting,

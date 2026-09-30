@@ -9,3 +9,6 @@
 /.github export-ignore
 CHANGELOG.md export-ignore
 .styleci.yml export-ignore
+
+# Windows batch files must keep CRLF line endings or cmd.exe misreads labels.
+*.bat text eol=crlf
