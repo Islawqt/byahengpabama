@@ -18,7 +18,7 @@ class BusRoute extends Model
     public function checkpoints(): BelongsToMany
     {
         return $this->belongsToMany(Checkpoint::class, 'route_stops')
-            ->withPivot('sequence', 'km_from_origin')
+            ->withPivot('sequence', 'km_from_origin', 'minutes_from_origin')
             ->withTimestamps()
             ->orderByPivot('sequence');
     }

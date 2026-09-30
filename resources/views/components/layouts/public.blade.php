@@ -14,8 +14,8 @@
         <header class="app-header">
             <div class="wrap wrap-{{ $width }} app-header-inner">
                 <a class="brand-mark" href="{{ route('welcome') }}" aria-label="ByahengPabama home">
-                    <x-ui.icon name="bus" />
-                    <span>Byaheng<span class="brand-accent">Pabama</span></span>
+                    <x-ui.logo :height="28" />
+                    <span class="brand-text">Byaheng<span class="brand-accent">Pabama</span></span>
                 </a>
                 <div class="app-header-actions">
                     {{ $actions ?? '' }}

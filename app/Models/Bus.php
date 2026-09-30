@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BusClass;
 use Database\Factories\BusFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,6 +18,7 @@ class Bus extends Model
     protected $fillable = [
         'number',
         'plate_number',
+        'class',
         'is_active',
     ];
 
@@ -24,6 +26,7 @@ class Bus extends Model
     {
         return [
             'is_active' => 'boolean',
+            'class' => BusClass::class,
         ];
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Settings;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
@@ -44,6 +45,6 @@ class CheckpointReport extends Model
 
     public function isStale(): bool
     {
-        return $this->reported_at->lt(now()->subMinutes(config('byahe.stale_after_minutes')));
+        return $this->reported_at->lt(now()->subMinutes(app(Settings::class)->get('eta.stale_after_minutes')));
     }
 }

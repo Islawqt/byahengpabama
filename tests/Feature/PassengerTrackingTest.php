@@ -4,10 +4,13 @@ use App\Models\Bus;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
 use App\Models\CheckpointReport;
+use App\Models\FareSchedule;
+use App\Support\Settings;
 use Database\Seeders\CorridorSeeder;
+use Database\Seeders\FareScheduleSeeder;
 
 beforeEach(function () {
-    $this->seed(CorridorSeeder::class);
+    $this->seed([CorridorSeeder::class, FareScheduleSeeder::class]);
     $this->route = BusRoute::where('name', 'CDO Agora Terminal → Kibawe')->first();
 });
 
@@ -62,7 +65,7 @@ test('a bus reported at the passenger\'s stop a while ago is treated as gone', f
 });
 
 test('stale reports and reports on the other direction are ignored', function () {
-    reportAt($this->route, '14', 'MLY', config('byahe.stale_after_minutes') + 1);
+    reportAt($this->route, '14', 'MLY', app(Settings::class)->get('eta.stale_after_minutes') + 1);
     reportAt(BusRoute::where('name', 'Kibawe → CDO Agora Terminal')->first(), '31', 'VLC', 5);
 
     $this->get("/passenger?route={$this->route->id}")
@@ -75,11 +78,31 @@ test('the fare is shown when the passenger picks a destination', function () {
     $cdo = Checkpoint::where('code', 'CDO')->first();
     $valencia = Checkpoint::where('code', 'VLC')->first();
 
-    // 108 km × ₱2.45 = ₱264.60, 20% off = ₱211.68
+    // ₱12 for the first 5 km + 103 km × ₱2.20 = ₱238.60, 20% off = ₱190.88
     $this->get("/passenger?route={$this->route->id}&from={$cdo->id}&to={$valencia->id}")
         ->assertOk()
-        ->assertSee('₱264.60')
-        ->assertSee('₱211.68');
+        ->assertSee('₱238.60')
+        ->assertSee('₱190.88');
+});
+
+test('no fare is shown when no fare schedule is in force', function () {
+    FareSchedule::query()->delete();
+    $cdo = Checkpoint::where('code', 'CDO')->first();
+    $valencia = Checkpoint::where('code', 'VLC')->first();
+
+    $this->get("/passenger?route={$this->route->id}&from={$cdo->id}&to={$valencia->id}")
+        ->assertOk()
+        ->assertDontSee('₱');
+});
+
+test('scheduled travel minutes are used for the ETA when both stops have them', function () {
+    $this->route->checkpoints()->updateExistingPivot(Checkpoint::where('code', 'MLY')->value('id'), ['minutes_from_origin' => 150]);
+    $this->route->checkpoints()->updateExistingPivot(Checkpoint::where('code', 'MRG')->value('id'), ['minutes_from_origin' => 210]);
+    reportAt($this->route, '14', 'MLY', 6);
+
+    // 210 - 150 = 60 scheduled minutes, minus the 6 since the report.
+    $this->get("/passenger?route={$this->route->id}&from=".Checkpoint::where('code', 'MRG')->value('id'))
+        ->assertSeeInOrder(['Bus 14', '54']);
 });
 
 test('the landing page shows the route', function () {

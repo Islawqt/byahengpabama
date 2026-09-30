@@ -30,7 +30,7 @@ class PassengerController extends Controller
         }
 
         $fare = null;
-        if ($to) {
+        if ($to && $fares->schedule()) {
             $km = $route->distanceBetween($from, $to);
             $fare = [
                 'km' => $km,

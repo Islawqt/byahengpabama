@@ -7,6 +7,7 @@
     'error' => null,         // defaults to the validation error for $name
     'id' => null,
     'size' => null,          // lg
+    'revealable' => false,   // password with a Show/Hide button
 ])
 @php
     $id ??= 'f-'.preg_replace('/[^a-z0-9]+/i', '-', $name);
@@ -19,6 +20,11 @@
     <label class="field-label" for="{{ $id }}">{{ $label }}</label>
     @if ($type === 'textarea')
         <textarea id="{{ $id }}" name="{{ $name }}" @if ($error) aria-invalid="true" @endif @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif {{ $attributes->merge(['class' => $classes]) }}>{{ $current }}</textarea>
+    @elseif ($revealable)
+        <div class="input-reveal">
+            <input id="{{ $id }}" name="{{ $name }}" type="password" @if ($error) aria-invalid="true" @endif @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif {{ $attributes->merge(['class' => $classes]) }}>
+            <button type="button" class="reveal-btn" data-reveal="{{ $id }}" aria-controls="{{ $id }}" aria-pressed="false">Show</button>
+        </div>
     @else
         <input id="{{ $id }}" name="{{ $name }}" type="{{ $type }}" @if ($current !== null) value="{{ $current }}" @endif @if ($error) aria-invalid="true" @endif @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif {{ $attributes->merge(['class' => $classes]) }}>
     @endif

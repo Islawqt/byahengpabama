@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Bus;
 use App\Models\BusRoute;
 use App\Models\CheckpointReport;
+use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -62,7 +63,7 @@ class InspectorController extends Controller
         $duplicate = CheckpointReport::where('bus_id', $bus->id)
             ->where('checkpoint_id', $checkpoint->id)
             ->where('bus_route_id', $route->id)
-            ->where('reported_at', '>=', now()->subMinutes(config('byahe.duplicate_report_minutes')))
+            ->where('reported_at', '>=', now()->subMinutes(app(Settings::class)->get('reports.duplicate_minutes')))
             ->exists();
 
         if ($duplicate) {

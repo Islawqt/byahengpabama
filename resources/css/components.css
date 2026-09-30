@@ -74,14 +74,6 @@
 
     .brand-mark .brand-accent { color: var(--brand-text); }
 
-    .brand-mark svg {
-        width: 28px;
-        height: 28px;
-        padding: 4px;
-        border-radius: var(--r-sm);
-        background: var(--brand);
-        color: var(--brand-ink);
-    }
 
     .app-footer {
         padding-block: var(--s-4);
@@ -396,6 +388,107 @@
     }
 
     .input::placeholder { color: var(--ink-3); opacity: 1; }
+
+    .input, .select { caret-color: var(--ink); }
+
+    .input:focus, .select:focus { border-color: var(--focus); }
+
+    .input:disabled,
+    .select:disabled {
+        border-color: var(--border);
+        background: var(--surface-2);
+        color: var(--ink-3);
+        -webkit-text-fill-color: var(--ink-3);
+        cursor: not-allowed;
+    }
+
+    /* Password with a Show/Hide button inside the box. */
+    .input-reveal { position: relative; }
+    .input-reveal .input { padding-right: 76px; }
+
+    .reveal-btn {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        bottom: 4px;
+        min-width: 64px;
+        padding: 0 var(--s-2);
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--brand-text);
+        font: inherit;
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .reveal-btn:hover { background: var(--surface-2); }
+    html:not(.js) .reveal-btn { display: none; }
+
+    .check {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--s-2);
+        min-height: 44px;
+        color: var(--ink);
+        font-size: var(--fs-md);
+        cursor: pointer;
+    }
+
+    .check input {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: var(--brand);
+        flex: none;
+    }
+
+    /* The Pabama logo keeps its own colours; in dark mode it sits on a white tile. */
+    .logo-tile {
+        display: inline-flex;
+        flex: none;
+        padding: 3px 6px;
+        border-radius: var(--r-sm);
+        background: var(--logo-tile);
+        line-height: 0;
+    }
+
+    .logo-tile img { display: block; max-width: none; }
+
+    .auth-shell {
+        display: flex;
+        min-height: 100dvh;
+        flex-direction: column;
+    }
+
+    .auth-top {
+        display: flex;
+        justify-content: flex-end;
+        padding: var(--s-3) var(--gutter) 0;
+    }
+
+    .auth-main {
+        flex: 1;
+        width: 100%;
+        max-width: calc(420px + 2 * var(--gutter));
+        margin: 0 auto;
+        padding: var(--s-4) var(--gutter) var(--s-7);
+    }
+
+    .auth-brand {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--s-2);
+        margin-bottom: var(--s-5);
+        text-align: center;
+        text-decoration: none;
+    }
+
+    .auth-brand-name { color: var(--ink); font-size: var(--fs-xl); font-weight: 700; }
+    .auth-brand-name .brand-accent { color: var(--brand-text); }
+    .auth-footer { margin-top: var(--s-5); color: var(--ink-2); font-size: var(--fs-sm); text-align: center; }
 
     .input[aria-invalid="true"],
     .select[aria-invalid="true"] { border-color: var(--danger); }
@@ -840,7 +933,129 @@
     }
 
     @media (max-width: 359.98px) {
-        .brand-mark svg { display: none; }
+        .brand-mark .brand-text { display: none; }
         .app-header-inner { gap: var(--s-2); }
+    }
+}
+
+@layer components {
+    /* ---------- Admin shell: sidebar on desktop, stacked header on phones ---------- */
+
+    .admin-shell {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        min-height: 100dvh;
+    }
+
+    .admin-side {
+        display: flex;
+        flex-direction: column;
+        gap: var(--s-4);
+        padding: var(--s-4) var(--gutter);
+        border-bottom: 1px solid var(--border);
+        background: var(--surface);
+    }
+
+    .admin-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+
+    .admin-nav a {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--s-2);
+        min-height: 44px;
+        padding: 0 var(--s-3);
+        border-radius: var(--r-sm);
+        color: var(--ink-2);
+        font-size: var(--fs-sm);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .admin-nav a svg { width: 18px; height: 18px; flex: none; }
+    .admin-nav a:hover { background: var(--surface-2); color: var(--ink); }
+
+    .admin-nav a[aria-current="page"] {
+        background: var(--brand-tint);
+        color: var(--brand-text);
+    }
+
+    .admin-nav-divider { display: none; }
+
+    .admin-user { display: none; }
+    .admin-user-name { font-weight: 700; }
+    .admin-user-email { color: var(--ink-2); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+    .admin-user-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: var(--s-2); }
+
+    .admin-main {
+        min-width: 0;
+        width: 100%;
+        max-width: calc(var(--w-admin) + 2 * var(--gutter));
+        padding: var(--s-5) var(--gutter) var(--s-7);
+    }
+
+    /* Phones and tablets: account actions sit in a row under the nav. */
+    @media (max-width: 1023.98px) {
+        .admin-user {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: var(--s-2);
+        }
+
+        .admin-user-name, .admin-user-email { display: none; }
+        .admin-user-actions { margin-top: 0; }
+    }
+
+    @media (min-width: 1024px) {
+        .admin-shell { grid-template-columns: 240px minmax(0, 1fr); }
+
+        .admin-side {
+            position: sticky;
+            top: 0;
+            height: 100dvh;
+            overflow-y: auto;
+            border-right: 1px solid var(--border);
+            border-bottom: 0;
+            padding: var(--s-5) var(--s-3);
+        }
+
+        .admin-side .brand-mark { padding: 0 var(--s-2); }
+        .admin-nav { flex-direction: column; flex-wrap: nowrap; }
+        .admin-nav a { display: flex; }
+        .admin-nav-divider { display: block; height: 1px; margin: var(--s-2) var(--s-2); background: var(--border); }
+        .admin-user { display: block; margin-top: auto; padding: var(--s-3) var(--s-2) 0; border-top: 1px solid var(--border); }
+        .admin-user .theme-menu-panel { right: auto; left: 0; top: auto; bottom: calc(100% + 6px); }
+        .admin-main { padding: var(--s-6) var(--s-6) var(--s-7); }
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--s-4);
+    }
+
+    @media (min-width: 600px) {
+        .form-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .form-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .form-grid > .span-full { grid-column: 1 / -1; }
+    }
+
+    .inline-details > summary {
+        list-style: none;
+        cursor: pointer;
+    }
+
+    .inline-details > summary::-webkit-details-marker { display: none; }
+}
+
+@layer components {
+    /* Headers with extra buttons (Log out): drop the wordmark text on phones; the logo stays. */
+    @media (max-width: 479.98px) {
+        .app-header-busy .brand-text { display: none; }
     }
 }

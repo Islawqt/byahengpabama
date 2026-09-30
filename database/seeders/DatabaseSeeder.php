@@ -10,15 +10,15 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database.
+     * Reference data only: the route, checkpoints, distances and fare.
+     * No accounts, buses, reports or posts: setup asks for the first admin,
+     * and `php artisan sample:load` adds rehearsal data on request.
      */
     public function run(): void
     {
-        $this->call(CorridorSeeder::class);
-
-        // Demo accounts and buses only belong on a local demo machine.
-        if (app()->isLocal()) {
-            $this->call(DemoSeeder::class);
-        }
+        $this->call([
+            CorridorSeeder::class,
+            FareScheduleSeeder::class,
+        ]);
     }
 }

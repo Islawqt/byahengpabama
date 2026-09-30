@@ -14,6 +14,7 @@
 <meta name="description" content="{{ $description }}">
 @endif
 <meta name="theme-color" content="#F4F3EF">
+@include('partials.icons')
 {{-- Set the theme before any CSS paints, so there is no flash of the wrong one. --}}
 <script>
 (function (d) {

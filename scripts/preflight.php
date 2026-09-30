@@ -179,6 +179,27 @@ $npm === null
     ? fail('npm was not found', 'Reinstall Node.js 22 LTS from https://nodejs.org (npm comes with it).')
     : ok("npm {$npm}");
 
+// MySQL ---------------------------------------------------------------------
+
+if (in_array($driver, ['mysql', 'mariadb'], true) && extension_loaded('pdo_mysql')) {
+    $host = envValue($root, 'DB_HOST') ?: '127.0.0.1';
+    $port = envValue($root, 'DB_PORT') ?: '3306';
+    $user = envValue($root, 'DB_USERNAME') ?? 'root';
+
+    try {
+        new PDO("mysql:host={$host};port={$port}", $user, envValue($root, 'DB_PASSWORD') ?? '', [PDO::ATTR_TIMEOUT => 5]);
+        ok("MySQL is running ({$host}:{$port})");
+    } catch (PDOException $e) {
+        $message = $e->getMessage();
+
+        str_contains($message, '[1045]') || str_contains($message, 'Access denied')
+            ? fail("MySQL rejected the user \"{$user}\"",
+                "Check DB_USERNAME and DB_PASSWORD in .env. XAMPP's default is root with an empty password.")
+            : fail("MySQL is not running on {$host}:{$port}",
+                'Open the XAMPP Control Panel and click Start next to MySQL, then run setup.bat again.');
+    }
+}
+
 // Project folder ------------------------------------------------------------
 
 if (stripos($root, 'OneDrive') !== false) {

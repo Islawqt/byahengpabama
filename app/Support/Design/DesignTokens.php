@@ -39,6 +39,11 @@ final class DesignTokens
         ['neutral', 'neutral-bg', self::TEXT, 'Status: arrived / no report'],
         ['danger', 'danger-bg', self::TEXT, 'Status: alert / error'],
         ['danger', 'surface', self::TEXT, 'Field error text'],
+        ['ink', 'surface', self::TEXT, 'Typed text in inputs'],
+        ['ink-3', 'surface', self::TEXT, 'Input placeholder'],
+        ['ink', 'autofill-bg', self::TEXT, 'Browser-autofilled input text'],
+        ['ink-3', 'surface-2', self::TEXT, 'Disabled input text'],
+        ['focus', 'autofill-bg', self::UI, 'Focus ring on an autofilled input'],
         ['danger', 'canvas', self::TEXT, 'Error text on the page'],
         ['ok', 'surface', self::TEXT, 'Success text on cards'],
         ['border-strong', 'surface', self::UI, 'Input and button outlines'],
@@ -101,7 +106,7 @@ final class DesignTokens
      */
     private static function colours(string $block): array
     {
-        preg_match_all('/--([a-z0-9-]+):\s*(#[0-9A-Fa-f]{3,6})\s*;/', $block, $matches, PREG_SET_ORDER);
+        preg_match_all('/--([a-z0-9-]+):\s*(#[0-9A-Fa-f]{3,6}|transparent)\s*;/', $block, $matches, PREG_SET_ORDER);
 
         return collect($matches)->mapWithKeys(fn (array $m) => [$m[1] => strtoupper($m[2])])->all();
     }

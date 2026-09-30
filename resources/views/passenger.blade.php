@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+@include('partials.icons')
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ByahengPabama — Track Your Bus</title>
+<title>Track your bus · ByahengPabama</title>
 <meta http-equiv="refresh" content="30">
 <style>
   :root {

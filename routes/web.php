@@ -2,8 +2,11 @@
 
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\BusController;
+use App\Http\Controllers\Admin\CheckpointController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FareScheduleController;
 use App\Http\Controllers\Admin\RouteController;
+use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\InspectorController;
 use App\Http\Controllers\PassengerController;
 use App\Http\Controllers\ProfileController;
@@ -40,11 +43,21 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/buses', [BusController::class, 'store'])->name('admin.buses.store');
     Route::patch('/buses/{bus}', [BusController::class, 'update'])->name('admin.buses.update');
 
-    Route::get('/routes', RouteController::class)->name('admin.routes');
+    Route::get('/routes', [RouteController::class, 'index'])->name('admin.routes');
+    Route::post('/routes', [RouteController::class, 'store'])->name('admin.routes.store');
+    Route::put('/routes/{route}/stops', [RouteController::class, 'updateStops'])->name('admin.routes.stops');
+    Route::post('/checkpoints', [CheckpointController::class, 'store'])->name('admin.checkpoints.store');
+    Route::patch('/checkpoints/{checkpoint}', [CheckpointController::class, 'update'])->name('admin.checkpoints.update');
+    Route::post('/fares', [FareScheduleController::class, 'store'])->name('admin.fares.store');
+    Route::delete('/fares/{fareSchedule}', [FareScheduleController::class, 'destroy'])->name('admin.fares.destroy');
 
     Route::get('/accounts', [AccountController::class, 'index'])->name('admin.accounts.index');
     Route::post('/accounts', [AccountController::class, 'store'])->name('admin.accounts.store');
     Route::delete('/accounts/{user}', [AccountController::class, 'destroy'])->name('admin.accounts.destroy');
+    Route::put('/accounts/{user}/password', [AccountController::class, 'resetPassword'])->name('admin.accounts.password');
+
+    Route::get('/settings', [SettingsController::class, 'edit'])->name('admin.settings');
+    Route::put('/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
 });
 
 Route::middleware('auth')->group(function () {

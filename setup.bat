@@ -3,7 +3,8 @@ setlocal
 chcp 65001 >nul
 cd /d "%~dp0"
 
-rem Pause at the end only when started by double-click, so the window stays readable.
+rem Safe to run again at any time: it never deletes data.
+
 set "PAUSE_AT_END=0"
 echo %cmdcmdline% | findstr /i /c:"%~nx0" >nul && set "PAUSE_AT_END=1"
 
@@ -18,13 +19,11 @@ if errorlevel 1 (
     goto :fail
 )
 
-php scripts\preflight.php
+php scripts\configure-env.php
 if errorlevel 1 goto :fail
 
-if not exist .env (
-    copy /Y .env.example .env >nul
-    echo Created .env from .env.example
-)
+php scripts\preflight.php
+if errorlevel 1 goto :fail
 
 echo.
 echo ---- Installing PHP packages [composer install] ----
@@ -53,12 +52,12 @@ if errorlevel 1 (
 )
 
 echo.
-echo ---- Preparing the database and demo data ----
+echo ---- Preparing the database [existing records are kept] ----
 php artisan config:clear >nul 2>&1
 php artisan app:install
 if errorlevel 1 goto :fail
 
-php artisan demo:check
+php artisan app:check
 if errorlevel 1 goto :fail
 
 if "%PAUSE_AT_END%"=="1" pause
@@ -67,5 +66,6 @@ exit /b 0
 :fail
 echo.
 echo Setup stopped. Fix the problem above, then run setup.bat again.
+echo Nothing was deleted.
 if "%PAUSE_AT_END%"=="1" pause
 exit /b 1

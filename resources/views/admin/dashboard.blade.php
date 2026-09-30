@@ -1,84 +1,64 @@
-<x-admin-layout title="Admin" active="tracking">
-  <x-slot:refresh>30</x-slot:refresh>
+<x-layouts.admin title="Bus tracking" active="tracking" heading="Bus tracking" intro="Live status from Line Inspector checkpoint reports. Refreshes every 30 seconds.">
+    <x-slot:head><meta http-equiv="refresh" content="30"></x-slot:head>
+    <x-slot:actions><x-ui.button :href="route('admin.buses.index')" icon="bus">Add a bus</x-ui.button></x-slot:actions>
 
-  <div class="page-header">
-    <div>
-      <div class="page-title">Bus Tracking</div>
-      <div class="page-sub">Live status from Line Inspector checkpoint reports · refreshes every 30 seconds</div>
+    <div class="bento mb-6">
+        <x-ui.stat class="span-3" label="Buses in service" :value="$stats['active_buses']" />
+        <x-ui.stat class="span-3" label="In transit now" :value="$stats['on_the_road']" tone="ok" />
+        <x-ui.stat class="span-3" label="Reports today" :value="$stats['reports_today']" />
+        <x-ui.stat class="span-3" label="Inspectors reporting today" :value="$stats['inspectors_today']" />
     </div>
-    <a class="btn" href="{{ route('admin.buses.index') }}">+ Add Bus</a>
-  </div>
 
-  <div class="stat-row">
-    <div class="stat-card"><div class="stat-value">{{ $stats['active_buses'] }}</div><div class="stat-label">Buses in service</div></div>
-    <div class="stat-card"><div class="stat-value">{{ $stats['on_the_road'] }}</div><div class="stat-label">In transit now</div></div>
-    <div class="stat-card"><div class="stat-value">{{ $stats['checkpoints'] }}</div><div class="stat-label">Checkpoints on route</div></div>
-    <div class="stat-card"><div class="stat-value">{{ $stats['reports_today'] }}</div><div class="stat-label">Reports logged today</div></div>
-    <div class="stat-card"><div class="stat-value">{{ $stats['inspectors_today'] }}</div><div class="stat-label">Inspectors reporting today</div></div>
-  </div>
+    <x-ui.card flush title="Buses">
+        @if ($positions->isEmpty())
+            <x-ui.empty title="No buses yet" icon="bus">
+                Add your buses first; inspectors can then report them at checkpoints.
+                <x-slot:actions><x-ui.button size="sm" :href="route('admin.buses.index')">Add a bus</x-ui.button></x-slot:actions>
+            </x-ui.empty>
+        @else
+            <table class="data-table" data-stack="md">
+                <thead><tr><th>Bus</th><th>Route</th><th>Status</th><th>Last checkpoint</th><th>Reported by</th><th class="num">Time</th></tr></thead>
+                <tbody>
+                    @foreach ($positions as $position)
+                        <tr>
+                            <td data-label="Bus" class="font-semibold">{{ $position->bus->label() }}</td>
+                            <td data-label="Route">{{ $position->route?->name ?? '—' }}</td>
+                            <td data-label="Status"><x-ui.status-badge :status="$position->status" /></td>
+                            <td data-label="Last checkpoint">{{ $position->report?->checkpoint->name ?? '—' }}</td>
+                            <td data-label="Reported by">{{ $position->report?->inspector?->name ?? '—' }}</td>
+                            <td data-label="Time" class="num">
+                                @if ($position->report)
+                                    {{ $position->report->reported_at->format('g:i A') }}
+                                    <span class="muted">· {{ $position->report->reported_at->diffForHumans(short: true) }}</span>
+                                @else
+                                    Never reported
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </x-ui.card>
 
-  <div class="table-wrap">
-    <table>
-      <thead>
-        <tr>
-          <th>Bus</th>
-          <th>Route</th>
-          <th>Status</th>
-          <th>Last checkpoint</th>
-          <th>Reported by</th>
-          <th>Time</th>
-        </tr>
-      </thead>
-      <tbody>
-        @forelse ($positions as $position)
-          <tr>
-            <td class="mono">{{ $position->bus->label() }}</td>
-            <td>{{ $position->route?->name ?? '—' }}</td>
-            <td><span class="status-badge {{ $position->status }}">{{ $position->statusLabel() }}</span></td>
-            <td>{{ $position->report?->checkpoint->name ?? '—' }}</td>
-            <td>{{ $position->report?->inspector?->name ?? '—' }}</td>
-            <td class="mono">
-              @if ($position->report)
-                {{ $position->report->reported_at->format('g:i A') }}
-                <span class="muted">· {{ $position->report->reported_at->diffForHumans(short: true) }}</span>
-              @else
-                —
-              @endif
-            </td>
-          </tr>
-        @empty
-          <tr><td colspan="6" class="empty">No buses in service. <a class="btn-ghost" href="{{ route('admin.buses.index') }}">Add one</a>.</td></tr>
-        @endforelse
-      </tbody>
-    </table>
-  </div>
-
-  <div class="section-gap">
-    <div class="page-header">
-      <div>
-        <div class="section-title">Latest checkpoint reports</div>
-        <div class="page-sub">The ten most recent reports from all inspectors</div>
-      </div>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr><th>Time</th><th>Bus</th><th>Checkpoint</th><th>Direction</th><th>Inspector</th></tr>
-        </thead>
-        <tbody>
-          @forelse ($recent as $report)
-            <tr>
-              <td class="mono">{{ $report->reported_at->format('M j, g:i A') }}</td>
-              <td class="mono">{{ $report->bus->label() }}</td>
-              <td>{{ $report->checkpoint->name }}</td>
-              <td>{{ $report->busRoute->name }}</td>
-              <td>{{ $report->inspector?->name ?? 'Deleted account' }}</td>
-            </tr>
-          @empty
-            <tr><td colspan="5" class="empty">No reports yet. They appear here as inspectors mark buses.</td></tr>
-          @endforelse
-        </tbody>
-      </table>
-    </div>
-  </div>
-</x-admin-layout>
+    <x-ui.card flush title="Latest checkpoint reports" subtitle="The ten most recent reports from all inspectors" class="mt-6">
+        @if ($recent->isEmpty())
+            <x-ui.empty title="No reports yet" icon="clock">Reports appear here as inspectors mark buses at checkpoints.</x-ui.empty>
+        @else
+            <table class="data-table">
+                <thead><tr><th>Time</th><th>Bus</th><th>Checkpoint</th><th>Direction</th><th>Inspector</th></tr></thead>
+                <tbody>
+                    @foreach ($recent as $report)
+                        <tr>
+                            <td data-label="Time" class="num">{{ $report->reported_at->format('M j, g:i A') }}</td>
+                            <td data-label="Bus" class="font-semibold">{{ $report->bus->label() }}</td>
+                            <td data-label="Checkpoint">{{ $report->checkpoint->name }}</td>
+                            <td data-label="Direction">{{ $report->busRoute->name }}</td>
+                            <td data-label="Inspector">{{ $report->inspector?->name ?? 'Deleted account' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @endif
+    </x-ui.card>
+</x-layouts.admin>

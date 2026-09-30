@@ -7,15 +7,17 @@ use App\Models\Checkpoint;
 use Illuminate\Database\Seeder;
 
 /**
- * The CDO ↔ Kibawe corridor: its checkpoints and the two directions of travel.
+ * Reference data: the CDO ↔ Kibawe corridor, its checkpoints and the two
+ * directions of travel. Safe to run again: it only adds what is missing and
+ * never changes anything an admin has edited.
  */
 class CorridorSeeder extends Seeder
 {
     /**
      * Checkpoints in southbound order with their km from CDO Agora Terminal.
-     * Manolo Fortich, Malaybalay and Valencia match the fare matrix; the rest
-     * are approximate road distances and should be checked against the
-     * company's own figures.
+     * VERIFY: Manolo Fortich, Malaybalay and Valencia match the old fare
+     * matrix; the rest are approximate road distances. Replace them with
+     * Pabama's official matrix (admins can also edit km under Routes & Fares).
      */
     public const CHECKPOINTS = [
         ['code' => 'CDO', 'name' => 'CDO Agora Terminal', 'location' => 'Cagayan de Oro City', 'km' => 0],
@@ -30,7 +32,7 @@ class CorridorSeeder extends Seeder
     public function run(): void
     {
         $checkpoints = collect(self::CHECKPOINTS)->map(fn (array $row) => [
-            'model' => Checkpoint::updateOrCreate(
+            'model' => Checkpoint::firstOrCreate(
                 ['code' => $row['code']],
                 ['name' => $row['name'], 'location' => $row['location']],
             ),
@@ -45,7 +47,11 @@ class CorridorSeeder extends Seeder
 
     private function seedRoute(string $name, $checkpoints, callable $kmFromOrigin): void
     {
-        $route = BusRoute::firstOrCreate(['name' => $name]);
+        if (BusRoute::where('name', $name)->exists()) {
+            return;
+        }
+
+        $route = BusRoute::create(['name' => $name]);
 
         $route->checkpoints()->sync(
             $checkpoints->mapWithKeys(fn (array $row, int $index) => [

@@ -2,22 +2,29 @@
 
 namespace App\Services;
 
+use App\Enums\BusClass;
+use App\Models\FareSchedule;
+
+/**
+ * Fares from the schedule in force, loaded once per request.
+ */
 class FareCalculator
 {
-    /**
-     * Regular fare for a trip of the given length: the per-km rate with the
-     * minimum fare as a floor.
-     */
-    public function regular(float $km): float
+    /** @var array<string, FareSchedule|null> */
+    private array $schedules = [];
+
+    public function schedule(BusClass $class = BusClass::Ordinary): ?FareSchedule
     {
-        return round(max(config('byahe.minimum_fare'), $km * config('byahe.fare_per_km')), 2);
+        return $this->schedules[$class->value] ??= FareSchedule::current($class);
     }
 
-    /**
-     * Fare for students, senior citizens and PWDs.
-     */
-    public function discounted(float $km): float
+    public function regular(float $km, BusClass $class = BusClass::Ordinary): ?float
     {
-        return round($this->regular($km) * (1 - config('byahe.discount_rate')), 2);
+        return $this->schedule($class)?->fare($km);
+    }
+
+    public function discounted(float $km, BusClass $class = BusClass::Ordinary): ?float
+    {
+        return $this->schedule($class)?->discountedFare($km);
     }
 }

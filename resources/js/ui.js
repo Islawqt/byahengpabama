@@ -85,3 +85,25 @@ media.addEventListener('change', () => {
 window.addEventListener('storage', (event) => {
     if (event.key === KEY && LABELS[event.newValue]) applyTheme(event.newValue);
 });
+
+// Password fields: Show / Hide.
+document.addEventListener('click', (event) => {
+    const button = event.target.closest('[data-reveal]');
+    if (!button) return;
+    const input = document.getElementById(button.dataset.reveal);
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.textContent = show ? 'Hide' : 'Show';
+    button.setAttribute('aria-pressed', String(show));
+    input.focus();
+});
+
+// Forms: disable the submit button after the first tap so a slow
+// connection can't send the same form twice.
+document.addEventListener('submit', (event) => {
+    const button = event.target.querySelector('button[type="submit"][data-busy-label]');
+    if (!button) return;
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    button.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${button.dataset.busyLabel}</span>`;
+});

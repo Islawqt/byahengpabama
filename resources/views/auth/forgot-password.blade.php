@@ -1,25 +1,12 @@
-<x-guest-layout>
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
+<x-layouts.auth title="Forgot password" heading="Forgot your password?" intro="Ask a ByahengPabama admin to reset it for you from Accounts. If email is set up, you can also get a reset link below.">
+    @if (session('status'))
+        <x-ui.alert tone="ok" class="mb-4" role="status">{{ session('status') }}</x-ui.alert>
+    @endif
 
-    <!-- Session Status -->
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <form method="POST" action="{{ route('password.email') }}">
+    <form method="POST" action="{{ route('password.email') }}" class="grid gap-4">
         @csrf
-
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
-        </div>
-
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Email Password Reset Link') }}
-            </x-primary-button>
-        </div>
+        <x-ui.field label="Email" name="email" type="email" required autofocus autocomplete="username" inputmode="email" />
+        <x-ui.button type="submit" block data-busy-label="Sending…">Email me a reset link</x-ui.button>
+        <a class="text-center text-sm font-semibold" href="{{ route('login') }}">Back to log in</a>
     </form>
-</x-guest-layout>
+</x-layouts.auth>

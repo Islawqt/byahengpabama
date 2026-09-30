@@ -44,6 +44,28 @@
         color: var(--ink);
     }
 
+    /*
+     * Chrome paints its own light background and dark text on saved logins,
+     * which breaks dark mode. Force the theme's colours instead.
+     */
+    input:-webkit-autofill,
+    input:-webkit-autofill:hover,
+    input:-webkit-autofill:focus,
+    textarea:-webkit-autofill,
+    select:-webkit-autofill {
+        -webkit-text-fill-color: var(--ink);
+        caret-color: var(--ink);
+        -webkit-box-shadow: 0 0 0 1000px var(--autofill-bg) inset;
+        box-shadow: 0 0 0 1000px var(--autofill-bg) inset;
+        transition: background-color 600000s 0s, color 600000s 0s;
+    }
+
+    /* Native dropdown lists (Windows Chrome draws these itself). */
+    select option {
+        background: var(--surface);
+        color: var(--ink);
+    }
+
     code, kbd {
         font-family: var(--font-code);
         font-size: 0.9em;

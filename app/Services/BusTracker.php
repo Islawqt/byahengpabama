@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Bus;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
+use App\Support\Settings;
 use Illuminate\Support\Collection;
 
 class BusTracker
@@ -12,12 +13,30 @@ class BusTracker
     /** @var Collection<int, BusRoute>|null */
     private ?Collection $routes = null;
 
+    public function __construct(private Settings $settings) {}
+
     /**
-     * Minutes needed to travel the given distance at the assumed average speed.
+     * Minutes needed to travel the given distance at the average speed.
      */
     public function travelMinutes(float $km): int
     {
-        return (int) round($km / config('byahe.average_speed_kph') * 60);
+        return (int) round($km / $this->settings->get('eta.average_speed_kph') * 60);
+    }
+
+    /**
+     * Travel time between two stops on a route: the scheduled minutes when
+     * both stops have them, otherwise distance at the average speed.
+     */
+    public function minutesBetween(BusRoute $route, Checkpoint $from, Checkpoint $to): int
+    {
+        $a = $from->pivot->minutes_from_origin;
+        $b = $to->pivot->minutes_from_origin;
+
+        if ($a !== null && $b !== null) {
+            return abs((int) $b - (int) $a);
+        }
+
+        return $this->travelMinutes($route->distanceBetween($from, $to));
     }
 
     /**
@@ -54,7 +73,7 @@ class BusTracker
                 && $p->checkpoint->pivot->sequence <= $stop->pivot->sequence
                 && ! $this->hasLeft($p, $stop))
             ->map(function (BusPosition $p) use ($route, $stop) {
-                $minutes = $this->travelMinutes($route->distanceBetween($p->checkpoint, $stop));
+                $minutes = $this->minutesBetween($route, $p->checkpoint, $stop);
 
                 // A bus waiting at the terminal hasn't started moving, so the
                 // clock only starts once it departs.
@@ -63,7 +82,7 @@ class BusTracker
                 }
 
                 $status = $p->status === BusPosition::IN_TRANSIT
-                    && $minutes <= config('byahe.incoming_within_minutes')
+                    && $minutes <= $this->settings->get('eta.incoming_within_minutes')
                         ? BusPosition::INCOMING
                         : $p->status;
 
@@ -81,7 +100,7 @@ class BusTracker
     {
         return $p->checkpoint->is($stop)
             && $p->status !== BusPosition::AT_TERMINAL
-            && $p->report->reported_at->lt(now()->subMinutes(config('byahe.dwell_minutes')));
+            && $p->report->reported_at->lt(now()->subMinutes($this->settings->get('eta.dwell_minutes')));
     }
 
     private function position(Bus $bus): BusPosition

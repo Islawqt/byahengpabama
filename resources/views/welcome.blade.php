@@ -2,8 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+@include('partials.icons')
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ByahengPabama — Track Your Bus, Know Your Fare</title>
+<title>ByahengPabama</title>
 <style>
   :root {
     --bg: #FAFAF8;
@@ -199,7 +200,7 @@
       <div class="how-item">
         <div class="num">02</div>
         <div class="title">Your fare is calculated</div>
-        <div class="desc">Fares follow LTFRB rates — ₱{{ number_format(config('byahe.fare_per_km'), 2) }}/km with a ₱{{ number_format(config('byahe.minimum_fare'), 0) }} minimum — shown per stop, no guessing.</div>
+        <div class="desc">Fares follow the LTFRB-approved rates for every stop, with the student, senior and PWD discount shown too.</div>
       </div>
       <div class="how-item">
         <div class="num">03</div>

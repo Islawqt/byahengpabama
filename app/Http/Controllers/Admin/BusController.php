@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\BusClass;
 use App\Http\Controllers\Controller;
 use App\Models\Bus;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class BusController extends Controller
@@ -18,6 +20,7 @@ class BusController extends Controller
                 ->orderByDesc('is_active')
                 ->orderBy('number')
                 ->get(),
+            'classes' => BusClass::cases(),
         ]);
     }
 
@@ -26,6 +29,7 @@ class BusController extends Controller
         $validated = $request->validate([
             'number' => ['required', 'string', 'max:20', 'unique:buses,number'],
             'plate_number' => ['nullable', 'string', 'max:20', 'unique:buses,plate_number'],
+            'class' => ['required', Rule::enum(BusClass::class)],
         ]);
 
         $bus = Bus::create($validated);
@@ -34,19 +38,26 @@ class BusController extends Controller
     }
 
     /**
-     * Take a bus out of service or put it back. Retired buses keep their
-     * report history but no longer appear to inspectors or passengers.
+     * Edit a bus, or take it out of service / put it back. Retired buses
+     * keep their report history but no longer appear to inspectors or
+     * passengers.
      */
     public function update(Request $request, Bus $bus): RedirectResponse
     {
-        $validated = $request->validate([
-            'is_active' => ['required', 'boolean'],
+        $validated = $request->validateWithBag('bus'.$bus->id, [
+            'is_active' => ['sometimes', 'boolean'],
+            'plate_number' => ['sometimes', 'nullable', 'string', 'max:20', Rule::unique('buses', 'plate_number')->ignore($bus)],
+            'class' => ['sometimes', Rule::enum(BusClass::class)],
         ]);
 
         $bus->update($validated);
 
-        return redirect()->route('admin.buses.index')->with('status', $bus->is_active
-            ? $bus->label().' is back in service.'
-            : $bus->label().' taken out of service.');
+        $message = match (true) {
+            ! array_key_exists('is_active', $validated) => $bus->label().' saved.',
+            $bus->is_active => $bus->label().' is back in service.',
+            default => $bus->label().' taken out of service.',
+        };
+
+        return redirect()->route('admin.buses.index')->with('status', $message);
     }
 }

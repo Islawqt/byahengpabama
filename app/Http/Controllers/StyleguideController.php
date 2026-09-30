@@ -26,6 +26,7 @@ class StyleguideController extends Controller
         'brand-text' => 'Links and brand-coloured text',
         'brand-tint' => 'Selected tile background',
         'focus' => 'Keyboard focus ring',
+        'autofill-bg' => 'Inputs the browser filled in (saved logins)',
         'ok' => 'In transit, success',
         'ok-bg' => 'In transit, success (background)',
         'warn' => 'Incoming, warning',

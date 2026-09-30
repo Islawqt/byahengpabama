@@ -35,8 +35,8 @@
     },
     "scripts": {
         "setup": [
+            "@php scripts/configure-env.php",
             "@php scripts/preflight.php",
-            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "composer install --no-interaction --prefer-dist",
             "npm ci --no-audit --no-fund",
             "npm run build",

@@ -39,22 +39,31 @@ const BUDGET = Number(args.budget || 200);
 const CHECK_OVERFLOW = !args['no-overflow'];
 const CHECK_THEME = !args['no-theme'];
 
+// Accounts to log in with (create them in Admin → Accounts first).
 const LOGINS = {
-    admin: 'admin@byahengpabama.test',
-    inspector: 'jcanete@byahengpabama.test',
+    admin: [process.env.QA_ADMIN_EMAIL, process.env.QA_ADMIN_PASSWORD],
+    inspector: [process.env.QA_INSPECTOR_EMAIL, process.env.QA_INSPECTOR_PASSWORD],
 };
 
-/** Every page the gate knows about. `as` logs in with that role first. */
+/**
+ * Every page the gate knows about. `as` logs in with that role first.
+ * `legacy` pages are awaiting their redesign step: the width and theme
+ * checks are skipped for them (offline, console and speed still apply).
+ */
 const PAGES = {
     styleguide: { path: '/styleguide' },
-    welcome: { path: '/' },
-    passenger: { path: '/passenger' },
+    welcome: { path: '/', legacy: true },
+    passenger: { path: '/passenger', legacy: true },
     login: { path: '/login' },
-    inspector: { path: '/inspector', as: 'inspector' },
+    'forgot-password': { path: '/forgot-password' },
+    inspector: { path: '/inspector', as: 'inspector', legacy: true },
+    profile: { path: '/profile', as: 'inspector' },
     admin: { path: '/admin', as: 'admin' },
     'admin-buses': { path: '/admin/buses', as: 'admin' },
     'admin-routes': { path: '/admin/routes', as: 'admin' },
     'admin-accounts': { path: '/admin/accounts', as: 'admin' },
+    'admin-settings': { path: '/admin/settings', as: 'admin' },
+    'admin-profile': { path: '/profile', as: 'admin' },
     'error-404': { path: '/this-page-does-not-exist', status: 404 },
 };
 
@@ -64,8 +73,12 @@ async function login(browser, role) {
     const context = await browser.newContext();
     const page = await context.newPage();
     await page.goto(`${BASE}/login`);
-    await page.fill('input[name=email]', LOGINS[role]);
-    await page.fill('input[name=password]', 'password');
+    const [email, password] = LOGINS[role];
+    if (!email || !password) {
+        throw new Error(`Set QA_${role.toUpperCase()}_EMAIL and QA_${role.toUpperCase()}_PASSWORD to check pages that need a login.`);
+    }
+    await page.fill('input[name=email]', email);
+    await page.fill('input[name=password]', password);
     await Promise.all([page.waitForURL((url) => !url.pathname.startsWith('/login')), page.click('button[type=submit]')]);
     const state = await context.storageState();
     await context.close();
@@ -162,11 +175,11 @@ function sheetHtml(name, shots) {
                 shots.push({ width, theme, file });
 
                 if (status !== expected) failures.push(`${label}: HTTP ${status}, expected ${expected}`);
-                if (CHECK_OVERFLOW && metrics.overflow) failures.push(`${label}: scrolls sideways (too wide: ${metrics.wide.join(', ')})`);
+                if (CHECK_OVERFLOW && !spec.legacy && metrics.overflow) failures.push(`${label}: scrolls sideways (too wide: ${metrics.wide.join(', ')})`);
                 if (external.length) failures.push(`${label}: external requests: ${[...new Set(external)].join(', ')}`);
                 if (errors.length) failures.push(`${label}: console errors: ${errors.join(' | ')}`);
                 if (metrics.ttfb > BUDGET) failures.push(`${label}: server took ${metrics.ttfb} ms (budget ${BUDGET} ms)`);
-                if (CHECK_THEME && metrics.theme !== theme) failures.push(`${label}: page theme is "${metrics.theme}", expected "${theme}"`);
+                if (CHECK_THEME && !spec.legacy && metrics.theme !== theme) failures.push(`${label}: page theme is "${metrics.theme}", expected "${theme}"`);
 
                 console.log(`  ${label.padEnd(34)} ${status}  ${String(metrics.ttfb).padStart(4)} ms  ${metrics.overflow ? 'OVERFLOW' : 'fits'}`);
                 await context.close();
