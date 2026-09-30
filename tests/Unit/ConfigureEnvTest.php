@@ -41,7 +41,16 @@ test('an old .env is backed up and the required values are applied', function ()
             'QUEUE_CONNECTION=sync', 'DB_CONNECTION=mysql', 'DB_HOST=127.0.0.1', 'DB_DATABASE=byahengpabama',
             'SESSION_DRIVER=database', 'MAIL_MAILER=log', 'APP_TIMEZONE=Asia/Manila')
         ->and($env)->toContain('APP_KEY=base64:keepme', 'DB_PASSWORD=my-secret')
+        ->and(substr_count($env, 'APP_KEY='))->toBe(1)
         ->and($env)->not->toContain('APP_DEBUG=true', '# DB_HOST');
+});
+
+test('a .env without an APP_KEY line gets one, so key:generate can fill it', function () {
+    file_put_contents($this->dir.'/.env', "DB_PORT=3307\n");
+
+    configureEnv($this->dir);
+
+    expect(file_get_contents($this->dir.'/.env'))->toMatch('/^APP_KEY=$/m');
 });
 
 test('running it again changes nothing', function () {

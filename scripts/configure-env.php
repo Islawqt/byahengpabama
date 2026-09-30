@@ -33,6 +33,7 @@ $required = [
 
 // Only set when missing (keeps a custom MySQL password, for example).
 $defaults = [
+    'APP_KEY' => '',   // filled in by "php artisan key:generate" during setup
     'APP_URL' => 'http://localhost:8000',
     'DB_HOST' => '127.0.0.1',
     'DB_PORT' => '3306',

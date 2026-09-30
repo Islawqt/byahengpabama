@@ -29,6 +29,13 @@ class AppInstall extends Command
 
         if (! config('app.key')) {
             $this->callSilently('key:generate', ['--force' => true]);
+
+            if (! preg_match('/^APP_KEY=base64:.+$/m', (string) file_get_contents(base_path('.env')))) {
+                $this->error(' Could not save APP_KEY to .env. Add a line "APP_KEY=" to .env, then run setup.bat again. ');
+
+                return self::FAILURE;
+            }
+
             $this->line('  Generated APP_KEY');
         }
 
