@@ -33,12 +33,30 @@ class BusPosition
 
     public function statusLabel(): string
     {
-        return match ($this->status) {
+        return self::labelFor($this->status);
+    }
+
+    public static function labelFor(string $status): string
+    {
+        return match ($status) {
             self::AT_TERMINAL => 'At Terminal',
             self::IN_TRANSIT => 'In Transit',
             self::INCOMING => 'Incoming',
             self::ARRIVED => 'Arrived',
             default => 'No recent report',
+        };
+    }
+
+    /**
+     * The badge tone for a status (see resources/css/components.css).
+     */
+    public static function toneFor(string $status): string
+    {
+        return match ($status) {
+            self::IN_TRANSIT => 'ok',
+            self::INCOMING => 'warn',
+            self::AT_TERMINAL => 'info',
+            default => 'neutral',
         };
     }
 }

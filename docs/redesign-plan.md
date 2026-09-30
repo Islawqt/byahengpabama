@@ -19,8 +19,8 @@ branch, which was branched from `claude/funny-maxwell-hvu12p` (the working app).
 | Step | What | Status |
 | --- | --- | --- |
 | D | Local demo readiness: preflight, `setup.bat`/`demo.bat`/`simulate.bat`, `app:install`, `demo:check`, `demo:reset`, `demo:simulate`, offline-only assets, MariaDB + SQLite, `docs/DEMO.md` | **done** |
-| 0 | Foundation: tokens (light + dark), theme script + menu, UI components, base layout, error pages (E1 moved here), `/styleguide`, contrast test, QA gate | next |
-| — | **Owner review checkpoint** | — |
+| 0 | Foundation: tokens (light + dark), theme script + menu, UI components, base layout, error pages (E1 moved here), `/styleguide`, contrast test, QA gate | **done** |
+| — | **Owner review checkpoint**: styleguide contact sheets + `demo:check` output sent | **waiting for approval** |
 | 1 | P2 passenger tracker + fetch-based live updates (no full reload), stale banner, works without JS | |
 | 2 | I1 inspector: light default, bus tiles, direction toggle, pinned confirm, success state, duplicate block **2 min** | |
 | 3 | S1 login | |
@@ -32,6 +32,16 @@ branch, which was branched from `claude/funny-maxwell-hvu12p` (the working app).
 | 9 | S2–S6 password/profile pages (E1 error pages already done in step 0) | |
 | 10 | Cleanup: old inline styles, unused Breeze components | |
 | ✓ | Final gate: fresh clone → setup → Playwright run of the DEMO.md script, all tests green | |
+
+## What step 0 provides
+
+- `resources/css/tokens.css`: every colour, size, space, radius and shadow token. Light in `:root`, dark in `[data-theme="dark"]` plus an identical no-JS `@media` copy (the test checks they match).
+- `resources/css/components.css`: `btn*`, `badge*`, `card`, `tile`, `bento` (`span-3/4/6/8/12`), `stat-*`, `field*`, `input`, `select` (+ `select-wrap`), `segmented`/`segment`, `choice-grid`/`choice`, `alert*`, `empty`, `data-table` (stacks < 600 px, or < 900 px with `data-stack="md"`), `theme-menu`, `wrap` (`-narrow`/`-admin`), `app-header`, `brand-mark`, `eyebrow`, `section*`.
+- Blade: `x-layouts.base` (theme script, meta, Vite), `x-layouts.public` (header + theme menu, `width` = narrow/page/admin), `x-ui.button|badge|status-badge|card|field|select|alert|empty|stat|segmented|choice-grid|icon|theme-menu`, `x-error-page` + `errors/403|404|419|429|500|503`.
+- Tailwind utilities map to the tokens (`bg-surface`, `text-ink-2`, `border-line-strong`, …) for layout glue; type scale is 13/14/16/18/20/24/32.
+- `resources/js/ui.js`: theme menu (Light / Dark / System), synced across tabs, follows OS changes on System.
+- `/styleguide` (local/testing only) renders all of the above with live contrast ratios.
+- Choice tiles and segmented controls use `input:checked + span` (not `:has()`) so older Android browsers show the selection.
 
 ## Approved decisions
 

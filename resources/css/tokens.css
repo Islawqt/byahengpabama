@@ -1,0 +1,154 @@
+/*
+ * ByahengPabama design tokens.
+ *
+ * Light is the default. Dark applies when the page has data-theme="dark"
+ * (set before paint by the inline script in layouts/base), or, when
+ * JavaScript is off, when the phone/OS asks for dark.
+ *
+ * Every text/background and UI pair is checked for WCAG AA by
+ * tests/Unit/DesignTokensTest.php. Keep the two dark blocks identical;
+ * the test checks that too.
+ */
+
+:root {
+    color-scheme: light;
+
+    /* Surfaces and text */
+    --canvas: #F4F3EF;
+    --surface: #FFFFFF;
+    --surface-2: #ECEBE7;
+    --ink: #111111;
+    --ink-2: #4A4A45;
+    --ink-3: #5F5E58;
+    --border: #D6D4CE;
+    --border-strong: #8C8A83;
+
+    /* Brand: button fill, text on it, brand-coloured text, tint */
+    --brand: #B00000;
+    --brand-hover: #8F0000;
+    --brand-ink: #FFFFFF;
+    --brand-text: #B00000;
+    --brand-tint: #FDE7E7;
+    --focus: #0A55A0;
+
+    /* Status: text colour on its tinted background */
+    --ok: #0E6B3F;
+    --ok-bg: #E3F3EA;
+    --warn: #7A4E00;
+    --warn-bg: #FFEFCF;
+    --info: #0A55A0;
+    --info-bg: #E3EEFA;
+    --neutral: #45443F;
+    --neutral-bg: #E9E8E3;
+    --danger: #A30000;
+    --danger-bg: #FDE7E7;
+
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06);
+
+    /* Not colours: identical in both themes */
+    --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+    --font-code: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+
+    --fs-xs: 0.8125rem;   /* 13 */
+    --fs-sm: 0.875rem;    /* 14 */
+    --fs-md: 1rem;        /* 16 body */
+    --fs-lg: 1.125rem;    /* 18 */
+    --fs-xl: 1.25rem;     /* 20 */
+    --fs-2xl: 1.5rem;     /* 24 */
+    --fs-3xl: 2rem;       /* 32 ETA */
+
+    --lh-tight: 1.2;
+    --lh-body: 1.5;
+
+    --s-1: 0.25rem;       /* 4 */
+    --s-2: 0.5rem;        /* 8 */
+    --s-3: 0.75rem;       /* 12 */
+    --s-4: 1rem;          /* 16 */
+    --s-5: 1.5rem;        /* 24 */
+    --s-6: 2rem;          /* 32 */
+    --s-7: 3rem;          /* 48 */
+
+    --r-sm: 8px;
+    --r-md: 12px;
+    --r-lg: 16px;
+    --r-pill: 999px;
+
+    --tap: 48px;
+    --tap-lg: 56px;
+
+    --gutter: 16px;
+    --w-narrow: 560px;
+    --w-page: 1200px;
+    --w-admin: 1680px;
+
+    --dur: 150ms;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --canvas: #121212;
+    --surface: #1C1C1C;
+    --surface-2: #262624;
+    --ink: #F4F3EF;
+    --ink-2: #C4C2BB;
+    --ink-3: #A8A69F;
+    --border: #33322F;
+    --border-strong: #7A7872;
+
+    --brand: #FF7A7A;
+    --brand-hover: #FF9494;
+    --brand-ink: #1A0000;
+    --brand-text: #FF7A7A;
+    --brand-tint: #3A1212;
+    --focus: #8CC4FF;
+
+    --ok: #7EDCA8;
+    --ok-bg: #10291C;
+    --warn: #F5C46E;
+    --warn-bg: #2E2208;
+    --info: #93C8FF;
+    --info-bg: #0E2238;
+    --neutral: #CFCDC6;
+    --neutral-bg: #2A2A27;
+    --danger: #FF9494;
+    --danger-bg: #3A1212;
+
+    --shadow-1: 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+/* No JavaScript: follow the phone/OS setting. Same values as above. */
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        color-scheme: dark;
+
+        --canvas: #121212;
+        --surface: #1C1C1C;
+        --surface-2: #262624;
+        --ink: #F4F3EF;
+        --ink-2: #C4C2BB;
+        --ink-3: #A8A69F;
+        --border: #33322F;
+        --border-strong: #7A7872;
+
+        --brand: #FF7A7A;
+        --brand-hover: #FF9494;
+        --brand-ink: #1A0000;
+        --brand-text: #FF7A7A;
+        --brand-tint: #3A1212;
+        --focus: #8CC4FF;
+
+        --ok: #7EDCA8;
+        --ok-bg: #10291C;
+        --warn: #F5C46E;
+        --warn-bg: #2E2208;
+        --info: #93C8FF;
+        --info-bg: #0E2238;
+        --neutral: #CFCDC6;
+        --neutral-bg: #2A2A27;
+        --danger: #FF9494;
+        --danger-bg: #3A1212;
+
+        --shadow-1: 0 0 0 1px rgb(255 255 255 / 0.04);
+    }
+}

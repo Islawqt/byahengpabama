@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\InspectorController;
 use App\Http\Controllers\PassengerController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\StyleguideController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,9 @@ Route::get('/', WelcomeController::class)->name('welcome');
 
 // Public — passenger tracking view, no login required
 Route::get('/passenger', PassengerController::class)->name('passenger');
+
+// Local only — the design system reference.
+Route::get('/styleguide', StyleguideController::class)->name('styleguide');
 
 // After login, send each user to the screen for their role.
 Route::get('/dashboard', function (Request $request) {

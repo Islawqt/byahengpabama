@@ -1,0 +1,66 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Support\Facades\Route;
+
+test('the styleguide renders every section with live contrast results', function () {
+    $this->get('/styleguide')
+        ->assertOk()
+        ->assertSee('Design system')
+        ->assertSee('--brand-ink')
+        ->assertSee('Contrast (WCAG AA)')
+        ->assertDontSee('badge-danger">1.', false);
+});
+
+test('the styleguide is hidden outside local development', function () {
+    app()->detectEnvironment(fn () => 'production');
+
+    $this->get('/styleguide')->assertNotFound();
+});
+
+test('the theme is set by an inline script before any stylesheet loads', function () {
+    $html = $this->get('/styleguide')->getContent();
+
+    $script = strpos($html, "localStorage.getItem('bp-theme')");
+    $stylesheet = strpos($html, 'rel="stylesheet"');
+
+    expect($script)->not->toBeFalse()
+        ->and($stylesheet)->not->toBeFalse()
+        ->and($script)->toBeLessThan($stylesheet);
+});
+
+test('pages make no requests to other sites', function () {
+    $html = $this->get('/styleguide')->getContent();
+
+    preg_match_all('/(?:src|href)="(https?:\/\/[^"]+)"/', $html, $matches);
+
+    $external = collect($matches[1])->reject(fn ($url) => str_starts_with($url, url('/')));
+
+    expect($external->all())->toBe([]);
+});
+
+test('unknown pages show the friendly 404 page', function () {
+    $this->get('/no-such-page')
+        ->assertNotFound()
+        ->assertSee("We can't find that page")
+        ->assertSee('Track a bus');
+});
+
+test('inspectors opening an admin page see who they are signed in as', function () {
+    $inspector = User::factory()->create(['name' => 'Rosa Domingo']);
+
+    $this->actingAs($inspector)->get('/admin')
+        ->assertForbidden()
+        ->assertSee("This page isn't for your account")
+        ->assertSee('Rosa Domingo (Line Inspector)');
+});
+
+test('an expired form shows a page explaining what to do', function () {
+    // CSRF checks are off in tests, so raise the same error directly.
+    Route::middleware('web')->get('/_expired', fn () => abort(419));
+
+    $this->get('/_expired')
+        ->assertStatus(419)
+        ->assertSee('This page expired')
+        ->assertSee('Log in again');
+});
