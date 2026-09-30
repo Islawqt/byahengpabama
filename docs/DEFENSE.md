@@ -95,8 +95,14 @@ firewall: tick **Private networks** and click **Allow**. Phones can't connect ot
 
 ## 3. Preparing a rehearsal or the defense
 
-The app starts empty apart from the route, checkpoints and fare. For a lively
-demonstration, use your own records, or add **sample data**:
+**Easiest: `demo.bat`.** Start MySQL, then double-click `demo.bat`. It fills a
+separate `byahengpabama_demo` database with fresh, realistic data (every
+start), prints the demo logins (password `demo1234`) and the phone address on
+**port 8001**, and asks whether to start the bus simulator. Your real data in
+`byahengpabama` is never touched. Use `start.bat` for real use.
+
+The real app starts empty apart from the route, checkpoints and fare. To
+rehearse with your own records instead, add **sample data**:
 
 1. Log in as your admin. Under **Accounts**, create at least one **Line
    Inspector** (for example, your groupmate) with a temporary password. Log
@@ -129,7 +135,7 @@ for the inspector and admin. (One laptop also works; see "Backup plan".)
 | 2:00 | Passenger (phone) | Watch the list (or reload). | The bus moved, and its ETA changed. |
 | 2:30 | Admin (laptop) | Log in as your admin → **Bus tracking**. | The report with the inspector's name; buses with no recent report. |
 | 3:15 | Admin | **Routes & fares**. | The LTFRB fare schedule and its source; km and travel minutes are editable. |
-| 3:45 | Admin | **Bulletins → New post**: *Advisory*, publish, open the landing page. | *(Available after redesign step 7.)* |
+| 3:45 | Admin | **Bulletins → New post**: *Advisory*, with a Filipino title, publish, open the landing page. | The post is on the landing page right away; tap **FIL** to see it in Filipino. |
 | 4:15 | Passenger | From the landing page, open **Fares**. | Source and effective date. *(Available after redesign step 8.)* |
 | 4:45 | — | Wrap up. | Runs offline on a laptop; phones reach it over Wi-Fi. |
 

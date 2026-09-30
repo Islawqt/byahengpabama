@@ -4,6 +4,7 @@
         'tracking' => ['admin', 'Bus tracking', 'bus'],
         'buses' => ['admin.buses.index', 'Buses', 'bus'],
         'routes' => ['admin.routes', 'Routes & fares', 'pin'],
+        'bulletins' => ['admin.announcements.index', 'Bulletins', 'info'],
         'accounts' => ['admin.accounts.index', 'Accounts', 'check-circle'],
         'settings' => ['admin.settings', 'Settings', 'clock'],
     ];
@@ -45,9 +46,7 @@
         </aside>
 
         <main id="main" class="admin-main">
-            @if (session('status'))
-                <x-ui.alert tone="ok" class="mb-5" role="status">{{ session('status') }}</x-ui.alert>
-            @endif
+            <x-ui.toast />
             @if ($heading)
                 <div class="section-header">
                     <div>

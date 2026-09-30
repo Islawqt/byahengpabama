@@ -42,6 +42,6 @@ class ChangePasswordController extends Controller
         // Sign out other devices that used the temporary password.
         Auth::logoutOtherDevices($validated['password']);
 
-        return redirect()->route('dashboard')->with('status', 'Your new password is saved.');
+        return redirect()->route('dashboard')->with('status', __('Your new password is saved.'));
     }
 }

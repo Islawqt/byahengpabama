@@ -8,11 +8,23 @@ use App\Models\FareSchedule;
 use App\Support\Settings;
 use Database\Seeders\CorridorSeeder;
 use Database\Seeders\FareScheduleSeeder;
+use Illuminate\Testing\TestResponse;
 
 beforeEach(function () {
     $this->seed([CorridorSeeder::class, FareScheduleSeeder::class]);
     $this->route = BusRoute::where('name', 'CDO Agora Terminal → Kibawe')->first();
 });
+
+/**
+ * The "buses coming to your stop" part of the page (the route line below it
+ * shows every bus on the road, including ones that have passed).
+ */
+function arrivals(TestResponse $response): string
+{
+    $html = $response->getContent();
+
+    return substr($html, strpos($html, 'id="live"'), strpos($html, 'class="route-line"') - strpos($html, 'id="live"'));
+}
 
 function reportAt(BusRoute $route, string $busNumber, string $code, int $minutesAgo): Bus
 {
@@ -29,7 +41,7 @@ function reportAt(BusRoute $route, string $busNumber, string $code, int $minutes
 }
 
 test('the passenger page works with no data', function () {
-    $this->get('/passenger')->assertOk()->assertSee('No buses are on their way');
+    $this->get('/passenger')->assertOk()->assertSee('No buses on their way yet');
 });
 
 test('passengers see buses that have not passed their stop, with an ETA', function () {
@@ -41,14 +53,12 @@ test('passengers see buses that have not passed their stop, with an ETA', functi
     $maramag = Checkpoint::where('code', 'MRG')->first();
     $valencia = Checkpoint::where('code', 'VLC')->first();
 
-    $this->get("/passenger?route={$this->route->id}&from={$maramag->id}")
-        ->assertOk()
-        ->assertSeeInOrder(['Bus 14', 'Last seen at', 'Malaybalay', '53']);
+    expect(arrivals($this->get("/passenger?route={$this->route->id}&from={$maramag->id}")->assertOk()))
+        ->toContain('Bus 14', '53 min', 'Last seen at Malaybalay');
 
-    $this->get("/passenger?route={$this->route->id}&from={$valencia->id}")
-        ->assertOk()
-        ->assertSee('Bus 14')
-        ->assertDontSee('Bus 07');
+    $response = $this->get("/passenger?route={$this->route->id}&from={$valencia->id}")->assertOk();
+
+    expect(arrivals($response))->toContain('Bus 14')->not->toContain('Bus 07');
 });
 
 test('a bus reported at the passenger\'s stop a while ago is treated as gone', function () {
@@ -57,11 +67,9 @@ test('a bus reported at the passenger\'s stop a while ago is treated as gone', f
 
     $malaybalay = Checkpoint::where('code', 'MLY')->first();
 
-    $this->get("/passenger?route={$this->route->id}&from={$malaybalay->id}")
-        ->assertOk()
-        ->assertSee('Bus 22')
-        ->assertSee('Due now')
-        ->assertDontSee('Bus 14');
+    $response = $this->get("/passenger?route={$this->route->id}&from={$malaybalay->id}")->assertOk();
+
+    expect(arrivals($response))->toContain('Bus 22', 'Arriving now')->not->toContain('Bus 14');
 });
 
 test('stale reports and reports on the other direction are ignored', function () {
@@ -102,11 +110,13 @@ test('scheduled travel minutes are used for the ETA when both stops have them', 
 
     // 210 - 150 = 60 scheduled minutes, minus the 6 since the report.
     $this->get("/passenger?route={$this->route->id}&from=".Checkpoint::where('code', 'MRG')->value('id'))
-        ->assertSeeInOrder(['Bus 14', '54']);
+        ->assertSeeInOrder(['Bus 14', '54 min']);
 });
 
 test('the landing page shows the route', function () {
     reportAt($this->route, '14', 'MLY', 6);
 
-    $this->get('/')->assertOk()->assertSee('Kibawe')->assertSee('Bus 14 here');
+    $bus = Bus::where('number', '14')->first();
+
+    $this->get('/')->assertOk()->assertSee('Kibawe')->assertSee('data-bus="'.$bus->id.'"', false);
 });

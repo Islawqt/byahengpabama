@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -23,6 +24,11 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             EnsurePasswordIsChanged::class,
         ]);
+
+        // Global, so error pages for unknown addresses (404) follow the
+        // language too. The language choice is not a secret; keep it readable.
+        $middleware->append(SetLocale::class);
+        $middleware->encryptCookies(except: ['bp_lang']);
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,

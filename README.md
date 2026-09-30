@@ -9,10 +9,14 @@ reports, not GPS.
 
 | Screen | Address | Who |
 | --- | --- | --- |
-| Landing page | `/` | Everyone |
+| Landing page with the bulletin board | `/` | Everyone |
 | Track a bus | `/passenger` | Everyone, no login |
+| Announcements | `/announcements` | Everyone |
 | Checkpoint report | `/inspector` | Line Inspectors and admins |
-| Bus tracking, buses, routes & fares, accounts, settings | `/admin` | Admins |
+| Bus tracking, buses, routes & fares, bulletins, accounts, settings | `/admin` | Admins |
+
+Public, login and error pages are in **English and Filipino** (the EN | FIL
+switch in the header, remembered on the device). Admin pages are English.
 
 There is no public sign-up. Setup creates the first admin; admins create every
 other account.
@@ -67,6 +71,15 @@ and settings.
   → *Manage* → *Reset password*, which sets a new temporary password and logs
   that person out everywhere.
 
+### Demo mode (`demo.bat`)
+
+`demo.bat` runs a separate copy on **port 8001** with its own database,
+`byahengpabama_demo`, refilled with realistic data every time it starts
+(12 buses, 14 days of reports, 7 bulletins in English and Filipino). It never
+touches the real `byahengpabama` database, and `start.bat` never touches the
+demo one. Demo logins (password `demo1234`): `admin@demo.test`,
+`inspector1@demo.test`, `inspector2@demo.test`, `inspector3@demo.test`.
+
 ### Sample data (only for rehearsing the defense)
 
 | Command | What it does |
@@ -95,6 +108,14 @@ Admins change these under **Routes & fares** and **Settings**.
   the end of the line, or has no report in the last 4 hours.
 
 The full schema, an ERD and a data dictionary are in [docs/DATABASE.md](docs/DATABASE.md).
+
+## Translations
+
+Phrases live in `lang/en.json` and `lang/fil.json` (notes in
+`lang/fil.notes.json`). `php artisan app:translations-export` writes
+`docs/translations-review.csv` (key, English, Filipino, notes) for review in
+Excel; phrases marked **CHECK** need a native speaker's eye. A test fails if a
+page uses a phrase that isn't translated.
 
 ## Development
 

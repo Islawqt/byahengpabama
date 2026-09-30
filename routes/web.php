@@ -1,13 +1,16 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\CheckpointController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FareScheduleController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\InspectorController;
+use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PassengerController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StyleguideController;
@@ -18,8 +21,15 @@ use Illuminate\Support\Facades\Route;
 // Public — landing page
 Route::get('/', WelcomeController::class)->name('welcome');
 
+// Public — bulletin board
+Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
+Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
+
 // Public — passenger tracking view, no login required
 Route::get('/passenger', PassengerController::class)->name('passenger');
+
+// EN | FIL switch, remembered per device.
+Route::get('/lang/{locale}', LanguageController::class)->where('locale', 'en|fil')->name('language');
 
 // Local only — the design system reference.
 Route::get('/styleguide', StyleguideController::class)->name('styleguide');
@@ -55,6 +65,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/accounts', [AccountController::class, 'store'])->name('admin.accounts.store');
     Route::delete('/accounts/{user}', [AccountController::class, 'destroy'])->name('admin.accounts.destroy');
     Route::put('/accounts/{user}/password', [AccountController::class, 'resetPassword'])->name('admin.accounts.password');
+
+    Route::get('/bulletins', [AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');
+    Route::get('/bulletins/new', [AdminAnnouncementController::class, 'create'])->name('admin.announcements.create');
+    Route::post('/bulletins', [AdminAnnouncementController::class, 'store'])->name('admin.announcements.store');
+    Route::get('/bulletins/{announcement}/edit', [AdminAnnouncementController::class, 'edit'])->name('admin.announcements.edit');
+    Route::put('/bulletins/{announcement}', [AdminAnnouncementController::class, 'update'])->name('admin.announcements.update');
+    Route::patch('/bulletins/{announcement}/pin', [AdminAnnouncementController::class, 'pin'])->name('admin.announcements.pin');
+    Route::patch('/bulletins/{announcement}/unpublish', [AdminAnnouncementController::class, 'unpublish'])->name('admin.announcements.unpublish');
+    Route::delete('/bulletins/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('admin.announcements.destroy');
 
     Route::get('/settings', [SettingsController::class, 'edit'])->name('admin.settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('admin.settings.update');

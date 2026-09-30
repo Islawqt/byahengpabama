@@ -103,6 +103,30 @@ class BusTracker
             && $p->report->reported_at->lt(now()->subMinutes($this->settings->get('eta.dwell_minutes')));
     }
 
+    /**
+     * Where the bus probably is along its route, as a stop index with a
+     * fraction (2.4 = 40% of the way from the 3rd stop to the 4th), for the
+     * route line. It never passes the next stop without a report.
+     */
+    public function progress(BusPosition $position): ?float
+    {
+        if (! $position->route || ! $position->checkpoint) {
+            return null;
+        }
+
+        $index = $position->checkpoint->pivot->sequence - 1;
+        $stops = $position->route->checkpoints->values();
+
+        if ($position->status !== BusPosition::IN_TRANSIT && $position->status !== BusPosition::INCOMING || ! isset($stops[$index + 1])) {
+            return (float) $index;
+        }
+
+        $expected = max(1, $this->minutesBetween($position->route, $stops[$index], $stops[$index + 1]));
+        $elapsed = $position->report->reported_at->diffInMinutes(now());
+
+        return $index + min(0.9, max(0, $elapsed / $expected));
+    }
+
     private function position(Bus $bus): BusPosition
     {
         $report = $bus->latestReport;

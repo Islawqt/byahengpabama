@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Announcement;
 use App\Models\Bus;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
@@ -32,6 +33,7 @@ function fillUri(string $uri): string
         'route' => BusRoute::first()->id,
         'checkpoint' => Checkpoint::first()->id,
         'fareSchedule' => FareSchedule::first()->id,
+        'announcement' => Announcement::create(['title' => 't', 'body' => 'b', 'category' => 'Advisory'])->id,
     }, $uri);
 }
 

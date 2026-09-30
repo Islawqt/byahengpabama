@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\BusClass;
 use App\Models\BusRoute;
+use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareCalculator;
 use Illuminate\Http\Request;
@@ -30,14 +32,20 @@ class PassengerController extends Controller
         }
 
         $fare = null;
-        if ($to && $fares->schedule()) {
+        if ($to) {
             $km = $route->distanceBetween($from, $to);
-            $fare = [
-                'km' => $km,
-                'regular' => $fares->regular($km),
-                'discounted' => $fares->discounted($km),
-            ];
+            $fare = ['km' => $km, 'classes' => collect(BusClass::cases())
+                ->filter(fn (BusClass $class) => $fares->schedule($class))
+                ->map(fn (BusClass $class) => [
+                    'class' => $class,
+                    'regular' => $fares->regular($km, $class),
+                    'discounted' => $fares->discounted($km, $class),
+                ])->values()];
         }
+
+        $buses = $tracker->approaching($route, $from);
+        $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route)
+            && in_array($p->status, [BusPosition::IN_TRANSIT, BusPosition::AT_TERMINAL], true))->values();
 
         return view('passenger', [
             'routes' => $routes,
@@ -45,7 +53,14 @@ class PassengerController extends Controller
             'from' => $from,
             'to' => $to,
             'fare' => $fare,
-            'buses' => $tracker->approaching($route, $from),
+            'buses' => $buses,
+            'onRoute' => $onRoute,
+            // Changes only when the data does, so the page can skip redrawing.
+            'version' => md5(json_encode([
+                $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->report->id])->all(),
+                $onRoute->map(fn ($p) => [$p->bus->id, round($tracker->progress($p) ?? 0, 1)])->all(),
+                $fare ? $fare['km'] : null,
+            ])),
         ]);
     }
 }

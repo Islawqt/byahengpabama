@@ -17,6 +17,7 @@
  *   --pages=a,b                    page names from PAGES below (default: all)
  *   --widths=320,360,768,1280,1920
  *   --themes=light,dark
+ *   --langs=en,fil                 language cookie (admin pages are English only)
  *   --out=storage/qa               where screenshots and sheets go
  *   --budget=200                   max server response time in ms
  *   --no-overflow                  skip the horizontal-scroll check (pages not yet redesigned)
@@ -34,6 +35,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((arg) => {
 const BASE = (args.base || 'http://127.0.0.1:8000').replace(/\/$/, '');
 const WIDTHS = String(args.widths || '320,360,768,1280,1920').split(',').map(Number);
 const THEMES = String(args.themes || 'light,dark').split(',');
+const LANGS = String(args.langs || 'en').split(',');
 const OUT = path.resolve(args.out || 'storage/qa');
 const BUDGET = Number(args.budget || 200);
 const CHECK_OVERFLOW = !args['no-overflow'];
@@ -52,8 +54,11 @@ const LOGINS = {
  */
 const PAGES = {
     styleguide: { path: '/styleguide' },
-    welcome: { path: '/', legacy: true },
-    passenger: { path: '/passenger', legacy: true },
+    welcome: { path: '/' },
+    passenger: { path: '/passenger' },
+    'passenger-trip': { path: '/passenger?route=1&from=4&to=6' },
+    announcements: { path: '/announcements' },
+    announcement: { path: '/announcements', follow: 'a.post-card' },
     login: { path: '/login' },
     'forgot-password': { path: '/forgot-password' },
     inspector: { path: '/inspector', as: 'inspector', legacy: true },
@@ -63,6 +68,8 @@ const PAGES = {
     'admin-routes': { path: '/admin/routes', as: 'admin' },
     'admin-accounts': { path: '/admin/accounts', as: 'admin' },
     'admin-settings': { path: '/admin/settings', as: 'admin' },
+    'admin-bulletins': { path: '/admin/bulletins', as: 'admin' },
+    'admin-bulletin-form': { path: '/admin/bulletins/new', as: 'admin' },
     'admin-profile': { path: '/profile', as: 'admin' },
     'error-404': { path: '/this-page-does-not-exist', status: 404 },
 };
@@ -85,7 +92,7 @@ async function login(browser, role) {
     return state;
 }
 
-function sheetHtml(name, shots) {
+function sheetHtml(name, lang, shots) {
     const cols = WIDTHS.map((w) => `<th>${w}px</th>`).join('');
     const rows = THEMES.map((theme) => {
         const cells = WIDTHS.map((w) => {
@@ -99,7 +106,7 @@ function sheetHtml(name, shots) {
         h1{font-size:18px;margin:0 0 12px} table{border-collapse:separate;border-spacing:12px 8px}
         th{text-align:left;font-weight:600} th.theme{writing-mode:vertical-rl;transform:rotate(180deg)}
         td{vertical-align:top} img{width:280px;display:block;border:1px solid #888;background:#fff}
-    </style><h1>${name}: ${BASE}${PAGES[name].path}</h1><table><tr><th></th>${cols}</tr>${rows}</table>`;
+    </style><h1>${name} (${lang}): ${BASE}${PAGES[name].path}</h1><table><tr><th></th>${cols}</tr>${rows}</table>`;
 }
 
 (async () => {
@@ -119,11 +126,25 @@ function sheetHtml(name, shots) {
             sessions[spec.as] = await login(browser, spec.as);
         }
 
+        let target = spec.path;
+        if (spec.follow) {
+            const probe = await browser.newPage();
+            await probe.goto(`${BASE}${spec.path}`);
+            const href = await probe.getAttribute(spec.follow, 'href');
+            await probe.close();
+            if (!href) throw new Error(`${name}: nothing matches ${spec.follow} on ${spec.path}`);
+            target = new URL(href, BASE).pathname;
+        }
+
+        const langs = spec.as === 'admin' ? ['en'] : LANGS;
+
+        for (const lang of langs) {
         const shots = [];
+        const tag = langs.length > 1 || lang !== 'en' ? `-${lang}` : '';
 
         for (const theme of THEMES) {
             for (const width of WIDTHS) {
-                const label = `${name} @${width} ${theme}`;
+                const label = `${name}${tag} @${width} ${theme}`;
                 const context = await browser.newContext({
                     viewport: { width, height: 900 },
                     colorScheme: theme,
@@ -132,6 +153,7 @@ function sheetHtml(name, shots) {
                 await context.addInitScript((t) => {
                     try { localStorage.setItem('bp-theme', t); } catch (e) {}
                 }, theme);
+                await context.addCookies([{ name: 'bp_lang', value: lang, url: BASE }]);
 
                 const page = await context.newPage();
                 const external = [];
@@ -151,7 +173,7 @@ function sheetHtml(name, shots) {
                 });
                 page.on('pageerror', (error) => errors.push(error.message));
 
-                const response = await page.goto(`${BASE}${spec.path}`, { waitUntil: 'load' });
+                const response = await page.goto(`${BASE}${target}`, { waitUntil: 'load' });
                 const status = response ? response.status() : 0;
                 const expected = spec.status || 200;
 
@@ -167,10 +189,11 @@ function sheetHtml(name, shots) {
                         overflow: root.scrollWidth > root.clientWidth,
                         wide,
                         theme: root.dataset.theme || '(none)',
+                        lang: root.lang,
                     };
                 });
 
-                const file = path.join(OUT, `${name}-${width}-${theme}.png`);
+                const file = path.join(OUT, `${name}${tag}-${width}-${theme}.png`);
                 await page.screenshot({ path: file, fullPage: true });
                 shots.push({ width, theme, file });
 
@@ -179,19 +202,21 @@ function sheetHtml(name, shots) {
                 if (external.length) failures.push(`${label}: external requests: ${[...new Set(external)].join(', ')}`);
                 if (errors.length) failures.push(`${label}: console errors: ${errors.join(' | ')}`);
                 if (metrics.ttfb > BUDGET) failures.push(`${label}: server took ${metrics.ttfb} ms (budget ${BUDGET} ms)`);
+                if (metrics.lang !== lang) failures.push(`${label}: <html lang="${metrics.lang}">, expected "${lang}"`);
                 if (CHECK_THEME && !spec.legacy && metrics.theme !== theme) failures.push(`${label}: page theme is "${metrics.theme}", expected "${theme}"`);
 
-                console.log(`  ${label.padEnd(34)} ${status}  ${String(metrics.ttfb).padStart(4)} ms  ${metrics.overflow ? 'OVERFLOW' : 'fits'}`);
+                console.log(`  ${label.padEnd(40)} ${status}  ${String(metrics.ttfb).padStart(4)} ms  ${metrics.overflow ? 'OVERFLOW' : 'fits'}`);
                 await context.close();
             }
         }
 
-        const sheet = path.join(OUT, `sheet-${name}.html`);
-        fs.writeFileSync(sheet, sheetHtml(name, shots));
+        const sheet = path.join(OUT, `sheet-${name}${tag}.html`);
+        fs.writeFileSync(sheet, sheetHtml(name, lang, shots));
         const sheetPage = await browser.newPage({ viewport: { width: 1600, height: 900 } });
         await sheetPage.goto(`file://${sheet}`);
-        await sheetPage.screenshot({ path: path.join(OUT, `sheet-${name}.png`), fullPage: true });
+        await sheetPage.screenshot({ path: path.join(OUT, `sheet-${name}${tag}.png`), fullPage: true });
         await sheetPage.close();
+        }
     }
 
     await browser.close();

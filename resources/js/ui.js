@@ -31,7 +31,8 @@ function syncMenu(menu) {
     menu.querySelectorAll('input[name="bp-theme"]').forEach((input) => {
         input.checked = input.value === pref;
     });
-    menu.querySelector('summary')?.setAttribute('aria-label', `Theme: ${LABELS[pref]}. Change theme`);
+    const label = menu.dataset[`label${pref[0].toUpperCase()}${pref.slice(1)}`] || LABELS[pref];
+    menu.querySelector('summary')?.setAttribute('aria-label', `${menu.dataset.labelTheme || 'Theme'}: ${label}. ${menu.dataset.labelChange || 'Change theme'}`);
 }
 
 function applyTheme(pref) {
@@ -93,7 +94,7 @@ document.addEventListener('click', (event) => {
     const input = document.getElementById(button.dataset.reveal);
     const show = input.type === 'password';
     input.type = show ? 'text' : 'password';
-    button.textContent = show ? 'Hide' : 'Show';
+    button.textContent = show ? (button.dataset.hide || 'Hide') : (button.dataset.show || 'Show');
     button.setAttribute('aria-pressed', String(show));
     input.focus();
 });
@@ -106,4 +107,30 @@ document.addEventListener('submit', (event) => {
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     button.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${button.dataset.busyLabel}</span>`;
+});
+
+// Toasts: fade out after a few seconds, or on the close button.
+document.querySelectorAll('.toast').forEach((toast) => {
+    const close = () => {
+        toast.classList.add('is-leaving');
+        setTimeout(() => toast.remove(), 200);
+    };
+    toast.querySelector('.toast-close')?.addEventListener('click', close);
+    setTimeout(close, 6000);
+});
+
+// "Copy link" buttons (hidden when the browser can't copy).
+document.querySelectorAll('[data-copy-link]').forEach((button) => {
+    if (!navigator.clipboard) {
+        button.hidden = true;
+        return;
+    }
+    button.addEventListener('click', async () => {
+        try {
+            await navigator.clipboard.writeText(button.dataset.copyLink);
+            button.querySelector('span').textContent = button.dataset.copiedLabel;
+        } catch (e) {
+            // Copying was blocked; nothing else to do.
+        }
+    });
 });

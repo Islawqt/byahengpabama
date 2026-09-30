@@ -1,0 +1,23 @@
+{
+    ":count bus|:count buses": "CHECK: Filipino doesn't pluralize the noun; \"3 bus\" instead of \"3 na bus\".",
+    ":count min": "CHECK: kept \"min\" (short, as on phone clocks) instead of \"minuto\".",
+    "About": "CHECK: small label above the minutes (\"Tinatayang / 18 min\"). Alternative \"Mga\".",
+    "After it leaves": "CHECK: label above the minutes when the bus is still at its terminal (\"Pagkaalis nito, 25 min\").",
+    "Aircon bus": "CHECK: \"Aircon na bus\" vs \"De-aircon na bus\".",
+    "An inspector marks the bus": "\"Itinatala\" = records; alternative \"Minamarkahan\".",
+    "Back to log in": "CHECK: reads a bit stiff; alternative \"Bumalik sa log in\".",
+    "Bus positions between checkpoints are estimates.": "CHECK: KWF spelling \"tantiya\" vs common \"tantya\".",
+    "Holiday": "CHECK: kept English (common on posters); alternative \"Pista opisyal\".",
+    "In Transit": "Status badge.",
+    "Incoming": "Status badge: bus is within 15 minutes of your stop.",
+    "Main": "Screen-reader label for the header navigation only.",
+    "More": "Screen-reader label for the footer links only.",
+    "Pages": "Screen-reader label for the pagination only.",
+    "Same as your phone": "CHECK: menu hint under \"System\" theme; \"Kapareho ng phone mo\" vs \"Sunod sa phone mo\".",
+    "Showing info from :time": "CHECK: offline banner; means the page is showing data as of :time.",
+    "Staff log in": "CHECK: footer link; alternative \"Pag-log in ng staff\".",
+    "System": "Kept English, as in phone settings.",
+    "Track a bus": "CHECK: \"I-track ang bus\" vs \"Hanapin ang bus\".",
+    "Too many tries": "CHECK: alternative \"Sobrang daming subok\".",
+    "₱:amount student, senior or PWD": "Discounted fare line."
+}

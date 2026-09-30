@@ -83,7 +83,9 @@ erDiagram
     announcements {
         bigint id PK
         varchar title
+        varchar title_fil "nullable"
         text body
+        text body_fil "nullable"
         varchar category
         tinyint is_pinned
         timestamp published_at "nullable"
@@ -221,13 +223,16 @@ new row with a new effective date; older rows stay as history.
 Unique: (`bus_class`, `effective_date`).
 
 ### announcements
-Bulletin board posts. The admin screens and public pages are built in redesign step 7.
+Bulletin board posts, managed under Admin → Bulletins and shown on the landing
+page and `/announcements`. Only live posts are public (published, not expired).
 
 | Column | Type | Null | Default | Notes |
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | no | auto | Primary key |
-| title | varchar(120) | no | | |
+| title | varchar(120) | no | | English title |
+| title_fil | varchar(150) | yes | | Optional Filipino title, shown when the reader picks FIL |
 | body | text | no | | Plain text, no HTML or images |
+| body_fil | text | yes | | Optional Filipino body; English is shown if empty |
 | category | varchar(20) | no | | Advisory, Schedule, Fare Update, Holiday, Route Change. Indexed |
 | is_pinned | tinyint(1) | no | 0 | Pinned posts show first |
 | published_at | timestamp | yes | | Null = draft; future = scheduled. Indexed |

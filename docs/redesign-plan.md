@@ -25,14 +25,16 @@ pushes are refused from the build sandbox, so the owner pushes it, see below).
 | B | Branding: `x-ui.logo` (white tile in dark mode, size read from the file), `scripts/make-icons.php` (favicon.ico, 32, 180 apple-touch, 192/512 on white), manifest, titles "Page · ByahengPabama", all Laravel text/logo removed | **done, except the logo file** (see "Waiting on the owner") |
 | Audit | Inputs, placeholder, caret, focus, error/disabled states, autofill (`:-webkit-autofill` + `--autofill-bg`), `color-scheme` for native pickers, password Show/Hide, checkbox, flash. Contrast test covers input text, placeholder, autofill, disabled. Login, forgot/reset/confirm/verify, change-password and profile rebuilt on the design system (Alpine removed) | **done** |
 | R | Real app: MySQL/MariaDB 10.4, non-destructive install, first admin prompt, temp passwords + forced change, admin password reset, settings table, fare schedules (new formula), route/checkpoint/km/minutes editor, bus class, `app:*` and `sample:*` commands, backup/restore, `.env` backup + enforce, `start.bat`, docs (README, DEFENSE, DATABASE) | **done** |
-| — | **Owner review:** Windows test on the laptop | **waiting for approval** |
-| 1 | P2 passenger tracker restyle + fetch-based live updates (no full reload), stale banner, works without JS | next |
+| — | Owner review: Windows test on the laptop | approved ("Logo works") |
+| P1 | Demo mode: `demo.bat` (port 8001, `byahengpabama_demo`, refreshed each start), guards, realistic data, Demo chip, last-admin guard | **done** |
+| P2 | Language EN + FIL: `lang/*.json`, EN \| FIL switch (cookie `bp_lang`, `<html lang>`), Filipino bulletin fields, `docs/translations-review.csv`, coverage test | **done** (public, login, error pages; inspector in step 2) |
+| 1 | P2 passenger tracker restyle + fetch-based live updates (no full reload), stale banner, works without JS, route line | **done — waiting for screenshot approval** |
 | 2 | I1 inspector: light default, bus tiles, direction toggle, pinned confirm, success state (duplicate window is already 2 min via Settings) | |
 | 3 | S1 login | done early (in the audit) |
 | 4 | A1 bento dashboard + **corridor tile** + **alerts tile** (the admin shell A0 is done) | |
 | 5 | A2 buses, A3 routes & fares, A4 accounts | done early (in R); restyle only if step 4 changes the shell |
-| 6 | P1 landing restyle | |
-| 7 | C bulletin board: admin CRUD/pin/publish, landing section, `/announcements`, `/announcements/{id}` with Open Graph (the table exists) | |
+| 6 | P1 landing restyle | **done — waiting for screenshot approval** |
+| 7 | C bulletin board: admin CRUD/pin/publish, landing section, `/announcements`, `/announcements/{id}` with Open Graph | **done** (admin polish in step 7 after approval) |
 | 8 | Fares: public `/fares` page, "Fare Update" draft post on save (the schedule model, admin form and formula exist) | |
 | 9 | S2–S6 password/profile pages | done early (in the audit) |
 | 10 | Cleanup | Breeze components, Alpine/axios and the old admin layout are already removed; remaining: the old inline-styled pages once steps 1, 2 and 6 replace them |
@@ -102,7 +104,10 @@ QA_ADMIN_EMAIL=… QA_ADMIN_PASSWORD=… QA_INSPECTOR_EMAIL=… QA_INSPECTOR_PAS
   NODE_PATH=$(npm root -g) node tools/qa/check.cjs --pages=<changed pages>
 ```
 
-`tools/qa/check.cjs` runs 5 widths × 2 themes and fails on sideways scroll,
-external requests, console errors, over 200 ms, or the wrong theme. Pages
-marked `legacy` (welcome, passenger, inspector) skip the width and theme
-checks until their redesign step.
+`tools/qa/check.cjs` runs 5 widths × 2 themes (× `--langs=en,fil`) and fails
+on sideways scroll, external requests, console errors, over 200 ms, the wrong
+theme or the wrong `<html lang>`. Only `inspector` is still marked `legacy`.
+
+**Page weight:** `server.php` (the router `artisan serve` uses) gzips pages and
+caches the hashed CSS/JS for a year. Track a bus with a trip picked: about
+19 KB on the first visit (HTML 4 + CSS 10 + JS 2 + logo 3), about 4 KB after.

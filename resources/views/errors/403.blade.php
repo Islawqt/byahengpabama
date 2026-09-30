@@ -1,16 +1,15 @@
-<x-error-page code="403" title="This page isn't for your account">
+<x-error-page code="403" :title="__('This page isn\'t for your account')">
     @auth
-        You're signed in as {{ auth()->user()->name }} ({{ auth()->user()->role->label() }}).
-        Only admins can open this page.
+        {{ __('You\'re signed in as :name (:role). Only admins can open this page.', ['name' => auth()->user()->name, 'role' => __(auth()->user()->role->label())]) }}
     @else
-        Please log in with an account that can open this page.
+        {{ __('Please log in with an account that can open this page.') }}
     @endauth
     <x-slot:actions>
         @auth
-            <x-ui.button :href="route('dashboard')">Go to my page</x-ui.button>
+            <x-ui.button :href="route('dashboard')">{{ __('Go to my page') }}</x-ui.button>
         @else
-            <x-ui.button :href="route('login')">Log in</x-ui.button>
+            <x-ui.button :href="route('login')">{{ __('Log in') }}</x-ui.button>
         @endauth
-        <x-ui.button variant="secondary" :href="route('welcome')">Home page</x-ui.button>
+        <x-ui.button variant="secondary" :href="route('welcome')">{{ __('Home page') }}</x-ui.button>
     </x-slot:actions>
 </x-error-page>
