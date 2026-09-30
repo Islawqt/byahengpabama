@@ -18,6 +18,7 @@
             <a class="brand-mark" href="{{ route('admin') }}" aria-label="ByahengPabama admin">
                 <x-ui.logo :height="28" />
                 <span class="brand-text">Byaheng<span class="brand-accent">Pabama</span></span>
+                @if (config('app.demo'))<x-ui.badge tone="warn" title="Demo database: data is refreshed each time demo.bat starts">Demo</x-ui.badge>@endif
             </a>
             <nav class="admin-nav" aria-label="Admin">
                 @foreach ($links as $key => [$route, $label, $icon])

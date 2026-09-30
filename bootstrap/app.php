@@ -6,6 +6,13 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 
+// demo.bat runs with APP_ENV=demo, which loads .env.demo. Give it its own
+// config cache so the demo and the real app can never read each other's.
+if ((getenv('APP_ENV') ?: ($_SERVER['APP_ENV'] ?? null)) === 'demo' && ! getenv('APP_CONFIG_CACHE')) {
+    putenv('APP_CONFIG_CACHE=bootstrap/cache/config-demo.php');
+    $_SERVER['APP_CONFIG_CACHE'] = $_ENV['APP_CONFIG_CACHE'] = 'bootstrap/cache/config-demo.php';
+}
+
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
         web: __DIR__.'/../routes/web.php',

@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\SampleRecord;
 use App\Support\Setup\Backups;
-use Database\Seeders\SampleSeeder;
+use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
 use Throwable;
 
@@ -14,10 +14,17 @@ class SampleLoad extends Command
         {--force : Skip the YES confirmation}
         {--no-backup : Skip the backup (tests only)}';
 
-    protected $description = 'Add sample buses and reports for rehearsing the defense (backs up first; remove with sample:clear)';
+    protected $description = 'Add the demo data to the demo database (demo mode only; demo.bat does this for you)';
 
     public function handle(Backups $backups): int
     {
+        if (! config('app.demo')) {
+            $this->error(' This only works in demo mode (demo.bat), on the demo database. ');
+            $this->line('  Your real database was not changed.');
+
+            return self::FAILURE;
+        }
+
         if (SampleRecord::exists()) {
             $this->error(' Sample data is already loaded. Remove it first with: php artisan sample:clear ');
 
@@ -25,10 +32,8 @@ class SampleLoad extends Command
         }
 
         $this->newLine();
-        $this->line('  This adds SAMPLE records to your real database, for rehearsing:');
-        $this->line('    - 11 sample buses (numbered S07, S14, ...) with recent checkpoint reports');
-        $this->line('    - 2 sample inspectors who "filed" those reports (nobody can log in as them)');
-        $this->line('  Your real records are not changed. Remove the samples later with: php artisan sample:clear');
+        $this->line('  This adds the demo accounts, 12 buses, 14 days of trips and 7 posts');
+        $this->line('  to the demo database. Remove them with: php artisan sample:clear');
         $this->newLine();
 
         if (! $this->option('force') && $this->ask('Type YES to add the sample data') !== 'YES') {
@@ -47,9 +52,9 @@ class SampleLoad extends Command
             }
         }
 
-        $this->callSilently('db:seed', ['--class' => SampleSeeder::class, '--force' => true]);
+        $this->callSilently('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
 
-        $this->info('  Sample data added ('.SampleRecord::count().' records). Make buses move with: php artisan sample:simulate');
+        $this->info('  Demo data added. Make buses move with: php artisan sample:simulate');
 
         return self::SUCCESS;
     }

@@ -12,10 +12,17 @@ class SampleSimulate extends Command
         {--interval=20 : Seconds between reports}
         {--once : File one report and stop}';
 
-    protected $description = 'Move the sample buses by filing an inspector report every few seconds (never touches real buses)';
+    protected $description = 'Move the demo buses by filing an inspector report every few seconds (demo mode only)';
 
     public function handle(BusSimulator $simulator): int
     {
+        if (! config('app.demo')) {
+            $this->error(' This only works in demo mode (demo.bat), on the demo database. ');
+            $this->line('  Your real database was not changed.');
+
+            return self::FAILURE;
+        }
+
         $interval = max(1, (int) $this->option('interval'));
 
         if (! $this->option('once')) {
@@ -31,7 +38,7 @@ class SampleSimulate extends Command
                     $report->bus->number,
                     Str::ascii($report->checkpoint->name),
                     Str::ascii($report->busRoute->load('checkpoints')->destination()->name))
-                : '  ['.now()->format('g:i:s A').'] No sample bus can move. Load samples with: php artisan sample:load');
+                : '  ['.now()->format('g:i:s A').'] No bus can move right now. Restart demo.bat for fresh data.');
 
             if ($this->option('once')) {
                 break;

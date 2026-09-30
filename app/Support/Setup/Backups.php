@@ -34,7 +34,7 @@ class Backups
         $config = $this->config();
         $stamp = now()->format('Y-m-d-Hi');
         $extension = $config['driver'] === 'sqlite' ? 'sqlite' : 'sql';
-        $path = $this->uniquePath("byahengpabama-{$stamp}", $extension);
+        $path = $this->uniquePath($this->prefix()."-{$stamp}", $extension);
 
         if ($config['driver'] === 'sqlite') {
             DB::connection()->getPdo()->exec('PRAGMA wal_checkpoint');
@@ -72,7 +72,11 @@ class Backups
      */
     public function all(): array
     {
-        $files = glob($this->directory().DIRECTORY_SEPARATOR.'byahengpabama-*.{sql,sqlite}', GLOB_BRACE) ?: [];
+        // Only this database's backups (the demo database has its own).
+        $files = array_filter(
+            glob($this->directory().DIRECTORY_SEPARATOR.$this->prefix().'-*.{sql,sqlite}', GLOB_BRACE) ?: [],
+            fn ($f) => preg_match('/^'.preg_quote($this->prefix(), '/').'-\d{4}-\d{2}-\d{2}-\d{4}/', basename($f)),
+        );
         usort($files, fn ($a, $b) => filemtime($b) <=> filemtime($a) ?: strcmp($b, $a));
 
         return $files;
@@ -148,6 +152,17 @@ class Backups
         }
 
         return str_replace('/', DIRECTORY_SEPARATOR, $path);
+    }
+
+    /**
+     * File name prefix: "byahengpabama" for the real database, the database
+     * name otherwise (e.g. "byahengpabama_demo").
+     */
+    private function prefix(): string
+    {
+        $name = basename((string) $this->config()['database'], '.sqlite');
+
+        return preg_replace('/[^A-Za-z0-9_]/', '', $name) ?: 'byahengpabama';
     }
 
     /**

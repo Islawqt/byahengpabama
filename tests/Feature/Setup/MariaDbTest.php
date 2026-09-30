@@ -89,6 +89,27 @@ test('an existing database from before this update upgrades without losing data'
         ->and($db->getSchemaBuilder()->hasTable('fare_schedules'))->toBeTrue();
 });
 
+test('demo:reset fills the demo database and never touches the real one', function () {
+    useMaria();
+    Artisan::call('app:install', ['--skip-import' => true, '--admin-name' => 'A', '--admin-email' => 'a@pabama.test', '--admin-password' => 'long-enough-1']);
+    Bus::factory()->create(['number' => '14']);
+
+    $this->pdo->exec('DROP DATABASE IF EXISTS bp_test_demo');
+    config(['app.demo' => true, 'database.connections.maria.database' => 'bp_test_demo']);
+    DB::purge('maria');
+
+    expect(Artisan::call('demo:reset'))->toBe(0)
+        ->and(Bus::count())->toBe(12)
+        ->and(User::where('email', 'admin@demo.test')->exists())->toBeTrue();
+
+    $real = new PDO('mysql:host=127.0.0.1;port='.env('MARIADB_TEST_PORT').';dbname=bp_test', 'root', '');
+    expect((int) $real->query('SELECT COUNT(*) FROM buses')->fetchColumn())->toBe(1)
+        ->and((int) $real->query('SELECT COUNT(*) FROM users')->fetchColumn())->toBe(1);
+
+    $this->pdo->exec('DROP DATABASE bp_test_demo');
+    config(['app.demo' => false]);
+});
+
 test('backup and restore round-trip through mysqldump', function () {
     useMaria();
     Artisan::call('app:install', ['--skip-import' => true, '--admin-name' => 'A', '--admin-email' => 'a@pabama.test', '--admin-password' => 'long-enough-1']);
@@ -102,7 +123,7 @@ test('backup and restore round-trip through mysqldump', function () {
     DB::purge('maria');
 
     expect(Bus::pluck('number')->all())->toBe(['14'])
-        ->and(basename($file))->toMatch('/^byahengpabama-\d{4}-\d{2}-\d{2}-\d{4}(-\d+)?\.sql$/');
+        ->and(basename($file))->toMatch('/^bp_test-\d{4}-\d{2}-\d{2}-\d{4}(-\d+)?\.sql$/');
 
     @unlink($file);
 });

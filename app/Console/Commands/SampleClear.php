@@ -14,7 +14,7 @@ class SampleClear extends Command
 {
     protected $signature = 'sample:clear {--force : Do not ask for confirmation}';
 
-    protected $description = 'Remove only the records added by sample:load';
+    protected $description = 'Remove only sample/demo records (safe on any database: real records are never touched)';
 
     public function handle(): int
     {

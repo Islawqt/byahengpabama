@@ -15,7 +15,9 @@ class Announcement extends Model
 
     protected $fillable = [
         'title',
+        'title_fil',
         'body',
+        'body_fil',
         'category',
         'is_pinned',
         'published_at',

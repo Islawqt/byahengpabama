@@ -80,6 +80,12 @@ class AccountController extends Controller
             return back()->withErrors(['account' => 'You cannot delete your own account.']);
         }
 
+        if ($user->isAdmin() && User::where('role', Role::Admin)->count() <= 1) {
+            return back()->withErrors(['account' => 'You cannot delete the last admin account.']);
+        }
+
+        // Their reports, posts and fare schedules are kept (the link to the
+        // account becomes empty).
         $user->delete();
 
         return redirect()->route('admin.accounts.index')

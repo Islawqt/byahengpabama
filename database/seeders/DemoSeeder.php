@@ -1,0 +1,333 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Enums\BusClass;
+use App\Enums\Role;
+use App\Models\Announcement;
+use App\Models\Bus;
+use App\Models\BusRoute;
+use App\Models\SampleRecord;
+use App\Models\User;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Demo data for demo.bat's separate database: fictional staff and buses on
+ * the real route, 14 days of trips, and a "right now" with every bus
+ * status. Times are relative to now, so the demo always looks live.
+ */
+class DemoSeeder extends Seeder
+{
+    public const PASSWORD = 'demo1234';
+
+    /**
+     * @var list<array{0: string, 1: string, 2: Role}>
+     */
+    public const ACCOUNTS = [
+        ['Demo Admin', 'admin@demo.test', Role::Admin],
+        ['Ramon Dela Cruz', 'inspector1@demo.test', Role::Inspector],
+        ['Liza Magbanua', 'inspector2@demo.test', Role::Inspector],
+        ['Arnel Villaruz', 'inspector3@demo.test', Role::Inspector],
+    ];
+
+    /**
+     * Which inspector (index into the inspectors) is posted at each checkpoint.
+     */
+    private const POSTS = ['CDO' => 0, 'MFT' => 0, 'MLY' => 1, 'VLC' => 1, 'MRG' => 2, 'DCR' => 2, 'KBW' => 2];
+
+    /**
+     * Fictional plates in LTO format. 112 is in the shop.
+     *
+     * @var array<string, array{0: string, 1: BusClass, 2?: bool}>
+     */
+    private const BUSES = [
+        '101' => ['KAB 3101', BusClass::Ordinary],
+        '102' => ['KAB 3102', BusClass::Ordinary],
+        '103' => ['KAC 5103', BusClass::Aircon],
+        '104' => ['KAB 3104', BusClass::Ordinary],
+        '105' => ['KAB 3105', BusClass::Ordinary],
+        '106' => ['KAC 5106', BusClass::Aircon],
+        '107' => ['KAB 3107', BusClass::Ordinary],
+        '108' => ['KAB 3108', BusClass::Ordinary],
+        '109' => ['KAB 3109', BusClass::Ordinary],
+        '110' => ['KAC 5110', BusClass::Aircon],
+        '111' => ['KAB 3111', BusClass::Ordinary],
+        '112' => ['KAB 3112', BusClass::Ordinary, false],
+    ];
+
+    /**
+     * Right now: [bus, direction (s/n), checkpoint code, minutes ago].
+     * Covers in transit, incoming, at terminal, arrived, running late
+     * (108) and silent for 45+ minutes (109).
+     */
+    private const NOW = [
+        ['101', 's', 'VLC', 3],
+        ['102', 's', 'MLY', 12],   // "Incoming" for someone waiting at Valencia
+        ['103', 'n', 'MRG', 8],
+        ['104', 'n', 'MFT', 6],
+        ['105', 's', 'CDO', 5],    // at the terminal
+        ['106', 'n', 'KBW', 10],   // at the terminal
+        ['107', 's', 'KBW', 20],   // finished its trip
+        ['108', 'n', 'DCR', 38],   // late: Don Carlos → Maramag takes about 25 min
+        ['109', 's', 'VLC', 55],   // late and silent for 55 min
+        ['110', 'n', 'VLC', 18],
+        ['111', 's', 'MFT', 30],
+    ];
+
+    /** @var Collection<int, User> */
+    private Collection $inspectors;
+
+    /** @var array<string, BusRoute> */
+    private array $routes;
+
+    /** @var list<array<string, mixed>> */
+    private array $rows = [];
+
+    public function run(): void
+    {
+        mt_srand(20261001);
+
+        $users = collect(self::ACCOUNTS)->map(fn (array $a) => $this->remember(User::forceCreate([
+            'name' => $a[0],
+            'email' => $a[1],
+            'role' => $a[2],
+            'password' => self::PASSWORD,
+            'email_verified_at' => now(),
+            'must_change_password' => false,
+        ])));
+        $this->inspectors = $users->filter(fn (User $u) => $u->role === Role::Inspector)->values();
+
+        $buses = collect(self::BUSES)->map(fn (array $b, string $number) => $this->remember(Bus::create([
+            'number' => $number,
+            'plate_number' => $b[0],
+            'class' => $b[1],
+            'is_active' => $b[2] ?? true,
+        ])));
+
+        $this->routes = [
+            's' => BusRoute::with('checkpoints')->where('name', 'CDO Agora Terminal → Kibawe')->firstOrFail(),
+            'n' => BusRoute::with('checkpoints')->where('name', 'Kibawe → CDO Agora Terminal')->firstOrFail(),
+        ];
+
+        $this->history($buses);
+        $this->rightNow($buses);
+
+        foreach (array_chunk($this->rows, 500) as $chunk) {
+            DB::table('checkpoint_reports')->insert($chunk);
+        }
+
+        $this->announcements($users->first());
+    }
+
+    /**
+     * 13 past days of service, 4:00 AM to 7:00 PM from both ends, with more
+     * departures in the morning. The last 12 hours are left to rightNow().
+     *
+     * @param  Collection<string, Bus>  $buses
+     */
+    private function history(Collection $buses): void
+    {
+        $cutoff = now()->subHours(12);
+
+        foreach (range(13, 1) as $daysAgo) {
+            $day = today()->subDays($daysAgo);
+
+            foreach ($buses->values() as $i => $bus) {
+                if (mt_rand(1, 14) === 1) {
+                    continue; // a day off
+                }
+
+                $direction = $i % 2 === 0 ? 's' : 'n';
+                // Staggered first trips: most buses leave between 4:00 and 8:30 AM.
+                $time = $day->copy()->setTime(4, 0)->addMinutes($i * 25 + mt_rand(0, 10));
+
+                while ($time->lte($day->copy()->setTime(19, 0))) {
+                    $times = $this->legTimes($direction, $time, $this->lastStop($direction));
+                    $this->addReports($bus, $direction, $times, before: $cutoff);
+                    $time = end($times)->copy()->addMinutes(mt_rand(20, 45));
+                    $direction = $direction === 's' ? 'n' : 's';
+                }
+            }
+        }
+    }
+
+    /**
+     * Today: each bus's current trip ends where NOW says, and the trip before
+     * it ran in the other direction.
+     *
+     * @param  Collection<string, Bus>  $buses
+     */
+    private function rightNow(Collection $buses): void
+    {
+        foreach (self::NOW as [$number, $direction, $code, $minutesAgo]) {
+            $bus = $buses[$number];
+            $upTo = $this->routes[$direction]->checkpoints->values()->search(fn ($c) => $c->code === $code);
+
+            // The current trip, shifted so its last report is exactly $minutesAgo old.
+            $current = $this->shiftToEndAt($this->legTimes($direction, now(), $upTo), now()->subMinutes($minutesAgo));
+
+            // The trip before it, in the other direction, ending 25–40 minutes before this one left.
+            $other = $direction === 's' ? 'n' : 's';
+            $previous = $this->shiftToEndAt(
+                $this->legTimes($other, now(), $this->lastStop($other)),
+                $current[0]->copy()->subMinutes(mt_rand(25, 40)),
+            );
+
+            if ($previous[0]->gt(now()->subHours(12))) {
+                $this->addReports($bus, $other, $previous);
+            }
+
+            $this->addReports($bus, $direction, $current);
+        }
+
+        // Bus 112 went to the shop two days ago; its last report stays old.
+    }
+
+    /**
+     * @param  array<int, Carbon>  $times
+     */
+    private function addReports(Bus $bus, string $direction, array $times, ?Carbon $before = null): void
+    {
+        $stops = $this->routes[$direction]->checkpoints->values();
+
+        foreach ($times as $i => $time) {
+            if (($before && $time->gte($before)) || $time->gt(now())) {
+                break;
+            }
+
+            $this->rows[] = [
+                'bus_id' => $bus->id,
+                'bus_route_id' => $this->routes[$direction]->id,
+                'checkpoint_id' => $stops[$i]->id,
+                'user_id' => $this->inspectors[self::POSTS[$stops[$i]->code] ?? 0]->id,
+                'reported_at' => $time,
+                'created_at' => $time,
+                'updated_at' => $time,
+            ];
+        }
+    }
+
+    /**
+     * @param  array<int, Carbon>  $times
+     * @return array<int, Carbon>
+     */
+    private function shiftToEndAt(array $times, Carbon $end): array
+    {
+        $shift = (int) end($times)->diffInSeconds($end, false);
+
+        return array_map(fn (Carbon $t) => $t->copy()->addSeconds($shift), $times);
+    }
+
+    private function lastStop(string $direction): int
+    {
+        return $this->routes[$direction]->checkpoints->count() - 1;
+    }
+
+    /**
+     * Arrival time at each stop: distance at 40–50 km/h, 2–5 minutes at each
+     * stop, and now and then a delay.
+     *
+     * @return array<int, Carbon>
+     */
+    private function legTimes(string $direction, Carbon $start, int $lastStop): array
+    {
+        $stops = $this->routes[$direction]->checkpoints->values();
+        $time = $start->copy();
+        $times = [0 => $time->copy()];
+
+        for ($i = 1; $i <= $lastStop; $i++) {
+            $km = $stops[$i]->pivot->km_from_origin - $stops[$i - 1]->pivot->km_from_origin;
+            $delay = match (true) {
+                mt_rand(1, 100) <= 70 => mt_rand(0, 3),
+                mt_rand(1, 100) <= 83 => mt_rand(4, 10),
+                default => mt_rand(12, 25),
+            };
+            $time = $time->copy()->addMinutes((int) round($km / mt_rand(40, 50) * 60) + mt_rand(2, 5) + $delay);
+            $times[$i] = $time;
+        }
+
+        return $times;
+    }
+
+    private function announcements(User $admin): void
+    {
+        $posts = [
+            [
+                'category' => 'Advisory', 'is_pinned' => true,
+                'published_at' => now()->subDays(2)->setTime(7, 30), 'expires_at' => now()->addDays(12),
+                'title' => 'Road repair near Maramag: expect delays',
+                'title_fil' => 'May inaayos na daan malapit sa Maramag: asahan ang abala',
+                'body' => "DPWH is repairing part of the national highway near Maramag town proper. One lane is closed from 7:00 AM to 5:00 PM.\n\nTrips passing Maramag may run 15–20 minutes late until the work is done. Thank you for your patience.",
+                'body_fil' => "May inaayos ang DPWH na bahagi ng national highway malapit sa bayan ng Maramag. Sarado ang isang lane mula 7:00 AM hanggang 5:00 PM.\n\nMaaaring mahuli nang 15–20 minuto ang mga biyaheng dadaan sa Maramag hanggang matapos ang ginagawa. Salamat sa inyong pasensya.",
+            ],
+            [
+                'category' => 'Advisory', 'is_pinned' => false,
+                'published_at' => now()->subHours(2), 'expires_at' => now()->addDay(),
+                'title' => 'Heavy rain advisory for Bukidnon',
+                'title_fil' => 'Abiso: malakas na ulan sa Bukidnon',
+                'body' => 'PAGASA has raised a yellow rainfall warning over Bukidnon. Our drivers will slow down on wet roads, so trips may take longer than usual. Please stay safe.',
+                'body_fil' => 'Nagtaas ang PAGASA ng yellow rainfall warning sa Bukidnon. Babagal ang takbo ng aming mga bus sa basang daan, kaya maaaring mas matagal ang biyahe kaysa karaniwan. Mag-ingat po tayong lahat.',
+            ],
+            [
+                'category' => 'Schedule', 'is_pinned' => false,
+                'published_at' => now()->subDays(5)->setTime(9, 0), 'expires_at' => null,
+                'title' => 'New 4:00 AM trip from Kibawe',
+                'title_fil' => 'Bagong biyahe mula Kibawe, 4:00 AM',
+                'body' => 'Starting this week, a bus leaves Kibawe every day at 4:00 AM and reaches CDO Agora Terminal at about 8:00 AM.',
+                'body_fil' => 'Simula ngayong linggo, may bus na aalis sa Kibawe araw-araw nang 4:00 AM. Darating ito sa CDO Agora Terminal nang mga 8:00 AM.',
+            ],
+            [
+                'category' => 'Advisory', 'is_pinned' => false,
+                'published_at' => now()->subDay()->setTime(16, 20), 'expires_at' => now()->addDays(14),
+                'title' => 'Found: black backpack on Bus 104',
+                'title_fil' => 'Naiwang gamit: itim na backpack sa Bus 104',
+                'body' => 'A black backpack was left on Bus 104 (Kibawe → CDO) yesterday afternoon. The owner can claim it at the CDO Agora Terminal ticket office. Please bring a valid ID and tell us what is inside.',
+                'body_fil' => 'May naiwang itim na backpack sa Bus 104 (Kibawe → CDO) kahapon ng hapon. Puwede itong kunin ng may-ari sa ticket office ng CDO Agora Terminal. Magdala lang ng valid ID at sabihin kung ano ang laman nito.',
+            ],
+            [
+                'category' => 'Holiday', 'is_pinned' => false,
+                'published_at' => now()->addDays(10)->setTime(8, 0), 'expires_at' => null, // scheduled
+                'title' => 'Undas: extra trips from Oct 31 to Nov 2',
+                'title_fil' => 'Undas: may dagdag na biyahe mula Okt 31 hanggang Nob 2',
+                'body' => "For All Saints' Day and All Souls' Day, extra buses leave CDO Agora Terminal and Kibawe every 30 minutes from 4:00 AM to 8:00 PM.\n\nExpect long lines at the terminals. Please come early.",
+                'body_fil' => "Para sa Undas, may dagdag na bus mula CDO Agora Terminal at Kibawe tuwing 30 minuto, mula 4:00 AM hanggang 8:00 PM.\n\nAsahan ang mahabang pila sa mga terminal. Pumunta po nang maaga.",
+            ],
+            [
+                'category' => 'Fare Update', 'is_pinned' => false,
+                'published_at' => null, 'expires_at' => null, // draft
+                'title' => 'New fares from the LTFRB',
+                'title_fil' => 'Bagong pamasahe mula sa LTFRB',
+                'body' => 'Following the latest LTFRB provincial fare adjustment, ordinary buses charge ₱12.00 for the first 5 km and ₱2.20 for every km after that. Students, senior citizens and PWDs still get 20% off.',
+                'body_fil' => 'Ayon sa pinakabagong provincial fare adjustment ng LTFRB, ₱12.00 ang pamasahe sa ordinaryong bus para sa unang 5 km, at ₱2.20 sa bawat susunod na km. May 20% discount pa rin ang mga estudyante, senior citizen, at PWD.',
+            ],
+            [
+                'category' => 'Advisory', 'is_pinned' => false,
+                'published_at' => now()->subDays(10)->setTime(5, 0), 'expires_at' => now()->subDays(8), // expired
+                'title' => 'Typhoon advisory: trips suspended',
+                'title_fil' => 'Abiso sa bagyo: walang biyahe muna',
+                'body' => 'All trips were suspended while Signal No. 2 was up over Bukidnon. Trips are back to normal.',
+                'body_fil' => 'Itinigil muna ang lahat ng biyahe habang nakataas ang Signal No. 2 sa Bukidnon. Balik na sa normal ang mga biyahe.',
+            ],
+        ];
+
+        foreach ($posts as $post) {
+            $this->remember(Announcement::create($post + ['created_by' => $admin->id]));
+        }
+    }
+
+    /**
+     * @template T of \Illuminate\Database\Eloquent\Model
+     *
+     * @param  T  $model
+     * @return T
+     */
+    private function remember($model)
+    {
+        SampleRecord::remember($model);
+
+        return $model;
+    }
+}

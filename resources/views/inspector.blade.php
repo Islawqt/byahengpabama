@@ -121,7 +121,7 @@
 <div class="app">
   <header>
     <div>
-      <div class="role">LINE INSPECTOR</div>
+      <div class="role">LINE INSPECTOR @if (config('app.demo'))<span style="margin-left:6px;padding:1px 8px;border-radius:999px;background:#FFEFCF;color:#7A4E00">Demo</span>@endif</div>
       <div class="brand">ByahengPabama Checkpoint Report</div>
     </div>
     <div class="who">

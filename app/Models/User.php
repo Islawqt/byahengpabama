@@ -53,6 +53,16 @@ class User extends Authenticatable
         ];
     }
 
+    protected static function booted(): void
+    {
+        // Never leave the app without an admin, whatever deletes the row.
+        static::deleting(function (User $user) {
+            if ($user->isAdmin() && static::where('role', Role::Admin)->count() <= 1) {
+                throw new \LogicException('The last admin account cannot be deleted.');
+            }
+        });
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === Role::Admin;

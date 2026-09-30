@@ -111,6 +111,21 @@ foreach (['icon-32.png' => [32, .04], 'apple-touch-icon.png' => [180, .12], 'ico
     $written[] = "public/images/{$name}";
 }
 
+// Small web copies of the logo for page headers (the original is far too
+// big for phones on weak signal). 1x and 2x at 48 px tall.
+if ($logo) {
+    foreach ([48 => 'pabama-logo-48.png', 96 => 'pabama-logo-96.png'] as $height => $name) {
+        $width = (int) round(imagesx($logo) * $height / imagesy($logo));
+        $small = imagecreatetruecolor($width, $height);
+        imagealphablending($small, false);
+        imagesavealpha($small, true);
+        imagefill($small, 0, 0, imagecolorallocatealpha($small, 0, 0, 0, 127));
+        imagecopyresampled($small, $logo, 0, 0, 0, 0, $width, $height, imagesx($logo), imagesy($logo));
+        file_put_contents("{$out}/{$name}", png($small));
+        $written[] = "public/images/{$name}";
+    }
+}
+
 // favicon.ico with PNG-encoded 16, 32 and 48 px images.
 $images = array_map(fn ($size) => [$size, png(icon($logo, $size, .04))], [16, 32, 48]);
 $ico = pack('vvv', 0, 1, count($images));

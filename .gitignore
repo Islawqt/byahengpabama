@@ -25,3 +25,4 @@ Thumbs.db
 /storage/qa
 /backups
 .env.backup-*
+.env.demo
