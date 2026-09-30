@@ -10,6 +10,5 @@ class Checkpoint extends Model
         'code',
         'name',
         'location',
-        'status',
     ];
 }

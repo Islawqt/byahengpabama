@@ -1,0 +1,120 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Bus;
+use App\Models\BusRoute;
+use App\Models\Checkpoint;
+use Illuminate\Support\Collection;
+
+class BusTracker
+{
+    /** @var Collection<int, BusRoute>|null */
+    private ?Collection $routes = null;
+
+    /**
+     * Minutes needed to travel the given distance at the assumed average speed.
+     */
+    public function travelMinutes(float $km): int
+    {
+        return (int) round($km / config('byahe.average_speed_kph') * 60);
+    }
+
+    /**
+     * Position of every active bus, based on its latest report.
+     *
+     * @return Collection<int, BusPosition>
+     */
+    public function positions(): Collection
+    {
+        return Bus::active()
+            ->with(['latestReport.checkpoint', 'latestReport.inspector'])
+            ->orderBy('number')
+            ->get()
+            ->map(fn (Bus $bus) => $this->position($bus));
+    }
+
+    /**
+     * Buses on the given route that have not yet passed the passenger's stop,
+     * soonest first, each with an ETA to that stop.
+     *
+     * @return Collection<int, BusPosition>
+     */
+    public function approaching(BusRoute $route, Checkpoint $stop): Collection
+    {
+        $stop = $route->stop($stop->id);
+
+        if (! $stop) {
+            return collect();
+        }
+
+        return $this->positions()
+            ->filter(fn (BusPosition $p) => $p->route?->is($route)
+                && $p->status !== BusPosition::ARRIVED
+                && $p->checkpoint->pivot->sequence <= $stop->pivot->sequence
+                && ! $this->hasLeft($p, $stop))
+            ->map(function (BusPosition $p) use ($route, $stop) {
+                $minutes = $this->travelMinutes($route->distanceBetween($p->checkpoint, $stop));
+
+                // A bus waiting at the terminal hasn't started moving, so the
+                // clock only starts once it departs.
+                if ($p->status !== BusPosition::AT_TERMINAL) {
+                    $minutes = max(0, $minutes - (int) $p->report->reported_at->diffInMinutes(now()));
+                }
+
+                $status = $p->status === BusPosition::IN_TRANSIT
+                    && $minutes <= config('byahe.incoming_within_minutes')
+                        ? BusPosition::INCOMING
+                        : $p->status;
+
+                return new BusPosition($p->bus, $p->report, $p->route, $p->checkpoint, $status, $minutes);
+            })
+            ->sortBy('etaMinutes')
+            ->values();
+    }
+
+    /**
+     * Whether a bus reported at the passenger's own stop has since moved on.
+     * A bus waiting at its terminal has not left until it is reported elsewhere.
+     */
+    private function hasLeft(BusPosition $p, Checkpoint $stop): bool
+    {
+        return $p->checkpoint->is($stop)
+            && $p->status !== BusPosition::AT_TERMINAL
+            && $p->report->reported_at->lt(now()->subMinutes(config('byahe.dwell_minutes')));
+    }
+
+    private function position(Bus $bus): BusPosition
+    {
+        $report = $bus->latestReport;
+
+        if (! $report || $report->isStale()) {
+            return new BusPosition($bus, $report);
+        }
+
+        $route = $this->routes()->get($report->bus_route_id);
+        $checkpoint = $route?->stop($report->checkpoint_id);
+
+        if (! $checkpoint) {
+            return new BusPosition($bus, $report);
+        }
+
+        $status = match (true) {
+            $checkpoint->is($route->origin()) => BusPosition::AT_TERMINAL,
+            $checkpoint->is($route->destination()) => BusPosition::ARRIVED,
+            default => BusPosition::IN_TRANSIT,
+        };
+
+        return new BusPosition($bus, $report, $route, $checkpoint, $status);
+    }
+
+    /**
+     * All routes with their stops, loaded once per request.
+     *
+     * @return Collection<int, BusRoute>
+     */
+    private function routes(): Collection
+    {
+        return $this->routes ??= BusRoute::with('checkpoints')->get()->keyBy('id');
+    }
+}

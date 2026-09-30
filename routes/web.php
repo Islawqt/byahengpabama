@@ -1,31 +1,47 @@
 <?php
 
+use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\BusController;
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\RouteController;
+use App\Http\Controllers\InspectorController;
+use App\Http\Controllers\PassengerController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\WelcomeController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Public — landing page
-Route::get('/', function () {
-    return view('welcome');
-})->name('welcome');
+Route::get('/', WelcomeController::class)->name('welcome');
 
 // Public — passenger tracking view, no login required
-Route::get('/passenger', function () {
-    return view('passenger');
-})->name('passenger');
+Route::get('/passenger', PassengerController::class)->name('passenger');
 
-// Protected — Line Inspector checkpoint reporting
-Route::get('/inspector', function () {
-    return view('inspector');
-})->middleware(['auth'])->name('inspector');
+// After login, send each user to the screen for their role.
+Route::get('/dashboard', function (Request $request) {
+    return redirect()->route($request->user()->isAdmin() ? 'admin' : 'inspector');
+})->middleware('auth')->name('dashboard');
 
-// Protected — Admin dashboard
-Route::get('/admin', function () {
-    return view('admin');
-})->middleware(['auth'])->name('admin');
+// Protected — Line Inspector checkpoint reporting (admins may report too)
+Route::middleware(['auth', 'role:inspector,admin'])->group(function () {
+    Route::get('/inspector', [InspectorController::class, 'create'])->name('inspector');
+    Route::post('/inspector/reports', [InspectorController::class, 'store'])->name('inspector.reports.store');
+});
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// Protected — Admin
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
+    Route::get('/', DashboardController::class)->name('admin');
+
+    Route::get('/buses', [BusController::class, 'index'])->name('admin.buses.index');
+    Route::post('/buses', [BusController::class, 'store'])->name('admin.buses.store');
+    Route::patch('/buses/{bus}', [BusController::class, 'update'])->name('admin.buses.update');
+
+    Route::get('/routes', RouteController::class)->name('admin.routes');
+
+    Route::get('/accounts', [AccountController::class, 'index'])->name('admin.accounts.index');
+    Route::post('/accounts', [AccountController::class, 'store'])->name('admin.accounts.store');
+    Route::delete('/accounts/{user}', [AccountController::class, 'destroy'])->name('admin.accounts.destroy');
+});
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');

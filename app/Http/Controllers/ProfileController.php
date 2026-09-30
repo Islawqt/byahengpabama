@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\Role;
 use App\Http\Requests\ProfileUpdateRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +49,12 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        if ($user->isAdmin() && User::where('role', Role::Admin)->count() === 1) {
+            return Redirect::route('profile.edit')->withErrors([
+                'password' => 'You are the only admin. Create another admin account before deleting this one.',
+            ], 'userDeletion');
+        }
 
         Auth::logout();
 

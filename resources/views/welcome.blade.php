@@ -166,45 +166,28 @@
       <h1>Know where your bus is before you step outside.</h1>
       <p class="lede">Pabama Corporation's Line Inspectors report each bus's position at every checkpoint along the route — so you get a real update, not a guess.</p>
       <div class="cta-row">
-        <a class="btn-primary" href="{{ route('passenger') ?? '/passenger' }}">Track a Bus</a>
+        <a class="btn-primary" href="{{ route('passenger') }}">Track a Bus</a>
         <a class="btn-secondary" href="#how">See how it works</a>
       </div>
     </div>
 
-    <div class="route-card">
-      <div class="label">CDO Agora Terminal → Kibawe</div>
-      <div class="route-line">
-        <div class="stop">
-          <span class="dot"></span>
-          <span class="stop-name">CDO Agora Terminal</span>
-        </div>
-        <div class="stop">
-          <span class="dot"></span>
-          <span class="stop-name">Manolo Fortich</span>
-        </div>
-        <div class="stop active">
-          <span class="dot"></span>
-          <span class="stop-name">Malaybalay</span>
-          <span class="stop-eta">Bus 14 here</span>
-        </div>
-        <div class="stop">
-          <span class="dot"></span>
-          <span class="stop-name">Valencia</span>
-        </div>
-        <div class="stop">
-          <span class="dot"></span>
-          <span class="stop-name">Maramag</span>
-        </div>
-        <div class="stop">
-          <span class="dot"></span>
-          <span class="stop-name">Don Carlos</span>
-        </div>
-        <div class="stop">
-          <span class="dot"></span>
-          <span class="stop-name">Kibawe</span>
+    @if ($route)
+      <div class="route-card">
+        <div class="label">{{ $route->name }}</div>
+        <div class="route-line">
+          @foreach ($route->checkpoints as $stop)
+            @php($here = $featured && $featured->checkpoint->is($stop))
+            <div class="stop {{ $here ? 'active' : '' }}">
+              <span class="dot"></span>
+              <span class="stop-name">{{ $stop->name }}</span>
+              @if ($here)
+                <span class="stop-eta">{{ $featured->bus->label() }} here</span>
+              @endif
+            </div>
+          @endforeach
         </div>
       </div>
-    </div>
+    @endif
   </section>
 
   <section class="how" id="how">
@@ -218,7 +201,7 @@
       <div class="how-item">
         <div class="num">02</div>
         <div class="title">Your fare is calculated</div>
-        <div class="desc">Fares follow LTFRB rates — ₱2.45/km with a ₱12 minimum — shown per stop, no guessing.</div>
+        <div class="desc">Fares follow LTFRB rates — ₱{{ number_format(config('byahe.fare_per_km'), 2) }}/km with a ₱{{ number_format(config('byahe.minimum_fare'), 0) }} minimum — shown per stop, no guessing.</div>
       </div>
       <div class="how-item">
         <div class="num">03</div>

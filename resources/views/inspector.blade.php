@@ -100,56 +100,129 @@
   .log-text { flex: 1; }
   .log-text .log-bus { font-weight: 600; }
   .log-time { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-soft); }
+  .checkpoint-btn { cursor: pointer; display: block; }
+  .checkpoint-grid input { position: absolute; opacity: 0; pointer-events: none; }
+  .checkpoint-grid input:checked + .checkpoint-btn {
+    border-color: var(--primary);
+    background: rgba(229, 62, 62, 0.12);
+    color: var(--primary);
+  }
+  .checkpoint-grid input:focus-visible + .checkpoint-btn { outline: 2px solid var(--primary); outline-offset: 2px; }
+  .confirm-btn { cursor: pointer; }
+  .confirm-btn:active { background: var(--primary-dark); }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  header .who { font-size: 12px; color: var(--ink-soft); text-align: right; }
+  header .who a, header .who button { color: var(--ink-soft); background: none; border: none; font: inherit; text-decoration: underline; cursor: pointer; }
+  .flash { margin: 16px 20px 0; padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; background: rgba(52, 165, 112, 0.15); color: var(--green); }
+  .error { margin-top: 8px; font-size: 13px; color: var(--primary); }
+  .log-empty { font-size: 13px; color: var(--ink-soft); padding: 12px 0; }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="role">LINE INSPECTOR</div>
-    <div class="brand">ByahengPabama Checkpoint Report</div>
+    <div>
+      <div class="role">LINE INSPECTOR</div>
+      <div class="brand">ByahengPabama Checkpoint Report</div>
+    </div>
+    <div class="who">
+      {{ Auth::user()->name }}<br>
+      @if (Auth::user()->isAdmin())<a href="{{ route('admin') }}">Admin</a> · @endif
+      <a href="{{ route('profile.edit') }}">Profile</a> ·
+      <form method="POST" action="{{ route('logout') }}" style="display:inline">
+        @csrf
+        <button type="submit">Log out</button>
+      </form>
+    </div>
   </header>
 
-  <div class="field-group">
-    <span class="field-label">Bus number</span>
-    <select class="select-big">
-      <option>Bus 14</option>
-      <option>Bus 07</option>
-      <option>Bus 22</option>
-    </select>
-  </div>
+  @if (session('status'))
+    <div class="flash" role="status">{{ session('status') }}</div>
+  @endif
 
-  <div class="field-group">
-    <span class="field-label">Checkpoint passed</span>
-    <div class="checkpoint-grid">
-      <button class="checkpoint-btn">Manolo Fortich</button>
-      <button class="checkpoint-btn selected">Malaybalay</button>
-      <button class="checkpoint-btn">Valencia</button>
-      <button class="checkpoint-btn">Maramag</button>
-      <button class="checkpoint-btn">Don Carlos</button>
-      <button class="checkpoint-btn">Kibawe</button>
+  <form method="POST" action="{{ route('inspector.reports.store') }}" id="report-form" style="display:flex;flex-direction:column;">
+    @csrf
+
+    <div class="field-group">
+      <label class="field-label" for="bus_id">Bus number</label>
+      <select class="select-big" id="bus_id" name="bus_id" required>
+        @foreach ($buses as $bus)
+          <option value="{{ $bus->id }}"
+                  data-label="{{ $bus->label() }}"
+                  data-route="{{ $bus->latestReport?->bus_route_id }}"
+                  @selected((int) old('bus_id') === $bus->id)>{{ $bus->label() }}</option>
+        @endforeach
+      </select>
+      @if ($buses->isEmpty())<div class="error">No buses are in service. Ask an admin to add one.</div>@endif
+      @error('bus_id')<div class="error">{{ $message }}</div>@enderror
     </div>
-  </div>
 
-  <button class="confirm-btn">Mark Bus 14 at Malaybalay</button>
+    <div class="field-group">
+      <label class="field-label" for="bus_route_id">Direction</label>
+      <select class="select-big" id="bus_route_id" name="bus_route_id" required>
+        @foreach ($routes as $route)
+          <option value="{{ $route->id }}" @selected((int) old('bus_route_id') === $route->id)>{{ $route->name }}</option>
+        @endforeach
+      </select>
+      @error('bus_route_id')<div class="error">{{ $message }}</div>@enderror
+    </div>
+
+    <div class="field-group">
+      <span class="field-label">Checkpoint passed</span>
+      <div class="checkpoint-grid">
+        @foreach ($checkpoints as $checkpoint)
+          <input type="radio" name="checkpoint_id" id="cp-{{ $checkpoint->id }}" value="{{ $checkpoint->id }}"
+                 data-name="{{ $checkpoint->name }}" @checked($defaultCheckpointId === $checkpoint->id)>
+          <label class="checkpoint-btn" for="cp-{{ $checkpoint->id }}">{{ $checkpoint->name }}</label>
+        @endforeach
+      </div>
+      @error('checkpoint_id')<div class="error">{{ $message }}</div>@enderror
+    </div>
+
+    <button class="confirm-btn" type="submit" id="confirm-btn" @disabled($buses->isEmpty())>Mark checkpoint</button>
+  </form>
 
   <div class="log-section">
     <div class="log-heading">Your recent reports today</div>
-    <div class="log-item">
-      <span class="log-dot"></span>
-      <span class="log-text"><span class="log-bus">Bus 07</span> — Valencia</span>
-      <span class="log-time">2 min ago</span>
-    </div>
-    <div class="log-item">
-      <span class="log-dot"></span>
-      <span class="log-text"><span class="log-bus">Bus 22</span> — CDO Agora Terminal</span>
-      <span class="log-time">14 min ago</span>
-    </div>
-    <div class="log-item">
-      <span class="log-dot"></span>
-      <span class="log-text"><span class="log-bus">Bus 14</span> — Manolo Fortich</span>
-      <span class="log-time">31 min ago</span>
-    </div>
+    @forelse ($recent as $report)
+      <div class="log-item">
+        <span class="log-dot"></span>
+        <span class="log-text"><span class="log-bus">{{ $report->bus->label() }}</span> — {{ $report->checkpoint->name }}</span>
+        <span class="log-time">{{ $report->reported_at->diffForHumans() }}</span>
+      </div>
+    @empty
+      <div class="log-empty">No reports yet today.</div>
+    @endforelse
   </div>
 </div>
+
+<script>
+  (function () {
+    var form = document.getElementById('report-form');
+    var bus = document.getElementById('bus_id');
+    var direction = document.getElementById('bus_route_id');
+    var button = document.getElementById('confirm-btn');
+    var keepOldDirection = {{ old('bus_route_id') ? 'true' : 'false' }};
+
+    // Default the direction to the one the bus was last reported on.
+    function syncDirection() {
+      var route = bus.selectedOptions[0] && bus.selectedOptions[0].dataset.route;
+      if (route) direction.value = route;
+    }
+
+    function syncButton() {
+      var checked = form.querySelector('input[name=checkpoint_id]:checked');
+      var label = bus.selectedOptions[0] ? bus.selectedOptions[0].dataset.label : 'bus';
+      button.textContent = checked ? 'Mark ' + label + ' at ' + checked.dataset.name : 'Pick a checkpoint';
+    }
+
+    bus.addEventListener('change', function () { syncDirection(); syncButton(); });
+    form.addEventListener('change', syncButton);
+    form.addEventListener('submit', function () { button.disabled = true; });
+
+    if (!keepOldDirection) syncDirection();
+    syncButton();
+  })();
+</script>
 </body>
 </html>

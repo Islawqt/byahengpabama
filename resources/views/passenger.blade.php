@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ByahengPabama — Track Your Bus</title>
+<meta http-equiv="refresh" content="30">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -111,76 +112,132 @@
     color: var(--ink-soft);
     border-top: 1px solid var(--border);
   }
+  .route-picker .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  header a { color: white; }
+  .fare-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .fare-card .title { font-size: 12px; color: var(--ink-soft); }
+  .fare-card .trip { font-size: 14px; font-weight: 500; margin-top: 2px; }
+  .fare-card .amounts { text-align: right; flex-shrink: 0; }
+  .fare-card .regular { font-family: 'IBM Plex Mono', monospace; font-size: 20px; font-weight: 600; }
+  .fare-card .discounted { font-size: 11px; color: var(--ink-soft); margin-top: 2px; }
+  .status-badge.terminal, .status-badge.arrived, .status-badge.none { background: var(--grey-bg); color: var(--grey); }
+  .eta-value.now { font-size: 15px; }
+  noscript button { margin-top: 12px; width: 100%; padding: 10px; font: inherit; font-weight: 600; border-radius: 8px; border: none; background: var(--primary); color: white; }
 </style>
 </head>
 <body>
 <div class="app">
   <header>
-    <div class="brand">ByahengPabama</div>
+    <div class="brand"><a href="{{ route('welcome') }}">ByahengPabama</a></div>
     <div class="tagline">Pabama Corporation — bus tracking &amp; fares</div>
   </header>
 
-  <div class="route-picker">
-    <label for="route">Route</label>
-    <select class="route-select" id="route">
-      <option>CDO Agora Terminal → Kibawe</option>
-      <option>Kibawe → CDO Agora Terminal</option>
-    </select>
-  </div>
+  @if (! $route)
+    <div class="empty-note">No routes have been set up yet.</div>
+  @else
+    <form class="route-picker" method="GET" action="{{ route('passenger') }}" id="picker">
+      <label for="route">Route</label>
+      <select class="route-select" id="route" name="route">
+        @foreach ($routes as $option)
+          <option value="{{ $option->id }}" @selected($option->is($route))>{{ $option->name }}</option>
+        @endforeach
+      </select>
 
-  <div class="list">
-    <div class="list-heading">
-      <span>Nearest buses on this route</span>
-      <span class="count">3 active</span>
-    </div>
-
-    <div class="bus-card">
-      <div class="bus-info">
-        <div class="bus-id-row">
-          <span class="bus-id">Bus 14</span>
-          <span class="status-badge transit">In Transit</span>
+      <div class="row">
+        <div>
+          <label for="from">I'm waiting at</label>
+          <select class="route-select" id="from" name="from">
+            @foreach ($route->checkpoints as $stop)
+              <option value="{{ $stop->id }}" @selected($stop->is($from))>{{ $stop->name }}</option>
+            @endforeach
+          </select>
         </div>
-        <div class="checkpoint-line">Last seen at <span class="cp-name">Malaybalay</span></div>
-        <div class="updated">Reported 6 min ago by Line Inspector</div>
-      </div>
-      <div class="eta-block">
-        <div class="eta-value">18</div>
-        <div class="eta-unit">min est.</div>
-      </div>
-    </div>
-
-    <div class="bus-card">
-      <div class="bus-info">
-        <div class="bus-id-row">
-          <span class="bus-id">Bus 07</span>
-          <span class="status-badge incoming">Incoming</span>
+        <div>
+          <label for="to">Going to</label>
+          <select class="route-select" id="to" name="to">
+            <option value="">— for fare —</option>
+            @foreach ($route->checkpoints as $stop)
+              @if ($stop->pivot->sequence > $from->pivot->sequence)
+                <option value="{{ $stop->id }}" @selected($to && $stop->is($to))>{{ $stop->name }}</option>
+              @endif
+            @endforeach
+          </select>
         </div>
-        <div class="checkpoint-line">Last seen at <span class="cp-name">Valencia</span></div>
-        <div class="updated">Reported 2 min ago by Line Inspector</div>
       </div>
-      <div class="eta-block">
-        <div class="eta-value">6</div>
-        <div class="eta-unit">min est.</div>
-      </div>
-    </div>
+      <noscript><button type="submit">Update</button></noscript>
+    </form>
 
-    <div class="bus-card">
-      <div class="bus-info">
-        <div class="bus-id-row">
-          <span class="bus-id">Bus 22</span>
-          <span class="status-badge terminal">At Terminal</span>
+    <div class="list">
+      @if ($fare)
+        <div class="fare-card">
+          <div>
+            <div class="title">Fare · {{ rtrim(rtrim(number_format($fare['km'], 1), '0'), '.') }} km</div>
+            <div class="trip">{{ $from->name }} → {{ $to->name }}</div>
+          </div>
+          <div class="amounts">
+            <div class="regular">₱{{ number_format($fare['regular'], 2) }}</div>
+            <div class="discounted">₱{{ number_format($fare['discounted'], 2) }} student / senior / PWD</div>
+          </div>
         </div>
-        <div class="checkpoint-line">Waiting at <span class="cp-name">CDO Agora Terminal</span></div>
-        <div class="updated">Reported 14 min ago by Line Inspector</div>
-      </div>
-      <div class="eta-block">
-        <div class="eta-value">45</div>
-        <div class="eta-unit">min est.</div>
-      </div>
-    </div>
-  </div>
+      @endif
 
-  <footer>Estimates based on the last reported checkpoint, not live GPS.</footer>
+      <div class="list-heading">
+        <span>Buses coming to {{ $from->name }}</span>
+        <span class="count">{{ $buses->count() }} {{ Str::plural('bus', $buses->count()) }}</span>
+      </div>
+
+      @forelse ($buses as $position)
+        <div class="bus-card">
+          <div class="bus-info">
+            <div class="bus-id-row">
+              <span class="bus-id">{{ $position->bus->label() }}</span>
+              <span class="status-badge {{ $position->status }}">{{ $position->statusLabel() }}</span>
+            </div>
+            <div class="checkpoint-line">
+              {{ $position->status === 'terminal' ? 'Waiting at' : 'Last seen at' }}
+              <span class="cp-name">{{ $position->checkpoint->name }}</span>
+            </div>
+            <div class="updated">Reported {{ $position->report->reported_at->diffForHumans() }} by Line Inspector</div>
+          </div>
+          <div class="eta-block">
+            @if ($position->etaMinutes === 0)
+              <div class="eta-value now">Due now</div>
+            @else
+              <div class="eta-value">{{ $position->etaMinutes }}</div>
+              <div class="eta-unit">{{ $position->status === 'terminal' ? 'min after it leaves' : 'min est.' }}</div>
+            @endif
+          </div>
+        </div>
+      @empty
+        <div class="empty-note">
+          No buses are on their way to {{ $from->name }} right now.<br>
+          Buses appear here once a Line Inspector reports them before your stop.
+        </div>
+      @endforelse
+    </div>
+  @endif
+
+  <footer>Estimates based on the last reported checkpoint, not live GPS. Page refreshes every 30 seconds.</footer>
 </div>
+
+<script>
+  // Changing any picker reloads the list for that selection.
+  (function () {
+    var form = document.getElementById('picker');
+    if (!form) return;
+    form.addEventListener('change', function (event) {
+      if (event.target.name === 'route') form.querySelector('[name=to]').value = '';
+      form.submit();
+    });
+  })();
+</script>
 </body>
 </html>

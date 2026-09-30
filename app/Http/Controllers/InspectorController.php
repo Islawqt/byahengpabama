@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Bus;
+use App\Models\BusRoute;
+use App\Models\CheckpointReport;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+class InspectorController extends Controller
+{
+    public function create(Request $request): View
+    {
+        $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
+        $user = $request->user();
+
+        $recent = $user->checkpointReports()
+            ->with(['bus', 'checkpoint'])
+            ->where('reported_at', '>=', today())
+            ->latest('reported_at')
+            ->limit(10)
+            ->get();
+
+        return view('inspector', [
+            'buses' => Bus::active()->with('latestReport')->orderBy('number')->get(),
+            'routes' => $routes,
+            // Every route runs the same corridor, so the first one's order is
+            // used for the checkpoint buttons.
+            'checkpoints' => $routes->first()?->checkpoints ?? collect(),
+            // Inspectors are usually posted at one checkpoint, so preselect
+            // the one they reported from last.
+            'defaultCheckpointId' => (int) old('checkpoint_id', $recent->first()?->checkpoint_id),
+            'recent' => $recent,
+        ]);
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'bus_id' => ['required', Rule::exists('buses', 'id')->where('is_active', true)],
+            'bus_route_id' => ['required', 'exists:bus_routes,id'],
+            'checkpoint_id' => ['required', 'exists:checkpoints,id'],
+        ], [
+            'checkpoint_id.required' => 'Pick the checkpoint the bus passed.',
+        ]);
+
+        $bus = Bus::findOrFail($validated['bus_id']);
+        $route = BusRoute::with('checkpoints')->findOrFail($validated['bus_route_id']);
+        $checkpoint = $route->stop((int) $validated['checkpoint_id']);
+
+        if (! $checkpoint) {
+            return back()->withInput()->withErrors([
+                'checkpoint_id' => 'That checkpoint is not on the '.$route->name.' route.',
+            ]);
+        }
+
+        $message = $bus->label().' marked at '.$checkpoint->name.'.';
+
+        $duplicate = CheckpointReport::where('bus_id', $bus->id)
+            ->where('checkpoint_id', $checkpoint->id)
+            ->where('bus_route_id', $route->id)
+            ->where('reported_at', '>=', now()->subMinutes(config('byahe.duplicate_report_minutes')))
+            ->exists();
+
+        if ($duplicate) {
+            $message = $bus->label().' was already marked at '.$checkpoint->name.' a moment ago.';
+        } else {
+            $request->user()->checkpointReports()->create([
+                'bus_id' => $bus->id,
+                'bus_route_id' => $route->id,
+                'checkpoint_id' => $checkpoint->id,
+                'reported_at' => now(),
+            ]);
+        }
+
+        return redirect()->route('inspector')->with('status', $message);
+    }
+}
