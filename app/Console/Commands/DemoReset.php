@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Support\Setup\Environment;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\DB;
 use Throwable;
 
 class DemoReset extends Command
@@ -45,12 +46,27 @@ class DemoReset extends Command
 
         $this->line("  Refreshing the demo database ({$database})...");
 
+        // MySQL waits up to a year for a table lock by default. If another
+        // window (an old simulator or demo.bat) still holds one, give up after
+        // 20 seconds with a fix instead of hanging on "Creating the tables".
+        if (in_array(DB::connection()->getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement('SET SESSION lock_wait_timeout = 20');
+        }
+
         try {
             // Each step can take a while on a Windows laptop, so say what's happening.
             $this->step('Creating the tables', fn () => $this->callSilently('migrate:fresh', ['--force' => true]));
             $this->step('Adding the route, checkpoints and fare', fn () => $this->callSilently('db:seed', ['--force' => true]));
             $this->step('Adding demo buses, 14 days of reports and bulletins', fn () => $this->callSilently('db:seed', ['--class' => DemoSeeder::class, '--force' => true]));
         } catch (Throwable $e) {
+            $this->newLine();
+            if (str_contains($e->getMessage(), 'Lock wait timeout') || str_contains($e->getMessage(), 'metadata lock')) {
+                $this->error(' The demo database is busy: another window is still using it. ');
+                $this->line('  Close any old "ByahengPabama DEMO bus simulator" or demo.bat windows,');
+                $this->line('  or click Stop then Start next to MySQL in XAMPP, then run demo.bat again.');
+
+                return self::FAILURE;
+            }
             $this->error(' Could not build the demo data: '.$e->getMessage().' ');
 
             return self::FAILURE;
