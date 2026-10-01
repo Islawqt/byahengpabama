@@ -46,9 +46,10 @@ class DemoReset extends Command
         $this->line("  Refreshing the demo database ({$database})...");
 
         try {
-            $this->callSilently('migrate:fresh', ['--force' => true]);
-            $this->callSilently('db:seed', ['--force' => true]);
-            $this->callSilently('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
+            // Each step can take a while on a Windows laptop, so say what's happening.
+            $this->step('Creating the tables', fn () => $this->callSilently('migrate:fresh', ['--force' => true]));
+            $this->step('Adding the route, checkpoints and fare', fn () => $this->callSilently('db:seed', ['--force' => true]));
+            $this->step('Adding demo buses, 14 days of reports and bulletins', fn () => $this->callSilently('db:seed', ['--class' => DemoSeeder::class, '--force' => true]));
         } catch (Throwable $e) {
             $this->error(' Could not build the demo data: '.$e->getMessage().' ');
 
@@ -76,5 +77,13 @@ class DemoReset extends Command
         $this->newLine();
 
         return self::SUCCESS;
+    }
+
+    private function step(string $label, callable $run): void
+    {
+        $this->getOutput()->write("    {$label}... ");
+        $started = microtime(true);
+        $run();
+        $this->getOutput()->writeln(sprintf('done (%.0f s)', microtime(true) - $started));
     }
 }
