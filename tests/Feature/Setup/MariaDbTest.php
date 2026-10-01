@@ -127,3 +127,26 @@ test('backup and restore round-trip through mysqldump', function () {
 
     @unlink($file);
 });
+
+test('restore works on a brand-new MySQL where the database does not exist yet', function () {
+    useMaria();
+    Artisan::call('app:install', ['--skip-import' => true, '--admin-name' => 'A', '--admin-email' => 'a@pabama.test', '--admin-password' => 'long-enough-1']);
+    Bus::factory()->create(['number' => '14']);
+    $file = app(Backups::class)->create();
+
+    // A fresh XAMPP data folder: the database is gone.
+    $this->pdo->exec('DROP DATABASE bp_test');
+    DB::purge('maria');
+    $before = count(app(Backups::class)->all());
+
+    $this->artisan('app:restore', ['file' => $file, '--force' => true])
+        ->expectsOutputToContain('nothing to back up first')
+        ->assertSuccessful();
+
+    DB::purge('maria');
+    expect(Bus::pluck('number')->all())->toBe(['14'])
+        ->and(User::where('email', 'a@pabama.test')->exists())->toBeTrue()
+        ->and(count(app(Backups::class)->all()))->toBe($before);
+
+    @unlink($file);
+});

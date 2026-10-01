@@ -175,6 +175,7 @@ for the inspector and admin. (One laptop also works; see "Backup plan".)
 | Changes to `.env` don't apply | `php artisan optimize` |
 | Pages are slow | Turn on OPcache (section 1), then restart `start.bat`. |
 | Someone forgot their password | Admin → Accounts → *Manage* → *Reset password*. |
+| MySQL freezes, or `mysql_error.log` says "log sequence number is in the future" | XAMPP's MySQL files are damaged (usually from shutting down with MySQL running). 1) Save your data: `C:\xampp\mysql\bin\mysqldump -u root --databases byahengpabama > C:\xampp\rescue.sql` (or use the newest file in `backups`). 2) Stop MySQL, rename `C:\xampp\mysql\data` to `data_broken`, copy `C:\xampp\mysql\backup` to a new `data` folder, start MySQL. 3) `restore.bat C:\xampp\rescue.sql` (it creates the database if it's missing). Always click **Stop** next to MySQL before shutting down. |
 | You forgot the only admin password | `php artisan app:create-admin` creates another admin. |
 | Something else | `php artisan app:check` prints every problem with its fix. The full log is `storage\logs\laravel.log`. |
 

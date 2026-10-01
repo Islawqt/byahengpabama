@@ -3,7 +3,9 @@
 namespace App\Console\Commands;
 
 use App\Support\Setup\Backups;
+use App\Support\Setup\Environment;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 class AppRestore extends Command
@@ -14,7 +16,7 @@ class AppRestore extends Command
 
     protected $description = 'Replace the database with a backup (asks you to type YES; backs up the current data first)';
 
-    public function handle(Backups $backups): int
+    public function handle(Backups $backups, Environment $environment): int
     {
         $file = $this->argument('file');
 
@@ -48,9 +50,25 @@ class AppRestore extends Command
             return self::SUCCESS;
         }
 
+        // After a MySQL reinstall or a fresh XAMPP data folder the database
+        // may not exist yet: create it, and skip the safety backup when there
+        // is nothing in it to save.
+        if ($problem = $environment->ensureDatabaseExists()) {
+            $this->line('  [FAIL] Cannot reach the database');
+            foreach (explode("\n", $problem) as $line) {
+                $this->line('         '.$line);
+            }
+
+            return self::FAILURE;
+        }
+
         try {
-            $safety = $backups->create();
-            $this->line('  Current data saved to '.basename($safety));
+            if (Schema::getTableListing(Schema::getConnection()->getDatabaseName()) === []) {
+                $this->line('  The database is empty, so there is nothing to back up first.');
+            } else {
+                $safety = $backups->create();
+                $this->line('  Current data saved to '.basename($safety));
+            }
             $backups->restore($path);
         } catch (Throwable $e) {
             $this->error(' Restore failed: '.$e->getMessage().' ');
