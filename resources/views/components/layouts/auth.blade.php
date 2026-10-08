@@ -5,7 +5,7 @@
         <div class="auth-top"><x-ui.lang-switch /><x-ui.theme-menu /></div>
         <main id="main" class="auth-main">
             <a class="auth-brand" href="{{ route('welcome') }}">
-                <x-ui.logo :height="48" />
+                <x-ui.logo :height="48" vector />
                 <span class="auth-brand-name">Byaheng<span class="brand-accent">Pabama</span></span>
             </a>
             <div class="card p-5 sm:p-6">

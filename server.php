@@ -5,6 +5,7 @@
  * Laravel's default so that phones load less over Wi-Fi:
  *   - built CSS/JS (file names change on every build) are cached for a year
  *     and sent gzipped,
+ *   - SVG images (the logo) are sent gzipped and cached for a week,
  *   - pages are sent gzipped.
  * Everything else behaves exactly like Laravel's default router.
  */
@@ -14,15 +15,21 @@ $uri = urldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '');
 $gzip = function_exists('gzencode') && str_contains($_SERVER['HTTP_ACCEPT_ENCODING'] ?? '', 'gzip');
 
 if ($uri !== '/' && file_exists($publicPath.$uri)) {
-    $types = ['css' => 'text/css; charset=UTF-8', 'js' => 'text/javascript; charset=UTF-8'];
     $extension = pathinfo($uri, PATHINFO_EXTENSION);
+    $rule = match (true) {
+        str_contains($uri, '..') => null,
+        str_starts_with($uri, '/build/assets/') && $extension === 'css' => ['text/css; charset=UTF-8', 'public, max-age=31536000, immutable'],
+        str_starts_with($uri, '/build/assets/') && $extension === 'js' => ['text/javascript; charset=UTF-8', 'public, max-age=31536000, immutable'],
+        str_starts_with($uri, '/images/') && $extension === 'svg' => ['image/svg+xml', 'public, max-age=604800'],
+        default => null,
+    };
 
-    if (! str_starts_with($uri, '/build/assets/') || ! isset($types[$extension]) || str_contains($uri, '..')) {
+    if (! $rule) {
         return false;
     }
 
-    header('Content-Type: '.$types[$extension]);
-    header('Cache-Control: public, max-age=31536000, immutable');
+    header('Content-Type: '.$rule[0]);
+    header('Cache-Control: '.$rule[1]);
     header('Vary: Accept-Encoding');
     $body = file_get_contents($publicPath.$uri);
     if ($gzip) {
