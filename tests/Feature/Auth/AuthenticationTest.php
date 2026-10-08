@@ -8,10 +8,15 @@ test('login screen can be rendered', function () {
     $response->assertStatus(200);
 });
 
-test('the login page shows the SVG logo; other headers keep the small PNG', function () {
-    // 966 x 837 viewBox at 48 px tall
-    $this->get('/login')->assertSee('images/pabama-logo.svg" alt="Pabama"', false)->assertSee('width="55" height="48"', false);
-    $this->get('/')->assertSee('images/pabama-logo-48.png', false)->assertDontSee('pabama-logo.svg', false);
+test('logos are SVG: full detail on the login page, the light copy in headers', function () {
+    // 966 x 837 viewBox: 48 px tall is 55 px wide, 30 px tall is 35 px wide
+    $this->get('/login')->assertSeeInOrder(['images/pabama-logo.svg"', 'width="55" height="48"'], false);
+    $this->get('/')->assertSeeInOrder(['images/favicon.svg" type="image/svg+xml"', 'images/pabama-logo-small.svg"', 'width="35" height="30"'], false)
+        ->assertDontSee('.png" alt', false);
+
+    foreach (['pabama-logo.svg', 'pabama-logo-small.svg', 'favicon.svg'] as $file) {
+        expect(file_get_contents(public_path('images/'.$file)))->toStartWith('<svg');
+    }
 });
 
 test('users can authenticate using the login screen', function () {

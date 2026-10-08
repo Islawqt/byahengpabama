@@ -7,10 +7,15 @@
 |
 |   php scripts/make-icons.php
 |
-| Reads public/images/pabama-logo.png and writes, all on a white background
-| so the logo's dark swoosh stays visible in dark browser tabs:
-|   public/favicon.ico (16, 32, 48), public/images/icon-32.png,
-|   public/images/apple-touch-icon.png (180), icon-192.png, icon-512.png
+| Reads public/images/pabama-logo.png and writes the icons that must be PNG
+| (or ICO), all on a white background so the logo's dark swoosh stays visible
+| in dark browser tabs:
+|   public/favicon.ico (16, 32, 48) - fallback for browsers without SVG icons
+|   public/images/apple-touch-icon.png (180) - iPhone home screen
+|   public/images/icon-192.png, icon-512.png - Android home screen (manifest)
+|     and link previews (Facebook/Messenger don't accept SVG)
+| Everything else uses the SVGs: images/pabama-logo.svg (full detail),
+| images/pabama-logo-small.svg (headers) and images/favicon.svg (tab icon).
 | The logo is scaled to fit, never stretched or recoloured. Without the logo
 | file, a plain bus mark is drawn instead so no framework icon remains.
 |
@@ -106,24 +111,9 @@ function png(GdImage $img): string
 
 $written = [];
 
-foreach (['icon-32.png' => [32, .04], 'apple-touch-icon.png' => [180, .12], 'icon-192.png' => [192, .10], 'icon-512.png' => [512, .10]] as $name => [$size, $pad]) {
+foreach (['apple-touch-icon.png' => [180, .12], 'icon-192.png' => [192, .10], 'icon-512.png' => [512, .10]] as $name => [$size, $pad]) {
     file_put_contents("{$out}/{$name}", png(icon($logo, $size, $pad)));
     $written[] = "public/images/{$name}";
-}
-
-// Small web copies of the logo for page headers (the original is far too
-// big for phones on weak signal). 1x and 2x at 48 px tall.
-if ($logo) {
-    foreach ([48 => 'pabama-logo-48.png', 96 => 'pabama-logo-96.png'] as $height => $name) {
-        $width = (int) round(imagesx($logo) * $height / imagesy($logo));
-        $small = imagecreatetruecolor($width, $height);
-        imagealphablending($small, false);
-        imagesavealpha($small, true);
-        imagefill($small, 0, 0, imagecolorallocatealpha($small, 0, 0, 0, 127));
-        imagecopyresampled($small, $logo, 0, 0, 0, 0, $width, $height, imagesx($logo), imagesy($logo));
-        file_put_contents("{$out}/{$name}", png($small));
-        $written[] = "public/images/{$name}";
-    }
 }
 
 // favicon.ico with PNG-encoded 16, 32 and 48 px images.

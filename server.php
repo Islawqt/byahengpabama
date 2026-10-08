@@ -5,7 +5,7 @@
  * Laravel's default so that phones load less over Wi-Fi:
  *   - built CSS/JS (file names change on every build) are cached for a year
  *     and sent gzipped,
- *   - SVG images (the logo) are sent gzipped and cached for a week,
+ *   - SVG images (the logo and tab icon) are sent gzipped and cached for a week,
  *   - pages are sent gzipped.
  * Everything else behaves exactly like Laravel's default router.
  */

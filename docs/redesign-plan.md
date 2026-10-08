@@ -22,7 +22,7 @@ pushes are refused from the build sandbox, so the owner pushes it, see below).
 | --- | --- | --- |
 | D | Local run readiness, later reworked by R | **done** |
 | 0 | Foundation: tokens (light + dark), theme script + menu, UI components, error pages, `/styleguide`, contrast test, QA gate | **done** |
-| B | Branding: `x-ui.logo` (white tile in dark mode, size read from the file), `scripts/make-icons.php` (favicon.ico, 32, 180 apple-touch, 192/512 on white), manifest, titles "Page · ByahengPabama", all Laravel text/logo removed | **done, except the logo file** (see "Waiting on the owner") |
+| B | Branding: `x-ui.logo` (white tile in dark mode, size read from the file), `scripts/make-icons.php` (favicon.ico, 180 apple-touch, 192/512 on white), manifest, titles "Page · ByahengPabama", all Laravel text/logo removed. **Logo is SVG everywhere in the app**: `pabama-logo.svg` (full detail, > 40 px), `pabama-logo-small.svg` (headers, 4 KB gzipped), `favicon.svg` (tab icon). PNG/ICO only where platforms require it (favicon.ico fallback, apple-touch, manifest 192/512, `og:image`) | **done** |
 | Audit | Inputs, placeholder, caret, focus, error/disabled states, autofill (`:-webkit-autofill` + `--autofill-bg`), `color-scheme` for native pickers, password Show/Hide, checkbox, flash. Contrast test covers input text, placeholder, autofill, disabled. Login, forgot/reset/confirm/verify, change-password and profile rebuilt on the design system (Alpine removed) | **done** |
 | R | Real app: MySQL/MariaDB 10.4, non-destructive install, first admin prompt, temp passwords + forced change, admin password reset, settings table, fare schedules (new formula), route/checkpoint/km/minutes editor, bus class, `app:*` and `sample:*` commands, backup/restore, `.env` backup + enforce, `start.bat`, docs (README, DEFENSE, DATABASE) | **done** |
 | — | Owner review: Windows test on the laptop | approved ("Logo works") |
@@ -43,9 +43,6 @@ pushes are refused from the build sandbox, so the owner pushes it, see below).
 
 ## Waiting on the owner
 
-- **Logo:** `public/images/pabama-logo.png` was not on GitHub when step B was
-  built. Once it's there: `php scripts/make-icons.php` (regenerates every icon
-  from it; nothing else to change, since `x-ui.logo` picks it up automatically).
 - **Official fare matrix:** then add a test that computed fares equal it for
   every stop pair, and set the rounding rule if it rounds.
 - **Verified distances:** then update `CorridorSeeder` (new installs) and tell
