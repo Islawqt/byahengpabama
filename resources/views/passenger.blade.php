@@ -86,8 +86,12 @@
                                 @foreach ($buses->skip(1) as $position)
                                     <li class="bus-row">
                                         <div class="min-w-0">
-                                            <p class="font-semibold">{{ $position->bus->label() }} <x-ui.status-badge :status="$position->status" class="ml-1" /></p>
-                                            <p class="muted text-sm">
+                                            <p class="font-semibold">{{ $position->bus->label() }}</p>
+                                            <div class="mt-1 flex flex-wrap gap-1">
+                                                <x-ui.status-badge :status="$position->status" />
+                                                <x-ui.badge tone="neutral">{{ __($position->bus->class->label()) }}</x-ui.badge>
+                                            </div>
+                                            <p class="muted text-sm mt-1">
                                                 {{ $position->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $position->checkpoint->name]) : __('Last seen at :stop', ['stop' => $position->checkpoint->name]) }}
                                                 · {{ $position->report->reported_at->diffForHumans() }}
                                             </p>

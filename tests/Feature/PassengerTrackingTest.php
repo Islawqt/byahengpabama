@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\BusClass;
 use App\Models\Bus;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
@@ -80,6 +81,18 @@ test('stale reports and reports on the other direction are ignored', function ()
         ->assertOk()
         ->assertDontSee('Bus 14')
         ->assertDontSee('Bus 31');
+});
+
+test('every bus in the list shows its class, not only the next bus', function () {
+    // Bus 14 is the next bus to Valencia; Bus 22 is further back, in the "later buses" list.
+    reportAt($this->route, '14', 'MLY', 6)->update(['class' => BusClass::Ordinary]);
+    reportAt($this->route, '22', 'MFT', 3)->update(['class' => BusClass::Aircon]);
+
+    $valencia = Checkpoint::where('code', 'VLC')->first();
+    $html = arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia->id}")->assertOk());
+    $later = substr($html, strpos($html, 'bus-list'));
+
+    expect($later)->toContain('Bus 22', 'Aircon')->not->toContain('Bus 14');
 });
 
 test('the fare is shown when the passenger picks a destination', function () {
