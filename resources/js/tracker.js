@@ -53,25 +53,39 @@ async function loadTrip() {
     history.replaceState(null, '', url);
 
     const focusedId = document.activeElement?.id || document.activeElement?.name;
-    live.setAttribute('aria-busy', 'true');
+    const old = live;
+
+    // Keep the current results on screen, dimmed, and hold their height so the
+    // page doesn't jump. The gray placeholders only appear on a slow connection.
+    old.style.minHeight = `${old.offsetHeight}px`;
+    old.setAttribute('aria-busy', 'true');
+    old.dataset.loading = '';
+    const slow = setTimeout(() => { old.dataset.slow = ''; }, 400);
 
     try {
         const doc = await fetchPage(url);
         const freshForm = doc.querySelector('[data-tracker-form]');
         const freshLive = doc.getElementById('live');
+        if (old !== live) return; // a newer choice already replaced this one
 
         form.innerHTML = freshForm.innerHTML;
-        live.replaceWith(freshLive);
+        freshLive.classList.add('is-swapped');
+        freshLive.style.minHeight = old.style.minHeight;
+        old.replaceWith(freshLive);
         live = freshLive;
+        // Let the height settle once the new results have faded in.
+        setTimeout(() => { freshLive.style.minHeight = ''; }, 260);
 
         const again = document.getElementById(focusedId) || form.querySelector(`[name="${focusedId}"]:checked`);
-        again?.focus();
+        again?.focus({ preventScroll: true });
 
         lastSuccess = Date.now();
         setStale(false);
     } catch (e) {
         // Fall back to a normal page load.
         location.href = url;
+    } finally {
+        clearTimeout(slow);
     }
 }
 

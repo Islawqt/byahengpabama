@@ -562,6 +562,7 @@
         line-height: 1.25;
         text-align: center;
         cursor: pointer;
+        transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
     }
 
     .choice-input:checked + .segment {
@@ -1240,9 +1241,26 @@
         50% { opacity: 0.55; }
     }
 
-    [aria-busy="true"] > .live-content { display: none; }
+    /* Loading a new trip: the old results stay, dimmed. Placeholders replace
+       them only if the answer takes long enough to notice (data-slow). */
+    .live-content { transition: opacity 120ms ease-out; }
+    [data-loading] > .live-content { opacity: 0.45; pointer-events: none; }
+    [data-slow] > .live-content { display: none; }
     .live-skeleton { display: none; }
-    [aria-busy="true"] > .live-skeleton { display: grid; gap: var(--s-3); }
+    [data-slow] > .live-skeleton { display: grid; gap: var(--s-3); }
+
+    /* New results: each block fades and rises in, one just after the other. */
+    @media (prefers-reduced-motion: no-preference) {
+        .tracker-live.is-swapped > .live-content > * { animation: swap-in 220ms ease-out backwards; }
+        .tracker-live.is-swapped > .live-content > :nth-child(2) { animation-delay: 30ms; }
+        .tracker-live.is-swapped > .live-content > :nth-child(3) { animation-delay: 60ms; }
+        .tracker-live.is-swapped > .live-content > :nth-child(4) { animation-delay: 90ms; }
+        .tracker-live.is-swapped > .live-content > :nth-child(n + 5) { animation-delay: 120ms; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .live-content { transition: none; }
+    }
 
     /* ---------- Toasts ---------- */
 
@@ -1322,9 +1340,10 @@
     /* Content swapped in place (direction switch): a short fade and rise. */
     @media (prefers-reduced-motion: no-preference) {
         .is-swapped .route-line { animation: swap-in 220ms ease-out; }
-        @keyframes swap-in {
-            from { opacity: 0; transform: translateY(6px); }
-        }
+    }
+
+    @keyframes swap-in {
+        from { opacity: 0; transform: translateY(6px); }
     }
 
     .hero-fare { margin-top: var(--s-4); color: var(--ink-2); font-size: var(--fs-sm); }
@@ -1352,6 +1371,7 @@
         line-height: 1.25;
         text-align: center;
         text-decoration: none;
+        transition: background-color 150ms ease-out, color 150ms ease-out, box-shadow 150ms ease-out;
     }
 
     .direction-switch a[aria-current] {
