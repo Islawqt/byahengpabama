@@ -9,7 +9,7 @@
                     <span class="brand-text">Byaheng<span class="brand-accent">Pabama</span></span>
                 </a>
                 <div class="app-header-actions">
-                    <x-ui.theme-menu />
+                    <x-ui.theme-toggle />
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <x-ui.button type="submit" variant="quiet" size="sm">Log out</x-ui.button>

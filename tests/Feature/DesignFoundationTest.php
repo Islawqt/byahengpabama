@@ -64,3 +64,14 @@ test('an expired form shows a page explaining what to do', function () {
         ->assertSee('This page expired')
         ->assertSee('Log in again');
 });
+
+test('the landing page has one hero button, a one-tap theme toggle and an in-place direction switch', function () {
+    $this->seed();
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect(substr_count($html, 'class="btn btn-primary btn-lg'))->toBe(1)
+        ->and($html)->toContain('data-theme-toggle')
+        ->and($html)->not->toContain('data-theme-menu')
+        ->and($html)->toContain('data-swap="#hero-live"')
+        ->and($html)->toContain('class="route-path"');
+});

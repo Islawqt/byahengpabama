@@ -12,11 +12,36 @@
     $markers = $positions->map(fn ($p) => ['position' => $p, 'progress' => $tracker->progress($p)])
         ->filter(fn ($m) => $m['progress'] !== null)
         ->values();
+
+    // Drawn like a metro map: the line steps one lane sideways for the middle
+    // third of the stops and back again. Two gentle 45-degree bends, no more:
+    // it is one national road, not a network. Must match --row and --lane in
+    // the CSS (52 px and 20 px).
+    $row = 52;
+    $step = 20;
+    $lane = fn (int $i) => $count >= 5 && $i >= intdiv($count, 3) && $i < $count - intdiv($count, 3) ? 1 : 0;
+    $path = '';
+    foreach ($stops as $i => $stop) {
+        $x = $lane($i) * $step;
+        $y = $row * ($i + 0.5);
+        if ($i === 0) {
+            $path = "M{$x} {$y}";
+            continue;
+        }
+        $from = $lane($i - 1) * $step;
+        if ($from !== $x) {
+            $mid = $y - $row / 2;
+            $half = abs($x - $from) / 2;
+            $path .= ' V'.($mid - $half)." L{$x} ".($mid + $half);
+        }
+        $path .= " V{$y}";
+    }
 @endphp
-<div {{ $attributes->merge(['class' => 'route-line']) }} style="--stops: {{ $count }}">
+<div {{ $attributes->merge(['class' => 'route-line']) }}>
+    <svg class="route-path" width="{{ $step + 8 }}" height="{{ $row * $count }}" aria-hidden="true" focusable="false"><path d="{{ $path }}"/></svg>
     <ol class="route-stops">
-        @foreach ($stops as $stop)
-            <li class="route-stop {{ $highlight === $stop->id ? 'is-here' : '' }}">
+        @foreach ($stops as $i => $stop)
+            <li class="route-stop {{ $highlight === $stop->id ? 'is-here' : '' }}" style="--at-lane: {{ $lane($i) }}">
                 <span class="route-dot" aria-hidden="true"></span>
                 <span class="route-name">{{ $stop->name }}</span>
                 @if ($highlight === $stop->id)<span class="route-here">{{ __('You are here') }}</span>@endif

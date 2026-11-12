@@ -2,7 +2,7 @@
 {{-- Login, password and account pages: one centred column. --}}
 <x-layouts.base :title="$title">
     <div class="auth-shell">
-        <div class="auth-top"><x-ui.lang-switch /><x-ui.theme-menu /></div>
+        <div class="auth-top"><x-ui.lang-switch /><x-ui.theme-toggle /></div>
         <main id="main" class="auth-main">
             <a class="auth-brand" href="{{ route('welcome') }}">
                 <x-ui.logo :height="48" />

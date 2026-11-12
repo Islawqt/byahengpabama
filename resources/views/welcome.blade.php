@@ -3,11 +3,22 @@
     <section class="hero">
         <div class="hero-text">
             <p class="eyebrow">{{ __('Pabama buses · CDO Agora Terminal ↔ Kibawe') }}</p>
-            <h1 class="hero-title">{{ __('Know where your bus is before you leave the house.') }}</h1>
-            <p class="lede hero-lede">{{ __('Line Inspectors report every Pabama bus at checkpoints along the route, so you see real updates, not guesses.') }}</p>
+            @php
+                // A different everyday line on each visit.
+                $lines = [
+                    [__('Know where your bus is before you leave the house.'), __('Line Inspectors report every Pabama bus at checkpoints along the route, so you see real updates, not guesses.')],
+                    [__('Finish your coffee. Your bus is still two towns away.'), __('See which checkpoint your bus last passed and about how long until it reaches you.')],
+                    [__('No more guessing at the roadside.'), __('Check your stop before you step out, rain or shine.')],
+                    [__('Late for class? Check the next bus first.'), __('Arrival times and the student fare, in one look.')],
+                    [__('Going home for the weekend? Know your ride and your fare.'), __('Regular, student, senior and PWD fares, worked out from LTFRB rates.')],
+                    [__('Tell them exactly when to fetch you.'), __('See about what time your bus reaches your stop, then send it to whoever is picking you up.')],
+                ];
+                [$headline, $lede] = $lines[array_rand($lines)];
+            @endphp
+            <h1 class="hero-title">{{ $headline }}</h1>
+            <p class="lede hero-lede">{{ $lede }}</p>
             <div class="hero-actions">
                 <x-ui.button size="lg" :href="route('passenger')" icon-after="arrow-right">{{ __('Track a bus') }}</x-ui.button>
-                <x-ui.button size="lg" variant="secondary" :href="route('announcements.index')">{{ __('Announcements') }}</x-ui.button>
             </div>
             @if ($fare)
                 <p class="hero-fare">{{ __('Fares start at :amount for the first :km km.', ['amount' => '₱'.number_format($fare->base_fare, 2), 'km' => rtrim(rtrim(number_format($fare->base_km, 1), '0'), '.')]) }}</p>
@@ -15,7 +26,7 @@
         </div>
 
         @if ($route)
-            <div class="card hero-live">
+            <div class="card hero-live" id="hero-live">
                 <div class="card-header">
                     <div>
                         <p class="eyebrow">{{ __('On the road now') }}</p>
@@ -26,11 +37,11 @@
                 @if ($routes->count() > 1)
                     <nav class="direction-switch" aria-label="{{ __('Direction') }}">
                         @foreach ($routes as $option)
-                            <a href="{{ route('welcome', ['route' => $option->id]) }}#live" @if ($option->is($route)) aria-current="true" @endif>{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</a>
+                            <a href="{{ route('welcome', ['route' => $option->id]) }}" data-swap="#hero-live" @if ($option->is($route)) aria-current="true" @endif>{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</a>
                         @endforeach
                     </nav>
                 @endif
-                <div id="live" class="mt-4">
+                <div class="mt-4">
                     <x-route-line :route="$route" :positions="$positions" />
                 </div>
                 <p class="field-hint mt-4">{{ __('Bus positions between checkpoints are estimates.') }}</p>

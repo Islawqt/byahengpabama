@@ -25,7 +25,7 @@
                 <div class="app-header-actions">
                     {{ $actions ?? '' }}
                     <x-ui.lang-switch />
-                    <x-ui.theme-menu />
+                    <x-ui.theme-toggle />
                 </div>
             </div>
         </header>

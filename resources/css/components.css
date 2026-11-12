@@ -805,92 +805,15 @@
         .data-table[data-stack="md"] td:not([data-label])::before { display: none; }
     }
 
-    /* ---------- Theme menu ---------- */
+    /* ---------- Theme toggle: one tap, light <-> dark ---------- */
 
-    .theme-menu { position: relative; }
+    /* Needs JavaScript to switch; without it the page follows the phone. */
+    html:not(.js) .theme-toggle { display: none; }
 
-    /* Needs JavaScript to switch; without it the page follows the OS. */
-    html:not(.js) .theme-menu { display: none; }
-
-    .theme-menu > summary {
-        list-style: none;
-    }
-
-    .theme-menu > summary::-webkit-details-marker { display: none; }
-
-    .theme-menu-value > span { display: none; }
-    .theme-menu-value > [data-v="system"],
-    :root[data-theme-pref="light"] .theme-menu-value > [data-v="light"],
-    :root[data-theme-pref="dark"] .theme-menu-value > [data-v="dark"] { display: inline; }
-    :root[data-theme-pref="light"] .theme-menu-value > [data-v="system"],
-    :root[data-theme-pref="dark"] .theme-menu-value > [data-v="system"] { display: none; }
-
-    .theme-menu-value {
-        color: var(--ink-2);
-        font-weight: 500;
-    }
-
-    .theme-menu-panel {
-        position: absolute;
-        right: 0;
-        top: calc(100% + 6px);
-        z-index: 30;
-        min-width: 256px;
-        margin: 0;
-        padding: 4px;
-        border: 1px solid var(--border-strong);
-        border-radius: var(--r-sm);
-        background: var(--surface);
-        box-shadow: 0 6px 16px rgb(0 0 0 / 0.14);
-    }
-
-    .theme-option {
-        display: flex;
-        align-items: center;
-        gap: var(--s-3);
-        min-height: 44px;
-        padding: var(--s-1) var(--s-3);
-        border-radius: 6px;
-        color: var(--ink);
-        font-size: var(--fs-md);
-        font-weight: 500;
-        cursor: pointer;
-    }
-
-    .theme-option:hover { background: var(--surface-2); }
-    .theme-option svg { width: 18px; height: 18px; color: var(--ink-2); }
-    .theme-option-text { display: flex; flex-direction: column; line-height: 1.25; }
-    .theme-option-hint { color: var(--ink-2); font-size: var(--fs-xs); }
-
-    .theme-option input {
-        appearance: none;
-        display: grid;
-        place-content: center;
-        width: 18px;
-        height: 18px;
-        margin: 0;
-        flex: none;
-    }
-
-    .theme-option input::before {
-        content: "";
-        width: 6px;
-        height: 11px;
-        margin-top: -3px;
-        border-right: 2.5px solid transparent;
-        border-bottom: 2.5px solid transparent;
-        transform: rotate(45deg);
-    }
-
-    .theme-option input:checked::before {
-        border-color: var(--brand-text);
-    }
-
-    .theme-option input:focus-visible {
-        outline: 2px solid var(--focus);
-        outline-offset: 2px;
-        border-radius: 4px;
-    }
+    .theme-toggle-icon { display: inline-flex; }
+    .theme-toggle [data-v] { display: none; }
+    :root[data-theme="light"] .theme-toggle [data-v="light"],
+    :root[data-theme="dark"] .theme-toggle [data-v="dark"] { display: inline; }
 
     /* ---------- Misc ---------- */
 
@@ -932,7 +855,7 @@
 @layer components {
     /* Small phones: keep the header on one line without sideways scrolling. */
     @media (max-width: 399.98px) {
-        .theme-menu-value { display: none; }
+        .theme-toggle-value { display: none; }
     }
 
     @media (max-width: 359.98px) {
@@ -1032,7 +955,6 @@
         .admin-nav a { display: flex; }
         .admin-nav-divider { display: block; height: 1px; margin: var(--s-2) var(--s-2); background: var(--border); }
         .admin-user { display: block; margin-top: auto; padding: var(--s-3) var(--s-2) 0; border-top: 1px solid var(--border); }
-        .admin-user .theme-menu-panel { right: auto; left: 0; top: auto; bottom: calc(100% + 6px); }
         .admin-main { padding: var(--s-6) var(--s-6) var(--s-7); }
     }
 
@@ -1095,31 +1017,38 @@
 }
 
 @layer components {
-    /* ---------- Route line: the signature element (landing, tracker, dashboard) ---------- */
+    /* ---------- Route line: drawn like a metro map (landing, tracker) ---------- */
 
+    /* One fixed-height row per stop, so the drawn line and the names line up.
+       Buses ride in a lane left of the line; stop names sit to the right. */
     .route-line {
+        --row: 52px;
+        --line-x: 62px;   /* where lane 0 of the line runs */
+        --lane: 20px;     /* how far the line steps sideways at a bend */
         position: relative;
-        container-type: inline-size;
     }
 
-    /* Phones: buses run in a lane left of the road, stop names to the right. */
+    .route-path {
+        position: absolute;
+        left: var(--line-x);
+        top: 0;
+        overflow: visible;
+        pointer-events: none;
+    }
+
+    .route-path path {
+        fill: none;
+        stroke: var(--brand);
+        stroke-width: 6;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
     .route-stops {
         position: relative;
         margin: 0;
-        padding: 0 0 0 76px;
+        padding: 0;
         list-style: none;
-    }
-
-    /* The road */
-    .route-stops::before {
-        content: "";
-        position: absolute;
-        left: 52px;
-        top: calc(50% / var(--stops));
-        bottom: calc(50% / var(--stops));
-        width: 4px;
-        border-radius: 2px;
-        background: var(--border-strong);
     }
 
     .route-stop {
@@ -1127,40 +1056,44 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 2px var(--s-2);
-        min-height: 48px;
+        align-content: center;
+        gap: 0 var(--s-2);
+        height: var(--row);
+        padding-left: calc(var(--line-x) + var(--at-lane) * var(--lane) + 22px);
         color: var(--ink);
         font-size: var(--fs-md);
+        line-height: 1.2;
     }
 
+    /* Stations: white with a dark ring, like a transit map */
     .route-dot {
         position: absolute;
-        left: -29px;
+        left: calc(var(--line-x) + var(--at-lane) * var(--lane) - 8px);
         top: 50%;
-        width: 14px;
-        height: 14px;
-        margin-top: -7px;
-        border: 3px solid var(--border-strong);
+        width: 16px;
+        height: 16px;
+        margin-top: -8px;
+        border: 3px solid var(--ink);
         border-radius: 50%;
         background: var(--surface);
     }
 
+    /* Terminals: bigger */
     .route-stop:first-child .route-dot,
     .route-stop:last-child .route-dot {
-        border-color: var(--ink);
-        background: var(--ink);
-    }
-
-    .route-stop.is-here { font-weight: 700; }
-
-    .route-stop.is-here .route-dot {
+        left: calc(var(--line-x) + var(--at-lane) * var(--lane) - 10px);
         width: 20px;
         height: 20px;
         margin-top: -10px;
-        left: -32px;
-        border: 4px solid var(--brand);
-        background: var(--surface);
-        box-shadow: 0 0 0 4px var(--brand-tint);
+        border-width: 4px;
+    }
+
+    .route-stop:first-child, .route-stop:last-child { font-weight: 600; }
+    .route-stop.is-here { font-weight: 700; }
+
+    .route-stop.is-here .route-dot {
+        border-color: var(--brand);
+        outline: 4px solid var(--brand-tint);
     }
 
     .route-here {
@@ -1176,7 +1109,7 @@
     .route-buses {
         position: absolute;
         inset: 0 auto 0 0;
-        width: 46px;
+        width: 50px;
         pointer-events: none;
     }
 
@@ -1190,13 +1123,13 @@
         height: 22px;
         padding: 0 5px 0 3px;
         border-radius: var(--r-pill);
-        background: var(--brand);
-        color: var(--brand-ink);
+        background: var(--ink);
+        color: var(--surface);
         font-size: 11px;
         font-weight: 700;
         line-height: 1;
         transform: translateY(-50%);
-        transition: top 250ms ease-out, left 250ms ease-out;
+        transition: top 250ms ease-out;
         font-variant-numeric: tabular-nums;
     }
 
@@ -1206,57 +1139,8 @@
     .route-bus-terminal, .route-bus-arrived {
         background: var(--surface);
         color: var(--ink);
-        box-shadow: inset 0 0 0 2px var(--border-strong);
-    }
-
-    /* Wide containers: the road runs left to right. */
-    @container (min-width: 720px) {
-        .route-stops {
-            display: grid;
-            grid-template-columns: repeat(var(--stops), minmax(0, 1fr));
-            padding: 40px 0 0;
-        }
-
-        .route-stops::before {
-            top: 45px;
-            bottom: auto;
-            left: calc(50% / var(--stops));
-            right: calc(50% / var(--stops));
-            width: auto;
-            height: 4px;
-        }
-
-        .route-stop {
-            flex-direction: column;
-            flex-wrap: nowrap;
-            align-items: center;
-            justify-content: flex-start;
-            min-height: 0;
-            padding-top: 22px;
-            text-align: center;
-            font-size: var(--fs-sm);
-        }
-
-        .route-dot, .route-stop.is-here .route-dot {
-            left: 50%;
-            top: 0;
-            margin-top: 0;
-            transform: translateX(-50%);
-        }
-
-        .route-stop.is-here .route-dot { top: -3px; }
-
-        .route-buses {
-            inset: 0 0 auto 0;
-            width: auto;
-            height: 30px;
-        }
-
-        .route-bus {
-            top: 4px;
-            left: var(--at);
-            transform: translateX(-50%);
-        }
+        outline: 2px solid var(--border-strong);
+        outline-offset: -2px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1435,6 +1319,14 @@
 
     .hero-lede { margin-top: var(--s-3); max-width: 36rem; font-size: var(--fs-lg); }
     .hero-actions { display: flex; flex-wrap: wrap; gap: var(--s-3); margin-top: var(--s-5); }
+    /* Content swapped in place (direction switch): a short fade and rise. */
+    @media (prefers-reduced-motion: no-preference) {
+        .is-swapped .route-line { animation: swap-in 220ms ease-out; }
+        @keyframes swap-in {
+            from { opacity: 0; transform: translateY(6px); }
+        }
+    }
+
     .hero-fare { margin-top: var(--s-4); color: var(--ink-2); font-size: var(--fs-sm); }
 
     .direction-switch {

@@ -1,22 +1,16 @@
 /*
- * Shared behaviour for every page: the Light / Dark / System theme menu.
+ * Shared behaviour for every page.
  * The initial theme is set earlier by the inline script in layouts/base,
- * before the CSS paints, so there's no flash. This file only handles changes.
+ * before the CSS paints, so there's no flash. This file handles changes.
  */
 
 const KEY = 'bp-theme';
-const LABELS = { light: 'Light', dark: 'Dark', system: 'System' };
+const PREFS = ['light', 'dark', 'system'];
 const CANVAS = { light: '#F4F3EF', dark: '#121212' };
 
 const root = document.documentElement;
 const media = window.matchMedia('(prefers-color-scheme: dark)');
-
-function resolve(pref) {
-    if (pref === 'system') {
-        return media.matches ? 'dark' : 'light';
-    }
-    return pref;
-}
+const systemTheme = () => (media.matches ? 'dark' : 'light');
 
 function save(pref) {
     try {
@@ -26,65 +20,76 @@ function save(pref) {
     }
 }
 
-function syncMenu(menu) {
-    const pref = root.dataset.themePref || 'system';
-    menu.querySelectorAll('input[name="bp-theme"]').forEach((input) => {
-        input.checked = input.value === pref;
-    });
-    const label = menu.dataset[`label${pref[0].toUpperCase()}${pref.slice(1)}`] || LABELS[pref];
-    menu.querySelector('summary')?.setAttribute('aria-label', `${menu.dataset.labelTheme || 'Theme'}: ${label}. ${menu.dataset.labelChange || 'Change theme'}`);
+function syncToggle(button) {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    button.setAttribute('aria-label', next === 'dark' ? button.dataset.toDark : button.dataset.toLight);
+    button.title = button.getAttribute('aria-label');
 }
 
 function applyTheme(pref) {
-    const theme = resolve(pref);
+    const theme = pref === 'system' ? systemTheme() : pref;
     root.dataset.themePref = pref;
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CANVAS[theme]);
-    document.querySelectorAll('[data-theme-menu]').forEach(syncMenu);
+    document.querySelectorAll('[data-theme-toggle]').forEach(syncToggle);
 }
 
-document.querySelectorAll('[data-theme-menu]').forEach((menu) => {
-    const summary = menu.querySelector('summary');
-    syncMenu(menu);
-
-    menu.addEventListener('change', (event) => {
-        if (event.target.name !== 'bp-theme') return;
-        save(event.target.value);
-        applyTheme(event.target.value);
-        menu.open = false;
-        summary.focus();
-    });
-
-    menu.addEventListener('toggle', () => {
-        if (menu.open) {
-            (menu.querySelector('input:checked') || menu.querySelector('input'))?.focus();
-        }
-    });
-
-    menu.addEventListener('keydown', (event) => {
-        if (event.key === 'Escape' && menu.open) {
-            menu.open = false;
-            summary.focus();
-        }
+// One tap: light <-> dark. Tapping back to what the phone itself uses means
+// "follow the phone" again, so a later change of the phone's setting applies.
+document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+    syncToggle(button);
+    button.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        const pref = next === systemTheme() ? 'system' : next;
+        save(pref);
+        applyTheme(pref);
     });
 });
 
-// Close any open theme menu when tapping elsewhere.
-document.addEventListener('click', (event) => {
-    document.querySelectorAll('[data-theme-menu][open]').forEach((menu) => {
-        if (!menu.contains(event.target)) menu.open = false;
-    });
-});
-
-// "System" follows the phone switching between light and dark.
+// Follow the phone switching between light and dark.
 media.addEventListener('change', () => {
     if (root.dataset.themePref === 'system') applyTheme('system');
 });
 
 // Keep other open tabs in step.
 window.addEventListener('storage', (event) => {
-    if (event.key === KEY && LABELS[event.newValue]) applyTheme(event.newValue);
+    if (event.key === KEY && PREFS.includes(event.newValue)) applyTheme(event.newValue);
+});
+
+// Links marked data-swap="#id" (the direction switch on the landing page)
+// load the new content into that element in place: no reload, no scroll
+// jump, a short fade. If anything fails, the link works as a normal link.
+document.addEventListener('click', async (event) => {
+    const link = event.target.closest('a[data-swap]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+    const target = document.querySelector(link.dataset.swap);
+    if (!target) return;
+    event.preventDefault();
+    if (link.getAttribute('aria-current')) return;
+
+    target.setAttribute('aria-busy', 'true');
+    try {
+        const response = await fetch(link.href, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const fresh = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector(link.dataset.swap);
+        if (!fresh) throw new Error('Nothing to swap in');
+
+        const href = link.getAttribute('href');
+        const swap = () => {
+            target.replaceWith(fresh);
+            fresh.classList.add('is-swapped');
+            fresh.querySelector(`a[data-swap][href="${CSS.escape(href)}"]`)?.focus({ preventScroll: true });
+        };
+        history.replaceState(null, '', link.href);
+        if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            document.startViewTransition(swap);
+        } else {
+            swap();
+        }
+    } catch (e) {
+        location.href = link.href;
+    }
 });
 
 // Password fields: Show / Hide.

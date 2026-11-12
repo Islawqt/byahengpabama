@@ -85,7 +85,9 @@ pushes are refused from the build sandbox, so the owner pushes it, see below).
 - One design system; light default for inspectors; system fonts; no external
   requests; bus tiles; corridor + alerts tiles; notifications out of scope.
 - Responsive 320–1920+ px, tables stack < 600 px (or < 900 px with `data-stack="md"`).
-- Theme menu Light / Dark / System with visible label; inline head script, no flash.
+- Theme: a one-tap light/dark toggle (owner's change, Nov 2026; it replaced the Light / Dark / System menu). Follows the phone until tapped; tapping back to the phone's own setting follows it again. Inline head script, no flash.
+- Route line: drawn like a metro map, vertical at every width, with two gentle 45-degree bends (`x-route-line`; row and lane sizes are shared between the Blade file and the CSS).
+- Landing hero: one button (Track a bus), a random everyday headline per visit, and the direction switch swaps the live card in place (`data-swap` in `ui.js`).
 - Asia/Manila everywhere.
 - Fares: `fare = km <= base_km ? base_fare : base_fare + (km − base_km) × rate`, then round;
   discounted = fare × (1 − discount), then round. Ordinary seeded; aircon added by admins.
