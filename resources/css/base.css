@@ -2,6 +2,9 @@
     html {
         -webkit-text-size-adjust: 100%;
         text-size-adjust: 100%;
+        /* No accidental zoom from a double tap (and no tap delay). Pinch zoom
+           stays on purpose: people with weak eyesight rely on it. */
+        touch-action: manipulation;
     }
 
     body {

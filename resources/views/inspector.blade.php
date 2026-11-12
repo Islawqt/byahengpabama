@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Checkpoint report · ByahengPabama</title>
 <style>
+  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
   :root {
     --bg: #121212;
     --panel: #1C1C1C;
