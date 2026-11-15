@@ -1,12 +1,14 @@
 /*
  * Track a bus: keeps the bus list fresh without reloading the page.
  * - Every 30 s while the tab is visible, fetch the same page and swap in
- *   the bus section only if the data changed (no flicker, pickers and
- *   scroll position untouched).
+ *   the bus section only if the data changed (pickers and scroll position
+ *   untouched). Buses that moved glide to their new place.
  * - Changing a picker loads the new results in place, with a skeleton.
  * - If a fetch fails, a banner says the info may be old; it keeps trying.
  * Without JavaScript the form still submits normally.
  */
+
+import { swapLive } from './live.js';
 
 const REFRESH_MS = 30000;
 
@@ -15,8 +17,10 @@ let live = document.getElementById('live');
 let lastSuccess = Date.now();
 let timer = null;
 
-async function fetchPage(url) {
-    const response = await fetch(url, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' });
+// kind: 'refresh' for the 30-second update, 'trip' when the passenger picks
+// a new trip (the server counts only those as a lookup).
+async function fetchPage(url, kind = 'refresh') {
+    const response = await fetch(url, { headers: { 'X-Requested-With': kind }, credentials: 'same-origin' });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return new DOMParser().parseFromString(await response.text(), 'text/html');
 }
@@ -24,6 +28,7 @@ async function fetchPage(url) {
 function setStale(isStale) {
     const banner = live.querySelector('[data-stale]');
     if (banner) banner.hidden = !isStale;
+    live.classList.toggle('is-stale', isStale);
 }
 
 async function refresh() {
@@ -33,8 +38,10 @@ async function refresh() {
         if (!fresh) throw new Error('No live section');
 
         if (fresh.dataset.version !== live.dataset.version) {
-            live.replaceWith(fresh);
+            // Buses glide to their new place; changed times are tinted briefly.
+            const old = live;
             live = fresh;
+            await swapLive(old, fresh);
         } else {
             // Same data: only the "Updated" time changes.
             live.querySelector('[data-updated]').textContent = fresh.querySelector('[data-updated]').textContent;
@@ -63,7 +70,7 @@ async function loadTrip() {
     const slow = setTimeout(() => { old.dataset.slow = ''; }, 400);
 
     try {
-        const doc = await fetchPage(url);
+        const doc = await fetchPage(url, 'trip');
         const freshForm = doc.querySelector('[data-tracker-form]');
         const freshLive = doc.getElementById('live');
         if (old !== live) return; // a newer choice already replaced this one

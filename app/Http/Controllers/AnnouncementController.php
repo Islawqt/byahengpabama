@@ -32,6 +32,11 @@ class AnnouncementController extends Controller
         // Drafts, scheduled and expired posts aren't public.
         abort_unless($announcement->status() === 'live', 404);
 
+        // Count the visit for the analytics page (not a page fetched ahead of a tap).
+        if (! str_contains((string) request()->header('Sec-Purpose'), 'prefetch')) {
+            Announcement::whereKey($announcement->id)->toBase()->increment('view_count');
+        }
+
         return view('announcements.show', [
             'post' => $announcement,
             'more' => Announcement::live()->whereKeyNot($announcement->id)->latest('published_at')->limit(3)->get(),

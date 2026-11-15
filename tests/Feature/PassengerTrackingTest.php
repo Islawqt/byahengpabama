@@ -133,3 +133,36 @@ test('the landing page shows the route', function () {
 
     $this->get('/')->assertOk()->assertSee('Kibawe')->assertSee('data-bus="'.$bus->id.'"', false);
 });
+
+test('a bus that is overdue at its next checkpoint is marked Delayed, not "Arriving now"', function () {
+    // Malaybalay → Valencia is 16 km: 24 minutes at 40 km/h, plus 15 minutes of grace.
+    $bus = reportAt($this->route, '14', 'MLY', 45);
+    reportAt($this->route, '22', 'MLY', 30);
+    $valencia = Checkpoint::where('code', 'VLC')->value('id');
+
+    $list = arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia}"));
+
+    expect($list)->toContain('Delayed')->toContain('no new report yet')
+        ->not->toContain('Arriving now');
+    expect(substr_count($list, 'no new report yet'))->toBe(1); // Bus 22 is still on time
+
+    // A new report further along clears it.
+    CheckpointReport::create([
+        'bus_id' => $bus->id, 'bus_route_id' => $this->route->id, 'checkpoint_id' => $valencia, 'reported_at' => now(),
+    ]);
+
+    expect(arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia}")))->not->toContain('no new report yet');
+});
+
+test('the grace period before a bus is marked Delayed is an admin setting', function () {
+    reportAt($this->route, '14', 'MLY', 45);
+    app(Settings::class)->set('eta.delayed_after_minutes', 60);
+
+    expect(arrivals($this->get('/passenger')))->not->toContain('Delayed');
+});
+
+test('a bus waiting at its terminal is never Delayed', function () {
+    reportAt($this->route, '14', 'CDO', 180);
+
+    expect(arrivals($this->get('/passenger')))->toContain('At Terminal')->not->toContain('Delayed');
+});

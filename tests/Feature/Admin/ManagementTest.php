@@ -33,6 +33,7 @@ test('settings change the ETA speed', function () {
     $this->actingAs($this->admin)->put('/admin/settings', [
         'eta_average_speed_kph' => 60,
         'eta_incoming_within_minutes' => 15,
+        'eta_delayed_after_minutes' => 15,
         'eta_stale_after_minutes' => 240,
         'eta_dwell_minutes' => 5,
         'reports_duplicate_minutes' => 2,

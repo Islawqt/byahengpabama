@@ -25,6 +25,11 @@ class Settings
             'label' => 'Show "Incoming" within',
             'hint' => 'A moving bus this close to the passenger\'s stop is marked Incoming.',
         ],
+        'eta.delayed_after_minutes' => [
+            'default' => 15, 'min' => 5, 'max' => 120, 'unit' => 'minutes',
+            'label' => 'Mark a bus "Delayed" after',
+            'hint' => 'A moving bus this late at its next checkpoint, with no new report, is marked Delayed.',
+        ],
         'eta.stale_after_minutes' => [
             'default' => 240, 'min' => 30, 'max' => 1440, 'unit' => 'minutes',
             'label' => 'Treat a report as too old after',

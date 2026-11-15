@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
+use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\CheckpointController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -49,6 +50,8 @@ Route::middleware(['auth', 'role:inspector,admin'])->group(function () {
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/', DashboardController::class)->name('admin');
 
+    Route::get('/analytics', [AnalyticsController::class, 'index'])->name('admin.analytics');
+    Route::get('/analytics/export/{table}', [AnalyticsController::class, 'export'])->name('admin.analytics.export');
     Route::get('/buses', [BusController::class, 'index'])->name('admin.buses.index');
     Route::post('/buses', [BusController::class, 'store'])->name('admin.buses.store');
     Route::patch('/buses/{bus}', [BusController::class, 'update'])->name('admin.buses.update');

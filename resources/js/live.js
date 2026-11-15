@@ -1,0 +1,38 @@
+/*
+ * Helpers for content that updates in place.
+ * Where the browser supports view transitions, things that stay on screen
+ * glide to their new place (a bus moving up the list or along the route
+ * line) and values that changed are tinted for a moment. Elsewhere, and
+ * under "reduce motion", the new content simply appears.
+ */
+
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/** Run a change to the page inside a view transition when possible. */
+export function withTransition(change) {
+    if (document.startViewTransition && !reducedMotion() && document.visibilityState === 'visible') {
+        return document.startViewTransition(change).finished.catch(() => {});
+    }
+    change();
+    return Promise.resolve();
+}
+
+export async function fetchDoc(url) {
+    const response = await fetch(url, { headers: { 'X-Requested-With': 'refresh' }, credentials: 'same-origin' });
+    if (!response.ok || response.redirected) throw new Error(`HTTP ${response.status}`);
+    return new DOMParser().parseFromString(await response.text(), 'text/html');
+}
+
+const watched = (root) => new Map([...root.querySelectorAll('[data-watch]')].map((el) => [el.dataset.watch, el.textContent.trim()]));
+
+/** Replace a live section with its fresh copy and mark the values that changed. */
+export function swapLive(old, fresh) {
+    const before = watched(old);
+    return withTransition(() => {
+        old.replaceWith(fresh);
+        fresh.querySelectorAll('[data-watch]').forEach((el) => {
+            const was = before.get(el.dataset.watch);
+            if (was !== undefined && was !== el.textContent.trim()) el.classList.add('is-changed');
+        });
+    });
+}

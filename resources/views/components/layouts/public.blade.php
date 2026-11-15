@@ -11,7 +11,7 @@
         <x-slot:head>{{ $head }}</x-slot:head>
     @endisset
 
-    <div class="page">
+    <div class="page has-tabbar">
         <header class="app-header">
             <div class="wrap wrap-{{ $width }} app-header-inner">
                 <a class="brand-mark" href="{{ route('welcome') }}" aria-label="{{ __('ByahengPabama home') }}">
@@ -47,5 +47,12 @@
                 <p>{{ __('Pabama Corporation · CDO Agora Terminal ↔ Kibawe, Bukidnon') }}</p>
             </div>
         </footer>
+
+        {{-- Phones: the main pages are one thumb-tap away. --}}
+        <nav class="tabbar" aria-label="{{ __('Main') }}">
+            <a class="tab" href="{{ route('welcome') }}" @if (request()->routeIs('welcome')) aria-current="page" @endif><x-ui.icon name="home" /><span>{{ __('Home') }}</span></a>
+            <a class="tab" href="{{ route('passenger') }}" @if ($active === 'track') aria-current="page" @endif><x-ui.icon name="bus" /><span>{{ __('Track a bus') }}</span></a>
+            <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('Announcements') }}</span></a>
+        </nav>
     </div>
 </x-layouts.base>

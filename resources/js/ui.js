@@ -4,6 +4,8 @@
  * before the CSS paints, so there's no flash. This file handles changes.
  */
 
+import { withTransition, swapLive, fetchDoc } from './live.js';
+
 const KEY = 'bp-theme';
 const PREFS = ['light', 'dark', 'system'];
 const CANVAS = { light: '#F4F3EF', dark: '#121212' };
@@ -43,7 +45,7 @@ document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         const pref = next === systemTheme() ? 'system' : next;
         save(pref);
-        applyTheme(pref);
+        withTransition(() => applyTheme(pref));
     });
 });
 
@@ -138,4 +140,93 @@ document.querySelectorAll('[data-copy-link]').forEach((button) => {
             // Copying was blocked; nothing else to do.
         }
     });
+});
+
+// ---------- Loading the next page ----------
+// A bar along the top edge shows at once that the tap was received. If the
+// next page takes long (weak signal), gray placeholders in the shape of a
+// page replace the old content until it arrives.
+const progress = document.createElement('div');
+progress.className = 'nav-progress';
+progress.setAttribute('aria-hidden', 'true');
+document.body.append(progress);
+let navTimers = [];
+
+function showSkeleton() {
+    const main = document.getElementById('main');
+    if (!main || main.classList.contains('is-loading')) return;
+    const wrap = main.querySelector(':scope > .wrap');
+    const block = (height, width = '') => `<span class="skeleton" style="height:${height}px;${width && `width:${width}`}"></span>`;
+    const skeleton = document.createElement('div');
+    skeleton.className = `page-skeleton ${wrap ? wrap.className : ''}`;
+    skeleton.setAttribute('aria-hidden', 'true');
+    skeleton.innerHTML = block(36, 'min(60%, 320px)')
+        + (wrap ? '' : `<div class="page-skeleton-row">${block(88).repeat(4)}</div>`)
+        + block(200) + block(120) + block(120);
+    main.prepend(skeleton);
+    main.classList.add('is-loading');
+    main.setAttribute('aria-busy', 'true');
+}
+
+function endNav() {
+    navTimers.forEach(clearTimeout);
+    navTimers = [];
+    progress.classList.remove('is-active');
+    const main = document.getElementById('main');
+    main?.querySelector(':scope > .page-skeleton')?.remove();
+    main?.classList.remove('is-loading');
+    main?.removeAttribute('aria-busy');
+}
+
+function startNav(withSkeleton) {
+    endNav();
+    progress.classList.add('is-active');
+    if (withSkeleton) navTimers.push(setTimeout(showSkeleton, 450));
+    navTimers.push(setTimeout(endNav, 15000)); // the page never came (offline, or a file download)
+}
+
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (link.target || link.hasAttribute('download') || link.dataset.swap) return;
+    const url = new URL(link.href, location.href);
+    if (url.origin !== location.origin) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; // same page (#anchor)
+    startNav(true);
+});
+
+document.addEventListener('submit', (event) => {
+    setTimeout(() => { if (!event.defaultPrevented) startNav(false); }, 0);
+});
+
+// Coming back with the Back button shows the page as it was.
+window.addEventListener('pageshow', endNav);
+
+// ---------- Sections that keep themselves up to date ----------
+// <section id="..." data-live="30" data-version="..."> is fetched again every
+// 30 seconds while the tab is visible, and swapped in only when it changed.
+document.querySelectorAll('[data-live][id]').forEach((section) => {
+    const id = section.id;
+    const every = (Number(section.dataset.live) || 30) * 1000;
+
+    setInterval(async () => {
+        const current = document.getElementById(id); // may have been swapped since
+        if (!current || document.visibilityState !== 'visible') return;
+        try {
+            const fresh = (await fetchDoc(location.href)).getElementById(id);
+            if (!fresh) throw new Error('Section missing');
+            if (fresh.dataset.version !== current.dataset.version) {
+                fresh.classList.remove('route-intro');
+                fresh.querySelectorAll('.route-intro').forEach((el) => el.classList.remove('route-intro'));
+                await swapLive(current, fresh);
+            } else {
+                current.querySelectorAll('[data-updated]').forEach((el, i) => {
+                    el.textContent = fresh.querySelectorAll('[data-updated]')[i]?.textContent ?? el.textContent;
+                });
+            }
+            document.getElementById(id)?.classList.remove('is-stale');
+        } catch (e) {
+            current.classList.add('is-stale');
+        }
+    }, every);
 });

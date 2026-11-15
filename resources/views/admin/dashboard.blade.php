@@ -1,10 +1,14 @@
-<x-layouts.admin title="Bus tracking" active="tracking" heading="Bus tracking" intro="Live status from Line Inspector checkpoint reports. Refreshes every 30 seconds.">
-    <x-slot:head><meta http-equiv="refresh" content="30"></x-slot:head>
+<x-layouts.admin title="Bus tracking" active="tracking" heading="Bus tracking" intro="Live status from Line Inspector checkpoint reports. Updates by itself every 30 seconds.">
+    {{-- Without JavaScript, reload now and then; with it, ui.js updates this section in place. --}}
+    <x-slot:head><noscript><meta http-equiv="refresh" content="30"></noscript></x-slot:head>
     <x-slot:actions><x-ui.button :href="route('admin.buses.index')" icon="bus">Add a bus</x-ui.button></x-slot:actions>
+
+    <div id="dashboard-live" data-live="30" data-version="{{ $version }}">
+    <p class="muted text-sm mb-3"><span class="live-dot" aria-hidden="true"></span><span data-updated>Updated {{ now()->format('g:i A') }}</span></p>
 
     <div class="bento mb-6">
         <x-ui.stat class="span-3" label="Buses in service" :value="$stats['active_buses']" />
-        <x-ui.stat class="span-3" label="In transit now" :value="$stats['on_the_road']" tone="ok" />
+        <x-ui.stat class="span-3" label="In transit now" :value="$stats['on_the_road']" tone="ok" :hint="$stats['delayed'] ? $stats['delayed'].' delayed: no report at the next checkpoint yet' : null" />
         <x-ui.stat class="span-3" label="Reports today" :value="$stats['reports_today']" />
         <x-ui.stat class="span-3" label="Inspectors reporting today" :value="$stats['inspectors_today']" />
     </div>
@@ -20,11 +24,11 @@
                 <thead><tr><th>Bus</th><th>Route</th><th>Status</th><th>Last checkpoint</th><th>Reported by</th><th class="num">Time</th></tr></thead>
                 <tbody>
                     @foreach ($positions as $position)
-                        <tr>
+                        <tr style="view-transition-name: dash-bus-{{ $position->bus->id }}">
                             <td data-label="Bus" class="font-semibold">{{ $position->bus->label() }}</td>
                             <td data-label="Route">{{ $position->route?->name ?? '—' }}</td>
-                            <td data-label="Status"><x-ui.status-badge :status="$position->status" /></td>
-                            <td data-label="Last checkpoint">{{ $position->report?->checkpoint->name ?? '—' }}</td>
+                            <td data-label="Status"><x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" /></td>
+                            <td data-label="Last checkpoint" data-watch="at-{{ $position->bus->id }}">{{ $position->report?->checkpoint->name ?? '—' }}</td>
                             <td data-label="Reported by">{{ $position->report?->inspector?->name ?? '—' }}</td>
                             <td data-label="Time" class="num">
                                 @if ($position->report)
@@ -49,7 +53,7 @@
                 <thead><tr><th>Time</th><th>Bus</th><th>Checkpoint</th><th>Direction</th><th>Inspector</th></tr></thead>
                 <tbody>
                     @foreach ($recent as $report)
-                        <tr>
+                        <tr style="view-transition-name: dash-report-{{ $report->id }}">
                             <td data-label="Time" class="num">{{ $report->reported_at->format('M j, g:i A') }}</td>
                             <td data-label="Bus" class="font-semibold">{{ $report->bus->label() }}</td>
                             <td data-label="Checkpoint">{{ $report->checkpoint->name }}</td>
@@ -61,4 +65,5 @@
             </table>
         @endif
     </x-ui.card>
+    </div>
 </x-layouts.admin>

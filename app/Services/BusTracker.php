@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Bus;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
+use App\Models\CheckpointReport;
 use App\Support\Settings;
 use Illuminate\Support\Collection;
 
@@ -12,6 +13,9 @@ class BusTracker
 {
     /** @var Collection<int, BusRoute>|null */
     private ?Collection $routes = null;
+
+    /** @var Collection<int, BusPosition>|null */
+    private ?Collection $positions = null;
 
     public function __construct(private Settings $settings) {}
 
@@ -40,13 +44,14 @@ class BusTracker
     }
 
     /**
-     * Position of every active bus, based on its latest report.
+     * Position of every active bus, based on its latest report. Worked out
+     * once per request, however many parts of the page ask for it.
      *
      * @return Collection<int, BusPosition>
      */
     public function positions(): Collection
     {
-        return Bus::active()
+        return $this->positions ??= Bus::active()
             ->with(['latestReport.checkpoint', 'latestReport.inspector'])
             ->orderBy('number')
             ->get()
@@ -117,7 +122,7 @@ class BusTracker
         $index = $position->checkpoint->pivot->sequence - 1;
         $stops = $position->route->checkpoints->values();
 
-        if ($position->status !== BusPosition::IN_TRANSIT && $position->status !== BusPosition::INCOMING || ! isset($stops[$index + 1])) {
+        if (! $position->isMoving() || ! isset($stops[$index + 1])) {
             return (float) $index;
         }
 
@@ -145,10 +150,29 @@ class BusTracker
         $status = match (true) {
             $checkpoint->is($route->origin()) => BusPosition::AT_TERMINAL,
             $checkpoint->is($route->destination()) => BusPosition::ARRIVED,
+            $this->isOverdue($route, $checkpoint, $report) => BusPosition::DELAYED,
             default => BusPosition::IN_TRANSIT,
         };
 
         return new BusPosition($bus, $report, $route, $checkpoint, $status);
+    }
+
+    /**
+     * Whether a moving bus should have been reported at its next checkpoint
+     * a while ago. The bus may be held up, or a report may have been missed;
+     * either way its arrival estimates can no longer be trusted.
+     */
+    private function isOverdue(BusRoute $route, Checkpoint $checkpoint, CheckpointReport $report): bool
+    {
+        $next = $route->checkpoints->firstWhere('pivot.sequence', $checkpoint->pivot->sequence + 1);
+
+        if (! $next) {
+            return false;
+        }
+
+        $allowed = $this->minutesBetween($route, $checkpoint, $next) + $this->settings->get('eta.delayed_after_minutes');
+
+        return $report->reported_at->diffInMinutes(now()) > $allowed;
     }
 
     /**

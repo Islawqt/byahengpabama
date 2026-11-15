@@ -120,6 +120,59 @@ class DemoSeeder extends Seeder
         }
 
         $this->announcements($users->first());
+
+        // Only in the demo database: on a real one these would mix with
+        // real passengers' lookups and could not be told apart later.
+        if (config('app.demo')) {
+            $this->lookups();
+        }
+    }
+
+    /**
+     * Two weeks of anonymous passenger lookups (busiest before work and
+     * school, and again in the late afternoon) and some bulletin views.
+     */
+    private function lookups(): void
+    {
+        $hours = [4 => 2, 5 => 6, 6 => 9, 7 => 8, 8 => 5, 9 => 3, 10 => 3, 11 => 3, 12 => 4, 13 => 3, 14 => 4, 15 => 6, 16 => 8, 17 => 7, 18 => 4, 19 => 2, 20 => 1];
+        $pool = [];
+        foreach ($hours as $hour => $weight) {
+            $pool = array_merge($pool, array_fill(0, $weight, $hour));
+        }
+        // Stop index on the route => how often people wait there.
+        $popular = [0 => 3, 1 => 2, 2 => 6, 3 => 8, 4 => 5, 5 => 2];
+        $stopPool = [];
+        foreach ($popular as $index => $weight) {
+            $stopPool = array_merge($stopPool, array_fill(0, $weight, $index));
+        }
+
+        $rows = [];
+        for ($day = 13; $day >= 0; $day--) {
+            $count = mt_rand(45, 95);
+            for ($i = 0; $i < $count; $i++) {
+                $at = now()->subDays($day)->setTime($pool[array_rand($pool)], mt_rand(0, 59), mt_rand(0, 59));
+                if ($at->isFuture()) {
+                    continue;
+                }
+                $route = $this->routes[mt_rand(0, 1) ? 's' : 'n'];
+                $stops = $route->checkpoints->values();
+                $from = min($stopPool[array_rand($stopPool)], $stops->count() - 2);
+                $to = mt_rand(1, 100) <= 60 ? mt_rand($from + 1, $stops->count() - 1) : null;
+                $rows[] = [
+                    'bus_route_id' => $route->id,
+                    'stop_id' => $stops[$from]->id,
+                    'destination_id' => $to === null ? null : $stops[$to]->id,
+                    'created_at' => $at,
+                ];
+            }
+        }
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('passenger_lookups')->insert($chunk);
+        }
+
+        Announcement::live()->get()
+            ->each(fn (Announcement $post) => DB::table('announcements')->where('id', $post->id)->update(['view_count' => mt_rand(12, 240)]));
     }
 
     /**

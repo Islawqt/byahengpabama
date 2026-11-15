@@ -21,15 +21,19 @@ class DashboardController extends Controller
             'positions' => $positions,
             'stats' => [
                 'active_buses' => Bus::active()->count(),
-                'on_the_road' => $positions->where('status', BusPosition::IN_TRANSIT)->count(),
+                'on_the_road' => $positions->filter->isMoving()->count(),
+                'delayed' => $positions->where('status', BusPosition::DELAYED)->count(),
                 'checkpoints' => Checkpoint::count(),
                 'reports_today' => (clone $today)->count(),
                 'inspectors_today' => (clone $today)->distinct()->count('user_id'),
             ],
-            'recent' => CheckpointReport::with(['bus', 'checkpoint', 'inspector', 'busRoute'])
+            'recent' => $recent = CheckpointReport::with(['bus', 'checkpoint', 'inspector', 'busRoute'])
                 ->latest('reported_at')
                 ->limit(10)
                 ->get(),
+            // Changes when a report arrives or a status changes; the "5m ago"
+            // times make it change once a minute too.
+            'version' => md5(json_encode([$recent->first()?->id, $positions->map(fn (BusPosition $p) => [$p->bus->id, $p->status])->all(), now()->format('H:i')])),
         ]);
     }
 }

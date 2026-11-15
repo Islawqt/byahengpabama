@@ -38,10 +38,10 @@
     }
 @endphp
 <div {{ $attributes->merge(['class' => 'route-line']) }}>
-    <svg class="route-path" width="{{ $step + 8 }}" height="{{ $row * $count }}" aria-hidden="true" focusable="false"><path d="{{ $path }}"/></svg>
+    <svg class="route-path" width="{{ $step + 8 }}" height="{{ $row * $count }}" aria-hidden="true" focusable="false"><path d="{{ $path }}" pathLength="1"/></svg>
     <ol class="route-stops">
         @foreach ($stops as $i => $stop)
-            <li class="route-stop {{ $highlight === $stop->id ? 'is-here' : '' }}" style="--at-lane: {{ $lane($i) }}">
+            <li class="route-stop {{ $highlight === $stop->id ? 'is-here' : '' }}" style="--at-lane: {{ $lane($i) }}; --i: {{ $i }}">
                 <span class="route-dot" aria-hidden="true"></span>
                 <span class="route-name">{{ $stop->name }}</span>
                 @if ($highlight === $stop->id)<span class="route-here">{{ __('You are here') }}</span>@endif
@@ -49,8 +49,9 @@
         @endforeach
     </ol>
     <div class="route-buses" aria-hidden="true">
-        @foreach ($markers as $marker)
-            <span class="route-bus route-bus-{{ $marker['position']->status }}" style="--at: {{ $at($marker['progress']) }}%" data-bus="{{ $marker['position']->bus->id }}" title="{{ $marker['position']->bus->label() }}">
+        @foreach ($markers as $n => $marker)
+            {{-- The name lets the marker glide to its new place when the data updates. --}}
+            <span class="route-bus route-bus-{{ $marker['position']->status }}" style="--at: {{ $at($marker['progress']) }}%; --n: {{ $n }}; view-transition-name: mark-{{ $marker['position']->bus->id }}" data-bus="{{ $marker['position']->bus->id }}" title="{{ $marker['position']->bus->label() }}">
                 <x-ui.icon name="bus" /><span>{{ $marker['position']->bus->number }}</span>
             </span>
         @endforeach

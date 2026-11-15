@@ -1,228 +1,159 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-@include('partials.icons')
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Checkpoint report · ByahengPabama</title>
-<style>
-  html { touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-  :root {
-    --bg: #121212;
-    --panel: #1C1C1C;
-    --ink: #F2F2F0;
-    --ink-soft: #A3A39D;
-    --primary: #E53E3E;
-    --primary-dark: #C53030;
-    --green: #34A570;
-    --border: #333331;
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    font-family: 'IBM Plex Sans', sans-serif;
-    background: var(--bg);
-    color: var(--ink);
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-  }
-  .app { max-width: 480px; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; }
+@php
+    $user = auth()->user();
+    $oldBus = (int) old('bus_id');
+    $oldRoute = (int) old('bus_route_id');
+@endphp
+{{-- Line Inspector: report a bus at a checkpoint. Used on a phone, outdoors,
+     often one-handed: big tiles, light theme by default, one pinned button. --}}
+<x-layouts.base title="Report a bus" theme-default="light">
+    <div class="page">
+        <header class="app-header">
+            <div class="wrap wrap-narrow app-header-inner">
+                <a class="brand-mark" href="{{ route('inspector') }}" aria-label="ByahengPabama: report a bus">
+                    <x-ui.logo :height="28" />
+                    <span class="brand-text">Byaheng<span class="brand-accent">Pabama</span></span>
+                    @if (config('app.demo'))<x-ui.badge tone="warn">Demo</x-ui.badge>@endif
+                </a>
+                <div class="app-header-actions">
+                    <x-ui.theme-toggle />
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <x-ui.button type="submit" variant="quiet" size="sm">Log out</x-ui.button>
+                    </form>
+                </div>
+            </div>
+        </header>
 
-  header { padding: 18px 20px; border-bottom: 1px solid var(--border); }
-  header .role { font-size: 11px; color: var(--primary); font-weight: 600; }
-  header .brand { font-weight: 700; font-size: 17px; margin-top: 2px; }
+        <main id="main" class="page-main">
+            <div class="wrap wrap-narrow">
+                <div class="section-header">
+                    <div>
+                        <h1 class="text-2xl">Report a bus</h1>
+                        <p class="muted mt-1">
+                            Line Inspector: {{ $user->name }} ·
+                            <a href="{{ route('profile.edit') }}">Profile</a>
+                            @if ($user->isAdmin()) · <a href="{{ route('admin') }}">Admin</a>@endif
+                        </p>
+                    </div>
+                </div>
 
-  .field-group { padding: 20px 20px 0; }
-  .field-label { font-size: 12px; color: var(--ink-soft); margin-bottom: 8px; display: block; }
+                @if (session('status'))
+                    <div class="card report-done" role="status">
+                        <svg class="done-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12"/><path d="m7 12.5 3.2 3.2L17 9" pathLength="1"/></svg>
+                        <div>
+                            <p class="card-title">{{ session('status') }}</p>
+                            <p class="muted text-sm">Passengers can see it now. Report the next bus below.</p>
+                        </div>
+                    </div>
+                @endif
 
-  .select-big {
-    width: 100%;
-    padding: 16px;
-    font-family: inherit;
-    font-size: 17px;
-    font-weight: 600;
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    background: var(--panel);
-    color: var(--ink);
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' stroke='%23A3A39D' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-  }
+                @if ($buses->isEmpty())
+                    <x-ui.card class="mt-4"><x-ui.empty title="No buses are in service" icon="bus">Ask an admin to add the buses first.</x-ui.empty></x-ui.card>
+                @else
+                    <form method="POST" action="{{ route('inspector.reports.store') }}" id="report-form" class="report-form">
+                        @csrf
 
-  .checkpoint-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 8px;
-  }
-  .checkpoint-btn {
-    padding: 20px 12px;
-    border-radius: 10px;
-    border: 1.5px solid var(--border);
-    background: var(--panel);
-    color: var(--ink);
-    font-family: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    text-align: center;
-  }
-  .checkpoint-btn.selected {
-    border-color: var(--primary);
-    background: rgba(229, 62, 62, 0.12);
-    color: var(--primary);
-  }
+                        <fieldset class="fieldset">
+                            <legend class="field-label">1. Which bus passed?</legend>
+                            <div class="choice-grid" style="--cols: 3">
+                                @foreach ($buses as $bus)
+                                    <label>
+                                        <input class="choice-input" type="radio" name="bus_id" value="{{ $bus->id }}" required
+                                            data-label="{{ $bus->label() }}" data-route="{{ $bus->latestReport?->bus_route_id }}" @checked($oldBus === $bus->id)>
+                                        <span class="choice bus-tile">
+                                            <span class="num">{{ $bus->number }}</span>
+                                            @if ($bus->latestReport)
+                                                <span class="choice-sub">{{ $bus->latestReport->checkpoint->name }}</span>
+                                                <span class="choice-sub">{{ $bus->latestReport->reported_at->diffForHumans(short: true) }}</span>
+                                            @else
+                                                <span class="choice-sub">No report yet</span>
+                                            @endif
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @error('bus_id')<p class="field-error mt-1.5"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
+                        </fieldset>
 
-  .confirm-btn {
-    margin: 28px 20px 12px;
-    padding: 20px;
-    border: none;
-    border-radius: 12px;
-    background: var(--primary);
-    color: white;
-    font-family: inherit;
-    font-size: 17px;
-    font-weight: 700;
-    letter-spacing: -0.01em;
-  }
+                        <fieldset class="fieldset">
+                            <legend class="field-label">2. Which way is it going?</legend>
+                            <div class="segmented">
+                                @foreach ($routes as $route)
+                                    <label>
+                                        <input class="choice-input" type="radio" name="bus_route_id" value="{{ $route->id }}" required @checked($oldRoute ? $oldRoute === $route->id : $loop->first)>
+                                        <span class="segment">To {{ $route->destination()?->name }}</span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @error('bus_route_id')<p class="field-error mt-1.5"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
+                        </fieldset>
 
-  .log-section { padding: 8px 20px 32px; flex: 1; }
-  .log-heading { font-size: 12px; color: var(--ink-soft); margin-bottom: 10px; }
-  .log-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--border);
-    font-size: 14px;
-  }
-  .log-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
-  .log-text { flex: 1; }
-  .log-text .log-bus { font-weight: 600; }
-  .log-time { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--ink-soft); }
-  .checkpoint-btn { cursor: pointer; display: block; }
-  .checkpoint-grid input { position: absolute; opacity: 0; pointer-events: none; }
-  .checkpoint-grid input:checked + .checkpoint-btn {
-    border-color: var(--primary);
-    background: rgba(229, 62, 62, 0.12);
-    color: var(--primary);
-  }
-  .checkpoint-grid input:focus-visible + .checkpoint-btn { outline: 2px solid var(--primary); outline-offset: 2px; }
-  .confirm-btn { cursor: pointer; }
-  .confirm-btn:active { background: var(--primary-dark); }
-  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  header .who { font-size: 12px; color: var(--ink-soft); text-align: right; }
-  header .who a, header .who button { color: var(--ink-soft); background: none; border: none; font: inherit; text-decoration: underline; cursor: pointer; }
-  .flash { margin: 16px 20px 0; padding: 12px 14px; border-radius: 10px; font-size: 14px; font-weight: 600; background: rgba(52, 165, 112, 0.15); color: var(--green); }
-  .error { margin-top: 8px; font-size: 13px; color: var(--primary); }
-  .log-empty { font-size: 13px; color: var(--ink-soft); padding: 12px 0; }
-</style>
-</head>
-<body>
-<div class="app">
-  <header>
-    <div>
-      <div class="role">LINE INSPECTOR @if (config('app.demo'))<span style="margin-left:6px;padding:1px 8px;border-radius:999px;background:#FFEFCF;color:#7A4E00">Demo</span>@endif</div>
-      <div class="brand">ByahengPabama Checkpoint Report</div>
-    </div>
-    <div class="who">
-      {{ Auth::user()->name }}<br>
-      @if (Auth::user()->isAdmin())<a href="{{ route('admin') }}">Admin</a> · @endif
-      <a href="{{ route('profile.edit') }}">Profile</a> ·
-      <form method="POST" action="{{ route('logout') }}" style="display:inline">
-        @csrf
-        <button type="submit">Log out</button>
-      </form>
-    </div>
-  </header>
+                        <fieldset class="fieldset">
+                            <legend class="field-label">3. Your checkpoint</legend>
+                            <div class="choice-grid" style="--cols: 2">
+                                @foreach ($checkpoints as $checkpoint)
+                                    <label>
+                                        <input class="choice-input" type="radio" name="checkpoint_id" value="{{ $checkpoint->id }}" required
+                                            data-name="{{ $checkpoint->name }}" @checked($defaultCheckpointId === $checkpoint->id)>
+                                        <span class="choice"><span>{{ $checkpoint->name }}</span></span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @error('checkpoint_id')<p class="field-error mt-1.5"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
+                        </fieldset>
 
-  @if (session('status'))
-    <div class="flash" role="status">{{ session('status') }}</div>
-  @endif
+                        {{-- Stays at the bottom of the screen, under the thumb. --}}
+                        <div class="confirm-bar">
+                            <x-ui.button type="submit" size="lg" block id="confirm-btn" data-busy-label="Saving…">Mark checkpoint</x-ui.button>
+                        </div>
+                    </form>
+                @endif
 
-  <form method="POST" action="{{ route('inspector.reports.store') }}" id="report-form" style="display:flex;flex-direction:column;">
-    @csrf
-
-    <div class="field-group">
-      <label class="field-label" for="bus_id">Bus number</label>
-      <select class="select-big" id="bus_id" name="bus_id" required>
-        @foreach ($buses as $bus)
-          <option value="{{ $bus->id }}"
-                  data-label="{{ $bus->label() }}"
-                  data-route="{{ $bus->latestReport?->bus_route_id }}"
-                  @selected((int) old('bus_id') === $bus->id)>{{ $bus->label() }}</option>
-        @endforeach
-      </select>
-      @if ($buses->isEmpty())<div class="error">No buses are in service. Ask an admin to add one.</div>@endif
-      @error('bus_id')<div class="error">{{ $message }}</div>@enderror
+                <x-ui.card flush title="Your reports today" class="mt-6">
+                    @if ($recent->isEmpty())
+                        <x-ui.empty title="No reports yet today" icon="clock">Each bus you mark appears here.</x-ui.empty>
+                    @else
+                        <ul class="bus-list">
+                            @foreach ($recent as $report)
+                                <li class="bus-row">
+                                    <p><span class="font-semibold">{{ $report->bus->label() }}</span> <span class="muted">at {{ $report->checkpoint->name }}</span></p>
+                                    <p class="muted text-sm num" title="{{ $report->reported_at->diffForHumans() }}">{{ $report->reported_at->format('g:i A') }}</p>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </x-ui.card>
+            </div>
+        </main>
     </div>
 
-    <div class="field-group">
-      <label class="field-label" for="bus_route_id">Direction</label>
-      <select class="select-big" id="bus_route_id" name="bus_route_id" required>
-        @foreach ($routes as $route)
-          <option value="{{ $route->id }}" @selected((int) old('bus_route_id') === $route->id)>{{ $route->name }}</option>
-        @endforeach
-      </select>
-      @error('bus_route_id')<div class="error">{{ $message }}</div>@enderror
-    </div>
+    <script>
+    (function () {
+        var form = document.getElementById('report-form');
+        if (!form) return;
+        var button = document.getElementById('confirm-btn');
+        var picked = function (name) { return form.querySelector('input[name=' + name + ']:checked'); };
 
-    <div class="field-group">
-      <span class="field-label">Checkpoint passed</span>
-      <div class="checkpoint-grid">
-        @foreach ($checkpoints as $checkpoint)
-          <input type="radio" name="checkpoint_id" id="cp-{{ $checkpoint->id }}" value="{{ $checkpoint->id }}"
-                 data-name="{{ $checkpoint->name }}" @checked($defaultCheckpointId === $checkpoint->id)>
-          <label class="checkpoint-btn" for="cp-{{ $checkpoint->id }}">{{ $checkpoint->name }}</label>
-        @endforeach
-      </div>
-      @error('checkpoint_id')<div class="error">{{ $message }}</div>@enderror
-    </div>
+        // The button always says exactly what one tap will record.
+        function syncButton() {
+            var bus = picked('bus_id');
+            var checkpoint = picked('checkpoint_id');
+            button.disabled = !(bus && checkpoint);
+            button.querySelector('span').textContent = !bus ? 'Pick a bus'
+                : !checkpoint ? 'Pick your checkpoint'
+                : 'Mark ' + bus.dataset.label + ' at ' + checkpoint.dataset.name;
+        }
 
-    <button class="confirm-btn" type="submit" id="confirm-btn" @disabled($buses->isEmpty())>Mark checkpoint</button>
-  </form>
+        form.addEventListener('change', function (event) {
+            // Default the direction to the one this bus was last reported on.
+            if (event.target.name === 'bus_id' && event.target.dataset.route) {
+                var direction = form.querySelector('input[name=bus_route_id][value="' + event.target.dataset.route + '"]');
+                if (direction) direction.checked = true;
+            }
+            syncButton();
+        });
 
-  <div class="log-section">
-    <div class="log-heading">Your recent reports today</div>
-    @forelse ($recent as $report)
-      <div class="log-item">
-        <span class="log-dot"></span>
-        <span class="log-text"><span class="log-bus">{{ $report->bus->label() }}</span> — {{ $report->checkpoint->name }}</span>
-        <span class="log-time">{{ $report->reported_at->diffForHumans() }}</span>
-      </div>
-    @empty
-      <div class="log-empty">No reports yet today.</div>
-    @endforelse
-  </div>
-</div>
-
-<script>
-  (function () {
-    var form = document.getElementById('report-form');
-    var bus = document.getElementById('bus_id');
-    var direction = document.getElementById('bus_route_id');
-    var button = document.getElementById('confirm-btn');
-    var keepOldDirection = {{ old('bus_route_id') ? 'true' : 'false' }};
-
-    // Default the direction to the one the bus was last reported on.
-    function syncDirection() {
-      var route = bus.selectedOptions[0] && bus.selectedOptions[0].dataset.route;
-      if (route) direction.value = route;
-    }
-
-    function syncButton() {
-      var checked = form.querySelector('input[name=checkpoint_id]:checked');
-      var label = bus.selectedOptions[0] ? bus.selectedOptions[0].dataset.label : 'bus';
-      button.textContent = checked ? 'Mark ' + label + ' at ' + checked.dataset.name : 'Pick a checkpoint';
-    }
-
-    bus.addEventListener('change', function () { syncDirection(); syncButton(); });
-    form.addEventListener('change', syncButton);
-    form.addEventListener('submit', function () { button.disabled = true; });
-
-    if (!keepOldDirection) syncDirection();
-    syncButton();
-  })();
-</script>
-</body>
-</html>
+        syncButton();
+    })();
+    </script>
+</x-layouts.base>

@@ -20,7 +20,7 @@ class WelcomeController extends Controller
         // Buses on the road in this direction right now (not finished, not silent for hours).
         $positions = $route
             ? $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route)
-                && in_array($p->status, [BusPosition::IN_TRANSIT, BusPosition::AT_TERMINAL], true))->values()
+                && ($p->isMoving() || $p->status === BusPosition::AT_TERMINAL))->values()
             : collect();
 
         $pinned = Announcement::live()->where('is_pinned', true)->latest('published_at')->limit(2)->get();
@@ -33,6 +33,8 @@ class WelcomeController extends Controller
             'pinned' => $pinned,
             'latest' => $latest,
             'fare' => $fares->schedule(),
+            // Changes only when a bus moves, so the page can skip redrawing.
+            'version' => md5(json_encode($positions->map(fn (BusPosition $p) => [$p->bus->id, $p->status, round($tracker->progress($p) ?? 0, 1)])->all())),
         ]);
     }
 }

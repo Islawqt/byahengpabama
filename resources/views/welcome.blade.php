@@ -26,13 +26,13 @@
         </div>
 
         @if ($route)
-            <div class="card hero-live" id="hero-live">
+            <div class="card hero-live" id="hero-live" data-live="30" data-version="{{ $version }}">
                 <div class="card-header">
                     <div>
                         <p class="eyebrow">{{ __('On the road now') }}</p>
                         <h2 class="card-title mt-1">{{ $route->name }}</h2>
                     </div>
-                    <span class="badge badge-ok">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
+                    <span class="badge badge-ok" data-watch="count">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
                 </div>
                 @if ($routes->count() > 1)
                     <nav class="direction-switch" aria-label="{{ __('Direction') }}">
@@ -42,7 +42,7 @@
                     </nav>
                 @endif
                 <div class="mt-4">
-                    <x-route-line :route="$route" :positions="$positions" />
+                    <x-route-line class="route-intro" :route="$route" :positions="$positions" />
                 </div>
                 <p class="field-hint mt-4">{{ __('Bus positions between checkpoints are estimates.') }}</p>
                 <x-ui.button class="mt-4" variant="secondary" block :href="route('passenger', ['route' => $route->id])" icon-after="arrow-right">{{ __('See arrival times') }}</x-ui.button>

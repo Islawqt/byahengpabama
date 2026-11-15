@@ -20,7 +20,13 @@ class BusPosition
 
     public const INCOMING = 'incoming';
 
+    /** Moving, but overdue at its next checkpoint with no new report. */
+    public const DELAYED = 'delayed';
+
     public const ARRIVED = 'arrived';
+
+    /** Statuses of a bus that is on the road between its terminals. */
+    public const MOVING = [self::IN_TRANSIT, self::INCOMING, self::DELAYED];
 
     public function __construct(
         public readonly Bus $bus,
@@ -30,6 +36,11 @@ class BusPosition
         public readonly string $status = self::NO_REPORT,
         public readonly ?int $etaMinutes = null,
     ) {}
+
+    public function isMoving(): bool
+    {
+        return in_array($this->status, self::MOVING, true);
+    }
 
     public function statusLabel(): string
     {
@@ -42,6 +53,7 @@ class BusPosition
             self::AT_TERMINAL => 'At Terminal',
             self::IN_TRANSIT => 'In Transit',
             self::INCOMING => 'Incoming',
+            self::DELAYED => 'Delayed',
             self::ARRIVED => 'Arrived',
             default => 'No recent report',
         };
@@ -55,6 +67,7 @@ class BusPosition
         return match ($status) {
             self::IN_TRANSIT => 'ok',
             self::INCOMING => 'warn',
+            self::DELAYED => 'danger',
             self::AT_TERMINAL => 'info',
             default => 'neutral',
         };

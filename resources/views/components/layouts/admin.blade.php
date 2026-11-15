@@ -2,6 +2,7 @@
 @php
     $links = [
         'tracking' => ['admin', 'Bus tracking', 'bus'],
+        'analytics' => ['admin.analytics', 'Analytics', 'chart'],
         'buses' => ['admin.buses.index', 'Buses', 'bus'],
         'routes' => ['admin.routes', 'Routes & fares', 'pin'],
         'bulletins' => ['admin.announcements.index', 'Bulletins', 'info'],

@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Enums\BusClass;
 use App\Models\BusRoute;
+use App\Models\Checkpoint;
+use App\Models\PassengerLookup;
 use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareCalculator;
@@ -43,9 +45,11 @@ class PassengerController extends Controller
                 ])->values()];
         }
 
+        $this->recordLookup($request, $route, $from, $to);
+
         $buses = $tracker->approaching($route, $from);
         $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route)
-            && in_array($p->status, [BusPosition::IN_TRANSIT, BusPosition::AT_TERMINAL], true))->values();
+            && ($p->isMoving() || $p->status === BusPosition::AT_TERMINAL))->values();
 
         return view('passenger', [
             'routes' => $routes,
@@ -61,6 +65,26 @@ class PassengerController extends Controller
                 $onRoute->map(fn ($p) => [$p->bus->id, round($tracker->progress($p) ?? 0, 1)])->all(),
                 $fare ? $fare['km'] : null,
             ])),
+        ]);
+    }
+
+    /**
+     * Count this as one lookup for the analytics page, anonymously. Only a
+     * trip the passenger chose counts: not the page's default stop, not the
+     * 30-second refresh, and not a page the browser fetched ahead of a tap.
+     */
+    private function recordLookup(Request $request, BusRoute $route, Checkpoint $from, ?Checkpoint $to): void
+    {
+        if (! $route->stop($request->integer('from'))
+            || $request->header('X-Requested-With') === 'refresh'
+            || str_contains((string) $request->header('Sec-Purpose'), 'prefetch')) {
+            return;
+        }
+
+        PassengerLookup::create([
+            'bus_route_id' => $route->id,
+            'stop_id' => $from->id,
+            'destination_id' => $to?->id,
         ]);
     }
 }

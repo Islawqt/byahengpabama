@@ -1,0 +1,105 @@
+/* Staff pages: the Line Inspector report screen and admin analytics. */
+@layer components {
+    /* ---------- Inspector: report a bus ---------- */
+
+    .report-form { display: grid; gap: var(--s-5); margin-top: var(--s-4); }
+    .report-form .field-label { font-size: var(--fs-md); font-weight: 700; color: var(--ink); }
+
+    .bus-tile { min-height: 84px; font-size: var(--fs-xl); }
+    .bus-tile .choice-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .report-done {
+        display: flex;
+        align-items: center;
+        gap: var(--s-3);
+        border-color: var(--ok);
+        background: var(--ok-bg);
+    }
+
+    .report-done .done-check { flex: none; }
+    .report-done .done-check circle { fill: var(--surface); }
+
+    .confirm-bar {
+        position: sticky;
+        bottom: 0;
+        z-index: 5;
+        margin: 0 calc(var(--gutter) * -1);
+        padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--border);
+        background: var(--canvas);
+    }
+
+    /* ---------- Admin: analytics ---------- */
+
+    .analytics-filters { display: grid; gap: var(--s-4); }
+    .analytics-filters .direction-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .analytics-custom { display: grid; gap: var(--s-3); align-items: end; }
+
+    @media (min-width: 768px) {
+        .analytics-filters { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); align-items: end; }
+        .analytics-custom { grid-template-columns: repeat(3, minmax(0, 1fr)) auto; }
+    }
+
+    .data-table .group-row th {
+        background: var(--surface-2);
+        color: var(--ink);
+        letter-spacing: 0;
+        text-transform: none;
+        font-size: var(--fs-sm);
+    }
+
+    @media (min-width: 900px) {
+        .data-table td.font-semibold { white-space: nowrap; }
+    }
+
+    /* Bar charts: one value per column, zero at the bottom, the number on top. */
+    .bars {
+        display: grid;
+        grid-template-columns: repeat(var(--count), minmax(0, 1fr));
+        gap: clamp(2px, 0.6vw, 8px);
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .bars li {
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        align-items: stretch;
+        min-width: 0;
+        height: 200px;
+    }
+
+    .bar {
+        height: calc(var(--v) * 140px);
+        min-height: 2px;
+        border-radius: 4px 4px 0 0;
+        background: var(--info);
+        transform-origin: bottom;
+    }
+
+    .bar-value { margin-bottom: 4px; color: var(--ink-2); font-size: 11px; font-weight: 600; text-align: center; }
+
+    .bar-label {
+        height: 28px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border-strong);
+        color: var(--ink-2);
+        font-size: 11px;
+        white-space: nowrap;
+    }
+
+    .bars li:hover .bar { background: var(--ink); }
+
+    @media (max-width: 767.98px) {
+        .bars-tight .bar-value { display: none; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .bar { animation: bar-grow 480ms cubic-bezier(0.2, 0.8, 0.3, 1) backwards; animation-delay: calc(var(--i) * 14ms); }
+        .bar-value { animation: route-name 300ms ease-out backwards; animation-delay: calc(300ms + var(--i) * 14ms); }
+    }
+
+    @keyframes bar-grow { from { transform: scaleY(0); } }
+}
