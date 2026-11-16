@@ -99,3 +99,13 @@ it('shows the bus, live notes and the announcement cards on the landing page', f
         ->assertSee('Fares from')
         ->assertSee('data-carousel', false)->assertSee('Holiday trips');
 });
+
+it('gives every public page a link preview', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('property="og:image" content="'.asset('images/og-card.jpg').'"', false)
+        ->assertSee('name="twitter:card" content="summary_large_image"', false);
+
+    $this->get(route('passenger'))
+        ->assertSee('property="og:title" content="Track a bus · ByahengPabama"', false);
+});

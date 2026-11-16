@@ -13,6 +13,18 @@
 @if ($description)
 <meta name="description" content="{{ $description }}">
 @endif
+{{-- Link preview when the page is shared on Messenger, Facebook, Viber, X, etc. --}}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ByahengPabama">
+<meta property="og:title" content="{{ $title ? $title.' · ByahengPabama' : 'ByahengPabama' }}">
+<meta property="og:description" content="{{ $description ?: 'See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.' }}">
+<meta property="og:url" content="{{ url()->current() }}">
+<meta property="og:image" content="{{ asset('images/og-card.jpg') }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A Pabama double-decker bus beside the words: Where's the bus? Now you'll know.">
+<meta property="og:locale" content="{{ app()->getLocale() === 'fil' ? 'fil_PH' : 'en_PH' }}">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F3EF">
 @include('partials.icons')
 {{-- Set the theme before any CSS paints, so there is no flash of the wrong one. --}}
