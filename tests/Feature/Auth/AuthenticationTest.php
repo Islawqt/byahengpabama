@@ -14,7 +14,9 @@ test('logos are SVG: full detail on the login page, the light copy in headers', 
     $this->get('/')->assertSeeInOrder(['images/favicon.svg" type="image/svg+xml"', 'images/pabama-logo-small.svg"', 'width="35" height="30"'], false)
         ->assertDontSee('.png" alt', false);
 
-    foreach (['pabama-logo.svg', 'pabama-logo-small.svg', 'favicon.svg'] as $file) {
+    $this->get('/')->assertSee('images/pabama-logo-small-dark.svg"', false);
+
+    foreach (['pabama-logo.svg', 'pabama-logo-small.svg', 'pabama-logo-dark.svg', 'pabama-logo-small-dark.svg', 'favicon.svg'] as $file) {
         expect(file_get_contents(public_path('images/'.$file)))->toStartWith('<svg');
     }
 });

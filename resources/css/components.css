@@ -444,7 +444,8 @@
         flex: none;
     }
 
-    /* The Pabama logo keeps its own colours; in dark mode it sits on a white tile. */
+    /* The Pabama logo keeps its own colours. Dark mode uses a copy whose black
+       swoosh top is lifted to deep red, so it reads on dark without a white tile. */
     .logo-tile {
         display: inline-flex;
         flex: none;
@@ -454,7 +455,8 @@
         line-height: 0;
     }
 
-    .logo-tile img { display: block; max-width: none; }
+    .logo-tile img { display: var(--logo-light, block); max-width: none; }
+    .logo-tile img.logo-dark { display: var(--logo-dark, none); }
 
     .auth-shell {
         display: flex;

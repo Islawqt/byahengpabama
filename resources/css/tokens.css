@@ -34,6 +34,8 @@
     /* Browser autofill background; the Pabama logo sits on --logo-tile */
     --autofill-bg: #E8F0FE;
     --logo-tile: transparent;
+    --logo-light: block;
+    --logo-dark: none;
 
     /* Status: text colour on its tinted background */
     --ok: #0E6B3F;
@@ -108,7 +110,9 @@
     --focus: #8CC4FF;
 
     --autofill-bg: #1E2B3D;
-    --logo-tile: #FFFFFF;
+    --logo-tile: transparent;
+    --logo-light: none;
+    --logo-dark: block;
 
     --ok: #7EDCA8;
     --ok-bg: #10291C;
@@ -146,7 +150,9 @@
         --focus: #8CC4FF;
 
     --autofill-bg: #1E2B3D;
-    --logo-tile: #FFFFFF;
+    --logo-tile: transparent;
+    --logo-light: none;
+    --logo-dark: block;
 
         --ok: #7EDCA8;
         --ok-bg: #10291C;
