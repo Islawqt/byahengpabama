@@ -202,6 +202,10 @@
         view-transition-name: tab-active;
     }
 
+    /* Their own layers during a transition, so a gliding bus passes under them. */
+    .tabbar { view-transition-name: tabbar; }
+    .app-header { view-transition-name: app-header; }
+
     .has-tabbar { padding-bottom: calc(var(--tap) + 14px + env(safe-area-inset-bottom)); }
 
     @media (min-width: 768px) {
