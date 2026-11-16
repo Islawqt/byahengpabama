@@ -38,6 +38,11 @@
 
     .stage-photo { position: relative; display: block; width: 139.4%; margin-left: -19.7%; }
     .stage-photo img { display: block; width: 100%; max-width: none; height: auto; }
+
+    /* Phones: a little smaller, so both buses keep some air at the screen edges. */
+    @media (max-width: 639.98px) {
+        .stage-bus { width: 86%; margin-top: var(--s-4); }
+    }
     .stage-photo .stage-road-photo { position: absolute; inset: 0; }
     .stage-photo .stage-bus-photo { position: relative; }
 
