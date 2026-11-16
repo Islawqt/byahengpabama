@@ -35,7 +35,7 @@
     <FilesMatch "-[A-Za-z0-9_-]{8}\.(css|js)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </FilesMatch>
-    <FilesMatch "\.(svg|png|ico|webmanifest)$">
+    <FilesMatch "\.(svg|png|webp|ico|webmanifest)$">
         Header set Cache-Control "public, max-age=604800"
     </FilesMatch>
 </IfModule>

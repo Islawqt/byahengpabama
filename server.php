@@ -21,6 +21,7 @@ if ($uri !== '/' && file_exists($publicPath.$uri)) {
         str_starts_with($uri, '/build/assets/') && $extension === 'css' => ['text/css; charset=UTF-8', 'public, max-age=31536000, immutable'],
         str_starts_with($uri, '/build/assets/') && $extension === 'js' => ['text/javascript; charset=UTF-8', 'public, max-age=31536000, immutable'],
         str_starts_with($uri, '/images/') && $extension === 'svg' => ['image/svg+xml', 'public, max-age=604800'],
+        str_starts_with($uri, '/images/') && $extension === 'webp' => ['image/webp', 'public, max-age=604800'],
         default => null,
     };
 
@@ -32,7 +33,7 @@ if ($uri !== '/' && file_exists($publicPath.$uri)) {
     header('Cache-Control: '.$rule[1]);
     header('Vary: Accept-Encoding');
     $body = file_get_contents($publicPath.$uri);
-    if ($gzip) {
+    if ($gzip && $extension !== 'webp') { // WebP is already compressed
         header('Content-Encoding: gzip');
         $body = gzencode($body, 6);
     }

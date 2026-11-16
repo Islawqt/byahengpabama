@@ -1,0 +1,273 @@
+/*
+ * Landing page: the Pabama bus in the middle, what you can find out around
+ * it, three big shortcuts, and announcements as cards you swipe through.
+ * Motion is transform-only (the road and the bus), and off under
+ * "reduce motion".
+ */
+@layer components {
+    /* ---------- Hero ---------- */
+
+    .stage-hero { display: flex; flex-direction: column; padding-bottom: var(--s-5); text-align: center; overflow-x: clip; }
+    .stage-greeting { color: var(--brand-text); font-weight: 600; }
+    .stage-title { margin-inline: auto; max-width: 22ch; }
+    .stage-lede { margin: var(--s-3) auto 0; max-width: 34rem; }
+
+    /* Phones: bus, then the button, then the notes. Wide screens: notes around the bus. */
+    .stage { display: contents; }
+    .stage-bus { order: 1; }
+    .stage-actions { order: 2; }
+    .callouts { order: 3; }
+
+    .stage-bus {
+        position: relative;
+        display: block;
+        width: min(100%, 600px);
+        margin: var(--s-5) auto 0;
+        padding: 6% 0 0;
+        border-radius: var(--r-lg);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .stage-bus img { position: relative; z-index: 2; display: block; width: 100%; height: auto; }
+
+    /* The sun from the bus's own livery, setting behind the road. */
+    .stage-sun {
+        position: absolute;
+        z-index: 0;
+        top: 0;
+        left: 50%;
+        width: 58%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: #FFD27A;
+        transform: translateX(-50%);
+    }
+
+    [data-theme="dark"] .stage-sun { background: #4B3611; }
+
+    .stage-road {
+        position: absolute;
+        z-index: 1;
+        right: -4%;
+        bottom: -3%;
+        left: -4%;
+        height: 17%;
+        overflow: hidden;
+        border-radius: 14px;
+        background: #2E2F33;
+    }
+
+    .stage-dashes { position: absolute; top: 50%; left: 0; margin-top: -3px; }
+    .stage-dashes line { stroke: #F4F3EF; stroke-width: 4; opacity: 0.85; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        /* The road rolls by and the bus rides on its suspension. */
+        .stage-dashes { animation: road-roll 0.7s linear infinite; }
+        .stage-bus img { animation: bus-arrive 800ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards, bus-ride 2.6s ease-in-out 800ms infinite; transition: translate 300ms cubic-bezier(0.3, 0.9, 0.3, 1); }
+        .stage-bus:hover img, .stage-bus:active img { translate: -14px 0; }
+        .callout { animation: route-pop 320ms cubic-bezier(0.3, 1.3, 0.6, 1) backwards; }
+        .callout-a { animation-delay: 650ms; }
+        .callout-b { animation-delay: 760ms; }
+        .callout-c { animation-delay: 870ms; }
+        .callout-d { animation-delay: 980ms; }
+    }
+
+    @keyframes road-roll { from { transform: translateX(-64px); } to { transform: translateX(0); } }
+    @keyframes bus-arrive { from { transform: translateX(45%); } }
+    @keyframes bus-ride { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+
+    .stage-bus:focus-visible { outline: 3px solid var(--brand); outline-offset: 6px; }
+
+    /* What you can find out, around the bus. */
+    .callouts {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--s-2);
+        margin: var(--s-6) 0 0;
+        padding: 0;
+        list-style: none;
+        text-align: left;
+    }
+
+    .callout {
+        display: flex;
+        align-items: center;
+        gap: var(--s-2);
+        min-width: 0;
+        padding: var(--s-2) var(--s-3);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        background: var(--surface);
+    }
+
+    .callout-icon {
+        display: grid;
+        flex: none;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--brand-tint);
+        color: var(--brand-text);
+    }
+
+    .callout-icon svg { width: 20px; height: 20px; }
+    .callout-label { display: block; color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.3; }
+    .callout-value { display: block; overflow: hidden; font-weight: 700; line-height: 1.3; text-overflow: ellipsis; }
+
+    @media (min-width: 1024px) {
+        .stage { position: relative; display: block; width: 100%; max-width: 1100px; margin: 0 auto; padding: var(--s-2) 0 var(--s-5); }
+        .callouts { display: block; margin: 0; }
+        .callout { position: absolute; z-index: 3; width: 224px; padding: var(--s-3); }
+        .callout-a { top: 12%; left: 0; }
+        .callout-b { top: 12%; right: 0; }
+        .callout-c { bottom: 24%; left: 0; }
+        .callout-d { right: 0; bottom: 24%; }
+    }
+
+    .stage-actions { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); margin-top: var(--s-7); }
+    .stage-hint { color: var(--ink-2); font-size: var(--fs-sm); }
+
+    /* ---------- Three shortcuts ---------- */
+
+    .quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-4); }
+
+    /* Live route beside "How it works" on a wide screen. */
+    .road-grid { display: grid; gap: var(--s-6); margin-top: var(--s-6); }
+    .road-grid .steps { grid-template-columns: minmax(0, 1fr); }
+    .road-grid + .section { margin-top: var(--s-7); }
+
+    @media (min-width: 1024px) {
+        .road-grid { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: start; }
+    }
+
+    .quick-tile {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: var(--s-4) var(--s-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        background: var(--surface);
+        color: var(--ink);
+        text-align: center;
+        text-decoration: none;
+        transition: border-color 150ms, transform 150ms;
+    }
+
+    .quick-tile:hover { border-color: var(--brand); }
+    .quick-tile:active { transform: scale(0.97); }
+
+    .quick-icon {
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: var(--brand-ink);
+    }
+
+    .quick-icon svg { width: 26px; height: 26px; }
+    .quick-title { font-weight: 700; line-height: 1.25; }
+    .quick-sub { display: none; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.35; }
+
+    @media (min-width: 640px) {
+        .quick { gap: var(--s-4); }
+        .quick-tile { padding: var(--s-5) var(--s-4); }
+        .quick-sub { display: block; }
+    }
+
+    /* ---------- Announcements carousel ---------- */
+
+    .carousel { position: relative; }
+
+    .carousel-track {
+        display: flex;
+        gap: var(--s-4);
+        margin: 0 calc(var(--gutter) * -1);
+        padding: 4px var(--gutter) var(--s-3);
+        overflow-x: auto;
+        list-style: none;
+        scroll-padding-inline: var(--gutter);
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+    }
+
+    .carousel-track::-webkit-scrollbar { display: none; }
+    .carousel-track > li { flex: 0 0 min(84%, 340px); scroll-snap-align: start; }
+
+    @media (min-width: 900px) {
+        .carousel-track { margin: 0; padding-inline: 0; scroll-padding-inline: 0; }
+        .carousel-track > li { flex-basis: calc((100% - var(--s-4) * 2) / 3); }
+    }
+
+    .news-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        transition: border-color 150ms;
+    }
+
+    .news-card:hover { border-color: var(--border-strong); }
+    .news-card:hover .news-more { color: var(--brand-text); }
+
+    /* The cover stands in for a photo: the category, large. */
+    .news-cover {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: var(--s-2);
+        height: 140px;
+        background: var(--surface-2);
+        color: var(--ink-2);
+        font-weight: 700;
+    }
+
+    .news-cover svg { width: 44px; height: 44px; }
+    .news-cover-warn { background: var(--warn-bg); color: var(--warn); }
+    .news-cover-info { background: var(--info-bg); color: var(--info); }
+    .news-cover-ok { background: var(--ok-bg); color: var(--ok); }
+    .news-cover-danger { background: var(--danger-bg); color: var(--danger); }
+    .news-cover-brand { background: var(--brand-tint); color: var(--brand-text); }
+
+    .news-body { display: flex; flex: 1; flex-direction: column; gap: var(--s-2); padding: var(--s-4); }
+    .news-title { color: var(--brand-text); font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; }
+    .news-excerpt { color: var(--ink-2); }
+    .news-more { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; padding-top: var(--s-2); font-weight: 600; }
+    .news-more svg { width: 18px; height: 18px; }
+
+    .carousel-btn {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        display: none;
+        place-items: center;
+        width: 48px;
+        height: 48px;
+        margin-top: -24px;
+        border: 1px solid var(--border-strong);
+        border-radius: 50%;
+        background: var(--surface);
+        color: var(--ink);
+        cursor: pointer;
+    }
+
+    .carousel-btn svg { width: 22px; height: 22px; }
+    .carousel-prev { left: -24px; }
+    .carousel-prev svg { transform: rotate(180deg); }
+    .carousel-next { right: -24px; }
+    .carousel-btn:hover { border-color: var(--ink); }
+
+    @media (min-width: 900px) {
+        .carousel-btn:not([hidden]) { display: grid; }
+    }
+}

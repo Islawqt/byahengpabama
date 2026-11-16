@@ -1,32 +1,107 @@
 /* Staff pages: the Line Inspector report screen and admin analytics. */
 @layer components {
-    /* ---------- Inspector: report a bus ---------- */
+    /* ---------- Inspector: a remote control for reporting buses ---------- */
 
-    .report-form { display: grid; gap: var(--s-5); margin-top: var(--s-4); }
-    .report-form .field-label { font-size: var(--fs-md); font-weight: 700; color: var(--ink); }
-
-    .bus-tile { min-height: 84px; font-size: var(--fs-xl); }
-    .bus-tile .choice-sub { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-    .report-done {
-        display: flex;
-        align-items: center;
-        gap: var(--s-3);
-        border-color: var(--ok);
-        background: var(--ok-bg);
+    .remote {
+        display: grid;
+        gap: var(--s-4);
+        margin-top: var(--s-4);
+        padding: var(--s-4);
+        border: 1px solid var(--border-strong);
+        border-radius: 28px;
+        background: var(--surface);
     }
 
-    .report-done .done-check { flex: none; }
-    .report-done .done-check circle { fill: var(--surface); }
+    /* The screen: dark in both themes, like the display on a handheld device. */
+    .remote-screen {
+        display: grid;
+        gap: 6px;
+        padding: var(--s-4);
+        border-radius: var(--r-lg);
+        background: #15171A;
+        color: #F4F3EF;
+    }
+
+    .remote-screen-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s-3); }
+    .remote-screen-label { color: #A9ADB3; font-size: var(--fs-sm); }
+    .remote-screen-post { font-weight: 700; text-align: right; }
+    .remote-screen-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--s-2); font-size: var(--fs-3xl); font-weight: 800; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .remote-screen-way { color: #FFD27A; font-size: var(--fs-lg); font-weight: 700; }
+    .remote-screen-status { display: flex; align-items: center; gap: var(--s-2); min-height: 28px; color: #A9ADB3; font-size: var(--fs-sm); }
+    .remote-screen.is-sent .remote-screen-status { color: #8FE3B0; font-weight: 600; }
+    .remote-screen .done-check { flex: none; width: 28px; height: 28px; color: #15171A; }
+    .remote-screen .done-check circle { fill: #8FE3B0; }
+
+    .remote-group { display: grid; gap: var(--s-2); min-width: 0; margin: 0; padding: 0; border: 0; }
+    .remote-group legend, .remote-post summary { padding: 0; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; }
+    .remote-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-3); }
+    .remote-keys { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-3); }
+    .remote-posts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); margin-top: var(--s-3); }
+    .remote label { display: grid; min-width: 0; }
+
+    /* A key: raised until pressed, like a button you can feel. */
+    .key {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        min-height: 64px;
+        padding: var(--s-2);
+        border: 1.5px solid var(--border-strong);
+        border-radius: 18px;
+        background: var(--surface-2);
+        box-shadow: 0 4px 0 var(--border-strong);
+        color: var(--ink);
+        font-weight: 700;
+        line-height: 1.2;
+        text-align: center;
+        cursor: pointer;
+        user-select: none;
+        transition: transform 70ms, box-shadow 70ms, background-color 120ms, border-color 120ms;
+    }
+
+    .key:active, .choice-input:checked + .key { transform: translateY(3px); box-shadow: 0 1px 0 var(--border-strong); }
+    .choice-input:checked + .key { border-color: var(--brand); background: var(--brand); box-shadow: 0 1px 0 var(--brand-hover); color: var(--brand-ink); }
+    .choice-input:focus-visible + .key { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+    .key-bus { min-height: 72px; border-radius: 22px; font-size: var(--fs-2xl); }
+    .key-sub { overflow: hidden; max-width: 100%; color: var(--ink-2); font-size: 11px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+    .choice-input:checked + .key .key-sub { color: inherit; opacity: 0.85; }
+
+    .key-way { flex-direction: row; gap: var(--s-2); min-height: 60px; font-size: var(--fs-md); }
+    .key-way svg { flex: none; width: 22px; height: 22px; }
+    .key-down { transform: rotate(90deg); }
+    .key-up { transform: rotate(-90deg); }
+    .key-post { min-height: 52px; border-radius: 14px; font-size: var(--fs-sm); }
+
+    .remote-post summary { display: inline-flex; align-items: center; gap: 6px; min-height: var(--tap); cursor: pointer; list-style: none; }
+    .remote-post summary::-webkit-details-marker { display: none; }
+    .remote-post summary svg { width: 18px; height: 18px; }
+    .remote-post summary span { text-decoration: underline; }
+
+    .key-send {
+        width: 100%;
+        min-height: 64px;
+        border-color: var(--brand);
+        border-radius: 22px;
+        background: var(--brand);
+        box-shadow: 0 5px 0 var(--brand-hover);
+        color: var(--brand-ink);
+        font-size: var(--fs-lg);
+    }
+
+    .key-send:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 var(--brand-hover); }
+    .key-send:disabled { border-color: var(--border-strong); background: var(--surface-2); box-shadow: 0 5px 0 var(--border-strong); color: var(--ink-3, var(--ink-2)); cursor: not-allowed; }
 
     .confirm-bar {
         position: sticky;
         bottom: 0;
         z-index: 5;
-        margin: 0 calc(var(--gutter) * -1);
-        padding: var(--s-3) var(--gutter) calc(var(--s-3) + env(safe-area-inset-bottom));
-        border-top: 1px solid var(--border);
-        background: var(--canvas);
+        margin: 0 calc(var(--s-4) * -1) calc(var(--s-4) * -1);
+        padding: var(--s-3) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom));
+        border-radius: 0 0 28px 28px;
+        background: var(--surface);
     }
 
     /* ---------- Admin: analytics ---------- */

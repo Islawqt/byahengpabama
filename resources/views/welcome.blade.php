@@ -1,36 +1,99 @@
 <x-layouts.public width="page" :description="__('See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.')">
-    {{-- Hero + live route --}}
-    <section class="hero">
-        <div class="hero-text">
-            <p class="eyebrow">{{ __('Pabama buses · CDO Agora Terminal ↔ Kibawe') }}</p>
-            @php
-                // A different everyday line on each visit.
-                $lines = [
-                    [__('Know where your bus is before you leave the house.'), __('Line Inspectors report every Pabama bus at checkpoints along the route, so you see real updates, not guesses.')],
-                    [__('Finish your coffee. Your bus is still two towns away.'), __('See which checkpoint your bus last passed and about how long until it reaches you.')],
-                    [__('No more guessing at the roadside.'), __('Check your stop before you step out, rain or shine.')],
-                    [__('Late for class? Check the next bus first.'), __('Arrival times and the student fare, in one look.')],
-                    [__('Going home for the weekend? Know your ride and your fare.'), __('Regular, student, senior and PWD fares, worked out from LTFRB rates.')],
-                    [__('Tell them exactly when to fetch you.'), __('See about what time your bus reaches your stop, then send it to whoever is picking you up.')],
-                ];
-                [$headline, $lede] = $lines[array_rand($lines)];
-            @endphp
-            <h1 class="hero-title">{{ $headline }}</h1>
-            <p class="lede hero-lede">{{ $lede }}</p>
-            <div class="hero-actions">
-                <x-ui.button size="lg" :href="route('passenger')" icon-after="arrow-right">{{ __('Track a bus') }}</x-ui.button>
-            </div>
-            @if ($fare)
-                <p class="hero-fare">{{ __('Fares start at :amount for the first :km km.', ['amount' => '₱'.number_format($fare->base_fare, 2), 'km' => rtrim(rtrim(number_format($fare->base_km, 1), '0'), '.')]) }}</p>
-            @endif
+    @php
+        $hour = (int) now()->format('G');
+        $greeting = $hour < 12 ? __('Good morning!') : ($hour < 18 ? __('Good afternoon!') : __('Good evening!'));
+
+        // A different everyday line on each visit, the way a neighbor would say it.
+        $lines = [
+            [__('Where\'s the bus? Now you\'ll know.'), __('See where each Pabama bus was last seen, and about when it reaches your stop.')],
+            [__('Don\'t rush. Your bus is still two towns away.'), __('Check before you leave the house, so you wait at home and not by the road.')],
+            [__('Less waiting by the road. More time at home.'), __('Pick your stop and see which buses are coming, rain or shine.')],
+            [__('Late for class? Check the bus first.'), __('Arrival times and the student fare, in one look.')],
+            [__('Going home this weekend? Know your ride and your fare.'), __('Regular, student, senior and PWD fares, worked out from LTFRB rates.')],
+            [__('Tell them what time to pick you up.'), __('See about when your bus reaches your stop, then message whoever is fetching you.')],
+        ];
+        [$headline, $lede] = $lines[array_rand($lines)];
+
+        $covers = ['Advisory' => 'alert', 'Schedule' => 'clock', 'Fare Update' => 'info', 'Holiday' => 'megaphone', 'Route Change' => 'pin'];
+        $posts = $pinned->concat($latest);
+    @endphp
+
+    {{-- Hero: the bus in the middle, what you can find out around it --}}
+    <section class="stage-hero">
+        <p class="stage-greeting">{{ $greeting }} {{ __('Where are you headed today?') }}</p>
+        <h1 class="hero-title stage-title">{{ $headline }}</h1>
+        <p class="lede stage-lede">{{ $lede }}</p>
+
+        <div class="stage">
+            <a class="stage-bus" href="{{ route('passenger') }}" aria-label="{{ __('Track a bus') }}">
+                <span class="stage-sun" aria-hidden="true"></span>
+                <img src="{{ asset('images/pabama-bus-720.webp') }}"
+                    srcset="{{ asset('images/pabama-bus-720.webp') }} 720w, {{ asset('images/pabama-bus-1280.webp') }} 1280w"
+                    sizes="(min-width: 1024px) 600px, 92vw" width="1280" height="666" fetchpriority="high" decoding="async"
+                    alt="{{ __('A Pabama double-decker bus') }}">
+                <span class="stage-road" aria-hidden="true">
+                    <svg class="stage-dashes" width="2400" height="6" viewBox="0 0 2400 6" focusable="false"><line x1="0" y1="3" x2="2400" y2="3" stroke-dasharray="32 32"/></svg>
+                </span>
+            </a>
+
+            <ul class="callouts">
+                <li class="callout callout-a">
+                    <span class="callout-icon"><x-ui.icon name="bus" /></span>
+                    <span><span class="callout-label">{{ __('On the road now') }}</span><span class="callout-value">{{ trans_choice(':count bus|:count buses', $onTheRoad) }}</span></span>
+                </li>
+                @if ($lastSeen)
+                    <li class="callout callout-b">
+                        <span class="callout-icon"><x-ui.icon name="pin" /></span>
+                        <span><span class="callout-label">{{ __('Latest report') }}</span><span class="callout-value">{{ $lastSeen->bus->label() }} · {{ $lastSeen->checkpoint->name }}</span></span>
+                    </li>
+                @endif
+                @if ($fare)
+                    <li class="callout callout-c">
+                        <span class="callout-icon"><x-ui.icon name="info" /></span>
+                        <span><span class="callout-label">{{ __('Fares from') }}</span><span class="callout-value num">₱{{ number_format($fare->base_fare, 2) }}</span></span>
+                    </li>
+                @endif
+                <li class="callout callout-d">
+                    <span class="callout-icon"><x-ui.icon name="check" /></span>
+                    <span><span class="callout-label">{{ __('Free to use') }}</span><span class="callout-value">{{ __('No app or sign-up') }}</span></span>
+                </li>
+            </ul>
         </div>
 
+        <div class="stage-actions">
+            <x-ui.button size="lg" :href="route('passenger')" icon-after="arrow-right">{{ __('Track a bus') }}</x-ui.button>
+            <p class="stage-hint">{{ __('Or tap the bus.') }}</p>
+        </div>
+    </section>
+
+    {{-- The three things people come for --}}
+    <nav class="quick" aria-label="{{ __('Main') }}">
+        <a class="quick-tile" href="{{ route('passenger') }}">
+            <span class="quick-icon"><x-ui.icon name="bus" /></span>
+            <span class="quick-title">{{ __('Track a bus') }}</span>
+            <span class="quick-sub">{{ __('See the buses coming to your stop') }}</span>
+        </a>
+        <a class="quick-tile" href="{{ route('passenger') }}#to">
+            <span class="quick-icon"><x-ui.icon name="info" /></span>
+            <span class="quick-title">{{ __('Check the fare') }}</span>
+            <span class="quick-sub">{{ __('Regular and discounted') }}</span>
+        </a>
+        <a class="quick-tile" href="{{ route('announcements.index') }}">
+            <span class="quick-icon"><x-ui.icon name="megaphone" /></span>
+            <span class="quick-title">{{ __('Announcements') }}</span>
+            <span class="quick-sub">{{ __('Advisories and schedule changes') }}</span>
+        </a>
+    </nav>
+
+    {{-- Live route, beside how it works --}}
+    <div class="road-grid">
         @if ($route)
+        <section aria-labelledby="road-h">
             <div class="card hero-live" id="hero-live" data-live="30" data-version="{{ $version }}">
                 <div class="card-header">
                     <div>
                         <p class="eyebrow">{{ __('On the road now') }}</p>
-                        <h2 class="card-title mt-1">{{ $route->name }}</h2>
+                        <h2 id="road-h" class="card-title mt-1">{{ $route->name }}</h2>
                     </div>
                     <span class="badge badge-ok" data-watch="count">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
                 </div>
@@ -47,35 +110,10 @@
                 <p class="field-hint mt-4">{{ __('Bus positions between checkpoints are estimates.') }}</p>
                 <x-ui.button class="mt-4" variant="secondary" block :href="route('passenger', ['route' => $route->id])" icon-after="arrow-right">{{ __('See arrival times') }}</x-ui.button>
             </div>
+        </section>
         @endif
-    </section>
 
-    {{-- Bulletin board --}}
-    <section class="section" aria-labelledby="news-h">
-        <div class="section-header">
-            <div>
-                <h2 id="news-h" class="text-2xl">{{ __('Announcements') }}</h2>
-                <p class="muted mt-1">{{ __('Advisories, schedule changes and news from Pabama.') }}</p>
-            </div>
-            <a class="font-semibold" href="{{ route('announcements.index') }}">{{ __('View all') }}</a>
-        </div>
-
-        @if ($pinned->isEmpty() && $latest->isEmpty())
-            <x-ui.card><x-ui.empty :title="__('No announcements right now')" icon="info">{{ __('Check back later for advisories and schedule changes.') }}</x-ui.empty></x-ui.card>
-        @else
-            <div class="post-grid">
-                @foreach ($pinned as $post)
-                    <x-announcement-card :post="$post" featured class="post-span-full" />
-                @endforeach
-                @foreach ($latest as $post)
-                    <x-announcement-card :post="$post" />
-                @endforeach
-            </div>
-        @endif
-    </section>
-
-    {{-- How it works --}}
-    <section class="section" aria-labelledby="how-h">
+        <section aria-labelledby="how-h">
         <h2 id="how-h" class="text-2xl">{{ __('How it works') }}</h2>
         <ol class="steps mt-4">
             <li class="card">
@@ -94,6 +132,49 @@
                 <p class="muted mt-1">{{ __('Fares follow LTFRB rates, with the discount for students, seniors and PWDs.') }}</p>
             </li>
         </ol>
+    </section>
+    </div>
+
+    {{-- Bulletin board: cards you swipe through --}}
+    <section class="section" aria-labelledby="news-h">
+        <div class="section-header">
+            <div>
+                <h2 id="news-h" class="text-2xl">{{ __('Announcements') }}</h2>
+                <p class="muted mt-1">{{ __('Advisories, schedule changes and news from Pabama.') }}</p>
+            </div>
+            <a class="font-semibold" href="{{ route('announcements.index') }}">{{ __('View all') }}</a>
+        </div>
+
+        @if ($posts->isEmpty())
+            <x-ui.card><x-ui.empty :title="__('No announcements right now')" icon="info">{{ __('Check back later for advisories and schedule changes.') }}</x-ui.empty></x-ui.card>
+        @else
+            <div class="carousel" data-carousel>
+                <button type="button" class="carousel-btn carousel-prev" data-carousel-prev aria-label="{{ __('Previous') }}" hidden><x-ui.icon name="arrow-right" /></button>
+                <ul class="carousel-track" data-carousel-track tabindex="0" aria-label="{{ __('Announcements') }}">
+                    @foreach ($posts as $post)
+                        @php $tone = \App\Models\Announcement::TONES[$post->category] ?? 'neutral'; @endphp
+                        <li>
+                            <a class="news-card" href="{{ route('announcements.show', $post) }}">
+                                <span class="news-cover news-cover-{{ $tone }}" aria-hidden="true">
+                                    <x-ui.icon :name="$covers[$post->category] ?? 'info'" />
+                                    <span>{{ __($post->category) }}</span>
+                                </span>
+                                <span class="news-body">
+                                    <span class="post-meta">
+                                        @if ($post->is_pinned)<x-ui.badge tone="danger">{{ __('Pinned') }}</x-ui.badge>@endif
+                                        <time datetime="{{ $post->published_at->toIso8601String() }}" class="post-date">{{ $post->published_at->isoFormat('LL') }}</time>
+                                    </span>
+                                    <span class="news-title">{{ $post->localizedTitle() }}</span>
+                                    <span class="news-excerpt">{{ $post->excerpt(150) }}</span>
+                                    <span class="news-more">{{ __('Read more') }} <x-ui.icon name="arrow-right" /></span>
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                <button type="button" class="carousel-btn carousel-next" data-carousel-next aria-label="{{ __('Next') }}" hidden><x-ui.icon name="arrow-right" /></button>
+            </div>
+        @endif
     </section>
 
     <x-slot:footer>{{ __('Estimates come from checkpoint reports, not GPS.') }}</x-slot:footer>

@@ -244,3 +244,24 @@ document.querySelectorAll('[data-live][id]').forEach((section) => {
         }
     }, every);
 });
+
+// ---------- Card carousels (announcements on the landing page) ----------
+// Swipe on a phone; on a wide screen, round arrow buttons page through.
+document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+    const track = carousel.querySelector('[data-carousel-track]');
+    const prev = carousel.querySelector('[data-carousel-prev]');
+    const next = carousel.querySelector('[data-carousel-next]');
+    if (!track || !prev || !next) return;
+
+    const sync = () => {
+        prev.hidden = track.scrollLeft <= 4;
+        next.hidden = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+    };
+    const page = (direction) => track.scrollBy({ left: direction * track.clientWidth * 0.9, behavior: 'smooth' });
+
+    prev.addEventListener('click', () => page(-1));
+    next.addEventListener('click', () => page(1));
+    track.addEventListener('scroll', sync, { passive: true });
+    window.addEventListener('resize', sync);
+    sync();
+});

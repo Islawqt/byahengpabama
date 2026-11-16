@@ -1,6 +1,13 @@
 <?php
 
+use App\Models\Announcement;
+use App\Models\Bus;
+use App\Models\BusRoute;
+use App\Models\Checkpoint;
+use App\Models\CheckpointReport;
 use App\Models\User;
+use Database\Seeders\CorridorSeeder;
+use Database\Seeders\FareScheduleSeeder;
 use Illuminate\Support\Facades\Route;
 
 test('the styleguide renders every section with live contrast results', function () {
@@ -74,4 +81,21 @@ test('the landing page has one hero button, a one-tap theme toggle and an in-pla
         ->and($html)->not->toContain('data-theme-menu')
         ->and($html)->toContain('data-swap="#hero-live"')
         ->and($html)->toContain('class="route-path"');
+});
+
+it('shows the bus, live notes and the announcement cards on the landing page', function () {
+    $this->seed([CorridorSeeder::class, FareScheduleSeeder::class]);
+    $route = BusRoute::first();
+    $bus = Bus::factory()->create(['number' => '14']);
+    CheckpointReport::create([
+        'bus_id' => $bus->id, 'bus_route_id' => $route->id,
+        'checkpoint_id' => Checkpoint::where('code', 'MLY')->value('id'), 'reported_at' => now()->subMinutes(3),
+    ]);
+    Announcement::create(['title' => 'Holiday trips', 'body' => 'More buses.', 'category' => 'Holiday', 'published_at' => now()->subHour()]);
+
+    $this->get('/')->assertOk()
+        ->assertSee('pabama-bus-720.webp')
+        ->assertSee('Latest report')->assertSee('Bus 14 · Malaybalay')
+        ->assertSee('Fares from')
+        ->assertSee('data-carousel', false)->assertSee('Holiday trips');
 });

@@ -24,7 +24,7 @@ class WelcomeController extends Controller
             : collect();
 
         $pinned = Announcement::live()->where('is_pinned', true)->latest('published_at')->limit(2)->get();
-        $latest = Announcement::live()->whereNotIn('id', $pinned->modelKeys())->latest('published_at')->limit(3)->get();
+        $latest = Announcement::live()->whereNotIn('id', $pinned->modelKeys())->latest('published_at')->limit(6)->get();
 
         return view('welcome', [
             'routes' => $routes,
@@ -33,6 +33,10 @@ class WelcomeController extends Controller
             'pinned' => $pinned,
             'latest' => $latest,
             'fare' => $fares->schedule(),
+            // The newest report on any route, for the "Latest report" note beside the bus.
+            'lastSeen' => $tracker->positions()->filter(fn (BusPosition $p) => $p->report && $p->checkpoint)
+                ->sortByDesc(fn (BusPosition $p) => $p->report->reported_at)->first(),
+            'onTheRoad' => $tracker->positions()->filter(fn (BusPosition $p) => $p->isMoving() || $p->status === BusPosition::AT_TERMINAL)->count(),
             // Changes only when a bus moves, so the page can skip redrawing.
             'version' => md5(json_encode($positions->map(fn (BusPosition $p) => [$p->bus->id, $p->status, round($tracker->progress($p) ?? 0, 1)])->all())),
         ]);

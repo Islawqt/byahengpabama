@@ -37,37 +37,60 @@
                     </div>
                 </div>
 
-                @if (session('status'))
-                    <div class="card report-done" role="status">
-                        <svg class="done-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12"/><path d="m7 12.5 3.2 3.2L17 9" pathLength="1"/></svg>
-                        <div>
-                            <p class="card-title">{{ session('status') }}</p>
-                            <p class="muted text-sm">Passengers can see it now. Report the next bus below.</p>
-                        </div>
-                    </div>
-                @endif
-
                 @if ($buses->isEmpty())
                     <x-ui.card class="mt-4"><x-ui.empty title="No buses are in service" icon="bus">Ask an admin to add the buses first.</x-ui.empty></x-ui.card>
                 @else
-                    <form method="POST" action="{{ route('inspector.reports.store') }}" id="report-form" class="report-form">
+                    {{-- Built like a remote control: a small screen that always says what
+                         will be sent, a keypad of buses, and one big Send key. --}}
+                    <form method="POST" action="{{ route('inspector.reports.store') }}" id="report-form" class="remote">
                         @csrf
 
-                        <fieldset class="fieldset">
-                            <legend class="field-label">1. Which bus passed?</legend>
-                            <div class="choice-grid" style="--cols: 3">
+                        <div class="remote-screen @if (session('status')) is-sent @endif" aria-live="polite">
+                            <div class="remote-screen-row">
+                                <span class="remote-screen-label">Your post</span>
+                                <span class="remote-screen-post" id="screen-post">—</span>
+                            </div>
+                            <p class="remote-screen-main">
+                                <span id="screen-bus">Bus —</span>
+                                <span class="remote-screen-way" id="screen-way"></span>
+                            </p>
+                            <p class="remote-screen-status" id="screen-status">
+                                @if (session('status'))
+                                    <svg class="done-check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="12"/><path d="m7 12.5 3.2 3.2L17 9" pathLength="1"/></svg>
+                                    <span>{{ session('status') }} Passengers can see it now.</span>
+                                @else
+                                    <span>Press the bus that just passed.</span>
+                                @endif
+                            </p>
+                        </div>
+
+                        <fieldset class="remote-group">
+                            <legend>Going to</legend>
+                            <div class="remote-ways">
+                                @foreach ($routes as $route)
+                                    <label>
+                                        <input class="choice-input" type="radio" name="bus_route_id" value="{{ $route->id }}" required
+                                            data-name="{{ $route->destination()?->name }}" @checked($oldRoute ? $oldRoute === $route->id : $loop->first)>
+                                        <span class="key key-way">
+                                            <x-ui.icon name="arrow-right" class="{{ $loop->first ? 'key-down' : 'key-up' }}" />
+                                            <span>{{ $route->destination()?->name }}</span>
+                                        </span>
+                                    </label>
+                                @endforeach
+                            </div>
+                            @error('bus_route_id')<p class="field-error mt-1.5"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
+                        </fieldset>
+
+                        <fieldset class="remote-group">
+                            <legend>Bus number</legend>
+                            <div class="remote-keys">
                                 @foreach ($buses as $bus)
                                     <label>
                                         <input class="choice-input" type="radio" name="bus_id" value="{{ $bus->id }}" required
                                             data-label="{{ $bus->label() }}" data-route="{{ $bus->latestReport?->bus_route_id }}" @checked($oldBus === $bus->id)>
-                                        <span class="choice bus-tile">
+                                        <span class="key key-bus">
                                             <span class="num">{{ $bus->number }}</span>
-                                            @if ($bus->latestReport)
-                                                <span class="choice-sub">{{ $bus->latestReport->checkpoint->name }}</span>
-                                                <span class="choice-sub">{{ $bus->latestReport->reported_at->diffForHumans(short: true) }}</span>
-                                            @else
-                                                <span class="choice-sub">No report yet</span>
-                                            @endif
+                                            <span class="key-sub">{{ $bus->latestReport ? $bus->latestReport->checkpoint->code.' · '.$bus->latestReport->reported_at->diffForHumans(short: true, syntax: \Carbon\CarbonInterface::DIFF_ABSOLUTE) : 'new' }}</span>
                                         </span>
                                     </label>
                                 @endforeach
@@ -75,36 +98,25 @@
                             @error('bus_id')<p class="field-error mt-1.5"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
                         </fieldset>
 
-                        <fieldset class="fieldset">
-                            <legend class="field-label">2. Which way is it going?</legend>
-                            <div class="segmented">
-                                @foreach ($routes as $route)
-                                    <label>
-                                        <input class="choice-input" type="radio" name="bus_route_id" value="{{ $route->id }}" required @checked($oldRoute ? $oldRoute === $route->id : $loop->first)>
-                                        <span class="segment">To {{ $route->destination()?->name }}</span>
-                                    </label>
-                                @endforeach
-                            </div>
-                            @error('bus_route_id')<p class="field-error mt-1.5"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
-                        </fieldset>
-
-                        <fieldset class="fieldset">
-                            <legend class="field-label">3. Your checkpoint</legend>
-                            <div class="choice-grid" style="--cols: 2">
+                        <details class="remote-post" @if (! $defaultCheckpointId || $errors->has('checkpoint_id')) open @endif>
+                            <summary><x-ui.icon name="pin" /><span>Change your post</span></summary>
+                            <div class="remote-posts">
                                 @foreach ($checkpoints as $checkpoint)
                                     <label>
                                         <input class="choice-input" type="radio" name="checkpoint_id" value="{{ $checkpoint->id }}" required
                                             data-name="{{ $checkpoint->name }}" @checked($defaultCheckpointId === $checkpoint->id)>
-                                        <span class="choice"><span>{{ $checkpoint->name }}</span></span>
+                                        <span class="key key-post">{{ $checkpoint->name }}</span>
                                     </label>
                                 @endforeach
                             </div>
                             @error('checkpoint_id')<p class="field-error mt-1.5"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
-                        </fieldset>
+                        </details>
 
                         {{-- Stays at the bottom of the screen, under the thumb. --}}
                         <div class="confirm-bar">
-                            <x-ui.button type="submit" size="lg" block id="confirm-btn" data-busy-label="Saving…">Mark checkpoint</x-ui.button>
+                            <button type="submit" class="key key-send" id="confirm-btn" data-busy-label="Sending…" disabled>
+                                <span>Pick a bus</span>
+                            </button>
                         </div>
                     </form>
                 @endif
@@ -132,28 +144,39 @@
         var form = document.getElementById('report-form');
         if (!form) return;
         var button = document.getElementById('confirm-btn');
+        var screen = { post: document.getElementById('screen-post'), bus: document.getElementById('screen-bus'), way: document.getElementById('screen-way'), status: document.getElementById('screen-status') };
         var picked = function (name) { return form.querySelector('input[name=' + name + ']:checked'); };
 
-        // The button always says exactly what one tap will record.
-        function syncButton() {
+        // The screen and the Send key always say exactly what one press will record.
+        function sync(fromUser) {
             var bus = picked('bus_id');
-            var checkpoint = picked('checkpoint_id');
-            button.disabled = !(bus && checkpoint);
-            button.querySelector('span').textContent = !bus ? 'Pick a bus'
-                : !checkpoint ? 'Pick your checkpoint'
-                : 'Mark ' + bus.dataset.label + ' at ' + checkpoint.dataset.name;
+            var post = picked('checkpoint_id');
+            var way = picked('bus_route_id');
+
+            screen.post.textContent = post ? post.dataset.name : 'Not set';
+            screen.bus.textContent = bus ? bus.dataset.label : 'Bus —';
+            screen.way.textContent = bus && way ? '→ ' + way.dataset.name : '';
+            if (fromUser) {
+                form.querySelector('.remote-screen').classList.remove('is-sent');
+                screen.status.textContent = !post ? 'Set your post first.' : !bus ? 'Press the bus that just passed.' : 'Ready. Press Send.';
+            }
+
+            button.disabled = !(bus && post && way);
+            button.querySelector('span').textContent = !post ? 'Set your post' : !bus ? 'Pick a bus' : 'Send: ' + bus.dataset.label + ' at ' + post.dataset.name;
         }
 
         form.addEventListener('change', function (event) {
             // Default the direction to the one this bus was last reported on.
             if (event.target.name === 'bus_id' && event.target.dataset.route) {
-                var direction = form.querySelector('input[name=bus_route_id][value="' + event.target.dataset.route + '"]');
-                if (direction) direction.checked = true;
+                var way = form.querySelector('input[name=bus_route_id][value="' + event.target.dataset.route + '"]');
+                if (way) way.checked = true;
             }
-            syncButton();
+            if (event.target.name === 'checkpoint_id') form.querySelector('.remote-post').open = false;
+            if (navigator.vibrate) navigator.vibrate(12); // a small tick, like a real key
+            sync(true);
         });
 
-        syncButton();
+        sync(false);
     })();
     </script>
 </x-layouts.base>
