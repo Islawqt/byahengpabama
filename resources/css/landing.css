@@ -36,7 +36,48 @@
         -webkit-tap-highlight-color: transparent;
     }
 
-    .stage-bus img { display: block; width: 160.8%; max-width: none; height: auto; margin-left: -30.4%; }
+    .stage-photo { position: relative; display: block; width: 160.8%; margin-left: -30.4%; }
+    .stage-photo img { display: block; width: 100%; max-width: none; height: auto; }
+    .stage-photo .stage-road-photo { position: absolute; inset: 0; }
+    .stage-photo .stage-bus-photo { position: relative; }
+
+    /* Dark mode: the sunny concrete would glow like a lamp. Dim it to dusk; the bus stays bright. */
+    [data-theme="dark"] .stage-road-photo { filter: brightness(0.5) saturate(0.85); opacity: 0.9; }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme]) .stage-road-photo { filter: brightness(0.5) saturate(0.85); opacity: 0.9; } }
+
+    /* "Track a bus": the arrow leans forward now and then, and a soft ring
+       goes out from the button, so the eye finds it. Stops on hover/focus. */
+    .cta-go { position: relative; isolation: isolate; }
+    .cta-go svg { transition: transform 200ms cubic-bezier(0.3, 0.9, 0.3, 1); }
+    .cta-go:hover svg, .cta-go:focus-visible svg { transform: translateX(5px); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .cta-go::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            border-radius: inherit;
+            background: var(--brand);
+            animation: cta-ring 3.2s ease-out 1.2s infinite;
+        }
+
+        .cta-go svg { animation: cta-nudge 3.2s ease-in-out 1.2s infinite; }
+        .cta-go:hover::after, .cta-go:hover svg, .cta-go:focus-visible::after, .cta-go:focus-visible svg { animation: none; }
+    }
+
+    @keyframes cta-ring {
+        0% { transform: scale(1); opacity: 0.45; }
+        45%, 100% { transform: scale(1.18, 1.5); opacity: 0; }
+    }
+
+    @keyframes cta-nudge {
+        0%, 52%, 100% { transform: translateX(0); }
+        60% { transform: translateX(6px); }
+        68% { transform: translateX(0); }
+        76% { transform: translateX(4px); }
+        84% { transform: translateX(0); }
+    }
 
     @media (prefers-reduced-motion: no-preference) {
         .callout { animation: route-pop 320ms cubic-bezier(0.3, 1.3, 0.6, 1) backwards; }

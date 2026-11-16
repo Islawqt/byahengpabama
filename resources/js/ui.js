@@ -265,3 +265,11 @@ document.querySelectorAll('[data-carousel]').forEach((carousel) => {
     window.addEventListener('resize', sync);
     sync();
 });
+
+// EN | FIL: slide the thumb to the tapped language right away; the page then reloads in it.
+document.addEventListener('click', (event) => {
+    const link = event.target.closest('.lang-switch a');
+    if (!link || link.hasAttribute('aria-current') || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    link.parentElement.querySelectorAll('[aria-current]').forEach((a) => a.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'true');
+});

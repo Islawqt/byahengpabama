@@ -26,10 +26,16 @@
 
         <div class="stage">
             <a class="stage-bus" href="{{ route('passenger') }}" aria-label="{{ __('Track a bus') }}">
-                <img src="{{ asset('images/pabama-bus-800.webp') }}"
-                    srcset="{{ asset('images/pabama-bus-800.webp') }} 800w, {{ asset('images/pabama-bus-1296.webp') }} 1296w, {{ asset('images/pabama-bus-1728.webp') }} 1728w"
-                    sizes="(min-width: 640px) 990px, 150vw" width="1296" height="641" fetchpriority="high" decoding="async"
-                    alt="{{ __('A Pabama double-decker bus') }}">
+                {{-- Two layers of one photo: the road under the bus dims in dark mode, the bus doesn't. --}}
+                <span class="stage-photo">
+                    <img class="stage-road-photo" src="{{ asset('images/pabama-road-800.webp') }}"
+                        srcset="{{ asset('images/pabama-road-800.webp') }} 800w, {{ asset('images/pabama-road-1296.webp') }} 1296w, {{ asset('images/pabama-road-1728.webp') }} 1728w"
+                        sizes="(min-width: 640px) 990px, 150vw" width="1296" height="641" decoding="async" alt="">
+                    <img class="stage-bus-photo" src="{{ asset('images/pabama-bus-800.webp') }}"
+                        srcset="{{ asset('images/pabama-bus-800.webp') }} 800w, {{ asset('images/pabama-bus-1296.webp') }} 1296w, {{ asset('images/pabama-bus-1728.webp') }} 1728w"
+                        sizes="(min-width: 640px) 990px, 150vw" width="1296" height="641" fetchpriority="high" decoding="async"
+                        alt="{{ __('A Pabama double-decker bus') }}">
+                </span>
             </a>
 
             <ul class="callouts">
@@ -57,7 +63,7 @@
         </div>
 
         <div class="stage-actions">
-            <x-ui.button size="lg" :href="route('passenger')" icon-after="arrow-right">{{ __('Track a bus') }}</x-ui.button>
+            <x-ui.button size="lg" class="cta-go" :href="route('passenger')" icon-after="arrow-right">{{ __('Track a bus') }}</x-ui.button>
             <p class="stage-hint">{{ __('Or tap the bus.') }}</p>
         </div>
     </section>
