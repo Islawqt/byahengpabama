@@ -14,6 +14,7 @@ use App\Http\Controllers\InspectorController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PassengerController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StyleguideController;
 use App\Http\Controllers\WelcomeController;
 use Illuminate\Http\Request;
@@ -21,6 +22,10 @@ use Illuminate\Support\Facades\Route;
 
 // Public — landing page
 Route::get('/', WelcomeController::class)->name('welcome');
+
+// For search engines (Google Search Console).
+Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 // Public — bulletin board
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
