@@ -28,7 +28,7 @@
             <a class="stage-bus" href="{{ route('passenger') }}" aria-label="{{ __('Track a bus') }}">
                 <img src="{{ asset('images/pabama-bus-800.webp') }}"
                     srcset="{{ asset('images/pabama-bus-800.webp') }} 800w, {{ asset('images/pabama-bus-1296.webp') }} 1296w, {{ asset('images/pabama-bus-1728.webp') }} 1728w"
-                    sizes="(min-width: 640px) 990px, 150vw" width="1296" height="726" fetchpriority="high" decoding="async"
+                    sizes="(min-width: 640px) 990px, 150vw" width="1296" height="641" fetchpriority="high" decoding="async"
                     alt="{{ __('A Pabama double-decker bus') }}">
             </a>
 

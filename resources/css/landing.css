@@ -26,17 +26,17 @@
     .stage-actions { order: 2; }
     .callouts { order: 3; }
 
-    /* The box is the bus itself. The photo is wider (165%): the bus fills the box and
+    /* The box is the bus itself. The photo is wider (161%): the bus fills the box and
        its road carries on past both sides, fading out in the picture. */
     .stage-bus {
         display: block;
         width: min(100%, 600px);
-        margin: var(--s-5) auto -14%;   /* the road's lower right is empty: the button moves up into it */
+        margin: var(--s-5) auto -6%;   /* the road fades out at the bottom: the button sits just under it */
         border-radius: var(--r-lg);
         -webkit-tap-highlight-color: transparent;
     }
 
-    .stage-bus img { display: block; width: 164.9%; max-width: none; height: auto; margin-left: -32.4%; }
+    .stage-bus img { display: block; width: 160.8%; max-width: none; height: auto; margin-left: -30.4%; }
 
     @media (prefers-reduced-motion: no-preference) {
         .callout { animation: route-pop 320ms cubic-bezier(0.3, 1.3, 0.6, 1) backwards; }
