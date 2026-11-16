@@ -1,8 +1,8 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
-use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\CheckpointController;
 use App\Http\Controllers\Admin\DashboardController;

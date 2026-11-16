@@ -46,6 +46,7 @@ Close,Close,Isara,
 Continue,Continue,Magpatuloy,
 "Copy link","Copy link","Kopyahin ang link",
 Dark,Dark,Madilim,
+Delayed,Delayed,Naantala,"Status badge: the bus is late at its next checkpoint and has no new report. CHECK the word."
 Direction,Direction,Direksyon,
 Email,Email,Email,
 "Email me a reset link","Email me a reset link","I-email sa akin ang reset link",
@@ -69,6 +70,7 @@ Fare,Fare,Pamasahe,
 "Going to","Going to","Papunta sa",
 Hide,Hide,Itago,
 Holiday,Holiday,Holiday,"CHECK: kept English (common on posters); alternative ""Pista opisyal""."
+Home,Home,Home,"Phone tab bar: the landing page. Kept in English."
 "Home page","Home page","Home page",
 "How it works","How it works","Paano ito gumagana",
 "I'm waiting at","I'm waiting at","Naghihintay ako sa",
@@ -164,4 +166,5 @@ Show,Show,Ipakita,
 "Your account was created with a temporary password. Choose one only you know before continuing.","Your account was created with a temporary password. Choose one only you know before continuing.","Ginawa ang account mo gamit ang pansamantalang password. Pumili ng password na ikaw lang ang nakakaalam bago magpatuloy.",
 "Your new password is saved.","Your new password is saved.","Na-save na ang bagong password mo.",
 "Your trip","Your trip","Ang biyahe mo",
+"no new report yet","no new report yet","wala pang bagong ulat","Follows ""Last seen at … · 55 minutes ago ·""."
 "₱:amount student, senior or PWD","₱:amount student, senior or PWD","₱:amount estudyante, senior o PWD","Discounted fare line."

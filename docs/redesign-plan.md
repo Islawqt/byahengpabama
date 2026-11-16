@@ -29,7 +29,7 @@ pushes are refused from the build sandbox, so the owner pushes it, see below).
 | P1 | Demo mode: `demo.bat` (port 8001, `byahengpabama_demo`, refreshed each start), guards, realistic data, Demo chip, last-admin guard | **done** |
 | P2 | Language EN + FIL: `lang/*.json`, EN \| FIL switch (cookie `bp_lang`, `<html lang>`), Filipino bulletin fields, `docs/translations-review.csv`, coverage test | **done** (public, login, error pages; inspector in step 2) |
 | 1 | P2 passenger tracker restyle + fetch-based live updates (no full reload), stale banner, works without JS, route line | **done — waiting for screenshot approval** |
-| 2 | I1 inspector: light default, bus tiles, direction toggle, pinned confirm, success state (duplicate window is already 2 min via Settings) | |
+| ✅ 2 | I1 inspector: light default, bus tiles, direction toggle, pinned confirm, success state (duplicate window is already 2 min via Settings) | |
 | W | Android wrapper apps (after step 2): **ByahengPabama** (opens `/`) and **ByahengPabama Inspector** (opens `/inspector`). Plain Android WebView, full screen, a Server address screen (the laptop's address changes per Wi-Fi), cleartext HTTP allowed for the local network only, a "can't reach the server" screen, back button = page back. Built by a GitHub Actions workflow into APKs (the build sandbox can't download the Android SDK). Android only | approved, after step 2 |
 | 3 | S1 login | done early (in the audit) |
 | 4 | A1 bento dashboard + **corridor tile** + **alerts tile** (the admin shell A0 is done) | |
@@ -39,6 +39,7 @@ pushes are refused from the build sandbox, so the owner pushes it, see below).
 | 8 | Fares: public `/fares` page, "Fare Update" draft post on save (the schedule model, admin form and formula exist) | |
 | 9 | S2–S6 password/profile pages | done early (in the audit) |
 | 10 | Cleanup | Breeze components, Alpine/axios and the old admin layout are already removed; remaining: the old inline-styled pages once steps 1, 2 and 6 replace them |
+| ✅ 11 | Motion and loading (`motion.css`, `live.js`): page loading bar and skeleton, live sections that update in place (dashboard, landing route, tracker) with buses gliding to their new place, route line draws on the landing page, sliding segmented control, phone tab bar, link prefetching. **Delayed** status for a bus overdue at its next checkpoint. **Analytics** page with CSV export (`Analytics` service, `passenger_lookups`, `announcements.view_count`). | Done Nov 16 |
 | ✓ | Final gate: fresh clone → setup → Playwright run of the DEFENSE.md script, all tests green | |
 
 ## Waiting on the owner

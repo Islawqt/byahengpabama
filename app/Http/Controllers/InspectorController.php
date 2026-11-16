@@ -26,7 +26,7 @@ class InspectorController extends Controller
             ->get();
 
         return view('inspector', [
-            'buses' => Bus::active()->with('latestReport')->orderBy('number')->get(),
+            'buses' => Bus::active()->with('latestReport.checkpoint')->orderBy('number')->get(),
             'routes' => $routes,
             // Every route runs the same corridor, so the first one's order is
             // used for the checkpoint buttons.

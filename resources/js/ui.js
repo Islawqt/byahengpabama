@@ -151,6 +151,7 @@ progress.className = 'nav-progress';
 progress.setAttribute('aria-hidden', 'true');
 document.body.append(progress);
 let navTimers = [];
+let lit = null; // menu item lit early: { now, before }
 
 function showSkeleton() {
     const main = document.getElementById('main');
@@ -172,6 +173,11 @@ function endNav() {
     navTimers.forEach(clearTimeout);
     navTimers = [];
     progress.classList.remove('is-active');
+    if (lit) { // back on this page (Back button): the menu shows this page again
+        lit.now.removeAttribute('aria-current');
+        lit.before.forEach((item) => item.setAttribute('aria-current', 'page'));
+        lit = null;
+    }
     const main = document.getElementById('main');
     main?.querySelector(':scope > .page-skeleton')?.remove();
     main?.classList.remove('is-loading');
@@ -192,7 +198,15 @@ document.addEventListener('click', (event) => {
     const url = new URL(link.href, location.href);
     if (url.origin !== location.origin) return;
     if (url.pathname === location.pathname && url.search === location.search) return; // same page (#anchor)
+
+    // A tapped menu item lights up at once, before the page arrives.
+    const menu = link.closest('.tabbar, .app-nav, .admin-nav');
     startNav(true);
+    if (menu) {
+        lit = { now: link, before: [...menu.querySelectorAll('[aria-current]')] };
+        lit.before.forEach((item) => item.removeAttribute('aria-current'));
+        link.setAttribute('aria-current', 'page');
+    }
 });
 
 document.addEventListener('submit', (event) => {
