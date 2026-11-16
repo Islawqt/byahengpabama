@@ -38,13 +38,7 @@
 
         <footer class="app-footer">
             <div class="wrap wrap-{{ $width }} footer-inner">
-                @isset($footer)<div class="footer-note">{{ $footer }}</div>@endisset
-                <nav class="footer-links" aria-label="{{ __('More') }}">
-                    <a href="{{ route('passenger') }}">{{ __('Track a bus') }}</a>
-                    <a href="{{ route('announcements.index') }}">{{ __('Announcements') }}</a>
-                    <a href="{{ route('login') }}">{{ __('Staff log in') }}</a>
-                </nav>
-                <p>{{ __('Pabama Corporation · CDO Agora Terminal ↔ Kibawe, Bukidnon') }}</p>
+                <p>&copy; {{ now()->year }} Pabama Corporation</p>
             </div>
         </footer>
 

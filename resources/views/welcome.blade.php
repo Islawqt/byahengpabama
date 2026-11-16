@@ -179,5 +179,4 @@
         @endif
     </section>
 
-    <x-slot:footer>{{ __('Estimates come from checkpoint reports, not GPS.') }}</x-slot:footer>
 </x-layouts.public>

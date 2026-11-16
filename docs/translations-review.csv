@@ -55,7 +55,6 @@ Direction,Direction,Direksyon,
 Email,Email,Email,
 "Email me a reset link","Email me a reset link","I-email sa akin ang reset link",
 "Error :code","Error :code","Error :code",
-"Estimates come from checkpoint reports, not GPS.","Estimates come from checkpoint reports, not GPS.","Galing sa ulat sa checkpoint ang mga tantiya, hindi sa GPS.",
 Fare,Fare,Pamasahe,
 "Fare Update","Fare Update","Update sa Pamasahe",
 "Fares follow LTFRB rates, with the discount for students, seniors and PWDs.","Fares follow LTFRB rates, with the discount for students, seniors and PWDs.","Sinusunod ng pamasahe ang singil ng LTFRB, may diskwento para sa estudyante, senior at PWD.",
@@ -98,7 +97,6 @@ Light,Light,Maliwanag,
 "Log out","Log out","Mag-log out",
 "Logging in…","Logging in…","Nagla-log in…",
 Main,Main,Pangunahin,"Screen-reader label for the header navigation only."
-More,More,"Iba pa","Screen-reader label for the footer links only."
 "More announcements","More announcements","Iba pang anunsyo",
 "New password","New password","Bagong password",
 Newer,Newer,"Mas bago",
@@ -117,7 +115,6 @@ Older,Older,"Mas luma",
 "Or tap the bus.","Or tap the bus.","O i-tap ang bus.","Landing page (Nov 16 rewrite)."
 Ordinary,Ordinary,Ordinaryo,
 "Ordinary bus","Ordinary bus","Ordinaryong bus",
-"Pabama Corporation · CDO Agora Terminal ↔ Kibawe, Bukidnon","Pabama Corporation · CDO Agora Terminal ↔ Kibawe, Bukidnon","Pabama Corporation · CDO Agora Terminal ↔ Kibawe, Bukidnon",
 "Pabama Corporation · for staff only","Pabama Corporation · for staff only","Pabama Corporation · para sa staff lang",
 Pages,Pages,"Mga page","Screen-reader label for the pagination only."
 Password,Password,Password,
@@ -150,7 +147,6 @@ Show,Show,Ipakita,
 "Showing info from :time","Showing info from :time","Impormasyon mula :time","CHECK: offline banner; means the page is showing data as of :time."
 "Signed in as :email","Signed in as :email","Naka-log in bilang :email",
 "Something went wrong on our side","Something went wrong on our side","May nagkaproblema sa amin",
-"Staff log in","Staff log in","Log in ng staff","CHECK: footer link; alternative ""Pag-log in ng staff""."
 "Switch to dark theme","Switch to dark theme","Lumipat sa madilim na tema",
 "Switch to light theme","Switch to light theme","Lumipat sa maliwanag na tema",
 "Tell them what time to pick you up.","Tell them what time to pick you up.","Sabihin sa susundo kung anong oras ka darating.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
