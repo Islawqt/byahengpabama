@@ -1,13 +1,21 @@
 /*
  * Landing page: the Pabama bus in the middle, what you can find out around
  * it, three big shortcuts, and announcements as cards you swipe through.
- * Motion is transform-only (the road and the bus), and off under
- * "reduce motion".
+ * The bus stands still on the road from its own photo; only the notes
+ * around it pop in, and not under "reduce motion".
  */
 @layer components {
     /* ---------- Hero ---------- */
 
-    .stage-hero { display: flex; flex-direction: column; padding-bottom: var(--s-5); text-align: center; overflow-x: clip; }
+    /* Reaches the screen edges so the road can run off both sides. */
+    .stage-hero {
+        display: flex;
+        flex-direction: column;
+        margin-inline: calc(var(--gutter) * -1);
+        padding: 0 var(--gutter) var(--s-5);
+        text-align: center;
+        overflow-x: clip;
+    }
     .stage-greeting { color: var(--brand-text); font-weight: 600; }
     .stage-title { margin-inline: auto; max-width: 22ch; }
     .stage-lede { margin: var(--s-3) auto 0; max-width: 34rem; }
@@ -18,63 +26,25 @@
     .stage-actions { order: 2; }
     .callouts { order: 3; }
 
+    /* The box is the bus itself. The photo is wider (165%): the bus fills the box and
+       its road carries on past both sides, fading out in the picture. */
     .stage-bus {
-        position: relative;
         display: block;
         width: min(100%, 600px);
-        margin: var(--s-5) auto 0;
-        padding: 6% 0 0;
+        margin: var(--s-5) auto -14%;   /* the road's lower right is empty: the button moves up into it */
         border-radius: var(--r-lg);
         -webkit-tap-highlight-color: transparent;
     }
 
-    .stage-bus img { position: relative; z-index: 2; display: block; width: 100%; height: auto; }
-
-    /* The sun from the bus's own livery, setting behind the road. */
-    .stage-sun {
-        position: absolute;
-        z-index: 0;
-        top: 0;
-        left: 50%;
-        width: 58%;
-        aspect-ratio: 1;
-        border-radius: 50%;
-        background: #FFD27A;
-        transform: translateX(-50%);
-    }
-
-    [data-theme="dark"] .stage-sun { background: #4B3611; }
-
-    .stage-road {
-        position: absolute;
-        z-index: 1;
-        right: -4%;
-        bottom: -3%;
-        left: -4%;
-        height: 17%;
-        overflow: hidden;
-        border-radius: 14px;
-        background: #2E2F33;
-    }
-
-    .stage-dashes { position: absolute; top: 50%; left: 0; margin-top: -3px; }
-    .stage-dashes line { stroke: #F4F3EF; stroke-width: 4; opacity: 0.85; }
+    .stage-bus img { display: block; width: 164.9%; max-width: none; height: auto; margin-left: -32.4%; }
 
     @media (prefers-reduced-motion: no-preference) {
-        /* The road rolls by and the bus rides on its suspension. */
-        .stage-dashes { animation: road-roll 0.7s linear infinite; }
-        .stage-bus img { animation: bus-arrive 800ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards, bus-ride 2.6s ease-in-out 800ms infinite; transition: translate 300ms cubic-bezier(0.3, 0.9, 0.3, 1); }
-        .stage-bus:hover img, .stage-bus:active img { translate: -14px 0; }
         .callout { animation: route-pop 320ms cubic-bezier(0.3, 1.3, 0.6, 1) backwards; }
-        .callout-a { animation-delay: 650ms; }
-        .callout-b { animation-delay: 760ms; }
-        .callout-c { animation-delay: 870ms; }
-        .callout-d { animation-delay: 980ms; }
+        .callout-a { animation-delay: 80ms; }
+        .callout-b { animation-delay: 160ms; }
+        .callout-c { animation-delay: 240ms; }
+        .callout-d { animation-delay: 320ms; }
     }
-
-    @keyframes road-roll { from { transform: translateX(-64px); } to { transform: translateX(0); } }
-    @keyframes bus-arrive { from { transform: translateX(45%); } }
-    @keyframes bus-ride { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 
     .stage-bus:focus-visible { outline: 3px solid var(--brand); outline-offset: 6px; }
 
@@ -119,10 +89,11 @@
         .stage { position: relative; display: block; width: 100%; max-width: 1100px; margin: 0 auto; padding: var(--s-2) 0 var(--s-5); }
         .callouts { display: block; margin: 0; }
         .callout { position: absolute; z-index: 3; width: 224px; padding: var(--s-3); }
-        .callout-a { top: 12%; left: 0; }
-        .callout-b { top: 12%; right: 0; }
-        .callout-c { bottom: 24%; left: 0; }
-        .callout-d { right: 0; bottom: 24%; }
+        /* Beside the bus and above its road, the same on both sides. */
+        .callout-a { top: 5%; left: 0; }
+        .callout-c { top: 31%; left: 0; }
+        .callout-b { top: 5%; right: 0; }
+        .callout-d { top: 31%; right: 0; }
     }
 
     .stage-actions { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); margin-top: var(--s-7); }
@@ -171,6 +142,7 @@
 
     .quick-icon svg { width: 26px; height: 26px; }
     .quick-title { font-weight: 700; line-height: 1.25; }
+    @media (max-width: 359px) { .quick-tile { padding-inline: 4px; } .quick-title { font-size: var(--fs-sm); } }   /* small phones: "Announcements" fits */
     .quick-sub { display: none; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.35; }
 
     @media (min-width: 640px) {

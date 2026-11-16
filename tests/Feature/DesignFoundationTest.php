@@ -94,7 +94,7 @@ it('shows the bus, live notes and the announcement cards on the landing page', f
     Announcement::create(['title' => 'Holiday trips', 'body' => 'More buses.', 'category' => 'Holiday', 'published_at' => now()->subHour()]);
 
     $this->get('/')->assertOk()
-        ->assertSee('pabama-bus-720.webp')
+        ->assertSee('pabama-bus-800.webp')->assertDontSee('stage-road')
         ->assertSee('Latest report')->assertSee('Bus 14 · Malaybalay')
         ->assertSee('Fares from')
         ->assertSee('data-carousel', false)->assertSee('Holiday trips');

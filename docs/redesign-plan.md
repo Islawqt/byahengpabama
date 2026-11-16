@@ -40,7 +40,7 @@ pushes are refused from the build sandbox, so the owner pushes it, see below).
 | 9 | S2–S6 password/profile pages | done early (in the audit) |
 | 10 | Cleanup | Breeze components, Alpine/axios and the old admin layout are already removed; remaining: the old inline-styled pages once steps 1, 2 and 6 replace them |
 | ✅ 11 | Motion and loading (`motion.css`, `live.js`): page loading bar and skeleton, live sections that update in place (dashboard, landing route, tracker) with buses gliding to their new place, route line draws on the landing page, sliding segmented control, phone tab bar, link prefetching. **Delayed** status for a bus overdue at its next checkpoint. **Analytics** page with CSV export (`Analytics` service, `passenger_lookups`, `announcements.view_count`). | Done Nov 16 |
-| ✅ 12 | Landing rebuilt around the Pabama bus photo (`landing.css`, `public/images/pabama-bus-*.webp`): greeting, friendlier rotating lines (EN/FIL), live notes around the bus, three shortcut tiles, announcements as a swipe carousel. Inspector page rebuilt as a remote control (screen, direction keys, bus keypad, Send key). | Done Nov 16 |
+| ✅ 12 | Landing rebuilt around the Pabama bus photo (`landing.css`, `public/images/pabama-bus-*.webp`): greeting, friendlier rotating lines (EN/FIL), live notes around the bus, three shortcut tiles, announcements as a swipe carousel. The bus stands still on the road from its own photo (sky, hills and plants removed; no bus animation). Inspector page rebuilt as a remote control (screen, direction keys, bus keypad, Send key). | Done Nov 16 |
 | ✓ | Final gate: fresh clone → setup → Playwright run of the DEFENSE.md script, all tests green | |
 
 ## Waiting on the owner

@@ -26,14 +26,10 @@
 
         <div class="stage">
             <a class="stage-bus" href="{{ route('passenger') }}" aria-label="{{ __('Track a bus') }}">
-                <span class="stage-sun" aria-hidden="true"></span>
-                <img src="{{ asset('images/pabama-bus-720.webp') }}"
-                    srcset="{{ asset('images/pabama-bus-720.webp') }} 720w, {{ asset('images/pabama-bus-1280.webp') }} 1280w"
-                    sizes="(min-width: 1024px) 600px, 92vw" width="1280" height="666" fetchpriority="high" decoding="async"
+                <img src="{{ asset('images/pabama-bus-800.webp') }}"
+                    srcset="{{ asset('images/pabama-bus-800.webp') }} 800w, {{ asset('images/pabama-bus-1296.webp') }} 1296w, {{ asset('images/pabama-bus-1728.webp') }} 1728w"
+                    sizes="(min-width: 640px) 990px, 150vw" width="1296" height="726" fetchpriority="high" decoding="async"
                     alt="{{ __('A Pabama double-decker bus') }}">
-                <span class="stage-road" aria-hidden="true">
-                    <svg class="stage-dashes" width="2400" height="6" viewBox="0 0 2400 6" focusable="false"><line x1="0" y1="3" x2="2400" y2="3" stroke-dasharray="32 32"/></svg>
-                </span>
             </a>
 
             <ul class="callouts">
