@@ -26,7 +26,7 @@
     .stage-actions { order: 2; }
     .callouts { order: 3; }
 
-    /* The box is the bus itself. The photo is wider (161%): the bus fills the box and
+    /* The box is the bus itself. The photo is wider (139%): the bus fills the box and
        its road carries on past both sides, fading out in the picture. */
     .stage-bus {
         display: block;
@@ -36,7 +36,7 @@
         -webkit-tap-highlight-color: transparent;
     }
 
-    .stage-photo { position: relative; display: block; width: 160.8%; margin-left: -30.4%; }
+    .stage-photo { position: relative; display: block; width: 139.4%; margin-left: -19.7%; }
     .stage-photo img { display: block; width: 100%; max-width: none; height: auto; }
     .stage-photo .stage-road-photo { position: absolute; inset: 0; }
     .stage-photo .stage-bus-photo { position: relative; }

@@ -30,10 +30,10 @@
                 <span class="stage-photo">
                     <img class="stage-road-photo" src="{{ asset('images/pabama-road-800.webp') }}"
                         srcset="{{ asset('images/pabama-road-800.webp') }} 800w, {{ asset('images/pabama-road-1296.webp') }} 1296w, {{ asset('images/pabama-road-1728.webp') }} 1728w"
-                        sizes="(min-width: 640px) 990px, 150vw" width="1296" height="641" decoding="async" alt="">
+                        sizes="(min-width: 640px) 990px, 150vw" width="1296" height="639" decoding="async" alt="">
                     <img class="stage-bus-photo" src="{{ asset('images/pabama-bus-800.webp') }}"
                         srcset="{{ asset('images/pabama-bus-800.webp') }} 800w, {{ asset('images/pabama-bus-1296.webp') }} 1296w, {{ asset('images/pabama-bus-1728.webp') }} 1728w"
-                        sizes="(min-width: 640px) 990px, 150vw" width="1296" height="641" fetchpriority="high" decoding="async"
+                        sizes="(min-width: 640px) 990px, 150vw" width="1296" height="639" fetchpriority="high" decoding="async"
                         alt="{{ __('A Pabama double-decker bus') }}">
                 </span>
             </a>
