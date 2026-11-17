@@ -1,12 +1,13 @@
 @props([
     'title' => null,
     'description' => null,
+    'documentTitle' => null,
     // narrow (560), page (1200) or admin (1680)
     'width' => 'narrow',
     'themeDefault' => 'system',
     'active' => null, // track | announcements
 ])
-<x-layouts.base :title="$title" :description="$description" :theme-default="$themeDefault">
+<x-layouts.base :title="$title" :document-title="$documentTitle" :description="$description" :theme-default="$themeDefault">
     @isset($head)
         <x-slot:head>{{ $head }}</x-slot:head>
     @endisset

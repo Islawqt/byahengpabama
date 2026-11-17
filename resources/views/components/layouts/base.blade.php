@@ -1,6 +1,8 @@
 @props([
     'title' => null,
     'description' => null,
+    // The whole <title>, when a page wants more than "Title · ByahengPabama" (the home page).
+    'documentTitle' => null,
     // 'system' follows the phone/OS; 'light' is the inspector default.
     'themeDefault' => 'system',
 ])
@@ -9,14 +11,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{ $title ? $title.' · ByahengPabama' : 'ByahengPabama' }}</title>
+<title>{{ $documentTitle ?? ($title ? $title.' · ByahengPabama' : 'ByahengPabama') }}</title>
 @if ($description)
 <meta name="description" content="{{ $description }}">
 @endif
 {{-- Link preview when the page is shared on Messenger, Facebook, Viber, X, etc. --}}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ByahengPabama">
-<meta property="og:title" content="{{ $title ? $title.' · ByahengPabama' : 'ByahengPabama' }}">
+<meta property="og:title" content="{{ $documentTitle ?? ($title ? $title.' · ByahengPabama' : 'ByahengPabama') }}">
 <meta property="og:description" content="{{ $description ?: 'See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.' }}">
 <meta property="og:url" content="{{ url()->current() }}">
 <meta property="og:image" content="{{ asset('images/og-card.jpg') }}">

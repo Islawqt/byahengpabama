@@ -23,3 +23,13 @@ it('points robots.txt to the sitemap and keeps staff pages out', function () {
         ->assertSee('Disallow: /admin')
         ->assertSee('Disallow: /inspector');
 });
+
+it('gives Google the site name, logo and a full home page title', function () {
+    $this->get('/')
+        ->assertOk()
+        ->assertSee('<title>ByahengPabama: Pabama Bus Tracker and Fare Guide</title>', false)
+        ->assertSee('"@type": "WebSite"', false)
+        ->assertSee('"name": "ByahengPabama"', false)
+        ->assertSee('images/icon-512.png', false)
+        ->assertSee('rel="icon" href="'.asset('images/icon-192.png').'"', false);
+});

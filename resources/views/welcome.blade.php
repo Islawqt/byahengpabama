@@ -1,4 +1,32 @@
-<x-layouts.public width="page" :description="__('See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.')">
+<x-layouts.public width="page" document-title="ByahengPabama: Pabama Bus Tracker and Fare Guide" :description="__('See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.')">
+    {{-- Tells Google the site's name and logo, for the search result. --}}
+    <x-slot:head>
+        <script type="application/ld+json">
+            {!! json_encode([
+                '@context' => 'https://schema.org',
+                '@graph' => [
+                    [
+                        '@type' => 'WebSite',
+                        '@id' => url('/').'#website',
+                        'name' => 'ByahengPabama',
+                        'alternateName' => ['Byaheng Pabama', 'Pabama Bus Tracker'],
+                        'url' => url('/'),
+                        'inLanguage' => ['en', 'fil'],
+                        'publisher' => ['@id' => url('/').'#org'],
+                    ],
+                    [
+                        '@type' => 'Organization',
+                        '@id' => url('/').'#org',
+                        'name' => 'ByahengPabama',
+                        'url' => url('/'),
+                        'logo' => asset('images/icon-512.png'),
+                        'description' => 'Bus tracking, arrival estimates and fares for Pabama buses between CDO Agora Terminal and Kibawe, Bukidnon.',
+                    ],
+                ],
+            ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+        </script>
+    </x-slot:head>
+
     @php
         $hour = (int) now()->format('G');
         $greeting = $hour < 12 ? __('Good morning!') : ($hour < 18 ? __('Good afternoon!') : __('Good evening!'));
