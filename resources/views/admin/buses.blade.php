@@ -1,6 +1,7 @@
 <x-layouts.admin title="Buses" active="buses" heading="Buses" intro="Buses out of service are hidden from inspectors and passengers but keep their report history.">
     <div class="bento">
         <x-ui.card flush class="span-8" title="All buses">
+            <x-slot:actions><x-ui.button size="sm" variant="secondary" :href="route('admin.buses.qr')" target="_blank">Print QR stickers</x-ui.button></x-slot:actions>
             @if ($buses->isEmpty())
                 <x-ui.empty title="No buses yet" icon="bus">Add the first bus with the form.</x-ui.empty>
             @else

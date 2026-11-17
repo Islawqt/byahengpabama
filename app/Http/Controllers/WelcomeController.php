@@ -20,7 +20,7 @@ class WelcomeController extends Controller
         // Buses on the road in this direction right now (not finished, not silent for hours).
         $positions = $route
             ? $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route)
-                && ($p->isMoving() || $p->status === BusPosition::AT_TERMINAL))->values()
+                && ($p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL))->values()
             : collect();
 
         $pinned = Announcement::live()->where('is_pinned', true)->latest('published_at')->limit(2)->get();
@@ -36,7 +36,7 @@ class WelcomeController extends Controller
             // The newest report on any route, for the "Latest report" note beside the bus.
             'lastSeen' => $tracker->positions()->filter(fn (BusPosition $p) => $p->report && $p->checkpoint)
                 ->sortByDesc(fn (BusPosition $p) => $p->report->reported_at)->first(),
-            'onTheRoad' => $tracker->positions()->filter(fn (BusPosition $p) => $p->isMoving() || $p->status === BusPosition::AT_TERMINAL)->count(),
+            'onTheRoad' => $tracker->positions()->filter(fn (BusPosition $p) => $p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL)->count(),
             // Changes only when a bus moves, so the page can skip redrawing.
             'version' => md5(json_encode($positions->map(fn (BusPosition $p) => [$p->bus->id, $p->status, round($tracker->progress($p) ?? 0, 1)])->all())),
         ]);

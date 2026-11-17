@@ -67,7 +67,9 @@
                                     </div>
                                 </div>
                                 <div class="eta">
-                                    @if ($next->status === BusPosition::DELAYED)
+                                    @if ($next->isStopped())
+                                        <span class="eta-value eta-now eta-delayed" data-watch="eta-{{ $next->bus->id }}">{{ __('Stopped') }}</span>
+                                    @elseif ($next->status === BusPosition::DELAYED)
                                         <span class="eta-value eta-now eta-delayed" data-watch="eta-{{ $next->bus->id }}">{{ __('Delayed') }}</span>
                                     @elseif ($next->etaMinutes === 0)
                                         <span class="eta-value eta-now" data-watch="eta-{{ $next->bus->id }}">{{ __('Arriving now') }}</span>
@@ -81,6 +83,9 @@
                                 {{ $next->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $next->checkpoint->name]) : __('Last seen at :stop', ['stop' => $next->checkpoint->name]) }}
                                 · {{ $next->report->reported_at->diffForHumans() }}@if ($next->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif
                             </p>
+                            @if ($next->problem)
+                                <p class="bus-problem mt-2"><x-ui.icon name="alert" /><span>{{ __(':problem reported :time', ['problem' => __($next->problem->label()), 'time' => $next->problem->reported_at->diffForHumans()]) }}</span></p>
+                            @endif
                         </article>
 
                         @if ($buses->count() > 1)
@@ -97,8 +102,11 @@
                                                 {{ $position->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $position->checkpoint->name]) : __('Last seen at :stop', ['stop' => $position->checkpoint->name]) }}
                                                 · {{ $position->report->reported_at->diffForHumans() }}@if ($position->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif
                                             </p>
+                                            @if ($position->problem)
+                                                <p class="bus-problem text-sm mt-1"><x-ui.icon name="alert" /><span>{{ __(':problem reported :time', ['problem' => __($position->problem->label()), 'time' => $position->problem->reported_at->diffForHumans()]) }}</span></p>
+                                            @endif
                                         </div>
-                                        <p class="bus-row-eta num" data-watch="eta-{{ $position->bus->id }}">{{ $position->status === BusPosition::DELAYED ? __('Delayed') : ($position->etaMinutes === 0 ? __('Now') : Duration::minutes($position->etaMinutes)) }}</p>
+                                        <p class="bus-row-eta num" data-watch="eta-{{ $position->bus->id }}">{{ $position->isStopped() ? __('Stopped') : ($position->status === BusPosition::DELAYED ? __('Delayed') : ($position->etaMinutes === 0 ? __('Now') : Duration::minutes($position->etaMinutes))) }}</p>
                                     </li>
                                 @endforeach
                             </ul>

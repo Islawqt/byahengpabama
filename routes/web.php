@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\BusController;
+use App\Http\Controllers\Admin\BusProblemController;
 use App\Http\Controllers\Admin\CheckpointController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FareScheduleController;
@@ -49,6 +50,7 @@ Route::get('/dashboard', function (Request $request) {
 Route::middleware(['auth', 'role:inspector,admin'])->group(function () {
     Route::get('/inspector', [InspectorController::class, 'create'])->name('inspector');
     Route::post('/inspector/reports', [InspectorController::class, 'store'])->name('inspector.reports.store');
+    Route::post('/inspector/problems', [InspectorController::class, 'problem'])->name('inspector.problems.store');
 });
 
 // Protected — Admin
@@ -60,6 +62,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/buses', [BusController::class, 'index'])->name('admin.buses.index');
     Route::post('/buses', [BusController::class, 'store'])->name('admin.buses.store');
     Route::patch('/buses/{bus}', [BusController::class, 'update'])->name('admin.buses.update');
+    Route::get('/buses/qr', [BusController::class, 'qr'])->name('admin.buses.qr');
+    Route::patch('/problems/{problem}/resolve', [BusProblemController::class, 'resolve'])->name('admin.problems.resolve');
 
     Route::get('/routes', [RouteController::class, 'index'])->name('admin.routes');
     Route::post('/routes', [RouteController::class, 'store'])->name('admin.routes.store');

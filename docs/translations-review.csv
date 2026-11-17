@@ -4,6 +4,7 @@
 ":count min",":count min",":count min","CHECK: kept ""min"" (short, as on phone clocks) instead of ""minuto""."
 ":hours hr",":hours hr",":hours oras",
 ":hours hr :minutes min",":hours hr :minutes min",":hours oras :minutes min",
+":problem reported :time",":problem reported :time",":problem, iniulat :time",":problem = Nasiraan / Na-flat ang gulong; :time = e.g. ""5 minuto ang nakalipas"". CHECK with a native speaker."
 "A Pabama double-decker bus","A Pabama double-decker bus","Double-decker na bus ng Pabama","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "A new link has been sent.","A new link has been sent.","Nakapagpadala na ng bagong link.",
 About,About,Tinatayang,"CHECK: small label above the minutes (""Tinatayang / 18 min""). Alternative ""Mga""."
@@ -27,6 +28,7 @@ Arrived,Arrived,"Nakarating na",
 "At least 8 characters.","At least 8 characters.","Hindi bababa sa 8 character.",
 "Back in a few minutes","Back in a few minutes","Babalik kami sa ilang minuto",
 "Back to log in","Back to log in","Bumalik sa Mag-log in","CHECK: reads a bit stiff; alternative ""Bumalik sa log in""."
+Breakdown,Breakdown,Nasiraan,
 "Bus positions between checkpoints are estimates.","Bus positions between checkpoints are estimates.","Tantiya lang ang puwesto ng bus sa pagitan ng mga checkpoint.","CHECK: KWF spelling ""tantiya"" vs common ""tantya""."
 "Buses appear here once a Line Inspector reports them before your stop.","Buses appear here once a Line Inspector reports them before your stop.","Lalabas dito ang mga bus kapag naiulat na sila ng Line Inspector bago ang hintuan mo.",
 "Buses coming to :stop","Buses coming to :stop","Mga bus na papunta sa :stop",
@@ -60,6 +62,7 @@ Fare,Fare,Pamasahe,
 "Fares follow LTFRB rates, with the discount for students, seniors and PWDs.","Fares follow LTFRB rates, with the discount for students, seniors and PWDs.","Sinusunod ng pamasahe ang singil ng LTFRB, may diskwento para sa estudyante, senior at PWD.",
 "Fares from","Fares from","Pamasahe mula","Landing page (Nov 16 rewrite)."
 "Filter by category","Filter by category","Pumili ng kategorya",
+"Flat tire","Flat tire","Na-flat ang gulong",
 "For Pabama admins and Line Inspectors.","For Pabama admins and Line Inspectors.","Para sa mga admin at Line Inspector ng Pabama.",
 "For your security, forms expire after a while. Go back, reload the page, and try again.","For your security, forms expire after a while. Go back, reload the page, and try again.","Para sa seguridad mo, nag-e-expire ang form pagkalipas ng ilang oras. Bumalik, i-refresh ang page, at subukan ulit.",
 "Forgot password","Forgot password","Nakalimutan ang password",
@@ -115,6 +118,7 @@ Older,Older,"Mas luma",
 "Or tap the bus.","Or tap the bus.","O i-tap ang bus.","Landing page (Nov 16 rewrite)."
 Ordinary,Ordinary,Ordinaryo,
 "Ordinary bus","Ordinary bus","Ordinaryong bus",
+"Other problem","Other problem","Ibang problema",
 "Pabama Corporation · for staff only","Pabama Corporation · for staff only","Pabama Corporation · para sa staff lang",
 Pages,Pages,"Mga page","Screen-reader label for the pagination only."
 Password,Password,Password,
@@ -147,6 +151,7 @@ Show,Show,Ipakita,
 "Showing info from :time","Showing info from :time","Impormasyon mula :time","CHECK: offline banner; means the page is showing data as of :time."
 "Signed in as :email","Signed in as :email","Naka-log in bilang :email",
 "Something went wrong on our side","Something went wrong on our side","May nagkaproblema sa amin",
+Stopped,Stopped,Nakahinto,"Status of a bus that stopped on the road because of a problem."
 "Switch to dark theme","Switch to dark theme","Lumipat sa madilim na tema",
 "Switch to light theme","Switch to light theme","Lumipat sa maliwanag na tema",
 "Tell them what time to pick you up.","Tell them what time to pick you up.","Sabihin sa susundo kung anong oras ka darating.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."

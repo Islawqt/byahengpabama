@@ -30,7 +30,7 @@
 
     <div class="bento mb-6">
         <x-ui.stat class="span-3" label="Checkpoint reports" :value="number_format($data['summary']['reports'])" />
-        <x-ui.stat class="span-3" label="Completed trips" :value="number_format($data['summary']['trips'])" hint="Reached the last stop" />
+        <x-ui.stat class="span-3" label="Completed trips" :value="number_format($data['summary']['trips'])" :hint="'Reached the last stop'.($data['summary']['problems'] ? ' · '.$data['summary']['problems'].' bus '.str('problem')->plural($data['summary']['problems']).' marked' : '')" />
         <x-ui.stat class="span-3" label="Buses in service" :value="$data['summary']['buses']" hint="Reported at least once" />
         <x-ui.stat class="span-3" label="Passenger lookups" :value="number_format($data['summary']['lookups'])" />
     </div>

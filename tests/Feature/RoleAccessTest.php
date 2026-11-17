@@ -33,6 +33,7 @@ function fillUri(string $uri): string
         'route' => BusRoute::first()->id,
         'checkpoint' => Checkpoint::first()->id,
         'table' => 'days',
+        'problem' => Bus::factory()->create()->problems()->create(['kind' => 'breakdown', 'reported_at' => now()])->id,
         'fareSchedule' => FareSchedule::first()->id,
         'announcement' => Announcement::create(['title' => 't', 'body' => 'b', 'category' => 'Advisory'])->id,
     }, $uri);

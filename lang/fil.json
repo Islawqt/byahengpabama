@@ -178,5 +178,10 @@
     "Your account was created with a temporary password. Choose one only you know before continuing.": "Ginawa ang account mo gamit ang pansamantalang password. Pumili ng password na ikaw lang ang nakakaalam bago magpatuloy.",
     "Your new password is saved.": "Na-save na ang bagong password mo.",
     "Your trip": "Ang biyahe mo",
-    "₱:amount student, senior or PWD": "₱:amount estudyante, senior o PWD"
+    "₱:amount student, senior or PWD": "₱:amount estudyante, senior o PWD",
+    "Stopped": "Nakahinto",
+    "Breakdown": "Nasiraan",
+    "Flat tire": "Na-flat ang gulong",
+    "Other problem": "Ibang problema",
+    ":problem reported :time": ":problem, iniulat :time"
 }

@@ -21,7 +21,8 @@ class DashboardController extends Controller
             'positions' => $positions,
             'stats' => [
                 'active_buses' => Bus::active()->count(),
-                'on_the_road' => $positions->filter->isMoving()->count(),
+                'on_the_road' => $positions->filter->isOnRoad()->count(),
+                'stopped' => $positions->filter->isStopped()->count(),
                 'delayed' => $positions->where('status', BusPosition::DELAYED)->count(),
                 'checkpoints' => Checkpoint::count(),
                 'reports_today' => (clone $today)->count(),

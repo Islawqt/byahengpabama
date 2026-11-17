@@ -15,6 +15,7 @@ class TranslationKeys
         'In Transit', 'Incoming', 'At Terminal', 'Arrived', 'No recent report',
         'Advisory', 'Schedule', 'Fare Update', 'Holiday', 'Route Change',
         'Ordinary', 'Aircon', 'Ordinary bus', 'Aircon bus', 'Admin', 'Line Inspector',
+        'Breakdown', 'Flat tire', 'Other problem',
     ];
 
     private const SKIP = ['admin/', 'layouts/admin', 'layouts/staff', 'profile/', 'styleguide', 'inspector.blade'];

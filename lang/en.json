@@ -178,5 +178,10 @@
     "Your account was created with a temporary password. Choose one only you know before continuing.": "Your account was created with a temporary password. Choose one only you know before continuing.",
     "Your new password is saved.": "Your new password is saved.",
     "Your trip": "Your trip",
-    "₱:amount student, senior or PWD": "₱:amount student, senior or PWD"
+    "₱:amount student, senior or PWD": "₱:amount student, senior or PWD",
+    "Stopped": "Stopped",
+    "Breakdown": "Breakdown",
+    "Flat tire": "Flat tire",
+    "Other problem": "Other problem",
+    ":problem reported :time": ":problem reported :time"
 }

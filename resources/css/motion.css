@@ -239,6 +239,10 @@
 
 @layer components {
     /* A bus that is overdue at its next checkpoint. */
-    .eta-delayed, .route-bus-delayed { color: var(--danger); }
-    .route-bus-delayed { background: var(--danger-bg); outline: 2px solid var(--danger); outline-offset: -2px; }
+    .eta-delayed, .route-bus-delayed, .route-bus-stopped { color: var(--danger); }
+    .route-bus-delayed, .route-bus-stopped { background: var(--danger-bg); outline: 2px solid var(--danger); outline-offset: -2px; }
+
+    /* "Breakdown reported 5 minutes ago" under a stopped bus. */
+    .bus-problem { display: flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 600; }
+    .bus-problem svg { flex: none; width: 16px; height: 16px; }
 }

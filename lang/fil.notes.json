@@ -45,5 +45,7 @@
     "Track a bus": "CHECK: \"I-track ang bus\" vs \"Hanapin ang bus\".",
     "Where are you headed today?": "Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino.",
     "Where's the bus? Now you'll know.": "Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino.",
-    "₱:amount student, senior or PWD": "Discounted fare line."
+    "₱:amount student, senior or PWD": "Discounted fare line.",
+    "Stopped": "Status of a bus that stopped on the road because of a problem.",
+    ":problem reported :time": ":problem = Nasiraan / Na-flat ang gulong; :time = e.g. \"5 minuto ang nakalipas\". CHECK with a native speaker."
 }

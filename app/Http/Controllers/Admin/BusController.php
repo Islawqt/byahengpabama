@@ -24,6 +24,17 @@ class BusController extends Controller
         ]);
     }
 
+    /**
+     * Printable QR stickers, one per bus in service. Each code opens the
+     * inspector remote with that bus already picked.
+     */
+    public function qr(): View
+    {
+        return view('admin.buses-qr', [
+            'buses' => Bus::active()->orderBy('number')->get(),
+        ]);
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([

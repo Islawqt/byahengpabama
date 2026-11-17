@@ -58,6 +58,8 @@ class Analytics
                 'trips' => $completedTrips,
                 'buses' => $reports->unique('bus_id')->count(),
                 'lookups' => $lookups->count(),
+                // Breakdowns, flat tires and other stops marked in the period.
+                'problems' => DB::table('bus_problems')->whereBetween('reported_at', [$start, $end])->count(),
             ],
             'segments' => $this->segments($segments, $routes),
             'days' => $this->perDay($reports, $start, $end),

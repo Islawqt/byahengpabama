@@ -8,7 +8,7 @@
 
     <div class="bento mb-6">
         <x-ui.stat class="span-3" label="Buses in service" :value="$stats['active_buses']" />
-        <x-ui.stat class="span-3" label="In transit now" :value="$stats['on_the_road']" tone="ok" :hint="$stats['delayed'] ? $stats['delayed'].' delayed: no report at the next checkpoint yet' : null" />
+        <x-ui.stat class="span-3" label="On the road now" :value="$stats['on_the_road']" tone="ok" :hint="collect([$stats['stopped'] ? $stats['stopped'].' stopped with a problem' : null, $stats['delayed'] ? $stats['delayed'].' delayed: no report at the next checkpoint yet' : null])->filter()->implode(' · ') ?: null" />
         <x-ui.stat class="span-3" label="Reports today" :value="$stats['reports_today']" />
         <x-ui.stat class="span-3" label="Inspectors reporting today" :value="$stats['inspectors_today']" />
     </div>
@@ -27,7 +27,17 @@
                         <tr style="view-transition-name: dash-bus-{{ $position->bus->id }}">
                             <td data-label="Bus" class="font-semibold">{{ $position->bus->label() }}</td>
                             <td data-label="Route">{{ $position->route?->name ?? '—' }}</td>
-                            <td data-label="Status"><x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" /></td>
+                            <td data-label="Status">
+                                <x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" />
+                                @if ($position->problem)
+                                    <p class="text-sm mt-1"><span class="font-semibold">{{ $position->problem->label() }}</span>
+                                        <span class="muted">· {{ $position->problem->reported_at->diffForHumans(short: true) }}{{ $position->problem->reporter ? ' · '.$position->problem->reporter->name : '' }}</span></p>
+                                    <form method="POST" action="{{ route('admin.problems.resolve', $position->problem) }}" class="mt-1">
+                                        @csrf @method('PATCH')
+                                        <x-ui.button type="submit" size="sm" variant="secondary">Back on the road</x-ui.button>
+                                    </form>
+                                @endif
+                            </td>
                             <td data-label="Last checkpoint" data-watch="at-{{ $position->bus->id }}">{{ $position->report?->checkpoint->name ?? '—' }}</td>
                             <td data-label="Reported by">{{ $position->report?->inspector?->name ?? '—' }}</td>
                             <td data-label="Time" class="num">

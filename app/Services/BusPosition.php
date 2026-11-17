@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Bus;
+use App\Models\BusProblem;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
 use App\Models\CheckpointReport;
@@ -25,8 +26,14 @@ class BusPosition
 
     public const ARRIVED = 'arrived';
 
+    /** Stopped on the road with a problem (breakdown, flat tire, ...). */
+    public const STOPPED = 'stopped';
+
     /** Statuses of a bus that is on the road between its terminals. */
     public const MOVING = [self::IN_TRANSIT, self::INCOMING, self::DELAYED];
+
+    /** On the road, moving or not (for counts and the route line). */
+    public const ON_ROAD = [self::IN_TRANSIT, self::INCOMING, self::DELAYED, self::STOPPED];
 
     public function __construct(
         public readonly Bus $bus,
@@ -35,7 +42,18 @@ class BusPosition
         public readonly ?Checkpoint $checkpoint = null,
         public readonly string $status = self::NO_REPORT,
         public readonly ?int $etaMinutes = null,
+        public readonly ?BusProblem $problem = null,
     ) {}
+
+    public function isOnRoad(): bool
+    {
+        return in_array($this->status, self::ON_ROAD, true);
+    }
+
+    public function isStopped(): bool
+    {
+        return $this->status === self::STOPPED;
+    }
 
     public function isMoving(): bool
     {
@@ -55,6 +73,7 @@ class BusPosition
             self::INCOMING => 'Incoming',
             self::DELAYED => 'Delayed',
             self::ARRIVED => 'Arrived',
+            self::STOPPED => 'Stopped',
             default => 'No recent report',
         };
     }
@@ -67,7 +86,7 @@ class BusPosition
         return match ($status) {
             self::IN_TRANSIT => 'ok',
             self::INCOMING => 'warn',
-            self::DELAYED => 'danger',
+            self::DELAYED, self::STOPPED => 'danger',
             self::AT_TERMINAL => 'info',
             default => 'neutral',
         };

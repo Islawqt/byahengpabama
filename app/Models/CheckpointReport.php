@@ -16,6 +16,20 @@ class CheckpointReport extends Model
         'reported_at',
     ];
 
+    /**
+     * A bus reported at a checkpoint is moving again, so any problem it was
+     * stopped with is over.
+     */
+    protected static function booted(): void
+    {
+        static::created(function (CheckpointReport $report) {
+            BusProblem::query()->open()
+                ->where('bus_id', $report->bus_id)
+                ->where('reported_at', '<=', $report->reported_at)
+                ->update(['resolved_at' => now(), 'resolved_by' => 'report']);
+        });
+    }
+
     protected function casts(): array
     {
         return [

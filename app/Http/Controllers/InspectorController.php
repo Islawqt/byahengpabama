@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Bus;
+use App\Models\BusProblem;
 use App\Models\BusRoute;
 use App\Models\CheckpointReport;
 use App\Support\Settings;
@@ -26,7 +27,9 @@ class InspectorController extends Controller
             ->get();
 
         return view('inspector', [
-            'buses' => Bus::active()->with('latestReport.checkpoint')->orderBy('number')->get(),
+            'buses' => $buses = Bus::active()->with(['latestReport.checkpoint', 'openProblem'])->orderBy('number')->get(),
+            // Opened from a bus's QR sticker (/inspector?bus=101): that bus is picked.
+            'scannedBusId' => $buses->firstWhere('number', (string) $request->query('bus'))?->id,
             'routes' => $routes,
             // Every route runs the same corridor, so the first one's order is
             // used for the checkpoint buttons.
@@ -78,5 +81,36 @@ class InspectorController extends Controller
         }
 
         return redirect()->route('inspector')->with('status', $message);
+    }
+
+    /**
+     * The bus stopped on the road: passengers see it as Stopped, not as the
+     * next bus. It clears by itself when the bus is reported again.
+     */
+    public function problem(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'bus_id' => ['required', Rule::exists('buses', 'id')->where('is_active', true)],
+            'kind' => ['required', Rule::in(array_keys(BusProblem::KINDS))],
+            'checkpoint_id' => ['nullable', 'exists:checkpoints,id'],
+        ], [
+            'bus_id.required' => 'Pick the bus that has the problem.',
+        ]);
+
+        $bus = Bus::findOrFail($validated['bus_id']);
+        $open = $bus->problems()->open()->latest('reported_at')->first();
+
+        if ($open) {
+            $open->update(['kind' => $validated['kind']]);
+        } else {
+            $bus->problems()->create([
+                'user_id' => $request->user()->id,
+                'kind' => $validated['kind'],
+                'checkpoint_id' => $validated['checkpoint_id'] ?? null,
+                'reported_at' => now(),
+            ]);
+        }
+
+        return redirect()->route('inspector')->with('status', $bus->label().' marked Stopped: '.BusProblem::KINDS[$validated['kind']].'.');
     }
 }

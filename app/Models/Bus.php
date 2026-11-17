@@ -40,6 +40,17 @@ class Bus extends Model
         return $this->hasOne(CheckpointReport::class)->latestOfMany('reported_at');
     }
 
+    public function problems(): HasMany
+    {
+        return $this->hasMany(BusProblem::class);
+    }
+
+    /** The problem the bus is stopped with right now, if any. */
+    public function openProblem(): HasOne
+    {
+        return $this->hasOne(BusProblem::class)->ofMany(['reported_at' => 'max', 'id' => 'max'], fn ($q) => $q->whereNull('resolved_at'));
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);

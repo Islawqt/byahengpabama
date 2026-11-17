@@ -49,7 +49,7 @@ class PassengerController extends Controller
 
         $buses = $tracker->approaching($route, $from);
         $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route)
-            && ($p->isMoving() || $p->status === BusPosition::AT_TERMINAL))->values();
+            && ($p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL))->values();
 
         return view('passenger', [
             'routes' => $routes,

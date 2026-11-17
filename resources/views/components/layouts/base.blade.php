@@ -3,6 +3,8 @@
     'description' => null,
     // The whole <title>, when a page wants more than "Title · ByahengPabama" (the home page).
     'documentTitle' => null,
+    // Which installed app this page belongs to: the passenger app or the inspector remote.
+    'manifest' => 'site.webmanifest',
     // 'system' follows the phone/OS; 'light' is the inspector default.
     'themeDefault' => 'system',
 ])
@@ -30,7 +32,7 @@
 <meta property="og:locale" content="{{ app()->getLocale() === 'fil' ? 'fil_PH' : 'en_PH' }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F3EF">
-@include('partials.icons')
+@include('partials.icons', ['manifest' => $manifest])
 {{-- Set the theme before any CSS paints, so there is no flash of the wrong one. --}}
 <script>
 (function (d) {

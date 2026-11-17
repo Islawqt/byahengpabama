@@ -52,7 +52,7 @@ class BusTracker
     public function positions(): Collection
     {
         return $this->positions ??= Bus::active()
-            ->with(['latestReport.checkpoint', 'latestReport.inspector'])
+            ->with(['latestReport.checkpoint', 'latestReport.inspector', 'openProblem.reporter'])
             ->orderBy('number')
             ->get()
             ->map(fn (Bus $bus) => $this->position($bus));
@@ -91,9 +91,10 @@ class BusTracker
                         ? BusPosition::INCOMING
                         : $p->status;
 
-                return new BusPosition($p->bus, $p->report, $p->route, $p->checkpoint, $status, $minutes);
+                // A stopped bus has no arrival time; the next running bus takes its place.
+                return new BusPosition($p->bus, $p->report, $p->route, $p->checkpoint, $status, $p->isStopped() ? null : $minutes, $p->problem);
             })
-            ->sortBy('etaMinutes')
+            ->sortBy(fn (BusPosition $p) => [$p->isStopped() ? 1 : 0, $p->etaMinutes ?? PHP_INT_MAX])
             ->values();
     }
 
@@ -135,9 +136,10 @@ class BusTracker
     private function position(Bus $bus): BusPosition
     {
         $report = $bus->latestReport;
+        $problem = $bus->openProblem;
 
         if (! $report || $report->isStale()) {
-            return new BusPosition($bus, $report);
+            return new BusPosition($bus, $report, status: $problem ? BusPosition::STOPPED : BusPosition::NO_REPORT, problem: $problem);
         }
 
         $route = $this->routes()->get($report->bus_route_id);
@@ -148,13 +150,14 @@ class BusTracker
         }
 
         $status = match (true) {
+            $problem !== null => BusPosition::STOPPED,
             $checkpoint->is($route->origin()) => BusPosition::AT_TERMINAL,
             $checkpoint->is($route->destination()) => BusPosition::ARRIVED,
             $this->isOverdue($route, $checkpoint, $report) => BusPosition::DELAYED,
             default => BusPosition::IN_TRANSIT,
         };
 
-        return new BusPosition($bus, $report, $route, $checkpoint, $status);
+        return new BusPosition($bus, $report, $route, $checkpoint, $status, problem: $problem);
     }
 
     /**
