@@ -7,10 +7,12 @@
     'themeDefault' => 'system',
 ])
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" data-theme-default="{{ $themeDefault }}" @if ($themeDefault !== 'system') data-theme="{{ $themeDefault }}" @endif>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" translate="no" data-theme-default="{{ $themeDefault }}" @if ($themeDefault !== 'system') data-theme="{{ $themeDefault }}" @endif>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{{-- The site has its own English/Filipino switch: stop Chrome offering Google Translate. --}}
+<meta name="google" content="notranslate">
 <title>{{ $documentTitle ?? ($title ? $title.' · ByahengPabama' : 'ByahengPabama') }}</title>
 @if ($description)
 <meta name="description" content="{{ $description }}">

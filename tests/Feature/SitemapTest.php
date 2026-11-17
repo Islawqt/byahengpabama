@@ -33,3 +33,9 @@ it('gives Google the site name, logo and a full home page title', function () {
         ->assertSee('images/icon-512.png', false)
         ->assertSee('rel="icon" href="'.asset('images/icon-192.png').'"', false);
 });
+
+it('tells browsers not to offer Google Translate (the site has its own EN/FIL switch)', function () {
+    $this->withCookie('locale', 'fil')->get('/')
+        ->assertSee('translate="no"', false)
+        ->assertSee('<meta name="google" content="notranslate">', false);
+});
