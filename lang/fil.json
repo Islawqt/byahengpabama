@@ -183,5 +183,6 @@
     "Breakdown": "Nasiraan",
     "Flat tire": "Na-flat ang gulong",
     "Other problem": "Ibang problema",
-    ":problem reported :time": ":problem, iniulat :time"
+    ":problem reported :time": ":problem, iniulat :time",
+    "Loading": "Sandali lang"
 }

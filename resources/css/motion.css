@@ -246,3 +246,48 @@
     .bus-problem { display: flex; align-items: center; gap: 6px; color: var(--danger); font-weight: 600; }
     .bus-problem svg { flex: none; width: 16px; height: 16px; }
 }
+
+@layer components {
+    /* ---------- Opening screen of the installed app ---------- */
+
+    .app-splash { display: none; }
+
+    .show-splash .app-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #FFFFFF; /* same white as the phone's own launch screen */
+        transition: opacity 360ms ease;
+    }
+
+    [data-theme="dark"].show-splash .app-splash { background: var(--canvas); }
+    .splash-out .app-splash { opacity: 0; pointer-events: none; }
+
+    .splash-stage { display: grid; justify-items: center; gap: var(--s-3); }
+    .splash-bus { width: min(64vw, 260px); height: auto; overflow: visible; }
+    .splash-speed line { stroke: var(--border-strong); stroke-width: 4; }
+    .splash-road { stroke: var(--border-strong); stroke-width: 3; stroke-dasharray: 18 12; stroke-linecap: round; }
+    .splash-wheel { transform-box: fill-box; transform-origin: center; }
+    .splash-text { color: var(--ink-2); font-weight: 700; letter-spacing: 0.01em; }
+    .splash-dots span { display: inline-block; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .show-splash .splash-wheel { animation: splash-spin 0.5s linear infinite; }
+        .show-splash .splash-body { animation: splash-bob 0.36s ease-in-out infinite alternate; }
+        .show-splash .splash-road { animation: splash-road 0.45s linear infinite; }
+        .show-splash .splash-speed line { animation: splash-speed 0.6s ease-out infinite; }
+        .show-splash .splash-speed line:nth-child(2) { animation-delay: 0.2s; }
+        .show-splash .splash-speed line:nth-child(3) { animation-delay: 0.4s; }
+        .show-splash .splash-dots span { animation: splash-dot 1.2s ease-in-out infinite; }
+        .show-splash .splash-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .show-splash .splash-dots span:nth-child(3) { animation-delay: 0.4s; }
+    }
+
+    @keyframes splash-spin { to { transform: rotate(360deg); } }
+    @keyframes splash-bob { to { transform: translateY(-2px); } }
+    @keyframes splash-road { to { stroke-dashoffset: 30; } }
+    @keyframes splash-speed { 0% { opacity: 0; transform: translateX(14px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(-10px); } }
+    @keyframes splash-dot { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
+}

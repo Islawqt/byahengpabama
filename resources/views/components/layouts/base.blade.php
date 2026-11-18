@@ -40,6 +40,15 @@
 @include('partials.icons', ['manifest' => $manifest])
 {{-- Set the theme before any CSS paints, so there is no flash of the wrong one. --}}
 <script>
+    // Installed app, first open this visit: show the driving-bus opening screen.
+    try {
+        if (matchMedia('(display-mode: standalone)').matches && !sessionStorage.getItem('bp-splash')) {
+            document.documentElement.classList.add('show-splash');
+            sessionStorage.setItem('bp-splash', '1');
+        }
+    } catch (e) {}
+</script>
+<script>
 (function (d) {
     var r = d.documentElement, p, t, m;
     try { p = localStorage.getItem('bp-theme'); } catch (e) {}
@@ -59,6 +68,7 @@
 {{ $head ?? '' }}
 </head>
 <body {{ $attributes }}>
+@include('partials.app-splash')
 <a class="skip-link" href="#main">Skip to content</a>
 {{ $slot }}
 </body>

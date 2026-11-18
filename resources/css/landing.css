@@ -193,8 +193,10 @@
     }
 
     .quick-icon svg { width: 26px; height: 26px; }
-    .quick-title { font-weight: 700; line-height: 1.25; }
-    @media (max-width: 359px) { .quick-tile { padding-inline: 4px; } .quick-title { font-size: var(--fs-sm); } }   /* small phones: "Announcements" fits */
+    /* Shrinks a little with the screen and may break inside a long word
+       ("Announce-ments"), so it never runs out of its tile, even with a large phone font. */
+    .quick-title { max-width: 100%; font-size: clamp(0.8125rem, 3.3vw + 0.15rem, 1.0625rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+    @media (max-width: 359px) { .quick-tile { padding-inline: 4px; } }
     .quick-sub { display: none; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.35; }
 
     @media (min-width: 640px) {
