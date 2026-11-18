@@ -19,6 +19,11 @@
 @if ($description)
 <meta name="description" content="{{ $description }}">
 @endif
+{{-- One address per page for Google (no ?query copies), and the demo copy stays out of search. --}}
+<link rel="canonical" href="{{ url()->current() }}">
+@if (config('app.demo'))
+<meta name="robots" content="noindex, nofollow">
+@endif
 {{-- Link preview when the page is shared on Messenger, Facebook, Viber, X, etc. --}}
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ByahengPabama">

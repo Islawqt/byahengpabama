@@ -39,3 +39,16 @@ it('tells browsers not to offer Google Translate (the site has its own EN/FIL sw
         ->assertSee('translate="no"', false)
         ->assertSee('<meta name="google" content="notranslate">', false);
 });
+
+it('gives every page one canonical address without the query string', function () {
+    $this->get('/?fbclid=abc')->assertSee('<link rel="canonical" href="'.url('/').'">', false);
+    $this->get('/passenger?route=1')->assertSee('<link rel="canonical" href="'.url('/passenger').'">', false);
+});
+
+it('keeps the demo copy out of search engines', function () {
+    config(['app.demo' => true]);
+
+    $this->get('/')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+    $this->get('/robots.txt')->assertSee('Disallow: /')->assertDontSee('Sitemap:');
+    $this->get('/sitemap.xml')->assertNotFound();
+});

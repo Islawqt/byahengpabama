@@ -14,6 +14,9 @@ class SitemapController extends Controller
 {
     public function sitemap(): Response
     {
+        // The demo copy has no sitemap: it should never show up in search.
+        abort_if(config('app.demo'), 404);
+
         $latest = Announcement::query()->live()->max('updated_at');
 
         $urls = [
@@ -51,6 +54,10 @@ class SitemapController extends Controller
 
     public function robots(): Response
     {
+        if (config('app.demo')) {
+            return response("User-agent: *\nDisallow: /\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        }
+
         $lines = [
             'User-agent: *',
             'Disallow: /admin',
