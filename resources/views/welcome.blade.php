@@ -25,6 +25,7 @@
                 ],
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
         </script>
+        @vite('resources/js/fares.js')
     </x-slot:head>
 
     @php
@@ -41,8 +42,6 @@
             [__('Tell them what time to pick you up.'), __('See about when your bus reaches your stop, then message whoever is fetching you.')],
         ];
         [$headline, $lede] = $lines[array_rand($lines)];
-
-        $covers = ['Advisory' => 'alert', 'Schedule' => 'clock', 'Fare Update' => 'info', 'Holiday' => 'megaphone', 'Route Change' => 'pin'];
         $posts = $pinned->concat($latest);
     @endphp
 
@@ -103,8 +102,8 @@
             <span class="quick-title">{{ __('Track a bus') }}</span>
             <span class="quick-sub">{{ __('See the buses coming to your stop') }}</span>
         </a>
-        <a class="quick-tile" href="{{ route('passenger') }}#to">
-            <span class="quick-icon"><x-ui.icon name="info" /></span>
+        <a class="quick-tile" href="{{ route('fares') }}">
+            <span class="quick-icon"><x-ui.icon name="calculator" /></span>
             <span class="quick-title">{{ __('Check the fare') }}</span>
             <span class="quick-sub">{{ __('Regular and discounted') }}</span>
         </a>
@@ -165,6 +164,22 @@
     </section>
     </div>
 
+    {{-- Fare calculator: one of the main features, right on the home page --}}
+    @if ($fareMatrices)
+        <section class="section" aria-labelledby="fare-h">
+            <div class="section-header">
+                <div>
+                    <h2 id="fare-h" class="text-2xl">{{ __('How much is my fare?') }}</h2>
+                    <p class="muted mt-1">{{ __('Pick your stops. Students, senior citizens and PWDs get 20% off.') }}</p>
+                </div>
+                <a class="font-semibold" href="{{ route('fares') }}">{{ __('Full fare matrix') }}</a>
+            </div>
+            <div class="card mt-4">
+                <x-fare-calculator :matrices="$fareMatrices" :type="$busType" />
+            </div>
+        </section>
+    @endif
+
     {{-- Bulletin board: cards you swipe through --}}
     <section class="section" aria-labelledby="news-h">
         <div class="section-header">
@@ -182,12 +197,12 @@
                 <button type="button" class="carousel-btn carousel-prev" data-carousel-prev aria-label="{{ __('Previous') }}" hidden><x-ui.icon name="arrow-right" /></button>
                 <ul class="carousel-track" data-carousel-track tabindex="0" aria-label="{{ __('Announcements') }}">
                     @foreach ($posts as $post)
-                        @php $tone = \App\Models\Announcement::TONES[$post->category] ?? 'neutral'; @endphp
+                        @php $tone = \App\Models\AnnouncementCategory::toneFor($post->category); @endphp
                         <li>
                             <a class="news-card" href="{{ route('announcements.show', $post) }}">
                                 <span class="news-cover news-cover-{{ $tone }}" aria-hidden="true">
-                                    <x-ui.icon :name="$covers[$post->category] ?? 'info'" />
-                                    <span>{{ __($post->category) }}</span>
+                                    <x-ui.icon :name="\App\Models\AnnouncementCategory::iconFor($post->category)" />
+                                    <span>{{ \App\Models\AnnouncementCategory::label($post->category) }}</span>
                                 </span>
                                 <span class="news-body">
                                     <span class="post-meta">

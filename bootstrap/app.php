@@ -28,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Global, so error pages for unknown addresses (404) follow the
         // language too. The language choice is not a secret; keep it readable.
         $middleware->append(SetLocale::class);
-        $middleware->encryptCookies(except: ['bp_lang']);
+        $middleware->encryptCookies(except: ['bp_lang', 'bus_type']);
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,

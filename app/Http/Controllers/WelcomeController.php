@@ -7,12 +7,14 @@ use App\Models\BusRoute;
 use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareCalculator;
+use App\Services\FareMatrix;
+use App\Support\BusPreference;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class WelcomeController extends Controller
 {
-    public function __invoke(Request $request, BusTracker $tracker, FareCalculator $fares): View
+    public function __invoke(Request $request, BusTracker $tracker, FareCalculator $fares, FareMatrix $matrix): View
     {
         $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
         $route = $routes->firstWhere('id', $request->integer('route')) ?? $routes->first();
@@ -33,6 +35,9 @@ class WelcomeController extends Controller
             'pinned' => $pinned,
             'latest' => $latest,
             'fare' => $fares->schedule(),
+            'fareFrom' => $matrix->lowest(),
+            'fareMatrices' => $matrix->classes() ? $routes->map(fn (BusRoute $r) => $matrix->forRoute($r))->all() : [],
+            'busType' => BusPreference::value(BusPreference::fromRequest($request)),
             // The newest report on any route, for the "Latest report" note beside the bus.
             'lastSeen' => $tracker->positions()->filter(fn (BusPosition $p) => $p->report && $p->checkpoint)
                 ->sortByDesc(fn (BusPosition $p) => $p->report->reported_at)->first(),

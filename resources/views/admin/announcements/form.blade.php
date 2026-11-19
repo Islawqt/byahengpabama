@@ -14,7 +14,10 @@
 
         <x-ui.card class="span-8" title="The post">
             <div class="grid gap-4">
-                <x-ui.select label="Category" name="category" :options="collect(\App\Models\Announcement::CATEGORIES)->mapWithKeys(fn ($c) => [$c => $c])->all()" :selected="$post->category" />
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <x-ui.select label="Category" name="category" :options="collect(\App\Models\Announcement::categories())->mapWithKeys(fn ($c) => [$c => $c])->all()" :selected="$post->category" hint="Add your own under Bulletins › Categories." />
+                    <x-ui.field label="Bus number (optional)" name="bus_number" :value="$post->bus_number" maxlength="20" hint="For Lost and Found: the bus the item was found on." />
+                </div>
                 <x-ui.field label="Title (English)" name="title" :value="$post->title" required maxlength="120" />
                 <x-ui.field label="Message (English)" name="body" type="textarea" :value="$post->body" required maxlength="2000" rows="7" hint="Up to 2,000 characters. Leave a blank line between paragraphs." />
                 <hr class="divider">

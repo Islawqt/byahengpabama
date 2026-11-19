@@ -9,13 +9,13 @@
     <nav class="chips mb-5" aria-label="{{ __('Filter by category') }}">
         <a class="chip" href="{{ route('announcements.index') }}" @unless ($category) aria-current="true" @endunless>{{ __('All') }}</a>
         @foreach ($categories as $option)
-            <a class="chip" href="{{ route('announcements.index', ['category' => $option]) }}" @if ($category === $option) aria-current="true" @endif>{{ __($option) }}</a>
+            <a class="chip" href="{{ route('announcements.index', ['category' => $option]) }}" @if ($category === $option) aria-current="true" @endif>{{ \App\Models\AnnouncementCategory::label($option) }}</a>
         @endforeach
     </nav>
 
     @if ($posts->isEmpty())
         <x-ui.card>
-            <x-ui.empty :title="$category ? __('No :category posts right now', ['category' => __($category)]) : __('No announcements right now')" icon="info">
+            <x-ui.empty :title="$category ? __('No :category posts right now', ['category' => \App\Models\AnnouncementCategory::label($category)]) : __('No announcements right now')" icon="info">
                 {{ __('Check back later for advisories and schedule changes.') }}
             </x-ui.empty>
         </x-ui.card>

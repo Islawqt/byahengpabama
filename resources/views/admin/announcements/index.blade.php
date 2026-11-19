@@ -1,6 +1,9 @@
 @php($tones = ['draft' => 'neutral', 'scheduled' => 'info', 'live' => 'ok', 'expired' => 'neutral'])
 <x-layouts.admin title="Bulletins" active="bulletins" heading="Bulletins" intro="Announcements on the landing page and the Announcements page. Pinned posts show first.">
-    <x-slot:actions><x-ui.button :href="route('admin.announcements.create')" icon="info">New post</x-ui.button></x-slot:actions>
+    <x-slot:actions>
+        <x-ui.button variant="secondary" :href="route('admin.categories.index')">Categories</x-ui.button>
+        <x-ui.button :href="route('admin.announcements.create')" icon="info">New post</x-ui.button>
+    </x-slot:actions>
 
     <x-ui.card flush>
         @if ($posts->isEmpty())
@@ -20,7 +23,7 @@
                                 @if ($post->is_pinned)<x-ui.badge tone="danger" class="ml-1">Pinned</x-ui.badge>@endif
                                 <br><span class="muted text-sm">{{ $post->title_fil ? 'English + Filipino' : 'English only' }}</span>
                             </td>
-                            <td data-label="Category"><x-ui.badge :tone="\App\Models\Announcement::TONES[$post->category] ?? 'neutral'">{{ $post->category }}</x-ui.badge></td>
+                            <td data-label="Category"><x-ui.badge :tone="\App\Models\AnnouncementCategory::toneFor($post->category)">{{ $post->category }}</x-ui.badge></td>
                             <td data-label="Status"><x-ui.badge :tone="$tones[$status]">{{ ucfirst($status) }}</x-ui.badge></td>
                             <td data-label="Shown" class="text-sm">
                                 @if ($post->published_at)

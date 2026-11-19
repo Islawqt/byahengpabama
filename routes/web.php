@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccountController;
 use App\Http\Controllers\Admin\AnalyticsController;
+use App\Http\Controllers\Admin\AnnouncementCategoryController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\BusProblemController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Admin\FareScheduleController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\FareController;
 use App\Http\Controllers\InspectorController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PassengerController;
@@ -29,6 +31,8 @@ Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 // Public — bulletin board
+Route::get('/fares', FareController::class)->name('fares');
+Route::view('/privacy', 'privacy')->name('privacy');
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
 
@@ -78,6 +82,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::delete('/accounts/{user}', [AccountController::class, 'destroy'])->name('admin.accounts.destroy');
     Route::put('/accounts/{user}/password', [AccountController::class, 'resetPassword'])->name('admin.accounts.password');
 
+    Route::get('/bulletins/categories', [AnnouncementCategoryController::class, 'index'])->name('admin.categories.index');
+    Route::post('/bulletins/categories', [AnnouncementCategoryController::class, 'store'])->name('admin.categories.store');
+    Route::patch('/bulletins/categories/{category}/default', [AnnouncementCategoryController::class, 'makeDefault'])->name('admin.categories.default');
+    Route::delete('/bulletins/categories/{category}', [AnnouncementCategoryController::class, 'destroy'])->name('admin.categories.destroy');
     Route::get('/bulletins', [AdminAnnouncementController::class, 'index'])->name('admin.announcements.index');
     Route::get('/bulletins/new', [AdminAnnouncementController::class, 'create'])->name('admin.announcements.create');
     Route::post('/bulletins', [AdminAnnouncementController::class, 'store'])->name('admin.announcements.store');

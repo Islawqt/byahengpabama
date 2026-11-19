@@ -132,13 +132,23 @@ document.querySelectorAll('[data-copy-link]').forEach((button) => {
         button.hidden = true;
         return;
     }
+    const label = button.querySelector('span');
+    const original = label.textContent;
+    let timer = null;
     button.addEventListener('click', async () => {
         try {
             await navigator.clipboard.writeText(button.dataset.copyLink);
-            button.querySelector('span').textContent = button.dataset.copiedLabel;
         } catch (e) {
-            // Copying was blocked; nothing else to do.
+            return; // copying was blocked; nothing else to do
         }
+        // The check and "Link copied" show only now, then go back after 2 s.
+        button.classList.add('is-copied');
+        label.textContent = button.dataset.copiedLabel;
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            button.classList.remove('is-copied');
+            label.textContent = original;
+        }, 2000);
     });
 });
 

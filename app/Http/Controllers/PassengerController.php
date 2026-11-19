@@ -9,6 +9,7 @@ use App\Models\PassengerLookup;
 use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareCalculator;
+use App\Support\BusPreference;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -33,11 +34,14 @@ class PassengerController extends Controller
             $to = null;
         }
 
+        // All, Aircon or Ordinary: remembered on this phone.
+        $type = BusPreference::fromRequest($request);
+
         $fare = null;
         if ($to) {
             $km = $route->distanceBetween($from, $to);
             $fare = ['km' => $km, 'classes' => collect(BusClass::cases())
-                ->filter(fn (BusClass $class) => $fares->schedule($class))
+                ->filter(fn (BusClass $class) => $fares->schedule($class) && (! $type || $type === $class))
                 ->map(fn (BusClass $class) => [
                     'class' => $class,
                     'regular' => $fares->regular($km, $class),
@@ -47,8 +51,9 @@ class PassengerController extends Controller
 
         $this->recordLookup($request, $route, $from, $to);
 
-        $buses = $tracker->approaching($route, $from);
-        $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route)
+        $ofType = fn (BusPosition $p) => ! $type || $p->bus->class === $type;
+        $buses = $tracker->approaching($route, $from)->filter($ofType)->values();
+        $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route) && $ofType($p)
             && ($p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL))->values();
 
         return view('passenger', [
@@ -57,6 +62,7 @@ class PassengerController extends Controller
             'from' => $from,
             'to' => $to,
             'fare' => $fare,
+            'type' => BusPreference::value($type),
             'buses' => $buses,
             'onRoute' => $onRoute,
             // Changes only when the data does, so the page can skip redrawing.
@@ -64,6 +70,7 @@ class PassengerController extends Controller
                 $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->report->id])->all(),
                 $onRoute->map(fn ($p) => [$p->bus->id, round($tracker->progress($p) ?? 0, 1)])->all(),
                 $fare ? $fare['km'] : null,
+                BusPreference::value($type),
             ])),
         ]);
     }

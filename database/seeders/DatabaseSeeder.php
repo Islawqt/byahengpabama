@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             CorridorSeeder::class,
             FareScheduleSeeder::class,
+            AnnouncementCategorySeeder::class,
         ]);
     }
 }

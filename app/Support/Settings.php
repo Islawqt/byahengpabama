@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Schema;
 class Settings
 {
     /**
-     * @var array<string, array{default: int|bool, label: string, hint: string, min?: int, max?: int, unit?: string}>
+     * @var array<string, array{default: int|bool|string, label: string, hint: string, min?: int, max?: int, unit?: string}>
      */
     public const DEFINITIONS = [
         'eta.average_speed_kph' => [
@@ -50,24 +50,57 @@ class Settings
             'label' => 'Distances match the official fare matrix',
             'hint' => 'Tick once every stop\'s km has been checked against Pabama\'s posted matrix.',
         ],
+
+        // Pabama Corporation's details, shown in the footer and the lost-and-found box.
+        // The defaults are placeholders until Pabama gives the real ones.
+        'company.hotline' => [
+            'default' => '0900-000-0000 (to be provided)', 'max' => 60,
+            'label' => 'Hotline',
+            'hint' => 'Passengers call this for lost items and questions.',
+        ],
+        'company.email' => [
+            'default' => 'info@pabama.example (to be provided)', 'max' => 120,
+            'label' => 'Email',
+            'hint' => 'Shown in the footer.',
+        ],
+        'company.address' => [
+            'default' => 'Office address (to be provided)', 'max' => 200,
+            'label' => 'Office address',
+            'hint' => 'Shown in the footer.',
+        ],
+        'company.hours' => [
+            'default' => 'Daily, 4:00 AM to 9:00 PM (to be confirmed)', 'max' => 120,
+            'label' => 'Operating hours',
+            'hint' => 'Hours the buses run or the office answers calls.',
+        ],
+    ];
+
+    /** Groups for the settings page. */
+    public const GROUPS = [
+        'Arrival estimates and reports' => ['eta.', 'reports.', 'routes.'],
+        'Pabama Corporation details' => ['company.'],
     ];
 
     /** @var array<string, string>|null */
     private ?array $stored = null;
 
-    public function get(string $key): int|bool
+    public function get(string $key): int|bool|string
     {
         $definition = self::DEFINITIONS[$key] ?? throw new \InvalidArgumentException("Unknown setting {$key}.");
         $value = $this->stored()[$key] ?? null;
 
-        if ($value === null) {
+        if ($value === null || (is_string($definition['default']) && trim($value) === '')) {
             return $definition['default'];
         }
 
-        return is_bool($definition['default']) ? $value === '1' : (int) $value;
+        return match (true) {
+            is_bool($definition['default']) => $value === '1',
+            is_string($definition['default']) => $value,
+            default => (int) $value,
+        };
     }
 
-    public function set(string $key, int|bool $value, ?int $userId = null): void
+    public function set(string $key, int|bool|string $value, ?int $userId = null): void
     {
         abort_unless(isset(self::DEFINITIONS[$key]), 500, "Unknown setting {$key}.");
 

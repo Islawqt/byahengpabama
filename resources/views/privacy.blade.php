@@ -1,0 +1,21 @@
+<x-layouts.public :title="__('Data Privacy')" width="narrow" :description="__('What ByahengPabama collects, why, and your rights under the Data Privacy Act of 2012.')">
+    <h1 class="text-3xl">{{ __('Data Privacy') }}</h1>
+    <p class="lede mt-2">{{ __('ByahengPabama follows the Data Privacy Act of 2012 (Republic Act No. 10173).') }}</p>
+
+    <div class="post-body mt-5">
+        <h2>{{ __('Passengers') }}</h2>
+        <p>{{ __('You don\'t need an account to track buses, check fares or read announcements. We don\'t ask for your name, number or location, and we don\'t use your phone\'s GPS.') }}</p>
+        <p>{{ __('When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.') }}</p>
+
+        <h2>{{ __('Staff') }}</h2>
+        <p>{{ __('For admins and Line Inspectors we keep the name, email and password (scrambled, never readable) needed to log in, and each bus report with who filed it and when. These are used only to run the bus tracking and are kept while the account is active.') }}</p>
+
+        <h2>{{ __('Who sees the data') }}</h2>
+        <p>{{ __('Only Pabama Corporation\'s admins can see staff accounts and reports. We don\'t sell or share data with anyone, and the site uses no ads or tracking from other companies.') }}</p>
+
+        <h2>{{ __('Your rights') }}</h2>
+        <p>{{ __('You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact Pabama Corporation:') }}</p>
+        <p><strong>{{ app(\App\Support\Settings::class)->get('company.email') }}</strong> · <strong>{{ app(\App\Support\Settings::class)->get('company.hotline') }}</strong></p>
+        <p class="field-hint">{{ __('You may also contact the National Privacy Commission at privacy.gov.ph.') }}</p>
+    </div>
+</x-layouts.public>

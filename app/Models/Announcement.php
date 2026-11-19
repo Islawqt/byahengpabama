@@ -12,14 +12,18 @@ use Illuminate\Support\Str;
  */
 class Announcement extends Model
 {
-    public const CATEGORIES = ['Advisory', 'Schedule', 'Fare Update', 'Holiday', 'Route Change'];
-
     /**
-     * Badge tone per category.
+     * Category names, default first (Admin › Bulletins › Categories).
+     *
+     * @return list<string>
      */
-    public const TONES = ['Advisory' => 'warn', 'Schedule' => 'info', 'Fare Update' => 'brand', 'Holiday' => 'ok', 'Route Change' => 'info'];
+    public static function categories(): array
+    {
+        return AnnouncementCategory::byName()->keys()->all();
+    }
 
     protected $fillable = [
+        'bus_number',
         'title',
         'title_fil',
         'body',

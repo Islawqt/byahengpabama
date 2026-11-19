@@ -29,6 +29,14 @@
                 <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Choose to see the fare')"
                     :options="$route->checkpoints->filter(fn ($c) => $c->pivot->sequence > $from->pivot->sequence)->pluck('name', 'id')->all()"
                     :selected="$to?->id" />
+                <fieldset class="fieldset">
+                    <legend class="field-label">{{ __('Bus type') }}</legend>
+                    <div class="segmented">
+                        @foreach (['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')] as $value => $label)
+                            <label><input class="choice-input" type="radio" name="type" value="{{ $value }}" @checked($type === $value)><span class="segment">{{ $label }}</span></label>
+                        @endforeach
+                    </div>
+                </fieldset>
                 <noscript><x-ui.button type="submit" block>{{ __('Show buses') }}</x-ui.button></noscript>
             </form>
 
@@ -50,7 +58,7 @@
 
                     @if ($buses->isEmpty())
                         <x-ui.card>
-                            <x-ui.empty :title="__('No buses on their way yet')" icon="bus">
+                            <x-ui.empty :title="$type === 'all' ? __('No buses on their way yet') : __('No :type buses on their way yet', ['type' => __(ucfirst($type))])" icon="bus">
                                 {{ __('Buses appear here once a Line Inspector reports them before your stop.') }}
                             </x-ui.empty>
                         </x-ui.card>
@@ -128,12 +136,15 @@
                         @else
                             <p class="muted">{{ __('Choose where you\'re going to see the fare.') }}</p>
                         @endif
+                        <p class="mt-3"><a class="font-semibold" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('See the full fare matrix') }}</a></p>
                     </x-ui.card>
 
                     <x-ui.card :title="__('Along the route')">
-                        <x-route-line :route="$route" :positions="$onRoute" :highlight="$from->id" />
-                        <p class="field-hint mt-3">{{ __('Bus positions between checkpoints are estimates.') }}</p>
+                        <x-route-line :route="$route" :positions="$onRoute" :highlight="$from->id" :to="$to?->id" />
+                        <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
                     </x-ui.card>
+
+                    <x-lost-and-found />
                 </div>
             </section>
         </div>

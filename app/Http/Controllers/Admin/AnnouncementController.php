@@ -25,7 +25,7 @@ class AnnouncementController extends Controller
 
     public function create(): View
     {
-        return view('admin.announcements.form', ['post' => new Announcement(['category' => 'Advisory'])]);
+        return view('admin.announcements.form', ['post' => new Announcement(['category' => \App\Models\AnnouncementCategory::defaultName()])]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -78,7 +78,8 @@ class AnnouncementController extends Controller
             'title_fil' => ['nullable', 'string', 'max:150'],
             'body' => ['required', 'string', 'max:2000'],
             'body_fil' => ['nullable', 'string', 'max:2500'],
-            'category' => ['required', Rule::in(Announcement::CATEGORIES)],
+            'category' => ['required', Rule::in(Announcement::categories())],
+            'bus_number' => ['nullable', 'string', 'max:20'],
             'is_pinned' => ['nullable', 'boolean'],
             'publish' => ['required', Rule::in(['now', 'schedule', 'draft'])],
             'publish_at' => ['nullable', 'required_if:publish,schedule', 'date', 'after:now'],
@@ -101,6 +102,7 @@ class AnnouncementController extends Controller
             'body' => $data['body'],
             'body_fil' => $data['body_fil'] ?? null,
             'category' => $data['category'],
+            'bus_number' => filled($data['bus_number'] ?? null) ? trim($data['bus_number']) : null,
             'is_pinned' => (bool) ($data['is_pinned'] ?? false),
             'published_at' => $published,
             'expires_at' => $data['expires_at'] ?? null,

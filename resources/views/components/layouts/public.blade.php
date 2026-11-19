@@ -21,6 +21,7 @@
                 </a>
                 <nav class="app-nav" aria-label="{{ __('Main') }}">
                     <a href="{{ route('passenger') }}" @if ($active === 'track') aria-current="page" @endif>{{ __('Track a bus') }}</a>
+                    <a href="{{ route('fares') }}" @if ($active === 'fares') aria-current="page" @endif>{{ __('Fares') }}</a>
                     <a href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif>{{ __('Announcements') }}</a>
                 </nav>
                 <div class="app-header-actions">
@@ -39,7 +40,21 @@
 
         <footer class="app-footer">
             <div class="wrap wrap-{{ $width }} footer-inner">
-                <p>&copy; {{ now()->year }} Pabama Corporation</p>
+                @php($company = app(\App\Support\Settings::class))
+                <div class="footer-company">
+                    <p class="footer-name">Pabama Corporation</p>
+                    <p class="footer-note">{{ __('Bus line between CDO Agora Terminal and Kibawe, Bukidnon.') }}</p>
+                </div>
+                <dl class="footer-details">
+                    <div><dt><x-ui.icon name="phone" /><span>{{ __('Hotline') }}</span></dt><dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $company->get('company.hotline')) }}">{{ $company->get('company.hotline') }}</a></dd></div>
+                    <div><dt><x-ui.icon name="mail" /><span>{{ __('Email') }}</span></dt><dd>{{ $company->get('company.email') }}</dd></div>
+                    <div><dt><x-ui.icon name="clock" /><span>{{ __('Hours') }}</span></dt><dd>{{ $company->get('company.hours') }}</dd></div>
+                    <div><dt><x-ui.icon name="pin" /><span>{{ __('Office') }}</span></dt><dd>{{ $company->get('company.address') }}</dd></div>
+                </dl>
+                <p class="footer-legal">
+                    <span>&copy; {{ now()->year }} Pabama Corporation</span>
+                    <a href="{{ route('privacy') }}">{{ __('Data Privacy') }}</a>
+                </p>
             </div>
         </footer>
 
@@ -47,6 +62,7 @@
         <nav class="tabbar" aria-label="{{ __('Main') }}">
             <a class="tab" href="{{ route('welcome') }}" @if (request()->routeIs('welcome')) aria-current="page" @endif><x-ui.icon name="home" /><span>{{ __('Home') }}</span></a>
             <a class="tab" href="{{ route('passenger') }}" @if ($active === 'track') aria-current="page" @endif><x-ui.icon name="bus" /><span>{{ __('Track a bus') }}</span></a>
+            <a class="tab" href="{{ route('fares') }}" @if ($active === 'fares') aria-current="page" @endif><x-ui.icon name="calculator" /><span>{{ __('Fares') }}</span></a>
             <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('Announcements') }}</span></a>
         </nav>
     </div>

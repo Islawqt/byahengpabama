@@ -13,11 +13,11 @@ class AnnouncementController extends Controller
 {
     public function index(Request $request): View
     {
-        $category = in_array($request->query('category'), Announcement::CATEGORIES, true) ? $request->query('category') : null;
+        $category = in_array($request->query('category'), Announcement::categories(), true) ? $request->query('category') : null;
 
         return view('announcements.index', [
             'category' => $category,
-            'categories' => Announcement::CATEGORIES,
+            'categories' => Announcement::categories(),
             'posts' => Announcement::live()
                 ->when($category, fn ($q) => $q->where('category', $category))
                 ->orderByDesc('is_pinned')

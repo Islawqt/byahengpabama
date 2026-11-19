@@ -1132,6 +1132,17 @@
         white-space: nowrap;
     }
 
+    /* A trip is chosen: the whole line greys out and only the stretch the
+       passenger rides stays red; stops off the trip fade back. */
+    .route-line.has-trip .route-path path { stroke: var(--border-strong); }
+    .route-line.has-trip .route-path path.route-trip { stroke: var(--brand); stroke-width: 8; }
+    .route-line.has-trip .route-stop:not(.is-trip) { color: var(--ink-2); }
+    .route-line.has-trip .route-stop:not(.is-trip) .route-dot { border-color: var(--border-strong); }
+    .route-stop.is-trip { font-weight: 600; }
+    .route-stop.is-dest .route-dot { border-color: var(--brand); background: var(--brand); }
+    .route-dest { background: var(--ink); color: var(--surface); }
+    .route-bus.is-past { opacity: 0.4; }
+
     .route-buses {
         position: absolute;
         inset: 0 auto 0 0;
@@ -1213,7 +1224,33 @@
         .app-header-actions { gap: 6px; }
     }
 
-    .footer-inner { display: grid; gap: var(--s-2); }
+    .footer-inner { display: grid; gap: var(--s-4); }
+    .footer-name { font-weight: 800; color: var(--ink); }
+    .footer-details { display: grid; gap: var(--s-3); margin: 0; }
+    .footer-details > div { display: grid; gap: 2px; }
+    .footer-details dt { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--fs-sm); }
+    .footer-details dt svg { width: 16px; height: 16px; }
+    .footer-details dd { margin: 0; color: var(--ink); font-weight: 600; overflow-wrap: anywhere; }
+    .footer-details a { color: inherit; }
+    .footer-legal { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-4); padding-top: var(--s-3); border-top: 1px solid var(--border); color: var(--ink-2); font-size: var(--fs-sm); }
+    .footer-legal a { color: var(--ink); font-weight: 600; }
+
+    @media (min-width: 768px) {
+        .footer-inner { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); align-items: start; }
+        .footer-details { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .footer-legal { grid-column: 1 / -1; }
+    }
+
+    /* Lost something? (hotline box) */
+    .help-box { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--s-3); padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
+    .help-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--brand-tint); color: var(--brand-text); }
+    .help-icon svg { width: 22px; height: 22px; }
+    .help-title { font-size: var(--fs-md); font-weight: 700; }
+    .help-text { margin-top: 4px; color: var(--ink-2); font-size: var(--fs-sm); }
+    .help-call { display: inline-flex; align-items: center; gap: 8px; min-height: var(--tap); margin-top: var(--s-2); color: var(--brand-text); font-weight: 700; text-decoration: none; }
+    .help-call svg { width: 18px; height: 18px; }
+    .post-bus { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+    .post-bus svg { width: 18px; height: 18px; }
     .footer-note { color: var(--ink-2); }
 
     .footer-links {
@@ -1517,4 +1554,12 @@
     .fare-list { display: grid; gap: var(--s-2); }
     .fare-list dt { color: var(--ink-2); font-size: var(--fs-sm); }
     .fare-list dd { margin: 0; font-size: var(--fs-lg); }
+}
+
+@layer components {
+    /* Copy link: the copy icon until tapped, then a green check for 2 s. */
+    .copy-link .copied-icon { display: none; }
+    .copy-link.is-copied .copy-icon { display: none; }
+    .copy-link.is-copied .copied-icon { display: inline-block; color: var(--ok); }
+    .copy-link.is-copied { border-color: var(--ok); }
 }
