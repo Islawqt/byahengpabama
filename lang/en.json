@@ -138,7 +138,6 @@
     "See the buses coming to your stop": "See the buses coming to your stop",
     "See where each Pabama bus was last seen, and about when it reaches your stop.": "See where each Pabama bus was last seen, and about when it reaches your stop.",
     "See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.": "See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.",
-    "See which Pabama buses are coming to your stop and about how long they will take.": "See which Pabama buses are coming to your stop and about how long they will take.",
     "Send the link again": "Send the link again",
     "Sending…": "Sending…",
     "Show": "Show",
@@ -232,5 +231,14 @@
     "Buses coming": "Buses coming",
     "Show :count more bus|Show :count more buses": "Show :count more bus|Show :count more buses",
     "The reset email could not be sent right now. Ask a ByahengPabama admin to reset your password.": "The reset email could not be sent right now. Ask a ByahengPabama admin to reset your password.",
-    "Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password.": "Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password."
+    "Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password.": "Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password.",
+    "Pabama buses to :stop: arrival times": "Pabama buses to :stop: arrival times",
+    "Track a Pabama bus: live arrival times": "Track a Pabama bus: live arrival times",
+    "See which Pabama buses are coming to your stop between CDO Agora Terminal and Kibawe, and about how long they will take.": "See which Pabama buses are coming to your stop between CDO Agora Terminal and Kibawe, and about how long they will take.",
+    "Pabama bus announcements": "Pabama bus announcements",
+    "Pabama bus announcements, advisories and lost and found": "Pabama bus announcements, advisories and lost and found",
+    "Advisories, schedule changes, lost and found items and news from Pabama Corporation, for passengers between CDO Agora Terminal and Kibawe.": "Advisories, schedule changes, lost and found items and news from Pabama Corporation, for passengers between CDO Agora Terminal and Kibawe.",
+    "Pabama bus fare matrix and fare calculator": "Pabama bus fare matrix and fare calculator",
+    "Data Privacy Notice": "Data Privacy Notice",
+    "The road under the buses": "The road under the buses"
 }

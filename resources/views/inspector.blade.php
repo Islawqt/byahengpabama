@@ -40,7 +40,7 @@
 
                 {{-- Shown only on phones that can install it and haven't yet. --}}
                 <div class="install-card" id="install-card" hidden>
-                    <img src="{{ asset('images/icon-192.png') }}" alt="" width="44" height="44">
+                    <img src="{{ asset('images/icon-192.png') }}" alt="BP Inspector app icon" width="44" height="44">
                     <div class="min-w-0">
                         <p class="font-semibold">Install the inspector app</p>
                         <p class="muted text-sm" data-ios hidden>Tap <strong>Share</strong>, then <strong>Add to Home Screen</strong>.</p>

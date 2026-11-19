@@ -29,6 +29,7 @@ Route::get('/', WelcomeController::class)->name('welcome');
 // For search engines (Google Search Console).
 Route::get('/sitemap.xml', [SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
+Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
 
 // Public — bulletin board
 Route::get('/fares', FareController::class)->name('fares');

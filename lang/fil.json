@@ -138,7 +138,6 @@
     "See the buses coming to your stop": "Tingnan ang mga bus na parating sa hintuan mo",
     "See where each Pabama bus was last seen, and about when it reaches your stop.": "Tingnan kung saan huling nakita ang bawat bus ng Pabama, at mga anong oras ito darating sa hintuan mo.",
     "See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.": "Tingnan kung nasaan ang mga bus ng Pabama mula CDO Agora Terminal hanggang Kibawe, kailan darating ang susunod, at magkano ang pamasahe.",
-    "See which Pabama buses are coming to your stop and about how long they will take.": "Tingnan kung aling bus ng Pabama ang papunta sa hintuan mo at kung gaano pa katagal.",
     "Send the link again": "Ipadala ulit ang link",
     "Sending…": "Ipinapadala…",
     "Show": "Ipakita",
@@ -232,5 +231,14 @@
     "Buses coming": "Mga paparating na bus",
     "Show :count more bus|Show :count more buses": "Ipakita ang :count pang bus|Ipakita ang :count pang bus",
     "The reset email could not be sent right now. Ask a ByahengPabama admin to reset your password.": "Hindi maipadala ngayon ang reset email. Magpa-reset ng password sa isang admin ng ByahengPabama.",
-    "Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password.": "Hindi pa naka-set up ang email sa site na ito. Magpa-reset ng password sa isang admin ng ByahengPabama."
+    "Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password.": "Hindi pa naka-set up ang email sa site na ito. Magpa-reset ng password sa isang admin ng ByahengPabama.",
+    "Pabama buses to :stop: arrival times": "Mga Pabama bus papuntang :stop: oras ng dating",
+    "Track a Pabama bus: live arrival times": "I-track ang Pabama bus: oras ng dating",
+    "See which Pabama buses are coming to your stop between CDO Agora Terminal and Kibawe, and about how long they will take.": "Alamin kung aling Pabama bus ang paparating sa iyong hintuan sa pagitan ng CDO Agora Terminal at Kibawe, at mga ilang minuto pa.",
+    "Pabama bus announcements": "Mga anunsyo ng Pabama bus",
+    "Pabama bus announcements, advisories and lost and found": "Mga anunsyo, abiso, at nawala at natagpuan ng Pabama bus",
+    "Advisories, schedule changes, lost and found items and news from Pabama Corporation, for passengers between CDO Agora Terminal and Kibawe.": "Mga abiso, pagbabago sa iskedyul, nawala at natagpuang gamit, at balita mula sa Pabama Corporation para sa mga pasahero sa pagitan ng CDO Agora Terminal at Kibawe.",
+    "Pabama bus fare matrix and fare calculator": "Fare matrix at pang-kuwenta ng pamasahe ng Pabama bus",
+    "Data Privacy Notice": "Abiso sa Data Privacy",
+    "The road under the buses": "Ang kalsada sa ilalim ng mga bus"
 }

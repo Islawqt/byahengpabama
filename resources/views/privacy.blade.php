@@ -1,4 +1,4 @@
-<x-layouts.public :title="__('Data Privacy')" width="narrow" :description="__('What ByahengPabama collects, why, and your rights under the Data Privacy Act of 2012.')">
+<x-layouts.public :title="__('Data Privacy')" :document-title="__('Data Privacy Notice').' · ByahengPabama'" width="narrow" :description="__('What ByahengPabama collects, why, and your rights under the Data Privacy Act of 2012.')">
     <h1 class="text-3xl">{{ __('Data Privacy') }}</h1>
     <p class="lede mt-2">{{ __('ByahengPabama follows the Data Privacy Act of 2012 (Republic Act No. 10173).') }}</p>
 

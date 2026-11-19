@@ -5,6 +5,8 @@
     'documentTitle' => null,
     // Which installed app this page belongs to: the passenger app or the inspector remote.
     'manifest' => 'site.webmanifest',
+    // Staff pages (login, password): keep them out of search results.
+    'noindex' => false,
     // 'system' follows the phone/OS; 'light' is the inspector default.
     'themeDefault' => 'system',
 ])
@@ -21,7 +23,7 @@
 @endif
 {{-- One address per page for Google (no ?query copies), and the demo copy stays out of search. --}}
 <link rel="canonical" href="{{ url()->current() }}">
-@if (config('app.demo'))
+@if (config('app.demo') || $noindex)
 <meta name="robots" content="noindex, nofollow">
 @endif
 {{-- Link preview when the page is shared on Messenger, Facebook, Viber, X, etc. --}}

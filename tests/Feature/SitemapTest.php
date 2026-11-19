@@ -52,3 +52,19 @@ it('keeps the demo copy out of search engines', function () {
     $this->get('/robots.txt')->assertSee('Disallow: /')->assertDontSee('Sitemap:');
     $this->get('/sitemap.xml')->assertNotFound();
 });
+
+it('gives every public page its own title and keeps staff pages out of search', function () {
+    $titles = collect(['/', '/passenger', '/fares', '/announcements', '/privacy'])
+        ->map(fn ($u) => str($this->get($u)->getContent())->between('<title>', '</title>')->toString());
+
+    expect($titles->unique())->toHaveCount(5)
+        ->and($titles->every(fn ($t) => mb_strlen($t) >= 30))->toBeTrue();
+
+    $this->get('/login')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+    $this->get('/forgot-password')->assertSee('<meta name="robots" content="noindex, nofollow">', false);
+    $this->get('/sitemap.xml')->assertSee(route('fares'))->assertSee(route('privacy'));
+});
+
+it('describes the site for AI assistants in llms.txt', function () {
+    $this->get('/llms.txt')->assertOk()->assertSee('# ByahengPabama')->assertSee(route('fares'));
+});

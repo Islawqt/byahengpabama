@@ -16,7 +16,7 @@
     <span {{ $attributes->merge(['class' => 'logo-tile']) }}>
         <img src="{{ asset('images/'.$name) }}" alt="Pabama"
              width="{{ (int) round($size[0] * $height / $size[1]) }}" height="{{ $height }}" decoding="async">
-        <img class="logo-dark" src="{{ asset('images/'.str_replace('.svg', '-dark.svg', $name)) }}" alt=""
+        <img class="logo-dark" src="{{ asset('images/'.str_replace('.svg', '-dark.svg', $name)) }}" alt="Pabama"
              width="{{ (int) round($size[0] * $height / $size[1]) }}" height="{{ $height }}" decoding="async">
     </span>
 @else

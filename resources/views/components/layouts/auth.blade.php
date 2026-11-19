@@ -1,6 +1,6 @@
 @props(['title', 'heading' => null, 'intro' => null])
 {{-- Login, password and account pages: one centred column. --}}
-<x-layouts.base :title="$title">
+<x-layouts.base :title="$title" :noindex="true">
     <div class="auth-shell">
         <div class="auth-top"><x-ui.lang-switch /><x-ui.theme-toggle /></div>
         <main id="main" class="auth-main">

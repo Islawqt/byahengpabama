@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Announcement;
+use App\Support\Settings;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 
@@ -22,7 +23,9 @@ class SitemapController extends Controller
         $urls = [
             ['loc' => route('welcome'), 'changefreq' => 'hourly', 'priority' => '1.0'],
             ['loc' => route('passenger'), 'changefreq' => 'always', 'priority' => '0.9'],
+            ['loc' => route('fares'), 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => route('announcements.index'), 'changefreq' => 'daily', 'priority' => '0.7', 'lastmod' => $latest],
+            ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.3'],
         ];
 
         Announcement::query()->live()->orderByDesc('published_at')->limit(500)
@@ -50,6 +53,37 @@ class SitemapController extends Controller
         $xml .= '</urlset>'."\n";
 
         return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+    }
+
+    /**
+     * llms.txt: a short plain-text guide to the site for AI assistants and
+     * search tools (llmstxt.org), so they describe ByahengPabama correctly.
+     */
+    public function llms(Settings $settings): Response
+    {
+        abort_if(config('app.demo'), 404);
+
+        $lines = [
+            '# ByahengPabama',
+            '',
+            '> ByahengPabama is the bus tracker and fare guide for Pabama Corporation buses between CDO Agora Terminal (Cagayan de Oro) and Kibawe, Bukidnon, Philippines. Passengers see where each bus is, about when it reaches their stop, and the fare. It is free and needs no app or sign-up.',
+            '',
+            'Bus positions come from Line Inspectors who report each bus as it passes their checkpoint (CDO Agora Terminal, Manolo Fortich, Malaybalay, Valencia, Maramag, Don Carlos, Kibawe); arrival times are estimates from the last report, not live GPS. Fares follow LTFRB rates for ordinary and aircon buses, with 20% off for students, senior citizens and PWDs. The site is in English and Filipino. "ByahengPabama" is one word, from the Filipino "byahe" (trip).',
+            '',
+            '## Pages',
+            '',
+            '- [Track a bus]('.route('passenger').'): buses coming to a stop and their estimated arrival',
+            '- [Fares]('.route('fares').'): fare calculator and the full stop-to-stop fare matrix',
+            '- [Announcements]('.route('announcements.index').'): advisories, schedule changes, lost and found',
+            '- [Data Privacy]('.route('privacy').'): what the site collects (no passenger accounts, no GPS)',
+            '',
+            '## Contact',
+            '',
+            '- Pabama Corporation hotline: '.$settings->get('company.hotline'),
+            '- Email: '.$settings->get('company.email'),
+        ];
+
+        return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
     }
 
     public function robots(): Response

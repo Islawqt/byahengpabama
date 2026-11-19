@@ -1,5 +1,7 @@
 @php use App\Services\BusPosition; use App\Support\Duration; @endphp
-<x-layouts.public :title="__('Track a bus')" width="page" active="track" :description="__('See which Pabama buses are coming to your stop and about how long they will take.')">
+<x-layouts.public :title="__('Track a bus')" width="page" active="track"
+    :document-title="($from ?? null) && request()->has('from') ? __('Pabama buses to :stop: arrival times', ['stop' => $from->name]).' · ByahengPabama' : __('Track a Pabama bus: live arrival times').' · ByahengPabama'"
+    :description="__('See which Pabama buses are coming to your stop between CDO Agora Terminal and Kibawe, and about how long they will take.')">
     <x-slot:head>
         {{-- Without JavaScript, reload now and then; with it, tracker.js updates in place. --}}
         <noscript><meta http-equiv="refresh" content="60"></noscript>

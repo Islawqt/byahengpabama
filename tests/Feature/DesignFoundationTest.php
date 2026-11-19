@@ -107,5 +107,5 @@ it('gives every public page a link preview', function () {
         ->assertSee('name="twitter:card" content="summary_large_image"', false);
 
     $this->get(route('passenger'))
-        ->assertSee('property="og:title" content="Track a bus · ByahengPabama"', false);
+        ->assertSee('property="og:title" content="Track a Pabama bus: live arrival times · ByahengPabama"', false);
 });

@@ -1,4 +1,6 @@
-<x-layouts.public :title="__('Announcements')" width="page" active="announcements" :description="__('Advisories, schedule changes and news from Pabama.')">
+<x-layouts.public :title="__('Announcements')" width="page" active="announcements"
+    :document-title="$category ? \App\Models\AnnouncementCategory::label($category).' · '.__('Pabama bus announcements').' · ByahengPabama' : __('Pabama bus announcements, advisories and lost and found').' · ByahengPabama'"
+    :description="__('Advisories, schedule changes, lost and found items and news from Pabama Corporation, for passengers between CDO Agora Terminal and Kibawe.')">
     <div class="section-header">
         <div>
             <h1 class="text-3xl">{{ __('Announcements') }}</h1>

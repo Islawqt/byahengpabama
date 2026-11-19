@@ -1,5 +1,5 @@
 @php($table = $route && $tableClass ? collect($matrices)->firstWhere('id', $route->id) : null)
-<x-layouts.public :title="__('Fares')" width="page" active="fares" :description="__('Pabama bus fares between CDO Agora Terminal and Kibawe, for ordinary and aircon buses, with the student, senior and PWD discount.')">
+<x-layouts.public :title="__('Fares')" width="page" active="fares" :document-title="__('Pabama bus fare matrix and fare calculator').' · ByahengPabama'" :description="__('Pabama bus fares between CDO Agora Terminal and Kibawe, for ordinary and aircon buses, with the student, senior and PWD discount.')">
     <x-slot:head>@vite('resources/js/fares.js')</x-slot:head>
 
     <h1 class="text-3xl">{{ __('Fares') }}</h1>
