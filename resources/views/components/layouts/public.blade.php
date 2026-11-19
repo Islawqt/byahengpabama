@@ -14,7 +14,7 @@
 
     <div class="page has-tabbar">
         <header class="app-header">
-            <div class="wrap wrap-{{ $width }} app-header-inner">
+            <div class="wrap wrap-page app-header-inner">
                 <a class="brand-mark" href="{{ route('welcome') }}" aria-label="{{ __('ByahengPabama home') }}">
                     <x-ui.logo :height="30" />
                     <span class="brand-text">Byaheng<span class="brand-accent">Pabama</span></span>
@@ -39,7 +39,7 @@
         </main>
 
         <footer class="app-footer">
-            <div class="wrap wrap-{{ $width }} footer-inner">
+            <div class="wrap wrap-page footer-inner">
                 @php($company = app(\App\Support\Settings::class))
                 <div class="footer-company">
                     <p class="footer-name">Pabama Corporation</p>

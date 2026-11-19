@@ -230,5 +230,7 @@
     "News": "News",
     "Swipe the table sideways to see every stop.": "Swipe the table sideways to see every stop.",
     "Buses coming": "Buses coming",
-    "Show :count more bus|Show :count more buses": "Show :count more bus|Show :count more buses"
+    "Show :count more bus|Show :count more buses": "Show :count more bus|Show :count more buses",
+    "The reset email could not be sent right now. Ask a ByahengPabama admin to reset your password.": "The reset email could not be sent right now. Ask a ByahengPabama admin to reset your password.",
+    "Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password.": "Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password."
 }

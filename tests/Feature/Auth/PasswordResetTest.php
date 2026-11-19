@@ -58,3 +58,14 @@ test('password can be reset with valid token', function () {
         return true;
     });
 });
+
+test('without email set up, the page says to ask an admin instead of pretending a link was sent', function () {
+    config(['mail.default' => 'log']);
+    Notification::fake();
+    $user = User::factory()->create();
+
+    $this->post('/forgot-password', ['email' => $user->email])
+        ->assertSessionHasErrors(['email' => 'Email is not set up on this site yet. Ask a ByahengPabama admin to reset your password.']);
+
+    Notification::assertNothingSent();
+});

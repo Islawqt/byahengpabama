@@ -36,7 +36,7 @@ class TranslationKeys
             $keys = [...$keys, ...self::scan($file->getContents())];
         }
 
-        foreach (['app/Support/Duration.php', 'app/Http/Controllers/Auth/ChangePasswordController.php'] as $php) {
+        foreach (['app/Support/Duration.php', 'app/Http/Controllers/Auth/ChangePasswordController.php', 'app/Http/Controllers/Auth/PasswordResetLinkController.php'] as $php) {
             $keys = [...$keys, ...self::scan(file_get_contents(base_path($php)))];
         }
 
