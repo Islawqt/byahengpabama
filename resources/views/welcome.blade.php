@@ -109,7 +109,7 @@
         </a>
         <a class="quick-tile" href="{{ route('announcements.index') }}">
             <span class="quick-icon"><x-ui.icon name="megaphone" /></span>
-            <span class="quick-title">{{ __('Announcements') }}</span>
+            <span class="quick-title">{{ __('News') }}</span>
             <span class="quick-sub">{{ __('Advisories and schedule changes') }}</span>
         </a>
     </nav>

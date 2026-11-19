@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
+use App\Models\AnnouncementCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -25,7 +26,7 @@ class AnnouncementController extends Controller
 
     public function create(): View
     {
-        return view('admin.announcements.form', ['post' => new Announcement(['category' => \App\Models\AnnouncementCategory::defaultName()])]);
+        return view('admin.announcements.form', ['post' => new Announcement(['category' => AnnouncementCategory::defaultName()])]);
     }
 
     public function store(Request $request): RedirectResponse

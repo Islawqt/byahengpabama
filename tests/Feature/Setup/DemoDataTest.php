@@ -64,10 +64,11 @@ test('14 days of history, and nothing in the future', function () {
         ->and(CheckpointReport::where('reported_at', '>=', now()->subDay())->count())->toBeGreaterThan(30);
 });
 
-test('7 posts in English and Filipino: 1 pinned, 1 scheduled, 1 expired, 1 draft', function () {
+test('9 posts in English and Filipino: 1 pinned, 1 scheduled, 1 expired, 1 draft, 3 lost and found', function () {
     seedDemo();
 
-    expect(Announcement::count())->toBe(7)
+    expect(Announcement::count())->toBe(9)
+        ->and(Announcement::where('category', 'Lost and Found')->whereNotNull('bus_number')->count())->toBe(3)
         ->and(Announcement::whereNull('title_fil')->count())->toBe(0)
         ->and(Announcement::where('is_pinned', true)->count())->toBe(1)
         ->and(Announcement::where('published_at', '>', now())->count())->toBe(1)

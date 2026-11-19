@@ -47,7 +47,12 @@ class AnnouncementCategory extends Model
 
         $rows = Schema::hasTable('announcement_categories')
             ? self::query()->orderByDesc('is_default')->orderBy('name')->get()
-            : collect(self::BUILT_IN)->map(fn (array $c) => new self($c));
+            : collect();
+
+        // Before the reference data is seeded, the built-ins still work.
+        if ($rows->isEmpty()) {
+            $rows = collect(self::BUILT_IN)->map(fn (array $c) => new self($c));
+        }
 
         return self::$cache = $rows->keyBy('name');
     }

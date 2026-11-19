@@ -197,7 +197,7 @@
     .quick-icon svg { width: 26px; height: 26px; }
     /* Shrinks a little with the screen and may break inside a long word
        ("Announce-ments"), so it never runs out of its tile, even with a large phone font. */
-    .quick-title { max-width: 100%; font-size: clamp(0.8125rem, 3.3vw + 0.15rem, 1.0625rem); font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+    .quick-title { max-width: 100%; font-size: clamp(0.8125rem, 3.3vw + 0.15rem, 1.0625rem); font-weight: 700; line-height: 1.2; overflow-wrap: break-word; }
     @media (max-width: 359px) { .quick-tile { padding-inline: 4px; } }
     .quick-sub { display: none; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.35; }
 
@@ -329,6 +329,8 @@
 
     /* ---------- Fare matrix table ---------- */
 
+    @media (min-width: 900px) { .matrix-swipe { display: none; } }
+    .matrix td > span[aria-hidden] { color: var(--border-strong); }
     .matrix-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
     .matrix { width: max-content; min-width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
     .matrix th, .matrix td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: right; white-space: nowrap; }

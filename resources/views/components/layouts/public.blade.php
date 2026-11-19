@@ -63,7 +63,7 @@
             <a class="tab" href="{{ route('welcome') }}" @if (request()->routeIs('welcome')) aria-current="page" @endif><x-ui.icon name="home" /><span>{{ __('Home') }}</span></a>
             <a class="tab" href="{{ route('passenger') }}" @if ($active === 'track') aria-current="page" @endif><x-ui.icon name="bus" /><span>{{ __('Track a bus') }}</span></a>
             <a class="tab" href="{{ route('fares') }}" @if ($active === 'fares') aria-current="page" @endif><x-ui.icon name="calculator" /><span>{{ __('Fares') }}</span></a>
-            <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('Announcements') }}</span></a>
+            <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('News') }}</span></a>
         </nav>
     </div>
 </x-layouts.base>

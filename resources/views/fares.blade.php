@@ -28,7 +28,8 @@
                 </nav>
             </div>
 
-            <div class="card card-flush mt-4 matrix-wrap" tabindex="0" role="region" aria-label="{{ __('Fare matrix') }}">
+            <p class="field-hint mt-3 matrix-swipe">{{ __('Swipe the table sideways to see every stop.') }}</p>
+            <div class="card card-flush mt-2 matrix-wrap" tabindex="0" role="region" aria-label="{{ __('Fare matrix') }}">
                 <table class="matrix">
                     <thead>
                         <tr><th scope="col">{{ __('From ↓ / To →') }}</th>
@@ -42,7 +43,7 @@
                                 @foreach (array_slice($table['stops'], 1) as $j => $to)
                                     @php($cell = $j >= $i ? ($table['fares'][$from['id'].'-'.$to['id']][$tableClass->value] ?? null) : null)
                                     <td class="num">
-                                        @if ($cell)<strong>₱{{ number_format($cell[0], 2) }}</strong><span>₱{{ number_format($cell[1], 2) }}</span>@endif
+                                        @if ($cell)<strong>₱{{ number_format($cell[0], 2) }}</strong><span>₱{{ number_format($cell[1], 2) }}</span>@else<span aria-hidden="true">·</span>@endif
                                     </td>
                                 @endforeach
                             </tr>

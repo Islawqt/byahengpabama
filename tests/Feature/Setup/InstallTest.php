@@ -26,7 +26,7 @@ test('first install creates the admin and only reference data', function () {
     expect($admin->role)->toBe(Role::Admin)
         ->and($admin->must_change_password)->toBeFalse()
         ->and(BusRoute::count())->toBe(2)
-        ->and(FareSchedule::count())->toBe(1)
+        ->and(FareSchedule::count())->toBe(2) // ordinary and aircon
         ->and(Bus::count())->toBe(0)
         ->and(CheckpointReport::count())->toBe(0);
 

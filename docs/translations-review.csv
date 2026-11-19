@@ -1,9 +1,11 @@
 ﻿key,English,Filipino,notes
 ":bus near :stop.",":bus near :stop.",":bus malapit sa :stop.",
+":class bus · regular fare, with the discounted fare below",":class bus · regular fare, with the discounted fare below",":class na bus · regular na pamasahe, at sa ilalim ang may discount",
 ":count bus|:count buses",":count bus|:count buses",":count bus|:count bus","CHECK: Filipino doesn't pluralize the noun; ""3 bus"" instead of ""3 na bus""."
 ":count min",":count min",":count min","CHECK: kept ""min"" (short, as on phone clocks) instead of ""minuto""."
 ":hours hr",":hours hr",":hours oras",
 ":hours hr :minutes min",":hours hr :minutes min",":hours oras :minutes min",
+":km km",":km km",":km km",
 ":problem reported :time",":problem reported :time",":problem, iniulat :time",":problem = Nasiraan / Na-flat ang gulong; :time = e.g. ""5 minuto ang nakalipas"". CHECK with a native speaker."
 "A Pabama double-decker bus","A Pabama double-decker bus","Double-decker na bus ng Pabama","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "A new link has been sent.","A new link has been sent.","Nakapagpadala na ng bagong link.",
@@ -28,12 +30,18 @@ Arrived,Arrived,"Nakarating na",
 "At least 8 characters.","At least 8 characters.","Hindi bababa sa 8 character.",
 "Back in a few minutes","Back in a few minutes","Babalik kami sa ilang minuto",
 "Back to log in","Back to log in","Bumalik sa Mag-log in","CHECK: reads a bit stiff; alternative ""Bumalik sa log in""."
+"Based on LTFRB rates. The fare matrix posted inside the bus is the official one.","Based on LTFRB rates. The fare matrix posted inside the bus is the official one.","Batay sa rates ng LTFRB. Ang fare matrix na nakapaskil sa loob ng bus ang opisyal.",
 Breakdown,Breakdown,Nasiraan,
+"Bus :number","Bus :number","Bus :number",
+"Bus line between CDO Agora Terminal and Kibawe, Bukidnon.","Bus line between CDO Agora Terminal and Kibawe, Bukidnon.","Bus line sa pagitan ng CDO Agora Terminal at Kibawe, Bukidnon.",
 "Bus positions between checkpoints are estimates.","Bus positions between checkpoints are estimates.","Tantiya lang ang puwesto ng bus sa pagitan ng mga checkpoint.","CHECK: KWF spelling ""tantiya"" vs common ""tantya""."
+"Bus type","Bus type","Uri ng bus",
 "Buses appear here once a Line Inspector reports them before your stop.","Buses appear here once a Line Inspector reports them before your stop.","Lalabas dito ang mga bus kapag naiulat na sila ng Line Inspector bago ang hintuan mo.",
 "Buses coming to :stop","Buses coming to :stop","Mga bus na papunta sa :stop",
+"ByahengPabama follows the Data Privacy Act of 2012 (Republic Act No. 10173).","ByahengPabama follows the Data Privacy Act of 2012 (Republic Act No. 10173).","Sumusunod ang ByahengPabama sa Data Privacy Act of 2012 (Republic Act No. 10173).",
 "ByahengPabama home","ByahengPabama home","Home ng ByahengPabama",
 "ByahengPabama is being updated. Please try again shortly.","ByahengPabama is being updated. Please try again shortly.","Ina-update ang ByahengPabama. Pakisubukan ulit mamaya.",
+"Call our hotline and tell us the bus number, your trip and the time you rode. The bus number is painted on the front and sides of the bus, and shown here while you track it.","Call our hotline and tell us the bus number, your trip and the time you rode. The bus number is painted on the front and sides of the bus, and shown here while you track it.","Tumawag sa aming hotline at sabihin ang numero ng bus, ang biyahe mo, at oras ng iyong sakay. Nakasulat ang numero ng bus sa harap at gilid nito, at makikita rin dito habang tina-track mo ito.",
 "Change theme","Change theme","Palitan ang tema",
 "Check back later for advisories and schedule changes.","Check back later for advisories and schedule changes.","Bumalik mamaya para sa mga abiso at pagbabago sa iskedyul.",
 "Check before you leave the house, so you wait at home and not by the road.","Check before you leave the house, so you wait at home and not by the road.","Tingnan muna bago umalis ng bahay, para sa bahay ka maghintay at hindi sa tabi ng daan.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
@@ -51,6 +59,7 @@ Close,Close,Isara,
 Continue,Continue,Magpatuloy,
 "Copy link","Copy link","Kopyahin ang link",
 Dark,Dark,Madilim,
+"Data Privacy","Data Privacy","Data Privacy",
 Delayed,Delayed,Naantala,"Status badge: the bus is late at its next checkpoint and has no new report. CHECK the word."
 Direction,Direction,Direksyon,
 "Don't rush. Your bus is still two towns away.","Don't rush. Your bus is still two towns away.","Huwag magmadali. Dalawang bayan pa ang layo ng bus mo.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
@@ -59,16 +68,26 @@ Email,Email,Email,
 "Error :code","Error :code","Error :code",
 Fare,Fare,Pamasahe,
 "Fare Update","Fare Update","Update sa Pamasahe",
+"Fare calculator","Fare calculator","Pang-kuwenta ng pamasahe",
+"Fare matrix","Fare matrix","Fare matrix",
+"Fare matrix options","Fare matrix options","Mga pagpipilian sa fare matrix",
+Fares,Fares,Pamasahe,
+"Fares appear here once Pabama sets them up.","Fares appear here once Pabama sets them up.","Lalabas dito ang pamasahe kapag naitakda na ito ng Pabama.",
 "Fares follow LTFRB rates, with the discount for students, seniors and PWDs.","Fares follow LTFRB rates, with the discount for students, seniors and PWDs.","Sinusunod ng pamasahe ang singil ng LTFRB, may diskwento para sa estudyante, senior at PWD.",
 "Fares from","Fares from","Pamasahe mula","Landing page (Nov 16 rewrite)."
 "Filter by category","Filter by category","Pumili ng kategorya",
 "Flat tire","Flat tire","Na-flat ang gulong",
 "For Pabama admins and Line Inspectors.","For Pabama admins and Line Inspectors.","Para sa mga admin at Line Inspector ng Pabama.",
+"For admins and Line Inspectors we keep the name, email and password (scrambled, never readable) needed to log in, and each bus report with who filed it and when. These are used only to run the bus tracking and are kept while the account is active.","For admins and Line Inspectors we keep the name, email and password (scrambled, never readable) needed to log in, and each bus report with who filed it and when. These are used only to run the bus tracking and are kept while the account is active.","Para sa mga admin at Line Inspector, itinatabi namin ang pangalan, email, at password (naka-scramble at hindi nababasa) na kailangan sa pag-log in, pati ang bawat ulat ng bus kung sino at kailan ito ginawa. Ginagamit lang ang mga ito sa pag-track ng bus at itinatabi habang aktibo ang account.",
 "For your security, forms expire after a while. Go back, reload the page, and try again.","For your security, forms expire after a while. Go back, reload the page, and try again.","Para sa seguridad mo, nag-e-expire ang form pagkalipas ng ilang oras. Bumalik, i-refresh ang page, at subukan ulit.",
 "Forgot password","Forgot password","Nakalimutan ang password",
 "Forgot password?","Forgot password?","Nakalimutan ang password?",
 "Forgot your password?","Forgot your password?","Nakalimutan mo ang password mo?",
 "Free to use","Free to use","Libre gamitin","Landing page (Nov 16 rewrite)."
+From,From,Mula,
+"From ↓ / To →","From ↓ / To →","Mula ↓ / Papunta →",
+"Full fare matrix","Full fare matrix","Buong fare matrix",
+"Get off here","Get off here","Dito bababa",
 "Go back and reload","Go back and reload","Bumalik at i-refresh",
 "Go to my page","Go to my page","Pumunta sa page ko",
 "Go to the home page","Go to the home page","Pumunta sa home page",
@@ -81,7 +100,10 @@ Hide,Hide,Itago,
 Holiday,Holiday,Holiday,"CHECK: kept English (common on posters); alternative ""Pista opisyal""."
 Home,Home,Home,"Phone tab bar: the landing page. Kept in English."
 "Home page","Home page","Home page",
+Hotline,Hotline,Hotline,
+Hours,Hours,Oras,
 "How it works","How it works","Paano ito gumagana",
+"How much is my fare?","How much is my fare?","Magkano ang pamasahe ko?",
 "I'm waiting at","I'm waiting at","Naghihintay ako sa",
 "In Transit","In Transit",Bumibiyahe,"Status badge."
 Incoming,Incoming,"Malapit na","Status badge: bus is within 15 minutes of your stop."
@@ -91,6 +113,7 @@ Language,Language,Wika,
 "Late for class? Check the bus first.","Late for class? Check the bus first.","Late na sa klase? Tingnan muna ang bus.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "Later buses","Later buses","Mga susunod pang bus",
 "Latest report","Latest report","Pinakabagong ulat","Landing page (Nov 16 rewrite)."
+"Left something on the bus?","Left something on the bus?","May naiwan ka ba sa bus?",
 "Less waiting by the road. More time at home.","Less waiting by the road. More time at home.","Bawas hintay sa daan. Dagdag oras sa bahay.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 Light,Light,Maliwanag,
 "Line Inspector","Line Inspector","Line Inspector",
@@ -104,27 +127,35 @@ Main,Main,Pangunahin,"Screen-reader label for the header navigation only."
 "More announcements","More announcements","Iba pang anunsyo",
 "New password","New password","Bagong password",
 Newer,Newer,"Mas bago",
+News,News,Balita,
 Next,Next,Susunod,"Landing page (Nov 16 rewrite)."
 "Next bus","Next bus","Susunod na bus",
 "No :category posts right now","No :category posts right now","Walang post sa :category sa ngayon",
+"No :type buses on their way yet","No :type buses on their way yet","Wala pang paparating na :type na bus",
 "No announcements right now","No announcements right now","Walang anunsyo sa ngayon",
 "No app or sign-up","No app or sign-up","Walang app o sign-up","Landing page (Nov 16 rewrite)."
 "No buses on their way yet","No buses on their way yet","Wala pang bus na papunta",
 "No connection right now. We'll keep trying.","No connection right now. We'll keep trying.","Walang koneksyon sa ngayon. Susubukan namin ulit.",
+"No fares yet","No fares yet","Wala pang pamasahe",
 "No recent report","No recent report","Walang bagong ulat",
 "No routes yet","No routes yet","Wala pang ruta",
 Now,Now,Ngayon,
+Office,Office,Opisina,
 Older,Older,"Mas luma",
 "On the road now","On the road now","Nasa daan ngayon",
+"Only Pabama Corporation's admins can see staff accounts and reports. We don't sell or share data with anyone, and the site uses no ads or tracking from other companies.","Only Pabama Corporation's admins can see staff accounts and reports. We don't sell or share data with anyone, and the site uses no ads or tracking from other companies.","Ang mga admin lang ng Pabama Corporation ang nakakakita ng mga staff account at ulat. Hindi namin ibinebenta o ibinabahagi ang data kaninuman, at walang ads o tracking mula sa ibang kompanya ang site.",
 "Or tap the bus.","Or tap the bus.","O i-tap ang bus.","Landing page (Nov 16 rewrite)."
 Ordinary,Ordinary,Ordinaryo,
 "Ordinary bus","Ordinary bus","Ordinaryong bus",
 "Other problem","Other problem","Ibang problema",
 "Pabama Corporation · for staff only","Pabama Corporation · for staff only","Pabama Corporation · para sa staff lang",
+"Pabama bus fares between CDO Agora Terminal and Kibawe, for ordinary and aircon buses, with the student, senior and PWD discount.","Pabama bus fares between CDO Agora Terminal and Kibawe, for ordinary and aircon buses, with the student, senior and PWD discount.","Pamasahe sa Pabama bus mula CDO Agora Terminal hanggang Kibawe, para sa ordinary at aircon, kasama ang discount ng estudyante, senior, at PWD.",
 Pages,Pages,"Mga page","Screen-reader label for the pagination only."
+Passengers,Passengers,"Mga pasahero",
 Password,Password,Password,
 "Pick your stop and see which buses are coming, rain or shine.","Pick your stop and see which buses are coming, rain or shine.","Piliin ang hintuan mo at tingnan kung aling mga bus ang parating, umulan man o umaraw.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "Pick your stop to see the buses coming and about how long they will take.","Pick your stop to see the buses coming and about how long they will take.","Piliin ang hintuan mo para makita ang mga paparating na bus at kung gaano pa katagal.",
+"Pick your stops. Students, senior citizens and PWDs get 20% off.","Pick your stops. Students, senior citizens and PWDs get 20% off.","Piliin ang iyong mga hintuan. May 20% discount ang mga estudyante, senior citizen, at PWD.",
 Pinned,Pinned,Naka-pin,
 "Please log in with an account that can open this page.","Please log in with an account that can open this page.","Mag-log in gamit ang account na puwedeng magbukas ng page na ito.",
 "Posted :date","Posted :date","Na-post :date",
@@ -142,6 +173,7 @@ Schedule,Schedule,Iskedyul,
 "See about when your bus reaches your stop, then message whoever is fetching you.","See about when your bus reaches your stop, then message whoever is fetching you.","Tingnan kung mga anong oras darating ang bus sa hintuan mo, tapos i-message ang susundo sa iyo.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "See arrival times","See arrival times","Tingnan ang oras ng dating",
 "See the buses coming to your stop","See the buses coming to your stop","Tingnan ang mga bus na parating sa hintuan mo","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
+"See the full fare matrix","See the full fare matrix","Tingnan ang buong fare matrix",
 "See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.","See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.","Tingnan kung nasaan ang mga bus ng Pabama mula CDO Agora Terminal hanggang Kibawe, kailan darating ang susunod, at magkano ang pamasahe.",
 "See where each Pabama bus was last seen, and about when it reaches your stop.","See where each Pabama bus was last seen, and about when it reaches your stop.","Tingnan kung saan huling nakita ang bawat bus ng Pabama, at mga anong oras ito darating sa hintuan mo.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "See which Pabama buses are coming to your stop and about how long they will take.","See which Pabama buses are coming to your stop and about how long they will take.","Tingnan kung aling bus ng Pabama ang papunta sa hintuan mo at kung gaano pa katagal.",
@@ -149,10 +181,13 @@ Schedule,Schedule,Iskedyul,
 Sending…,Sending…,Ipinapadala…,
 Show,Show,Ipakita,
 "Show buses","Show buses","Ipakita ang mga bus",
+"Show the fare","Show the fare","Ipakita ang pamasahe",
 "Showing info from :time","Showing info from :time","Impormasyon mula :time","CHECK: offline banner; means the page is showing data as of :time."
 "Signed in as :email","Signed in as :email","Naka-log in bilang :email",
 "Something went wrong on our side","Something went wrong on our side","May nagkaproblema sa amin",
+Staff,Staff,Staff,
 Stopped,Stopped,Nakahinto,"Status of a bus that stopped on the road because of a problem."
+"Swipe the table sideways to see every stop.","Swipe the table sideways to see every stop.","I-swipe pakanan ang table para makita ang lahat ng hintuan.",
 "Switch to dark theme","Switch to dark theme","Lumipat sa madilim na tema",
 "Switch to light theme","Switch to light theme","Lumipat sa maliwanag na tema",
 "Tell them what time to pick you up.","Tell them what time to pick you up.","Sabihin sa susundo kung anong oras ka darating.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
@@ -162,6 +197,7 @@ Stopped,Stopped,Nakahinto,"Status of a bus that stopped on the road because of a
 "This notice is shown until :date.","This notice is shown until :date.","Makikita ang abisong ito hanggang :date.",
 "This page expired","This page expired","Nag-expire na ang page na ito",
 "This page isn't for your account","This page isn't for your account","Hindi para sa account mo ang page na ito",
+To,To,Papunta,
 "Too many tries","Too many tries","Masyadong maraming subok","CHECK: alternative ""Sobrang daming subok""."
 "Track a bus","Track a bus","I-track ang bus","CHECK: ""I-track ang bus"" vs ""Hanapin ang bus""."
 "Try again in a moment. If it keeps happening, let the admin know what you were doing.","Try again in a moment. If it keeps happening, let the admin know what you were doing.","Subukan ulit mamaya. Kung paulit-ulit ito, sabihin sa admin kung ano ang ginagawa mo.",
@@ -173,15 +209,25 @@ Stopped,Stopped,Nakahinto,"Status of a bus that stopped on the road because of a
 "Waiting at :stop","Waiting at :stop","Naghihintay sa :stop",
 "We can't find that page","We can't find that page","Hindi namin makita ang page na iyan",
 "We sent a link to your email address. Open it to finish setting up your account.","We sent a link to your email address. Open it to finish setting up your account.","Nagpadala kami ng link sa email mo. Buksan ito para matapos ang pag-set up ng account mo.",
+"What ByahengPabama collects, why, and your rights under the Data Privacy Act of 2012.","What ByahengPabama collects, why, and your rights under the Data Privacy Act of 2012.","Anong data ang kinokolekta ng ByahengPabama, bakit, at ang iyong mga karapatan sa ilalim ng Data Privacy Act of 2012.",
 "When a bus passes a checkpoint, the Line Inspector there reports it right away.","When a bus passes a checkpoint, the Line Inspector there reports it right away.","Kapag dumaan ang bus sa checkpoint, agad itong iniuulat ng Line Inspector doon.",
+"When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.","When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.","Kapag pumili ka ng biyahe, binibilang namin ito nang walang pangalan o device ID (direksyon, mga hintuan, at oras lang), para malaman kung aling hintuan ang pinakamatao. Ang iyong theme, wika, at uri ng bus ay naka-save sa sarili mong phone, hindi sa aming server.",
 "Where are you headed today?","Where are you headed today?","Saan ang biyahe mo ngayon?","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "Where's the bus? Now you'll know.","Where's the bus? Now you'll know.","Nasaan na ang bus? Malalaman mo na.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
+"Who sees the data","Who sees the data","Sino ang nakakakita ng data",
+"Work out your fare before you ride. Students, senior citizens and PWDs get 20% off.","Work out your fare before you ride. Students, senior citizens and PWDs get 20% off.","Alamin ang pamasahe bago sumakay. May 20% discount ang mga estudyante, senior citizen, at PWD.",
 "You are here","You are here","Nandito ka",
+"You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact Pabama Corporation:","You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact Pabama Corporation:","Puwede mong itanong kung anong data ang mayroon kami tungkol sa iyo, ipaayos o ipabura ito, o tumutol sa paggamit nito. Makipag-ugnayan sa Pabama Corporation:",
+"You don't need an account to track buses, check fares or read announcements. We don't ask for your name, number or location, and we don't use your phone's GPS.","You don't need an account to track buses, check fares or read announcements. We don't ask for your name, number or location, and we don't use your phone's GPS.","Hindi mo kailangan ng account para mag-track ng bus, tumingin ng pamasahe, o magbasa ng anunsyo. Hindi namin hinihingi ang pangalan, numero, o lokasyon mo, at hindi namin ginagamit ang GPS ng phone mo.",
 "You know the fare","You know the fare","Alam mo ang pamasahe",
+"You may also contact the National Privacy Commission at privacy.gov.ph.","You may also contact the National Privacy Commission at privacy.gov.ph.","Puwede ka ring makipag-ugnayan sa National Privacy Commission sa privacy.gov.ph.",
 "You see where it is","You see where it is","Makikita mo kung nasaan ito",
 "You're signed in as :name (:role). Only admins can open this page.","You're signed in as :name (:role). Only admins can open this page.","Naka-log in ka bilang :name (:role). Mga admin lang ang makakapagbukas ng page na ito.",
 "Your account was created with a temporary password. Choose one only you know before continuing.","Your account was created with a temporary password. Choose one only you know before continuing.","Ginawa ang account mo gamit ang pansamantalang password. Pumili ng password na ikaw lang ang nakakaalam bago magpatuloy.",
 "Your new password is saved.","Your new password is saved.","Na-save na ang bagong password mo.",
+"Your rights","Your rights","Ang iyong mga karapatan",
 "Your trip","Your trip","Ang biyahe mo",
+"Your trip is highlighted. Bus positions between checkpoints are estimates.","Your trip is highlighted. Bus positions between checkpoints are estimates.","Naka-highlight ang iyong biyahe. Tantiya lang ang posisyon ng bus sa pagitan ng mga checkpoint.",
 "no new report yet","no new report yet","wala pang bagong ulat","Follows ""Last seen at … · 55 minutes ago ·""."
 "₱:amount student, senior or PWD","₱:amount student, senior or PWD","₱:amount estudyante, senior o PWD","Discounted fare line."
+"₱:base for the first :km km, then ₱:rate for every km after. Effective :date.","₱:base for the first :km km, then ₱:rate for every km after. Effective :date.","₱:base sa unang :km km, tapos ₱:rate sa bawat susunod na km. Simula :date.",
