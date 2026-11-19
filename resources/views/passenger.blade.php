@@ -63,62 +63,53 @@
                             </x-ui.empty>
                         </x-ui.card>
                     @else
-                        @php($next = $buses->first())
-                        <article class="card next-bus" style="view-transition-name: bus-{{ $next->bus->id }}">
-                            <p class="eyebrow">{{ __('Next bus') }}</p>
-                            <div class="next-bus-row">
-                                <div>
-                                    <p class="next-bus-name">{{ $next->bus->label() }}</p>
-                                    <div class="mt-2 flex flex-wrap gap-2">
-                                        <x-ui.status-badge :status="$next->status" data-watch="status-{{ $next->bus->id }}" />
-                                        <x-ui.badge tone="neutral">{{ __($next->bus->class->label()) }}</x-ui.badge>
-                                    </div>
-                                </div>
-                                <div class="eta">
-                                    @if ($next->isStopped())
-                                        <span class="eta-value eta-now eta-delayed" data-watch="eta-{{ $next->bus->id }}">{{ __('Stopped') }}</span>
-                                    @elseif ($next->status === BusPosition::DELAYED)
-                                        <span class="eta-value eta-now eta-delayed" data-watch="eta-{{ $next->bus->id }}">{{ __('Delayed') }}</span>
-                                    @elseif ($next->etaMinutes === 0)
-                                        <span class="eta-value eta-now" data-watch="eta-{{ $next->bus->id }}">{{ __('Arriving now') }}</span>
-                                    @else
-                                        <span class="eta-label">{{ $next->status === BusPosition::AT_TERMINAL ? __('After it leaves') : __('About') }}</span>
-                                        <span class="eta-value num" data-watch="eta-{{ $next->bus->id }}">{{ Duration::minutes($next->etaMinutes) }}</span>
-                                    @endif
-                                </div>
-                            </div>
-                            <p class="muted mt-3">
-                                {{ $next->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $next->checkpoint->name]) : __('Last seen at :stop', ['stop' => $next->checkpoint->name]) }}
-                                · {{ $next->report->reported_at->diffForHumans() }}@if ($next->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif
-                            </p>
-                            @if ($next->problem)
-                                <p class="bus-problem mt-2"><x-ui.icon name="alert" /><span>{{ __(':problem reported :time', ['problem' => __($next->problem->label()), 'time' => $next->problem->reported_at->diffForHumans()]) }}</span></p>
-                            @endif
-                        </article>
-
-                        @if ($buses->count() > 1)
-                            <ul class="card card-flush bus-list" aria-label="{{ __('Later buses') }}">
-                                @foreach ($buses->skip(1) as $position)
-                                    <li class="bus-row" style="view-transition-name: bus-{{ $position->bus->id }}">
-                                        <div class="min-w-0">
-                                            <p class="font-semibold">{{ $position->bus->label() }}</p>
-                                            <div class="mt-1 flex flex-wrap gap-1">
+                        {{-- Compact list: bus, status and arrival time at a glance; tap a bus for
+                             where it was last seen. Keeps "Along the route" close on a phone. --}}
+                        @php
+                            $etaText = fn ($p, $first = false) => match (true) {
+                                $p->isStopped() => __('Stopped'),
+                                $p->status === BusPosition::DELAYED => __('Delayed'),
+                                $p->etaMinutes === 0 => $first ? __('Arriving now') : __('Now'),
+                                default => Duration::minutes($p->etaMinutes),
+                            };
+                            $shown = 3; // more buses fold under "Show more"
+                        @endphp
+                        <section class="card card-flush bus-list" aria-label="{{ __('Buses coming') }}">
+                            @foreach ($buses as $n => $position)
+                                @if ($n === $shown)
+                                    <details class="bus-others" data-keep="others">
+                                        <summary class="bus-others-toggle">{{ trans_choice('Show :count more bus|Show :count more buses', $buses->count() - $shown) }}<x-ui.icon name="chevron-down" /></summary>
+                                @endif
+                                <details class="bus-row {{ $n === 0 ? 'is-next' : '' }}" data-keep="bus-{{ $position->bus->id }}" style="view-transition-name: bus-{{ $position->bus->id }}">
+                                    <summary class="bus-row-head">
+                                        <span class="bus-row-main">
+                                            @if ($n === 0)<span class="bus-row-tag">{{ __('Next bus') }}</span>@endif
+                                            <span class="bus-row-name">{{ $position->bus->label() }}</span>
+                                            <span class="bus-row-meta">
                                                 <x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" />
-                                                <x-ui.badge tone="neutral">{{ __($position->bus->class->label()) }}</x-ui.badge>
-                                            </div>
-                                            <p class="muted text-sm mt-1">
-                                                {{ $position->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $position->checkpoint->name]) : __('Last seen at :stop', ['stop' => $position->checkpoint->name]) }}
-                                                · {{ $position->report->reported_at->diffForHumans() }}@if ($position->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif
-                                            </p>
-                                            @if ($position->problem)
-                                                <p class="bus-problem text-sm mt-1"><x-ui.icon name="alert" /><span>{{ __(':problem reported :time', ['problem' => __($position->problem->label()), 'time' => $position->problem->reported_at->diffForHumans()]) }}</span></p>
-                                            @endif
-                                        </div>
-                                        <p class="bus-row-eta num" data-watch="eta-{{ $position->bus->id }}">{{ $position->isStopped() ? __('Stopped') : ($position->status === BusPosition::DELAYED ? __('Delayed') : ($position->etaMinutes === 0 ? __('Now') : Duration::minutes($position->etaMinutes))) }}</p>
-                                    </li>
-                                @endforeach
-                            </ul>
-                        @endif
+                                                <span class="muted">{{ __($position->bus->class->label()) }}</span>
+                                            </span>
+                                        </span>
+                                        <span class="bus-row-eta num {{ $position->isStopped() || $position->status === BusPosition::DELAYED ? 'eta-delayed' : '' }}">
+                                            @if ($n === 0 && $position->status === BusPosition::AT_TERMINAL)<small>{{ __('After it leaves') }}</small>@endif
+                                            <span data-watch="eta-{{ $position->bus->id }}">{{ $etaText($position, $n === 0) }}</span>
+                                        </span>
+                                        <x-ui.icon name="chevron-down" class="bus-row-chevron" />
+                                    </summary>
+                                    <div class="bus-row-body">
+                                        <p>{{ $position->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $position->checkpoint->name]) : __('Last seen at :stop', ['stop' => $position->checkpoint->name]) }}
+                                            · {{ $position->report->reported_at->diffForHumans() }}@if ($position->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif</p>
+                                    </div>
+                                </details>
+                                {{-- A problem is important: shown even when the row is closed. --}}
+                                @if ($position->problem)
+                                    <p class="bus-problem bus-row-problem"><x-ui.icon name="alert" /><span>{{ __(':problem reported :time', ['problem' => __($position->problem->label()), 'time' => $position->problem->reported_at->diffForHumans()]) }}</span></p>
+                                @endif
+                                @if ($n >= $shown && $loop->last)
+                                    </details>
+                                @endif
+                            @endforeach
+                        </section>
                     @endif
 
                     <x-ui.card :title="__('Fare')">

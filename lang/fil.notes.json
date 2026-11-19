@@ -2,7 +2,6 @@
     ":count bus|:count buses": "CHECK: Filipino doesn't pluralize the noun; \"3 bus\" instead of \"3 na bus\".",
     ":count min": "CHECK: kept \"min\" (short, as on phone clocks) instead of \"minuto\".",
     "A Pabama double-decker bus": "Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino.",
-    "About": "CHECK: small label above the minutes (\"Tinatayang / 18 min\"). Alternative \"Mga\".",
     "Advisories and schedule changes": "Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino.",
     "After it leaves": "CHECK: label above the minutes when the bus is still at its terminal (\"Pagkaalis nito, 25 min\").",
     "Aircon bus": "CHECK: \"Aircon na bus\" vs \"De-aircon na bus\".",

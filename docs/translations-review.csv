@@ -9,7 +9,6 @@
 ":problem reported :time",":problem reported :time",":problem, iniulat :time",":problem = Nasiraan / Na-flat ang gulong; :time = e.g. ""5 minuto ang nakalipas"". CHECK with a native speaker."
 "A Pabama double-decker bus","A Pabama double-decker bus","Double-decker na bus ng Pabama","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "A new link has been sent.","A new link has been sent.","Nakapagpadala na ng bagong link.",
-About,About,Tinatayang,"CHECK: small label above the minutes (""Tinatayang / 18 min""). Alternative ""Mga""."
 Admin,Admin,Admin,
 "Advisories and schedule changes","Advisories and schedule changes","Mga abiso at pagbabago sa iskedyul","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "Advisories, schedule changes and news from Pabama.","Advisories, schedule changes and news from Pabama.","Mga abiso, pagbabago sa iskedyul at balita mula sa Pabama.",
@@ -37,6 +36,7 @@ Breakdown,Breakdown,Nasiraan,
 "Bus positions between checkpoints are estimates.","Bus positions between checkpoints are estimates.","Tantiya lang ang puwesto ng bus sa pagitan ng mga checkpoint.","CHECK: KWF spelling ""tantiya"" vs common ""tantya""."
 "Bus type","Bus type","Uri ng bus",
 "Buses appear here once a Line Inspector reports them before your stop.","Buses appear here once a Line Inspector reports them before your stop.","Lalabas dito ang mga bus kapag naiulat na sila ng Line Inspector bago ang hintuan mo.",
+"Buses coming","Buses coming","Mga paparating na bus",
 "Buses coming to :stop","Buses coming to :stop","Mga bus na papunta sa :stop",
 "ByahengPabama follows the Data Privacy Act of 2012 (Republic Act No. 10173).","ByahengPabama follows the Data Privacy Act of 2012 (Republic Act No. 10173).","Sumusunod ang ByahengPabama sa Data Privacy Act of 2012 (Republic Act No. 10173).",
 "ByahengPabama home","ByahengPabama home","Home ng ByahengPabama",
@@ -111,7 +111,6 @@ Incoming,Incoming,"Malapit na","Status badge: bus is within 15 minutes of your s
 Language,Language,Wika,
 "Last seen at :stop","Last seen at :stop","Huling nakita sa :stop",
 "Late for class? Check the bus first.","Late for class? Check the bus first.","Late na sa klase? Tingnan muna ang bus.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
-"Later buses","Later buses","Mga susunod pang bus",
 "Latest report","Latest report","Pinakabagong ulat","Landing page (Nov 16 rewrite)."
 "Left something on the bus?","Left something on the bus?","May naiwan ka ba sa bus?",
 "Less waiting by the road. More time at home.","Less waiting by the road. More time at home.","Bawas hintay sa daan. Dagdag oras sa bahay.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
@@ -180,6 +179,7 @@ Schedule,Schedule,Iskedyul,
 "Send the link again","Send the link again","Ipadala ulit ang link",
 Sending…,Sending…,Ipinapadala…,
 Show,Show,Ipakita,
+"Show :count more bus|Show :count more buses","Show :count more bus|Show :count more buses","Ipakita ang :count pang bus|Ipakita ang :count pang bus",
 "Show buses","Show buses","Ipakita ang mga bus",
 "Show the fare","Show the fare","Ipakita ang pamasahe",
 "Showing info from :time","Showing info from :time","Impormasyon mula :time","CHECK: offline banner; means the page is showing data as of :time."

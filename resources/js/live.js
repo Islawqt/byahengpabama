@@ -28,6 +28,9 @@ const watched = (root) => new Map([...root.querySelectorAll('[data-watch]')].map
 /** Replace a live section with its fresh copy and mark the values that changed. */
 export function swapLive(old, fresh) {
     const before = watched(old);
+    // Rows the passenger opened stay open after the update.
+    const open = new Set([...old.querySelectorAll('details[data-keep][open]')].map((d) => d.dataset.keep));
+    fresh.querySelectorAll('details[data-keep]').forEach((d) => { if (open.has(d.dataset.keep)) d.open = true; });
     return withTransition(() => {
         old.replaceWith(fresh);
         fresh.querySelectorAll('[data-watch]').forEach((el) => {

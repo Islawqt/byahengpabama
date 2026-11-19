@@ -90,9 +90,10 @@ test('every bus in the list shows its class, not only the next bus', function ()
 
     $valencia = Checkpoint::where('code', 'VLC')->first();
     $html = arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia->id}")->assertOk());
-    $later = substr($html, strpos($html, 'bus-list'));
+    $row = fn (string $bus) => substr($html, strpos($html, $bus), 900);
 
-    expect($later)->toContain('Bus 22', 'Aircon')->not->toContain('Bus 14');
+    expect($row('Bus 14'))->toContain('Ordinary')
+        ->and($row('Bus 22'))->toContain('Aircon');
 });
 
 test('the fare is shown when the passenger picks a destination', function () {

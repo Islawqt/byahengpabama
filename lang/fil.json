@@ -6,7 +6,6 @@
     ":hours hr :minutes min": ":hours oras :minutes min",
     "A new link has been sent.": "Nakapagpadala na ng bagong link.",
     "A Pabama double-decker bus": "Double-decker na bus ng Pabama",
-    "About": "Tinatayang",
     "Admin": "Admin",
     "Advisories and schedule changes": "Mga abiso at pagbabago sa iskedyul",
     "Advisories, schedule changes and news from Pabama.": "Mga abiso, pagbabago sa iskedyul at balita mula sa Pabama.",
@@ -86,7 +85,6 @@
     "Language": "Wika",
     "Last seen at :stop": "Huling nakita sa :stop",
     "Late for class? Check the bus first.": "Late na sa klase? Tingnan muna ang bus.",
-    "Later buses": "Mga susunod pang bus",
     "Latest report": "Pinakabagong ulat",
     "Less waiting by the road. More time at home.": "Bawas hintay sa daan. Dagdag oras sa bahay.",
     "Light": "Maliwanag",
@@ -230,5 +228,7 @@
     "Your trip is highlighted. Bus positions between checkpoints are estimates.": "Naka-highlight ang iyong biyahe. Tantiya lang ang posisyon ng bus sa pagitan ng mga checkpoint.",
     "₱:base for the first :km km, then ₱:rate for every km after. Effective :date.": "₱:base sa unang :km km, tapos ₱:rate sa bawat susunod na km. Simula :date.",
     "News": "Balita",
-    "Swipe the table sideways to see every stop.": "I-swipe pakanan ang table para makita ang lahat ng hintuan."
+    "Swipe the table sideways to see every stop.": "I-swipe pakanan ang table para makita ang lahat ng hintuan.",
+    "Buses coming": "Mga paparating na bus",
+    "Show :count more bus|Show :count more buses": "Ipakita ang :count pang bus|Ipakita ang :count pang bus"
 }

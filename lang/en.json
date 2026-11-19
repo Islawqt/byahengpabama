@@ -6,7 +6,6 @@
     ":hours hr :minutes min": ":hours hr :minutes min",
     "A new link has been sent.": "A new link has been sent.",
     "A Pabama double-decker bus": "A Pabama double-decker bus",
-    "About": "About",
     "Admin": "Admin",
     "Advisories and schedule changes": "Advisories and schedule changes",
     "Advisories, schedule changes and news from Pabama.": "Advisories, schedule changes and news from Pabama.",
@@ -86,7 +85,6 @@
     "Language": "Language",
     "Last seen at :stop": "Last seen at :stop",
     "Late for class? Check the bus first.": "Late for class? Check the bus first.",
-    "Later buses": "Later buses",
     "Latest report": "Latest report",
     "Less waiting by the road. More time at home.": "Less waiting by the road. More time at home.",
     "Light": "Light",
@@ -230,5 +228,7 @@
     "Your trip is highlighted. Bus positions between checkpoints are estimates.": "Your trip is highlighted. Bus positions between checkpoints are estimates.",
     "₱:base for the first :km km, then ₱:rate for every km after. Effective :date.": "₱:base for the first :km km, then ₱:rate for every km after. Effective :date.",
     "News": "News",
-    "Swipe the table sideways to see every stop.": "Swipe the table sideways to see every stop."
+    "Swipe the table sideways to see every stop.": "Swipe the table sideways to see every stop.",
+    "Buses coming": "Buses coming",
+    "Show :count more bus|Show :count more buses": "Show :count more bus|Show :count more buses"
 }
