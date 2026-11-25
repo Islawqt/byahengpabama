@@ -8,6 +8,7 @@ use App\Models\Complaint;
 use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareMatrix;
+use App\Services\HelperAi;
 use App\Support\Duration;
 use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
@@ -20,11 +21,12 @@ use Illuminate\Http\Request;
 class HelperController extends Controller
 {
     /** Stops, directions, fares, contacts and the latest posts, fetched when the chat opens. */
-    public function info(FareMatrix $matrix, Settings $settings): JsonResponse
+    public function info(FareMatrix $matrix, Settings $settings, HelperAi $ai): JsonResponse
     {
         $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
 
         return response()->json([
+            'ai' => $ai->enabled(),
             'routes' => $routes->map(fn (BusRoute $r) => [
                 'id' => $r->id,
                 'to' => $r->destination()?->name,
@@ -70,6 +72,22 @@ class HelperController extends Controller
             'buses' => $buses,
             'link' => route('passenger', ['route' => $route->id, 'from' => $stop->id]),
         ]);
+    }
+
+    /**
+     * A typed question the keyword rules missed: AI picks the topic and stops.
+     * Only the question is sent; the chat answers from this system's own data.
+     */
+    public function understand(Request $request, HelperAi $ai): JsonResponse
+    {
+        $data = $request->validate(['text' => ['required', 'string', 'max:300']]);
+
+        $stops = BusRoute::with('checkpoints')->get()
+            ->flatMap(fn (BusRoute $r) => $r->checkpoints)
+            ->mapWithKeys(fn ($c) => [$c->id => $c->name])
+            ->all();
+
+        return response()->json($ai->sort($data['text'], $stops));
     }
 
     public function storeComplaint(Request $request): JsonResponse

@@ -14,7 +14,7 @@ const KEYWORDS = [
     ['lost', ['lost', 'nawala', 'nawad-an', 'nabilin', 'naiwan', 'wallet', 'pitaka', 'bag ', 'cellphone', 'naiwala']],
     ['discount', ['discount', 'diskwento', 'student', 'estudyante', 'senior', 'pwd', 'tigulang']],
     ['fare', ['fare', 'plete', 'pliti', 'pamasahe', 'price', 'magkano', 'tagpila', 'pila ang', 'pila akong', 'how much', 'bayad']],
-    ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'darating', 'eta', 'track', 'bus']],
+    ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'abot', 'darating', 'dating', 'unsa oras', 'anong oras', 'what time', 'eta', 'track', 'bus']],
     ['news', ['announcement', 'news', 'balita', 'pahibalo', 'anunsyo', 'advisory', 'abiso', 'schedule']],
     ['contact', ['hotline', 'contact', 'number', 'numero', 'office', 'opisina', 'hours', 'oras', 'email', 'call', 'tawag', 'address']],
     ['hello', ['hello', 'hi ', 'hey', 'kumusta', 'kamusta', 'maayong', 'magandang', 'kuya']],
@@ -212,13 +212,19 @@ function build(root) {
         withInfo((data) => {
             const stops = data.routes[0]?.stops ?? [];
             say(esc(T.waiting));
-            choices(stops.map((s) => [s.name, () => {
-                const ways = data.routes.filter((r) => r.stops.findIndex((x) => x.id === s.id) < r.stops.length - 1);
-                if (ways.length === 1) return showBuses(ways[0], s);
-                say(esc(T.direction));
-                choices(ways.map((r) => [fill(T.goingTo, { stop: r.to }), () => showBuses(r, s)]));
-            }]), 'is-stops');
+            choices(stops.map((s) => [s.name, () => busFrom(data, s)]), 'is-stops');
         });
+    }
+
+    // Buses to a stop; with a destination the direction is worked out.
+    function busFrom(data, stop, to = null) {
+        const index = (r, id) => r.stops.findIndex((x) => x.id === id);
+        const ways = data.routes.filter((r) => index(r, stop.id) > -1 && index(r, stop.id) < r.stops.length - 1);
+        const toward = to && ways.find((r) => index(r, to.id) > index(r, stop.id));
+        if (toward) return showBuses(toward, stop);
+        if (ways.length === 1) return showBuses(ways[0], stop);
+        say(esc(T.direction));
+        choices(ways.map((r) => [fill(T.goingTo, { stop: r.to }), () => showBuses(r, stop)]));
     }
 
     async function showBuses(route, stop) {
@@ -453,9 +459,75 @@ function build(root) {
         if (pending) { pending(text); return; }
         const key = match(text);
         if (key === 'ticket' && /bp-\d{4}-\d{1,4}/i.test(text)) { checkTicket(text); return; }
+        // Emergencies and short questions: the rules answer at once. A full
+        // sentence goes to the AI first when it is on (rules can misread long
+        // Bisaya or Taglish), and the rules are the fallback.
+        if (key !== 'urgent' && info?.ai && norm(text).trim().split(' ').length >= 5) { understand(text, key); return; }
+        if ((key === 'fare' || key === 'bus') && withStops(key, text)) return;
         if (key) topic(key);
-        else menu(T.notGot);
+        else understand(text);
     });
+
+    // Rules first: stop names in the question ("pila plete valencia to kibawe")
+    // answer straight away, in the order they were typed.
+    const ALIASES = { cdo: 'cdo', cagayan: 'cdo', 'cagayan de oro': 'cdo', agora: 'cdo' };
+    function stopsIn(text, data) {
+        const t = norm(text);
+        const all = data.routes[0]?.stops ?? [];
+        const found = [];
+        all.forEach((s) => {
+            const name = norm(s.name);
+            const first = name.trim().split(' ')[0];
+            const keys = [name, first.length >= 5 ? ` ${first} ` : null,
+                ...Object.entries(ALIASES).filter(([, v]) => name.includes(` ${v} `)).map(([k]) => ` ${k} `)].filter(Boolean);
+            const at = Math.min(...keys.map((k) => t.indexOf(k)).filter((i) => i > -1));
+            if (Number.isFinite(at)) found.push([at, s]);
+        });
+        return found.sort((a, b) => a[0] - b[0]).map(([, s]) => s);
+    }
+
+    function withStops(key, text) {
+        if (!info) return false; // stop names are known once the chat has loaded them
+        const [from, to] = stopsIn(text, info);
+        if (!from) return false;
+        if (key === 'fare' && to) showFare(info, from, to);
+        else if (key === 'bus') busFrom(info, from, to);
+        else return false;
+        return true;
+    }
+
+    // AI sorting (when an admin turned it on): it picks the topic and stops;
+    // the answer still comes from this system's own data. If it cannot tell,
+    // the rules' guess (fallback) or the menu is used.
+    async function understand(text, fallback = null) {
+        let data = null;
+        try { data = await load(); } catch (e) { /* offline: show the menu */ }
+        if (!data?.ai) { if (fallback) topic(fallback); else menu(T.notGot); return; }
+        await queue;
+        const dots = typing();
+        let sorted = {};
+        try {
+            const r = await fetch(ep.understand, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf },
+                body: JSON.stringify({ text }),
+            });
+            if (r.ok) sorted = await r.json();
+        } catch (e) { /* treated as not understood */ }
+        dots.remove();
+
+        const stop = (id) => data.routes.flatMap((r) => r.stops).find((s) => s.id === id) ?? null;
+        const from = stop(sorted.from);
+        const to = stop(sorted.to);
+        if (sorted.topic === 'bus' && from) busFrom(data, from, to);
+        else if (sorted.topic === 'fare' && from && to) showFare(data, from, to);
+        else if (sorted.topic === 'fare' && from) {
+            say(esc(T.getOff));
+            choices(data.routes[0].stops.filter((s) => s.id !== from.id).map((s) => [s.name, () => showFare(data, from, s)]), 'is-stops');
+        } else if (sorted.topic) topic(sorted.topic);
+        else if (fallback && ((fallback !== 'fare' && fallback !== 'bus') || !withStops(fallback, text))) topic(fallback);
+        else if (!fallback) menu(T.notGot);
+    }
 
     // ------------------------------------------------------------ open / close
 
@@ -463,7 +535,7 @@ function build(root) {
         opener = from ?? null;
         root.classList.add('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
-        if (!log.childElementCount) menu(T.hello);
+        if (!log.childElementCount) { menu(T.hello); load().catch(() => {}); }
         setTimeout(() => input.focus({ preventScroll: true }), 50);
     }
 

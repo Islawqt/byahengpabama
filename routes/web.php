@@ -42,15 +42,17 @@ Route::get('/announcements/{announcement}', [AnnouncementController::class, 'sho
 // Public — passenger tracking view, no login required
 Route::get('/passenger', PassengerController::class)->name('passenger');
 
-// EN | FIL switch, remembered per device.
-// Pabama Helper (rule-based chat, no AI).
+// Kuya Kondi, the Pabama Helper: rule-based chat. Questions the rules miss can
+// be sorted by AI (Groq) when an admin turns that on in Settings.
 Route::prefix('helper')->name('helper.')->middleware('throttle:60,1')->group(function () {
     Route::get('/info', [HelperController::class, 'info'])->name('info');
     Route::get('/buses', [HelperController::class, 'buses'])->name('buses');
     Route::get('/complaints/{ticket}', [HelperController::class, 'complaint'])->name('complaints.show');
+    Route::post('/understand', [HelperController::class, 'understand'])->middleware('throttle:20,1')->name('understand');
     Route::post('/complaints', [HelperController::class, 'storeComplaint'])->middleware('throttle:5,10')->name('complaints.store');
 });
 
+// EN | TL | BIS switch, remembered per device.
 Route::get('/lang/{locale}', LanguageController::class)->where('locale', 'en|fil|ceb')->name('language');
 
 // Local only — the design system reference.

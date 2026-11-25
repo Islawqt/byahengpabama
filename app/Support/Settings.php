@@ -51,6 +51,13 @@ class Settings
             'hint' => 'Tick once every stop\'s km has been checked against Pabama\'s posted matrix.',
         ],
 
+        // Kuya Kondi, the chat helper.
+        'helper.ai' => [
+            'default' => false,
+            'label' => 'Let AI sort questions the chat helper does not understand',
+            'hint' => 'Only the typed question is sent to Groq, which picks a topic and stops. Answers still come from this system. Needs GROQ_API_KEY in the .env file.',
+        ],
+
         // Pabama Corporation's details, shown in the footer and the lost-and-found box.
         // The defaults are placeholders until Pabama gives the real ones.
         'company.hotline' => [
@@ -78,6 +85,7 @@ class Settings
     /** Groups for the settings page. */
     public const GROUPS = [
         'Arrival estimates and reports' => ['eta.', 'reports.', 'routes.'],
+        'Chat helper (Kuya Kondi)' => ['helper.'],
         'Pabama Corporation details' => ['company.'],
     ];
 

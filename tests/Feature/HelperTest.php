@@ -3,6 +3,8 @@
 use App\Models\BusRoute;
 use App\Models\Complaint;
 use App\Models\User;
+use App\Support\Settings;
+use Illuminate\Support\Facades\Http;
 use Database\Seeders\CorridorSeeder;
 use Database\Seeders\FareScheduleSeeder;
 
@@ -65,4 +67,41 @@ it('lets admins see and update complaints, and flags new ones on the dashboard',
 
     $inspector = User::factory()->create();
     $this->actingAs($inspector)->get('/admin/complaints')->assertForbidden();
+});
+
+it('does not call the AI unless an admin turned it on and a key is set', function () {
+    Http::fake();
+    config(['services.groq.key' => 'test-key']);
+
+    $this->postJson('/helper/understand', ['text' => 'pila plete'])->assertOk()->assertJson(['topic' => null]);
+    expect($this->getJson('/helper/info')->json('ai'))->toBeFalse();
+    Http::assertNothingSent();
+
+    app(Settings::class)->set('helper.ai', true);
+    config(['services.groq.key' => null]);
+    $this->postJson('/helper/understand', ['text' => 'pila plete'])->assertJson(['topic' => null]);
+    Http::assertNothingSent();
+});
+
+it('lets the AI pick only a known topic and known stops', function () {
+    app(Settings::class)->set('helper.ai', true);
+    config(['services.groq.key' => 'test-key']);
+    $route = BusRoute::with('checkpoints')->first();
+    [$a, $b] = [$route->checkpoints->first(), $route->checkpoints->last()];
+
+    Http::fake(['api.groq.com/*' => Http::sequence()
+        ->push(['choices' => [['message' => ['content' => json_encode(['topic' => 'fare', 'from' => $a->id, 'to' => $b->id])]]]])
+        ->push(['choices' => [['message' => ['content' => json_encode(['topic' => 'make up a fare', 'from' => 999999])]]]])
+        ->push('down', 503)]);
+
+    expect($this->getJson('/helper/info')->json('ai'))->toBeTrue();
+    $this->postJson('/helper/understand', ['text' => 'magkano gikan didto padung dinhi'])
+        ->assertJson(['topic' => 'fare', 'from' => $a->id, 'to' => $b->id]);
+    // Asked again: answered from the cache, Groq is not called twice.
+    $this->postJson('/helper/understand', ['text' => 'Magkano gikan didto padung dinhi'])->assertJson(['topic' => 'fare']);
+    $this->postJson('/helper/understand', ['text' => 'something odd'])->assertJson(['topic' => null, 'from' => null, 'to' => null]);
+    $this->postJson('/helper/understand', ['text' => 'groq is down'])->assertJson(['topic' => null]);
+
+    Http::assertSentCount(3);
+    Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer test-key') && $r['messages'][1]['content'] === 'magkano gikan didto padung dinhi');
 });
