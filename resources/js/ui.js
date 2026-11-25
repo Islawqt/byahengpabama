@@ -352,7 +352,20 @@ function askNewVisitor() {
     yes.textContent = d.welcomeYes;
     actions.append(no, yes);
 
-    box.append(title, text, label, actions);
+    // Language first: the guide is shown in the language picked here.
+    const langs = document.createElement('nav');
+    langs.className = 'lang-switch help-prompt-langs';
+    langs.setAttribute('aria-label', d.langLabel);
+    [['en', 'English', d.langEn], ['fil', 'Filipino', d.langFil]].forEach(([code, name, href]) => {
+        const a = document.createElement('a');
+        a.href = href;
+        a.lang = code;
+        a.textContent = name;
+        if (d.lang === code) a.setAttribute('aria-current', 'true');
+        langs.append(a);
+    });
+
+    box.append(langs, title, text, label, actions);
     const close = (startIt) => {
         store('session', HELP.asked, '1');
         if (check.checked) store('local', HELP.never, '1');

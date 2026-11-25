@@ -1633,6 +1633,7 @@
         background: var(--surface); color: var(--ink); box-shadow: 0 12px 32px rgb(0 0 0 / .22);
     }
     @media (max-width: 599.98px) { .help-prompt { left: 12px; right: 12px; width: auto; } }
+    .help-prompt-langs { margin-bottom: var(--s-3); }
     .help-prompt-title { font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-tight); }
     .help-prompt-text { margin-top: var(--s-1); color: var(--ink-2); }
     .help-prompt-check { margin-top: var(--s-2); font-size: var(--fs-sm); }
