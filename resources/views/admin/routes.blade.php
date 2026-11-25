@@ -175,6 +175,13 @@
                                         <x-ui.field label="Name" name="name" :id="'cp-name-'.$checkpoint->id" :value="$checkpoint->name" required :error="$cb->first('name')" />
                                         <x-ui.field label="Location" name="location" :id="'cp-loc-'.$checkpoint->id" :value="$checkpoint->location" :error="$cb->first('location')" />
                                         <x-ui.field label="Map pin (optional)" name="pin" :id="'cp-pin-'.$checkpoint->id" :value="$checkpoint->pin()" placeholder="7.93090, 125.09817" :error="$cb->first('pin')" hint="In Google Maps, right-click the stop and click the numbers to copy them. Used by Use my location." />
+                                        <fieldset class="grid gap-2">
+                                            <legend class="field-label">Local emergency numbers (optional)</legend>
+                                            <p class="field-hint">Shown by the chat helper when a passenger reports an accident near this stop. Enter only numbers confirmed with the town; 911 and Red Cross 143 are always shown.</p>
+                                            @foreach (\App\Models\Checkpoint::HOTLINES as $kind => $label)
+                                                <x-ui.field :label="$label" :name="'hotlines['.$kind.']'" :id="'cp-'.$kind.'-'.$checkpoint->id" :value="$checkpoint->hotlines[$kind] ?? ''" inputmode="tel" :error="$cb->first('hotlines.'.$kind)" />
+                                            @endforeach
+                                        </fieldset>
                                         <x-ui.button type="submit" size="sm">Save</x-ui.button>
                                     </form>
                                 </details>

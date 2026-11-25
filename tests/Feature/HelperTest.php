@@ -135,3 +135,20 @@ it('sends the chat words in another language without changing the site language'
     $this->getJson('/helper/text/xx')->assertNotFound();
     expect(app()->getLocale())->toBe('en');
 });
+
+it('keeps local emergency numbers per stop for the chat helper', function () {
+    $admin = \App\Models\User::factory()->admin()->create();
+    $stop = BusRoute::with('checkpoints')->first()->checkpoints->get(3);
+
+    $this->actingAs($admin)->patch(route('admin.checkpoints.update', $stop), [
+        'name' => $stop->name, 'hotlines' => ['rescue' => '(088) 828-2411', 'police' => '', 'nonsense' => '123'],
+    ])->assertRedirect();
+    expect($stop->fresh()->hotlines)->toBe(['rescue' => '(088) 828-2411']);
+
+    $this->actingAs($admin)->patch(route('admin.checkpoints.update', $stop), ['name' => $stop->name, 'hotlines' => ['police' => 'call me']])
+        ->assertSessionHasErrorsIn('checkpoint'.$stop->id, 'hotlines.police');
+
+    auth()->logout();
+    $stops = collect($this->getJson('/helper/info')->json('routes.0.stops'));
+    expect($stops->firstWhere('id', $stop->id)['hotlines'])->toBe(['rescue' => '(088) 828-2411']);
+});

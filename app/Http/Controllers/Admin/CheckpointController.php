@@ -31,9 +31,14 @@ class CheckpointController extends Controller
             'location' => ['nullable', 'string', 'max:255'],
             // Pasted from Google Maps: right-click the place, click the numbers.
             'pin' => ['nullable', 'string', 'regex:/^\s*-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/'],
+            'hotlines' => ['nullable', 'array'],
+            'hotlines.*' => ['nullable', 'string', 'max:60', 'regex:/^[0-9+()\-\s\/]*$/'],
         ], [
             'pin.regex' => 'Paste the map pin as two numbers, like 7.93090, 125.09817.',
+            'hotlines.*.regex' => 'Use only numbers, spaces, +, - and ( ).',
         ]);
+        // Only the known kinds, and only numbers someone actually entered.
+        $validated['hotlines'] = array_filter(array_intersect_key($validated['hotlines'] ?? [], Checkpoint::HOTLINES), 'filled') ?: null;
 
         [$lat, $lng] = filled($validated['pin'] ?? null) ? array_map('floatval', explode(',', $validated['pin'])) : [null, null];
         unset($validated['pin']);

@@ -508,17 +508,42 @@ function build(root) {
         next([[T.tiles.fare[0], askFare]]);
     }
 
-    function showUrgent() {
-        withInfo((data) => {
-            const hot = tel(data.contacts.hotline);
-            // Only a real hotline gets a button: never a placeholder number.
-            say(`<p>${esc(hot.length > 6 ? T.urgentText : T.urgentOnly)}</p>
-                <div class="helper-calls">
-                    <a class="helper-call is-911" href="tel:911">${esc(T.call911)}</a>
-                    ${hot.length > 6 ? `<a class="helper-call" href="tel:${esc(hot)}">${esc(T.callHotline)}<small>${esc(data.contacts.hotline)}</small></a>` : ''}
-                </div>`, 'bot', 'is-urgent');
-            next();
-        });
+    // Emergency: 911 and the Red Cross 143 come first, at once, even without
+    // a connection to the site. Then the passenger's town: their location (or
+    // the stop they are near) picks the local police, rescue, fire and
+    // hospital numbers the admin saved for that stop.
+    const callBtn = (number, label, sub = '', cls = '') => `<a class="helper-call ${cls}" href="tel:${esc(tel(number))}">${esc(label)}${sub ? `<small>${esc(sub)}</small>` : ''}</a>`;
+
+    async function showUrgent() {
+        say(`<p>${esc(T.urgentOnly)}</p>
+            <div class="helper-calls">
+                ${callBtn('911', T.call911, '', 'is-911')}
+                ${callBtn('143', T.callRedCross, '143')}
+            </div>`, 'bot', 'is-urgent');
+        let data = null;
+        try { data = await load(); } catch (e) { next(); return; }
+        const hot = tel(data.contacts.hotline);
+        if (hot.length > 6) say(`<div class="helper-calls">${callBtn(hot, T.callHotline, data.contacts.hotline)}</div>`, 'bot', 'is-urgent');
+        const stops = data.routes[0]?.stops ?? [];
+        if (!stops.some((st) => Object.keys(st.hotlines || {}).length)) { next(); return; }
+        say(esc(T.whereAccident));
+        choices([...locateChoice(async (point) => {
+            const { nearestStop } = await import('./locate.js');
+            const stop = nearestStop(point, stops);
+            if (!stop) { say(esc(T.locFar)); next(); return; }
+            localHotlines(stop);
+        }), ...stops.map((st) => [st.name, () => localHotlines(st)])], 'is-stops');
+    }
+
+    function localHotlines(stop) {
+        const numbers = Object.entries(T.hotlineKinds).filter(([kind]) => stop.hotlines?.[kind]);
+        if (!numbers.length) {
+            say(esc(fill(T.noLocalHotlines, { stop: stop.name })));
+        } else {
+            say(`<p class="helper-card-title">${esc(fill(T.localHotlines, { stop: stop.name }))}</p>
+                <div class="helper-calls">${numbers.map(([kind, label]) => callBtn(stop.hotlines[kind], label, stop.hotlines[kind])).join('')}</div>`, 'bot', 'is-urgent');
+        }
+        next();
     }
 
     // Complaint: what happened, bus number, when, details, contact, then a ticket.

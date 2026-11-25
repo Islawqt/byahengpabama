@@ -279,7 +279,6 @@
     "Going to :stop": "Padulong sa :stop",
     "Here are the latest posts:": "Ania ang pinakabag-ong mga post:",
     "How can Pabama reach you? Phone or email (optional). It is used only to reply to this complaint.": "Unsaon ka pagkontak sa Pabama? Phone o email (dili pinugos). Gamiton ra kini sa pagtubag niini nga reklamo.",
-    "If anyone is hurt or in danger, call 911 now. You can also call the Pabama hotline.": "Kung naay nasamdan o naa sa peligro, tawag dayon sa 911. Pwede pud ka motawag sa hotline sa Pabama.",
     "In progress": "Gi-asikaso",
     "New": "Bag-o",
     "No buses on their way to :stop yet. They appear once a Line Inspector reports them.": "Wala pay bus padulong sa :stop. Mogawas sila kung ma-report na sa Line Inspector.",
@@ -399,5 +398,13 @@
     "You are near :stop.": "Duol ka sa :stop.",
     "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.": "Dili nimo kinahanglan og account aron mag-track og bus, motan-aw og plete o mobasa og balita. Dili namo pangayoon ang imong pangalan o numero.",
     "You seem to be far from the Pabama route. Pick your stop from the list.": "Murag layo ka sa ruta sa Pabama. Pilia ang imong hunonganan sa lista.",
-    "Going to :stop. Where will you get on?": "Padulong sa :stop. Asa ka mosakay?"
+    "Going to :stop. Where will you get on?": "Padulong sa :stop. Asa ka mosakay?",
+    "Red Cross ambulance": "Ambulansya sa Red Cross",
+    "Where are you? I will show the police, rescue, fire and hospital numbers for that town.": "Asa ka? Ipakita nako ang numero sa pulis, rescue, bombero ug ospital niadtong lungsod.",
+    "Emergency numbers near :stop": "Mga emergency number duol sa :stop",
+    "No local numbers are saved for :stop yet. Call 911 or the Red Cross at 143.": "Wala pay na-save nga lokal nga numero para sa :stop. Tawag sa 911 o sa Red Cross sa 143.",
+    "Police station": "Estasyon sa pulis",
+    "Rescue / DRRM office": "Rescue / DRRM office",
+    "Fire station (BFP)": "Estasyon sa bombero (BFP)",
+    "Hospital or ambulance": "Ospital o ambulansya"
 }

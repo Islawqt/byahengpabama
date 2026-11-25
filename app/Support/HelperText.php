@@ -124,12 +124,21 @@ class HelperText
             'askTicket' => __('Type your ticket number (like BP-1127-0042).'),
             'ticketStatus' => __('Ticket :ticket: :status (filed :time).'),
             'noTicket' => __('No ticket with that number. Check it and try again.'),
-            'urgentText' => __('If anyone is hurt or in danger, call 911 now. You can also call the Pabama hotline.'),
             'urgentOnly' => __('If anyone is hurt or in danger, call 911 now.'),
             'askTerminal' => __('Ask at the Pabama terminal or tell the conductor on your next trip.'),
             'noContacts' => __('Pabama\'s contact details will be posted here soon. For now, ask at the Pabama terminal.'),
             'call911' => __('Call 911'),
             'callHotline' => __('Call the Pabama hotline'),
+            'callRedCross' => __('Red Cross ambulance'),
+            'whereAccident' => __('Where are you? I will show the police, rescue, fire and hospital numbers for that town.'),
+            'localHotlines' => __('Emergency numbers near :stop'),
+            'noLocalHotlines' => __('No local numbers are saved for :stop yet. Call 911 or the Red Cross at 143.'),
+            'hotlineKinds' => [
+                'police' => __('Police station'),
+                'rescue' => __('Rescue / DRRM office'),
+                'fire' => __('Fire station (BFP)'),
+                'hospital' => __('Hospital or ambulance'),
+            ],
             'offline' => __('No connection right now. We\'ll keep trying.'),
         ];
     }

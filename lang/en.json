@@ -279,7 +279,6 @@
     "Going to :stop": "Going to :stop",
     "Here are the latest posts:": "Here are the latest posts:",
     "How can Pabama reach you? Phone or email (optional). It is used only to reply to this complaint.": "How can Pabama reach you? Phone or email (optional). It is used only to reply to this complaint.",
-    "If anyone is hurt or in danger, call 911 now. You can also call the Pabama hotline.": "If anyone is hurt or in danger, call 911 now. You can also call the Pabama hotline.",
     "In progress": "In progress",
     "New": "New",
     "No buses on their way to :stop yet. They appear once a Line Inspector reports them.": "No buses on their way to :stop yet. They appear once a Line Inspector reports them.",
@@ -399,5 +398,13 @@
     "You are near :stop.": "You are near :stop.",
     "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.": "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.",
     "You seem to be far from the Pabama route. Pick your stop from the list.": "You seem to be far from the Pabama route. Pick your stop from the list.",
-    "Going to :stop. Where will you get on?": "Going to :stop. Where will you get on?"
+    "Going to :stop. Where will you get on?": "Going to :stop. Where will you get on?",
+    "Red Cross ambulance": "Red Cross ambulance",
+    "Where are you? I will show the police, rescue, fire and hospital numbers for that town.": "Where are you? I will show the police, rescue, fire and hospital numbers for that town.",
+    "Emergency numbers near :stop": "Emergency numbers near :stop",
+    "No local numbers are saved for :stop yet. Call 911 or the Red Cross at 143.": "No local numbers are saved for :stop yet. Call 911 or the Red Cross at 143.",
+    "Police station": "Police station",
+    "Rescue / DRRM office": "Rescue / DRRM office",
+    "Fire station (BFP)": "Fire station (BFP)",
+    "Hospital or ambulance": "Hospital or ambulance"
 }

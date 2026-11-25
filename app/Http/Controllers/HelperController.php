@@ -31,7 +31,7 @@ class HelperController extends Controller
             'routes' => $routes->map(fn (BusRoute $r) => [
                 'id' => $r->id,
                 'to' => $r->destination()?->name,
-                'stops' => $r->checkpoints->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => $c->latitude, 'lng' => $c->longitude])->values(),
+                'stops' => $r->checkpoints->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => $c->latitude, 'lng' => $c->longitude, 'hotlines' => $c->hotlines ?: (object) []])->values(),
             ])->values(),
             'fares' => $routes->map(fn (BusRoute $r) => $matrix->forRoute($r))->values(),
             'contacts' => [
