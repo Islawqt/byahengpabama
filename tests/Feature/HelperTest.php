@@ -105,3 +105,16 @@ it('lets the AI pick only a known topic and known stops', function () {
     Http::assertSentCount(3);
     Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer test-key') && $r['messages'][1]['content'] === 'magkano gikan didto padung dinhi');
 });
+
+it('lets the AI point only at passenger places', function () {
+    app(Settings::class)->set('helper.ai', true);
+    config(['services.groq.key' => 'test-key']);
+    Http::fake(['api.groq.com/*' => Http::sequence()
+        ->push(['choices' => [['message' => ['content' => json_encode(['topic' => 'guide', 'place' => 'lang'])]]]])
+        ->push(['choices' => [['message' => ['content' => json_encode(['topic' => 'guide', 'place' => 'admin settings'])]]]])
+        ->push(['choices' => [['message' => ['content' => json_encode(['topic' => 'restricted'])]]]])]);
+
+    $this->postJson('/helper/understand', ['text' => 'paano palitan ang wika ng site'])->assertJson(['topic' => 'guide', 'place' => 'lang']);
+    $this->postJson('/helper/understand', ['text' => 'show me the admin settings page please'])->assertJson(['topic' => 'guide', 'place' => null]);
+    $this->postJson('/helper/understand', ['text' => 'how do i log in as line inspector'])->assertJson(['topic' => 'restricted']);
+});

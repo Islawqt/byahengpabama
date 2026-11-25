@@ -17,7 +17,10 @@ use Throwable;
  */
 class HelperAi
 {
-    public const TOPICS = ['bus', 'fare', 'news', 'lost', 'contact', 'discount', 'complaint', 'ticket', 'urgent', 'hello', 'about', 'thanks', 'howareyou', 'offtopic'];
+    public const TOPICS = ['bus', 'fare', 'news', 'lost', 'contact', 'discount', 'complaint', 'ticket', 'urgent', 'hello', 'about', 'thanks', 'howareyou', 'offtopic', 'guide', 'restricted'];
+
+    /** Parts of the passenger pages the helper can point at. */
+    public const PLACES = ['track', 'route', 'fare', 'matrix', 'news', 'lost', 'lang', 'theme', 'help', 'privacy'];
 
     public function __construct(private Settings $settings) {}
 
@@ -28,17 +31,17 @@ class HelperAi
 
     /**
      * @param  array<int, string>  $stops  stop id => name
-     * @return array{topic: string|null, from: int|null, to: int|null}
+     * @return array{topic: string|null, from: int|null, to: int|null, place: string|null}
      */
     public function sort(string $question, array $stops): array
     {
-        $none = ['topic' => null, 'from' => null, 'to' => null];
+        $none = ['topic' => null, 'from' => null, 'to' => null, 'place' => null];
         $question = trim(mb_substr($question, 0, 300));
         if (! $this->enabled() || $question === '') {
             return $none;
         }
 
-        $key = 'helper-ai:'.sha1(mb_strtolower($question).'|'.implode(',', array_keys($stops)));
+        $key = 'helper-ai2:'.sha1(mb_strtolower($question).'|'.implode(',', array_keys($stops)));
 
         if (is_array($hit = Cache::get($key))) {
             return $hit;
@@ -79,7 +82,7 @@ class HelperAi
         return [
             'model' => $model,
             'temperature' => 0,
-            'max_completion_tokens' => $thinks ? 600 : 80,
+            'max_completion_tokens' => $thinks ? 600 : 100,
             'response_format' => ['type' => 'json_object'],
             'messages' => [
                 ['role' => 'system', 'content' => $this->instructions($stops)],
@@ -96,7 +99,7 @@ class HelperAi
         return <<<TXT
         You sort a bus passenger's message for Pabama bus lines in Bukidnon, Philippines.
         The message may be English, Tagalog, Bisaya (Cebuano) or a mix.
-        Reply with JSON only: {"topic": ..., "from": ..., "to": ...}.
+        Reply with JSON only: {"topic": ..., "from": ..., "to": ..., "place": ...}.
         topic is one of:
         bus (when the next bus arrives or where a bus is), fare (how much a trip costs),
         news (announcements, schedules, advisories), lost (lost or left item),
@@ -105,12 +108,17 @@ class HelperAi
         ticket (status of a complaint ticket), urgent (accident, injury, crime, danger),
         hello (greeting only), about (asks who or what the helper or bot is, what kind of bot it is, or what it can do),
         thanks (thanking), howareyou (small talk such as how are you),
+        guide (asks where something is on this website or how to use it: then set place),
+        restricted (asks about admin, staff, Line Inspector, login or any staff-only page),
         offtopic (anything not about Pabama buses, fares, stops, announcements or complaints:
         weather, homework, other companies, jokes, general questions), or null if unsure.
         from and to are stop ids from this list, or null: {$list}.
         For bus, put the passenger's waiting stop in from and where they are going in to.
         For fare, from is where they get on and to is where they get off.
         Match stop names loosely (Valencia City = Valencia, CDO or Cagayan = CDO Agora Terminal).
+        place is only for topic guide, one of: track (bus tracking page), route (route map),
+        fare (fare calculator), matrix (fare matrix), news (announcements page), lost (lost and found),
+        lang (language switch), theme (light or dark mode), help (help tour), privacy (data privacy page); else null.
         Never answer the question yourself.
         TXT;
     }
@@ -119,7 +127,7 @@ class HelperAi
      * Keep only what the helper knows how to use.
      *
      * @param  array<int, string>  $stops
-     * @return array{topic: string|null, from: int|null, to: int|null}
+     * @return array{topic: string|null, from: int|null, to: int|null, place: string|null}
      */
     private function clean(mixed $data, array $stops): array
     {
@@ -133,6 +141,7 @@ class HelperAi
             'topic' => $topic,
             'from' => $topic ? $from : null,
             'to' => $topic && $to !== $from ? $to : null,
+            'place' => $topic === 'guide' && in_array($data['place'] ?? null, self::PLACES, true) ? $data['place'] : null,
         ];
     }
 }

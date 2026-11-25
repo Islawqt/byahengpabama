@@ -1785,8 +1785,19 @@
     .helper.is-open .helper-panel { display: flex; animation: helper-in 200ms cubic-bezier(.2,.8,.2,1); transform-origin: bottom right; }
     @keyframes helper-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
     @media (max-width: 599.98px) {
-        .helper-panel { inset: auto 0 0 0; width: 100%; height: min(88dvh, 700px); border-radius: 20px 20px 0 0; z-index: 960; }
+        /* --kb / --vh come from helper.js: the keyboard's height and the screen
+           left above it, so the typing box always shows above the keyboard. */
+        .helper-panel {
+            inset: auto 0 var(--kb, 0px) 0; width: 100%;
+            height: min(88dvh, 700px, calc(var(--vh, 100dvh) - 12px));
+            border-radius: 20px 20px 0 0; z-index: 960;
+            transition: bottom 120ms ease-out, height 120ms ease-out;
+        }
     }
+
+    /* Kuya Kondi pointing at a part of the page */
+    .kondi-spot { position: relative; z-index: 5; border-radius: 14px; outline: 3px solid #2F65A0; outline-offset: 4px; animation: kondi-ring 1.2s ease-out 3; }
+    @keyframes kondi-ring { from { box-shadow: 0 0 0 0 rgb(47 101 160 / .55); } to { box-shadow: 0 0 0 18px rgb(47 101 160 / 0); } }
 
     /* Header with a Pabama livery stripe along the bottom */
     .helper-head { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 8px 15px 14px; background: var(--k-head); }
@@ -1910,7 +1921,7 @@
     @keyframes helper-listen { 50% { box-shadow: 0 0 0 6px rgb(179 38 30 / .25); } }
 
     @media (prefers-reduced-motion: reduce) {
-        .helper.is-open .helper-panel, .helper-typing span, .helper-mic[aria-pressed="true"] { animation: none; }
+        .helper.is-open .helper-panel, .helper-typing span, .helper-mic[aria-pressed="true"], .kondi-spot { animation: none; }
         .helper-fab, .helper-tile { transition: none; }
     }
 }

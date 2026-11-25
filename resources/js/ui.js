@@ -428,6 +428,14 @@ if (helper) {
         button.hidden = false;
         button.addEventListener('click', () => import('./helper.js').then((m) => m.toggle(helper, button)));
     });
+    // Kuya Kondi sent the passenger here to see something: point at it.
+    try {
+        const show = sessionStorage.getItem('bp-kondi-show');
+        if (show) {
+            sessionStorage.removeItem('bp-kondi-show');
+            import('./helper.js').then((m) => setTimeout(() => m.spotlight(show), 300));
+        }
+    } catch (e) { /* storage off */ }
     // Left open on the last page: open it again here, conversation and all.
     try {
         if (sessionStorage.getItem('bp-kondi-open') === '1') import('./helper.js').then((m) => m.resume(helper));

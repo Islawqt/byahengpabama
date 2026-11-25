@@ -23,6 +23,45 @@ const KEYWORDS = [
     ['hello', ['hello', 'hi ', 'hey', 'kumusta', 'kamusta', 'maayong', 'magandang', 'kuya']],
 ];
 
+// Questions about the site itself ("where is the bus tracking", "language").
+// Only passenger pages: staff areas get a polite no. `page` is the page the
+// part lives on (a key of T.pages); null = on every page.
+const PLACES = {
+    track: { page: 'passenger', sel: ['[data-tour="direction"]', '[data-tour="buses"]', '.tabbar a[data-place="track"]'], words: ['bus tracking', 'track a bus', 'tracking', 'track the bus', 'i-track', 'tracker'] },
+    route: { page: 'passenger', sel: ['[data-tour="route"]'], words: ['route map', 'mapa', ' map '] },
+    fare: { page: 'fares', sel: ['[data-tour="calc"]'], words: ['fare calculator', 'calculator', 'calculate', 'kalkulator'] },
+    matrix: { page: 'fares', sel: ['[data-tour="matrix-options"]', '.matrix-wrap'], words: ['fare matrix', 'matrix', 'fare table', 'fare list'] },
+    news: { page: 'announcements', sel: ['[data-tour="categories"]', '.post-card'], words: ['announcement page', 'announcements page', 'news page', 'where are the announcements', 'asa ang pahibalo', 'nasaan ang anunsyo'] },
+    lost: { page: 'passenger', sel: ['.help-box'], words: ['lost and found', 'lost-and-found', 'lost & found'] },
+    lang: { page: null, sel: ['.pick-lang'], words: ['language', 'lengguahe', 'lenguahe', 'linggwahe', 'wika', 'pinulongan', 'tagalog', 'bisaya', 'cebuano', 'english', 'translate', 'filipino'] },
+    theme: { page: null, sel: ['.theme-switch'], words: ['dark mode', 'light mode', 'night mode', 'dark theme', 'light theme', 'theme', 'tema'] },
+    help: { page: null, sel: ['.help-btn'], words: ['help tour', 'tour', 'tutorial', 'guide me', 'how to use', 'paano gamitin', 'unsaon paggamit', 'unsaon pag gamit', 'giya', 'gabay'] },
+    privacy: { page: null, sel: ['.app-footer a[href$="/privacy"]', 'a[href$="/privacy"]'], words: ['privacy', 'personal data', 'my data'] },
+};
+const RESTRICTED = ['admin', 'dashboard', 'log in', 'login', 'mag login', 'sign in', 'inspector', 'password', 'staff page', 'staff account', 'complaints list', 'backend'];
+const SHOW_KEY = 'bp-kondi-show';
+
+function visible(el) {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden';
+}
+
+// Point at a part of the page: scroll to it and ring it for a few seconds.
+export function spotlight(key) {
+    const place = PLACES[key];
+    const el = place?.sel.map((q) => [...document.querySelectorAll(q)].find(visible)).find(Boolean);
+    if (!el) return false;
+    document.querySelectorAll('.kondi-spot').forEach((x) => x.classList.remove('kondi-spot'));
+    el.scrollIntoView({ behavior: calmMotion() ? 'auto' : 'smooth', block: 'center' });
+    el.classList.add('kondi-spot');
+    const end = () => { el.classList.remove('kondi-spot'); document.removeEventListener('pointerdown', end, true); };
+    setTimeout(end, 6000);
+    setTimeout(() => document.addEventListener('pointerdown', end, true), 300);
+    return true;
+}
+const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
 // Small line icons for the four tiles.
 const ICONS = {
     bus: '<path d="M6 17h12M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5V17H5Z"/><path d="M5 11h14M7.5 20v-3M16.5 20v-3"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',
@@ -75,6 +114,13 @@ function build(root) {
     let pending = null; // what the next typed message answers (a step of a flow)
     let queue = Promise.resolve(); // bot replies come out one at a time
 
+    // A complaint or ticket question in progress is remembered for this tab.
+    const DRAFT = 'bp-kondi-draft';
+    function readDraft() { try { return JSON.parse(sessionStorage.getItem(DRAFT)); } catch (e) { return null; } }
+    function writeDraft(d) { try { if (d) sessionStorage.setItem(DRAFT, JSON.stringify(d)); else sessionStorage.removeItem(DRAFT); } catch (e) { /* off */ } }
+    const STEPS = [['bus_number', 'busNumber', true, 0], ['when', 'when', true, 0], ['details', 'details', false, 5], ['contact', 'contact', true, 0]];
+
+
     const logo = `<span class="helper-avatar" aria-hidden="true"><img src="${esc(T.logo)}" alt=""></span>`;
 
     // Voice input: passengers can say their question (speech recognition),
@@ -113,6 +159,23 @@ function build(root) {
     const form = panel.querySelector('.helper-input');
     const input = form.querySelector('input');
     let opener = null;
+    // Phones: no automatic typing focus (the keyboard would jump up and hide
+    // the chat); the passenger taps the box when they want to type.
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+
+    // Keep the chat above the on-screen keyboard: size it to the part of the
+    // screen that is still visible (visualViewport), on phones that need it.
+    const vv = window.visualViewport;
+    function fitKeyboard() {
+        if (!vv || !root.classList.contains('is-open')) return;
+        const hidden = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+        panel.style.setProperty('--kb', `${hidden}px`);
+        panel.style.setProperty('--vh', `${vv.height}px`);
+        scroll();
+    }
+    vv?.addEventListener('resize', fitKeyboard);
+    vv?.addEventListener('scroll', fitKeyboard);
+    input.addEventListener('focus', () => setTimeout(fitKeyboard, 250));
 
     function save() {
         const msgs = [...log.querySelectorAll('.helper-msg')].slice(-60).map((m) => ({
@@ -126,11 +189,15 @@ function build(root) {
         } catch (e) { /* storage full or off */ }
     }
 
-    // Bring back this tab's conversation (same language only).
+    // Bring back the conversation. A complaint or ticket question left
+    // half-answered (page change, phone reloaded the tab) picks up where it was.
     const before = stored();
-    if (before?.lang === T.lang && before.msgs?.length) {
+    if (before?.msgs?.length) {
         before.msgs.forEach((m) => log.append(bubble(m.html, m.who, m.extra)));
-        next();
+        const draft = readDraft();
+        if (draft?.kind === 'complaint') complaintStep(draft.c, draft.i, true);
+        else if (draft?.kind === 'ticket') { awaitTicket(); }
+        else next();
     }
 
     // ------------------------------------------------------------ messages
@@ -203,6 +270,7 @@ function build(root) {
     // The home screen: four tiles, then the smaller topics.
     function menu(intro = T.more) {
         pending = null;
+        writeDraft(null);
         say(esc(intro));
         queue = queue.then(() => {
             const tiles = document.createElement('div');
@@ -256,6 +324,7 @@ function build(root) {
             thanks: () => { say(esc(T.thanks)); next(); },
             howareyou: () => { say(esc(T.howAreYou)); next(); },
             offtopic: () => menu(T.offTopic),
+            restricted: () => { say(esc(T.restricted)); next([[T.places.track[0], () => guide('track')], [T.places.fare[0], () => guide('fare')]]); },
         })[key]?.();
     }
 
@@ -377,34 +446,40 @@ function build(root) {
     }
 
     // Complaint: what happened, bus number, when, details, contact, then a ticket.
+    // Each step is remembered for this tab (sessionStorage) until it is sent.
     function startComplaint() {
-        const c = {};
         say(esc(T.whatHappened));
-        choices(Object.entries(T.categories).map(([key, label]) => [label, () => {
-            c.category = key;
-            ask(T.busNumber, true, (v) => {
-                c.bus_number = v;
-                ask(T.when, true, (w) => {
-                    c.when = w;
-                    ask(T.details, false, (d) => {
-                        c.details = d;
-                        ask(T.contact, true, (k) => { c.contact = k; sendComplaint(c); });
-                    }, 5);
-                });
-            });
-        }]));
+        choices(Object.entries(T.categories).map(([key, label]) => [label, () => complaintStep({ category: key }, 0)]));
+    }
+
+    function complaintStep(c, i, resumed = false) {
+        if (i >= STEPS.length) { writeDraft(null); sendComplaint(c); return; }
+        const [field, text, optional, min] = STEPS[i];
+        writeDraft({ kind: 'complaint', c, i });
+        const done = (v) => { c[field] = v; complaintStep(c, i + 1); };
+        if (resumed) awaitAnswer(optional, done, min); // the question is already on screen
+        else ask(T[text], optional, done, min);
     }
 
     // A question answered by typing; optional ones get a Skip button.
     function ask(question, optional, done, min = 0) {
         say(esc(question));
+        awaitAnswer(optional, done, min);
+    }
+
+    function awaitAnswer(optional, done, min = 0) {
         pending = (text) => {
             if (text.trim().length < min) { say(esc(T.tooShort)); return; }
             pending = null;
             done(text.trim());
         };
-        if (optional) choices([[T.skip, () => { pending = null; done(''); }]]);
-        queue.then(() => input.focus({ preventScroll: true }));
+        choices(optional ? [[T.skip, () => { pending = null; done(''); }], [T.cancel, cancelFlow]] : [[T.cancel, cancelFlow]]);
+        queue.then(() => { if (!touch) input.focus({ preventScroll: true }); });
+    }
+
+    function cancelFlow() {
+        writeDraft(null);
+        menu();
     }
 
     async function sendComplaint(c) {
@@ -428,9 +503,14 @@ function build(root) {
 
     function askTicket() {
         say(esc(T.askTicket));
+        awaitTicket();
+    }
+
+    function awaitTicket() {
+        writeDraft({ kind: 'ticket' });
         next();
-        pending = (text) => { pending = null; checkTicket(text); };
-        queue.then(() => input.focus({ preventScroll: true }));
+        pending = (text) => { pending = null; writeDraft(null); checkTicket(text); };
+        queue.then(() => { if (!touch) input.focus({ preventScroll: true }); });
     }
 
     async function checkTicket(text) {
@@ -445,6 +525,49 @@ function build(root) {
             say(esc(T.offline));
         }
         next();
+    }
+
+    // ------------------------------------------------------------ guiding
+
+    // Where something is on the site, with a "Show me" that rings it on the
+    // page. Language and light/dark can be switched right in the chat.
+    function guide(key) {
+        const place = PLACES[key];
+        if (!place) { menu(T.notGot); return; }
+        say(esc(T.places[key][1]));
+        const items = [[T.showMe, () => showPlace(key)]];
+        if (key === 'lang') {
+            items.unshift(...Object.entries(T.langs).filter(([code]) => code !== T.lang)
+                .map(([code, name]) => [name, () => { location.href = `${T.langUrl}/${code}`; }]));
+        }
+        if (key === 'theme') {
+            const dark = document.documentElement.dataset.theme === 'dark';
+            items.unshift([dark ? T.light : T.dark, () => {
+                document.querySelector('[data-theme-toggle]')?.click();
+                say(esc(dark ? T.nowLight : T.nowDark));
+                next();
+            }]);
+        }
+        next(items);
+    }
+
+    function showPlace(key) {
+        const place = PLACES[key];
+        // On this page: close the chat (the conversation stays) and point at it.
+        hide(false);
+        if (spotlight(key)) return;
+        // On another page: go there; that page points at it when it loads.
+        if (place.page && T.pages[place.page]) {
+            try { sessionStorage.setItem(SHOW_KEY, key); } catch (e) { /* off */ }
+            location.href = T.pages[place.page];
+        }
+    }
+
+    function guideOrRestricted(text) {
+        const t = ` ${norm(text)} `;
+        if (RESTRICTED.some((w) => t.includes(` ${w} `) || t.includes(w))) return 'restricted';
+        const hit = Object.entries(PLACES).find(([, p]) => p.words.some((w) => t.includes(w.trim().length < 6 ? ` ${w.trim()} ` : w)));
+        return hit ? hit[0] : null;
     }
 
     // ------------------------------------------------------------ voice
@@ -510,6 +633,11 @@ function build(root) {
         say(esc(text), 'me');
         if (pending) { pending(text); return; }
         const key = match(text);
+        if (key !== 'urgent') {
+            const place = guideOrRestricted(text);
+            if (place === 'restricted') { topic('restricted'); return; }
+            if (place) { guide(place); return; }
+        }
         if (key === 'ticket' && /bp-\d{4}-\d{1,4}/i.test(text)) { checkTicket(text); return; }
         // Emergencies and short questions: the rules answer at once. A full
         // sentence goes to the AI first when it is on (rules can misread long
@@ -578,7 +706,8 @@ function build(root) {
         else if (sorted.topic === 'fare' && from) {
             say(esc(T.getOff));
             choices(data.routes[0].stops.filter((s) => s.id !== from.id).map((s) => [s.name, () => showFare(data, from, s)]), 'is-stops');
-        } else if (sorted.topic) topic(sorted.topic);
+        } else if (sorted.topic === 'guide' && sorted.place) guide(sorted.place);
+        else if (sorted.topic && sorted.topic !== 'guide') topic(sorted.topic);
         else if (fallback && ((fallback !== 'fare' && fallback !== 'bus') || !withStops(fallback, text))) topic(fallback);
         else if (!fallback) menu(T.notGot);
     }
@@ -593,18 +722,20 @@ function build(root) {
         load().catch(() => {});
         save();
         scroll();
-        if (focus) setTimeout(() => input.focus({ preventScroll: true }), 50);
+        fitKeyboard();
+        if (focus && !touch) setTimeout(() => input.focus({ preventScroll: true }), 50);
     }
 
-    function hide() {
+    function hide(refocus = true) {
         hearing?.abort();
+        input.blur();
         root.classList.remove('is-open');
         save();
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-        opener?.focus({ preventScroll: true });
+        if (refocus) opener?.focus({ preventScroll: true });
     }
 
-    panel.querySelector('[data-close]').addEventListener('click', hide);
+    panel.querySelector('[data-close]').addEventListener('click', () => hide());
     panel.querySelector('[data-home]').addEventListener('click', () => { clearChoices(); menu(); });
     panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
 
