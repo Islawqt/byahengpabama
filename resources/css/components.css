@@ -1603,4 +1603,25 @@
     .copy-link.is-copied .copy-icon { display: none; }
     .copy-link.is-copied .copied-icon { display: inline-block; color: var(--ok); }
     .copy-link.is-copied { border-color: var(--ok); }
+
+    /* Help: guided tour (resources/js/tour.js). */
+    .help-btn svg { width: 20px; height: 20px; }
+    @media (max-width: 479.98px) { .help-btn-label { display: none; } .help-btn { padding: 0 8px; } }
+    .tour { position: fixed; inset: 0; z-index: 1000; }
+    .tour-block { position: absolute; inset: 0; }
+    .tour-spot {
+        position: fixed; border-radius: var(--r-md); pointer-events: none;
+        box-shadow: 0 0 0 3px var(--brand), 0 0 0 9999px rgb(0 0 0 / .62);
+    }
+    .tour-spot.is-empty { top: 50% !important; left: 50% !important; width: 0 !important; height: 0 !important; box-shadow: 0 0 0 9999px rgb(0 0 0 / .62); }
+    .tour-pop {
+        position: fixed; width: min(360px, calc(100vw - 24px)); box-sizing: border-box;
+        padding: var(--s-4); border: 1px solid var(--border); border-radius: var(--r-md);
+        background: var(--surface); color: var(--ink); box-shadow: 0 12px 32px rgb(0 0 0 / .32);
+    }
+    .tour-count { color: var(--ink-2); font-size: var(--fs-xs); font-weight: 600; }
+    .tour-title { margin-top: 2px; font-size: var(--fs-lg); line-height: var(--lh-tight); }
+    .tour-text { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--fs-md); }
+    .tour-actions { display: flex; align-items: center; gap: var(--s-2); margin-top: var(--s-4); }
+    .tour-gap { flex: 1; }
 }

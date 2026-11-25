@@ -36,6 +36,7 @@
                 <p class="admin-user-name">{{ auth()->user()->name }}</p>
                 <p class="admin-user-email">{{ auth()->user()->email }}</p>
                 <div class="admin-user-actions">
+                    <x-ui.help-button />
                     <x-ui.button variant="quiet" size="sm" :href="route('profile.edit')">Profile</x-ui.button>
                     <x-ui.theme-toggle />
                     <form method="POST" action="{{ route('logout') }}">

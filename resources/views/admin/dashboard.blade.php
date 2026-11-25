@@ -13,7 +13,7 @@
         <x-ui.stat class="span-3" label="Inspectors reporting today" :value="$stats['inspectors_today']" />
     </div>
 
-    <x-ui.card flush title="Buses">
+    <x-ui.card flush title="Buses" data-tour="buses">
         @if ($positions->isEmpty())
             <x-ui.empty title="No buses yet" icon="bus">
                 Add your buses first; inspectors can then report them at checkpoints.
@@ -76,4 +76,11 @@
         @endif
     </x-ui.card>
     </div>
+    <x-tour :steps="[
+        ['.admin-nav', 'Menu', 'Manage buses, routes and fares, bulletins, staff accounts and settings. Analytics shows trends from the reports.'],
+        ['.bento', 'Today at a glance', 'Buses in service, buses on the road, and the reports sent today.'],
+        ['[data-tour=buses]', 'Buses', 'Where each bus was last reported, by whom, and when. It updates by itself.'],
+        ['.section-header .btn', 'Add a bus', 'Register a new bus and its route.'],
+        ['.help-btn', 'Help', 'Tap Help on this page to see this guide again.'],
+    ]" />
 </x-layouts.admin>

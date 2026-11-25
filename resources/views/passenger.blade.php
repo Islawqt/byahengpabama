@@ -16,7 +16,7 @@
         <div class="tracker">
             <form id="trip" class="card tracker-form" method="GET" action="{{ route('passenger') }}" data-tracker-form>
                 <h2 class="visually-hidden">{{ __('Your trip') }}</h2>
-                <fieldset class="fieldset">
+                <fieldset class="fieldset" data-tour="direction">
                     <legend class="field-label">{{ __('Direction') }}</legend>
                     <div class="segmented">
                         @foreach ($routes as $option)
@@ -31,7 +31,7 @@
                 <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Choose to see the fare')"
                     :options="$route->checkpoints->filter(fn ($c) => $c->pivot->sequence > $from->pivot->sequence)->pluck('name', 'id')->all()"
                     :selected="$to?->id" />
-                <fieldset class="fieldset">
+                <fieldset class="fieldset" data-tour="type">
                     <legend class="field-label">{{ __('Bus type') }}</legend>
                     <div class="segmented">
                         @foreach (['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')] as $value => $label)
@@ -59,7 +59,7 @@
                     </x-ui.alert>
 
                     @if ($buses->isEmpty())
-                        <x-ui.card>
+                        <x-ui.card data-tour="buses">
                             <x-ui.empty :title="$type === 'all' ? __('No buses on their way yet') : __('No :type buses on their way yet', ['type' => __(ucfirst($type))])" icon="bus">
                                 {{ __('Buses appear here once a Line Inspector reports them before your stop.') }}
                             </x-ui.empty>
@@ -76,7 +76,7 @@
                             };
                             $shown = 3; // more buses fold under "Show more"
                         @endphp
-                        <section class="card card-flush bus-list" aria-label="{{ __('Buses coming') }}">
+                        <section class="card card-flush bus-list" data-tour="buses" aria-label="{{ __('Buses coming') }}">
                             @foreach ($buses as $n => $position)
                                 @if ($n === $shown)
                                     <details class="bus-others" data-keep="others">
@@ -114,7 +114,7 @@
                         </section>
                     @endif
 
-                    <x-ui.card :title="__('Fare')">
+                    <x-ui.card :title="__('Fare')" data-tour="fare">
                         @if ($fare)
                             <p class="muted text-sm">{{ $from->name }} → {{ $to->name }} · {{ rtrim(rtrim(number_format($fare['km'], 1), '0'), '.') }} km</p>
                             <dl class="fare-list mt-3">
@@ -132,7 +132,7 @@
                         <p class="mt-3"><a class="font-semibold" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('See the full fare matrix') }}</a></p>
                     </x-ui.card>
 
-                    <x-ui.card :title="__('Along the route')">
+                    <x-ui.card :title="__('Along the route')" data-tour="route">
                         <x-route-line :route="$route" :positions="$onRoute" :highlight="$from->id" :to="$to?->id" />
                         <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
                     </x-ui.card>
@@ -143,4 +143,13 @@
         </div>
     @endif
 
+    <x-tour :steps="[
+        ['[data-tour=direction]', __('Direction'), __('Choose where the bus is going.')],
+        ['#from', __('Your stop'), __('Choose the stop where you are waiting.')],
+        ['#to', __('Where you are going'), __('Optional. Choose your stop to see the fare and your part of the route.')],
+        ['[data-tour=type]', __('Bus type'), __('Show all buses, aircon buses only, or ordinary buses only.')],
+        ['[data-tour=buses]', __('Buses coming'), __('The first bus is the next to arrive. Tap a bus to see where it was last seen.')],
+        ['[data-tour=fare]', __('Fare'), __('Your regular fare and the student, senior or PWD fare.')],
+        ['[data-tour=route]', __('Along the route'), __('Shows every stop and where the buses are. Your part of the trip is highlighted.')],
+    ]" />
 </x-layouts.public>

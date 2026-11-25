@@ -283,3 +283,13 @@ document.addEventListener('click', (event) => {
     link.parentElement.querySelectorAll('[aria-current]').forEach((a) => a.removeAttribute('aria-current'));
     link.setAttribute('aria-current', 'true');
 });
+
+// Help: a guided tour of the page, for people new to the system. Optional: it
+// starts only from the Help button, which shows on pages that have a tour.
+// tour.js is fetched on the first tap, so pages stay light.
+const tourSteps = document.getElementById('tour-steps');
+document.querySelectorAll('[data-tour-start]').forEach((helpButton) => {
+    if (!tourSteps) return;
+    helpButton.hidden = false;
+    helpButton.addEventListener('click', () => import('./tour.js').then((tour) => tour.start(helpButton)));
+});

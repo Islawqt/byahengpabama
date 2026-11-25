@@ -8,7 +8,7 @@
     @if (! $route || ! $tableClass)
         <x-ui.card class="mt-5"><x-ui.empty :title="__('No fares yet')" icon="info">{{ __('Fares appear here once Pabama sets them up.') }}</x-ui.empty></x-ui.card>
     @else
-        <x-ui.card class="mt-5" :title="__('Fare calculator')">
+        <x-ui.card class="mt-5" :title="__('Fare calculator')" data-tour="calc">
             <x-fare-calculator :matrices="$matrices" :type="$type" :route="$route->id" :from="$from" :to="$to" />
         </x-ui.card>
 
@@ -18,7 +18,7 @@
                     <h2 id="matrix-h">{{ __('Fare matrix') }}</h2>
                     <p class="muted text-sm mt-1">{{ __(':class bus · regular fare, with the discounted fare below', ['class' => __($tableClass->label())]) }}</p>
                 </div>
-                <nav class="chips" aria-label="{{ __('Fare matrix options') }}">
+                <nav class="chips" data-tour="matrix-options" aria-label="{{ __('Fare matrix options') }}">
                     @foreach ($routes as $option)
                         <a class="chip" href="{{ route('fares', ['route' => $option->id, 'type' => $tableClass->value]) }}" @if ($option->is($route)) aria-current="true" @endif>{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</a>
                     @endforeach
@@ -59,4 +59,9 @@
             </p>
         </section>
     @endif
+    <x-tour :steps="[
+        ['[data-tour=calc]', __('Fare calculator'), __('Choose the direction, where you get on and off, and the bus type to see your fare.')],
+        ['[data-tour=matrix-options]', __('Direction and bus type'), __('Switch the table to the other direction or bus type.')],
+        ['.matrix-wrap', __('Fare matrix'), __('Find where you get on at the left and where you get off at the top. The smaller amount is the discounted fare.')],
+    ]" />
 </x-layouts.public>

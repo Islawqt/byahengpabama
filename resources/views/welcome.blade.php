@@ -174,7 +174,7 @@
                 </div>
                 <a class="font-semibold" href="{{ route('fares') }}">{{ __('Full fare matrix') }}</a>
             </div>
-            <div class="card mt-4">
+            <div class="card mt-4" data-tour="calc">
                 <x-fare-calculator :matrices="$fareMatrices" :type="$busType" />
             </div>
         </section>
@@ -222,4 +222,12 @@
         @endif
     </section>
 
+    <x-tour :steps="[
+        ['.quick', __('Start here'), __('Track a bus, check the fare, or read the news from Pabama.')],
+        ['#hero-live', __('Buses on the road'), __('Shows each bus on the route and the last stop it passed. It updates by itself.')],
+        ['[data-tour=calc]', __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
+        [['.tabbar', '.app-nav'], __('Menu'), __('Use the menu to move between pages.')],
+        ['.lang-switch', __('Language'), __('Switch between English and Filipino.')],
+        ['.help-btn', __('Help'), __('Tap Help on any page to see its guide again.')],
+    ]" />
 </x-layouts.public>

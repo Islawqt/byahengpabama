@@ -8,7 +8,7 @@
         </div>
     </div>
 
-    <nav class="chips mb-5" aria-label="{{ __('Filter by category') }}">
+    <nav class="chips mb-5" data-tour="categories" aria-label="{{ __('Filter by category') }}">
         <a class="chip" href="{{ route('announcements.index') }}" @unless ($category) aria-current="true" @endunless>{{ __('All') }}</a>
         @foreach ($categories as $option)
             <a class="chip" href="{{ route('announcements.index', ['category' => $option]) }}" @if ($category === $option) aria-current="true" @endif>{{ \App\Models\AnnouncementCategory::label($option) }}</a>
@@ -35,4 +35,8 @@
             </nav>
         @endif
     @endif
+    <x-tour :steps="[
+        ['[data-tour=categories]', __('Categories'), __('Show only one kind of post, like Lost and Found.')],
+        ['.post-card', __('Announcements'), __('Tap a post to read all of it and copy its link to share.')],
+    ]" />
 </x-layouts.public>

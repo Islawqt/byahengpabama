@@ -26,6 +26,7 @@
                 </nav>
                 <div class="app-header-actions">
                     {{ $actions ?? '' }}
+                    <x-ui.help-button />
                     <x-ui.lang-switch />
                     <x-ui.theme-toggle />
                 </div>

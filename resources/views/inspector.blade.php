@@ -16,6 +16,7 @@
                     @if (config('app.demo'))<x-ui.badge tone="warn">Demo</x-ui.badge>@endif
                 </a>
                 <div class="app-header-actions">
+                    <x-ui.help-button />
                     <x-ui.theme-toggle />
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
@@ -219,4 +220,14 @@
         sync(false);
     })();
     </script>
+    <x-tour :steps="[
+        ['.remote-screen', 'This screen', 'It always shows what will be sent: your post, the bus, and where it is going.'],
+        ['.remote-ways', 'Where the bus is going', 'Choose the direction of the bus.'],
+        ['#scan-btn', 'Scan the bus QR', 'Scan the QR sticker inside the bus to pick it at once.'],
+        ['.remote-keys', 'Or press the bus number', 'Each key shows the last checkpoint of the bus and how long ago.'],
+        ['.remote-post', 'Your post', 'Change your checkpoint here if you moved to another post.'],
+        ['#problem-btn', 'Problem', 'Mark a breakdown or a flat tire. Passengers will see the bus as stopped.'],
+        ['#confirm-btn', 'Send', 'Sends the report. Passengers see it right away.'],
+        ['.help-btn', 'Help', 'Tap Help to see this guide again.'],
+    ]" />
 </x-layouts.base>
