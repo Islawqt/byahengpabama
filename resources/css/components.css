@@ -1763,10 +1763,16 @@
     .helper-fab:hover { transform: translateY(-2px); }
     .helper-fab:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
     .helper-fab svg { width: 24px; height: 24px; }
-    /* Phones show Helper in the tab bar instead (it would cover the bus list). */
-    @media (max-width: 767.98px) { .has-tabbar .helper-fab { display: none; } }
-    .helper-tab { border: 0; background: none; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
-    .helper.is-open ~ .tabbar .helper-tab, .tabbar .helper-tab[aria-expanded="true"] { color: var(--brand-text); }
+    /* Phones: a round button floating just above the tab bar. Pages get extra
+       room at the bottom so it never sits on the last bit of content. */
+    @media (max-width: 767.98px) {
+        .has-tabbar .helper-fab {
+            right: 14px; bottom: calc(var(--tap) + 26px + env(safe-area-inset-bottom));
+            width: 56px; height: 56px; padding: 0; justify-content: center;
+        }
+        .has-tabbar .helper-fab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .has-tabbar:has(.helper) { padding-bottom: calc(var(--tap) + 90px + env(safe-area-inset-bottom)); }
+    }
     .helper.is-open .helper-fab { display: none; }
 
     .helper-panel {

@@ -227,7 +227,7 @@
         ['#hero-live', __('Buses on the road'), __('Shows each bus on the route and the last stop it passed. It updates by itself.')],
         ['[data-tour=calc]', __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
         [['.tabbar', '.app-nav'], __('Menu'), __('Use the menu to move between pages.')],
-        [['.helper-tab', '.helper-fab'], __('Pabama Helper'), __('Ask about the next bus, fares or contacts, or file a complaint. For emergencies it shows who to call.')],
+        ['.helper-fab', __('Pabama Helper'), __('Ask about the next bus, fares or contacts, or file a complaint. For emergencies it shows who to call.')],
         ['.pick-lang', __('Language'), __('Switch between English, Tagalog and Bisaya.')],
         ['.theme-switch', __('Light or dark'), __('Tap to switch between light and dark. Each time you open the site, it starts like your phone.')],
         ['.help-btn', __('Help'), __('Tap Help on any page to see its guide again.')],

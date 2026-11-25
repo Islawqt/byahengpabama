@@ -3,7 +3,7 @@
 @php
     $helperText = [
         'title' => __('Kuya Kondi'),
-        'bot' => __('Helper'),
+        'bot' => __('A bot helper by Pabama'),
         'lang' => app()->getLocale(),
         'about' => __('I\'m Kuya Kondi, Pabama\'s helper bot, not a real person. I can tell you when the next bus reaches your stop, how much your fare is, and the latest announcements and contacts. I can also take a complaint and give you a ticket number.'),
         'thanks' => __('You\'re welcome! Ingat sa byahe.'),
