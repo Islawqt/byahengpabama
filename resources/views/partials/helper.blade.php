@@ -3,7 +3,12 @@
 @php
     $helperText = [
         'title' => __('Kuya Kondi'),
-        'bot' => __('Helper bot, not a person'),
+        'bot' => __('Helper'),
+        'lang' => app()->getLocale(),
+        'about' => __('I\'m Kuya Kondi, Pabama\'s helper bot, not a real person. I can tell you when the next bus reaches your stop, how much your fare is, and the latest announcements and contacts. I can also take a complaint and give you a ticket number.'),
+        'thanks' => __('You\'re welcome! Ingat sa byahe.'),
+        'howAreYou' => __('I\'m good, thanks for asking! How can I help with your trip?'),
+        'offTopic' => __('Sorry, I can only help with Pabama buses, fares, announcements and complaints.'),
         'logo' => asset('images/pabama-logo-small.svg'),
         // Voice input: speak a question (where the browser can).
         'speech' => ['en' => 'en-PH', 'fil' => 'fil-PH', 'ceb' => 'fil-PH'][app()->getLocale()] ?? 'en-PH',

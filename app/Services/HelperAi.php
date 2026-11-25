@@ -17,7 +17,7 @@ use Throwable;
  */
 class HelperAi
 {
-    public const TOPICS = ['bus', 'fare', 'news', 'lost', 'contact', 'discount', 'complaint', 'ticket', 'urgent', 'hello'];
+    public const TOPICS = ['bus', 'fare', 'news', 'lost', 'contact', 'discount', 'complaint', 'ticket', 'urgent', 'hello', 'about', 'thanks', 'howareyou', 'offtopic'];
 
     public function __construct(private Settings $settings) {}
 
@@ -103,7 +103,10 @@ class HelperAi
         contact (hotline, office, hours, email), discount (student, senior, PWD),
         complaint (report bad service, overcharging, rude staff, reckless driving),
         ticket (status of a complaint ticket), urgent (accident, injury, crime, danger),
-        hello (greeting only), or null if none fits.
+        hello (greeting only), about (asks who or what the helper is, or what it can do),
+        thanks (thanking), howareyou (small talk such as how are you),
+        offtopic (anything not about Pabama buses, fares, stops, announcements or complaints:
+        weather, homework, other companies, jokes, general questions), or null if unsure.
         from and to are stop ids from this list, or null: {$list}.
         For bus, put the passenger's waiting stop in from and where they are going in to.
         For fare, from is where they get on and to is where they get off.

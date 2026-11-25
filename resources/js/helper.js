@@ -17,6 +17,9 @@ const KEYWORDS = [
     ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'abot', 'darating', 'dating', 'unsa oras', 'anong oras', 'what time', 'eta', 'track', 'bus']],
     ['news', ['announcement', 'news', 'balita', 'pahibalo', 'anunsyo', 'advisory', 'abiso', 'schedule']],
     ['contact', ['hotline', 'contact', 'number', 'numero', 'office', 'opisina', 'hours', 'oras', 'email', 'call', 'tawag', 'address']],
+    ['thanks', ['thank', 'salamat', 'tenkyu', 'thx', ' ty ']],
+    ['about', ['who are you', 'what are you', 'sino ka', 'ano ka', 'kinsa ka', 'unsa ka', 'what can you do', 'ano kaya mo', 'ano ang kaya', 'unsa imong mahimo', 'unsay imong mahimo', 'your name', 'pangalan mo', 'imong ngalan', 'robot', 'bot ka', 'tao ka', 'tawo ka', 'real person']],
+    ['howareyou', ['how are you', 'kumusta ka', 'kamusta ka', 'musta ka', 'kumusta ikaw', 'kamusta ikaw', 'okay ka lang', 'ok ra ka']],
     ['hello', ['hello', 'hi ', 'hey', 'kumusta', 'kamusta', 'maayong', 'magandang', 'kuya']],
 ];
 
@@ -38,10 +41,22 @@ const pause = (ms) => new Promise((r) => { setTimeout(r, calm() ? 0 : ms); });
 
 let ui = null;
 
+// The conversation is kept for this browser tab (sessionStorage), so it
+// carries over from page to page. Closing the tab starts a new one.
+const STORE = 'bp-kondi-chat';
+const stored = () => { try { return JSON.parse(sessionStorage.getItem(STORE)) || null; } catch (e) { return null; } };
+
 export function toggle(root, opener) {
     if (!ui) ui = build(root);
     if (root.classList.contains('is-open')) ui.hide();
     else ui.show(opener);
+}
+
+// On page load: reopen the chat if it was open on the previous page.
+export function resume(root) {
+    if (!stored()?.open || root.classList.contains('is-open')) return;
+    if (!ui) ui = build(root);
+    ui.show(null, false);
 }
 
 function build(root) {
@@ -90,6 +105,22 @@ function build(root) {
     const input = form.querySelector('input');
     let opener = null;
 
+    function save() {
+        const msgs = [...log.querySelectorAll('.helper-msg')].slice(-60).map((m) => ({
+            who: m.classList.contains('from-me') ? 'me' : 'bot',
+            html: m.querySelector('.helper-bubble').innerHTML,
+            extra: ['is-card', 'is-urgent'].filter((c) => m.classList.contains(c)).join(' '),
+        }));
+        try { sessionStorage.setItem(STORE, JSON.stringify({ lang: T.lang, open: root.classList.contains('is-open'), msgs })); } catch (e) { /* storage full or off */ }
+    }
+
+    // Bring back this tab's conversation (same language only).
+    const before = stored();
+    if (before?.lang === T.lang && before.msgs?.length) {
+        before.msgs.forEach((m) => log.append(bubble(m.html, m.who, m.extra)));
+        next();
+    }
+
     // ------------------------------------------------------------ messages
 
     const scroll = () => { log.scrollTop = log.scrollHeight; };
@@ -101,6 +132,7 @@ function build(root) {
             clearChoices();
             log.append(bubble(html, 'me', extra));
             scroll();
+            save();
             return Promise.resolve();
         }
         queue = queue.then(async () => {
@@ -109,6 +141,7 @@ function build(root) {
             dots.remove();
             log.append(bubble(html, 'bot', extra));
             scroll();
+            save();
         });
         return queue;
     }
@@ -204,6 +237,12 @@ function build(root) {
             bus: askBus, fare: askFare, news: showNews, lost: showLost, contact: showContacts,
             discount: showDiscount, complaint: startComplaint, ticket: askTicket, urgent: showUrgent,
             hello: () => menu(T.hello),
+            // A little small talk, always steered back to the trip. Fixed
+            // replies only: the helper never makes up an answer.
+            about: () => menu(T.about),
+            thanks: () => { say(esc(T.thanks)); next(); },
+            howareyou: () => { say(esc(T.howAreYou)); next(); },
+            offtopic: () => menu(T.offTopic),
         })[key]?.();
     }
 
@@ -531,17 +570,21 @@ function build(root) {
 
     // ------------------------------------------------------------ open / close
 
-    function show(from) {
+    function show(from, focus = true) {
         opener = from ?? null;
         root.classList.add('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
-        if (!log.childElementCount) { menu(T.hello); load().catch(() => {}); }
-        setTimeout(() => input.focus({ preventScroll: true }), 50);
+        if (!log.querySelector('.helper-msg')) menu(T.hello);
+        load().catch(() => {});
+        save();
+        scroll();
+        if (focus) setTimeout(() => input.focus({ preventScroll: true }), 50);
     }
 
     function hide() {
         hearing?.abort();
         root.classList.remove('is-open');
+        save();
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
         opener?.focus({ preventScroll: true });
     }

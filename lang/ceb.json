@@ -288,7 +288,6 @@
     "Discounts": "Mga discount",
     "Emergency": "Emergency",
     "Going to :stop": "Padulong sa :stop",
-    "Helper bot, not a person": "Helper bot, dili tawo",
     "Here are the latest posts:": "Ania ang pinakabag-ong mga post:",
     "How can Pabama reach you? Phone or email (optional). It is used only to reply to this complaint.": "Unsaon ka pagkontak sa Pabama? Phone o email (dili pinugos). Gamiton ra kini sa pagtubag niini nga reklamo.",
     "If anyone is hurt or in danger, call 911 now. You can also call the Pabama hotline.": "Kung naay nasamdan o naa sa peligro, tawag dayon sa 911. Pwede pud ka motawag sa hotline sa Pabama.",
@@ -343,5 +342,9 @@
     "Ask about the next bus, fares or contacts, or file a complaint. For emergencies it shows who to call.": "Pangutana bahin sa sunod nga bus, plete o contact, o mag-reklamo. Sa emergency, ipakita niini kung kinsa ang tawagan.",
     "If you file a complaint through Pabama Helper, we keep what you write and the contact number or email you choose to give, so Pabama can look into it and reply. Only Pabama admins can see complaints.": "Kung mag-reklamo ka pinaagi sa Pabama Helper, among tipigan ang imong gisulat ug ang contact number o email nga imong ihatag, aron masusi ug matubag kini sa Pabama. Ang mga admin ra sa Pabama ang makakita sa mga reklamo.",
     "If you type a question the chat helper does not understand, it sends only that question to Groq, an AI service, to work out what you are asking. No name, number or location goes with it, and complaint details and contact numbers are never sent.": "Kung mag-type ka og pangutana nga wala masabtan sa chat helper, ang pangutana ra ang ipadala sa Groq, usa ka AI service, aron masabtan kung unsa imong gipangutana. Walay pangalan, numero o lokasyon nga apil, ug dili gyud ipadala ang detalye sa reklamo ug contact number.",
-    "If you use the chat's microphone, your phone's browser turns your voice into text. Some browsers do this through their maker, such as Google or Apple.": "Kung gamiton nimo ang mikropono sa chat, ang browser sa imong phone ang mohimo sa imong tingog nga text. Ang ubang browser mohimo niini pinaagi sa ilang tighimo, sama sa Google o Apple."
+    "If you use the chat's microphone, your phone's browser turns your voice into text. Some browsers do this through their maker, such as Google or Apple.": "Kung gamiton nimo ang mikropono sa chat, ang browser sa imong phone ang mohimo sa imong tingog nga text. Ang ubang browser mohimo niini pinaagi sa ilang tighimo, sama sa Google o Apple.",
+    "I'm Kuya Kondi, Pabama's helper bot, not a real person. I can tell you when the next bus reaches your stop, how much your fare is, and the latest announcements and contacts. I can also take a complaint and give you a ticket number.": "Ako si Kuya Kondi, ang helper bot sa Pabama, dili tinuod nga tawo. Masulti nako kanus-a moabot ang sunod nga bus sa imong hunonganan, pila imong plete, ug ang pinakabag-ong pahibalo ug contact. Pwede pud ka mo-reklamo nako ug hatagan tika og ticket number.",
+    "You're welcome! Ingat sa byahe.": "Walay sapayan! Amping sa byahe.",
+    "I'm good, thanks for asking! How can I help with your trip?": "Okay ra ko, salamat sa pagpangutana! Unsaon nako pagtabang sa imong byahe?",
+    "Sorry, I can only help with Pabama buses, fares, announcements and complaints.": "Pasensya, sa mga bus, plete, pahibalo ug reklamo ra sa Pabama ko makatabang."
 }
