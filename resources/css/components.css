@@ -1619,7 +1619,7 @@
 }
 
 @layer components {
-    /* Language and theme: a pill (round icon badge, current choice, chevron)
+    /* Language: a pill (round icon badge, current choice, chevron)
        that opens a short menu. Built on <details>, so it opens without JavaScript. */
     .pick { position: relative; }
     .pick > summary { list-style: none; }
@@ -1663,29 +1663,86 @@
     .pick-code svg { width: 16px; height: 16px; }
     .pick-name { flex: 1; }
     .pick-tick { width: 18px; height: 18px; color: var(--brand-text); visibility: hidden; }
-    .pick-option[aria-current] .pick-tick,
-    :root[data-theme-pref="light"] [data-theme-set="light"] .pick-tick,
-    :root[data-theme-pref="dark"] [data-theme-set="dark"] .pick-tick,
-    :root[data-theme-pref="system"] [data-theme-set="system"] .pick-tick { visibility: visible; }
-    .pick-option[aria-current] .pick-code,
-    :root[data-theme-pref="light"] [data-theme-set="light"] .pick-code,
-    :root[data-theme-pref="dark"] [data-theme-set="dark"] .pick-code,
-    :root[data-theme-pref="system"] [data-theme-set="system"] .pick-code { background: var(--brand); color: var(--brand-ink); }
+    .pick-option[aria-current] .pick-tick { visibility: visible; }
+    .pick-option[aria-current] .pick-code { background: var(--brand); color: var(--brand-ink); }
 
-    /* The theme pill shows the current choice. */
-    .pick-theme .pick-btn [data-v] { display: none; }
-    :root[data-theme-pref="light"] .pick-theme .pick-btn [data-v="light"],
-    :root[data-theme-pref="dark"] .pick-theme .pick-btn [data-v="dark"],
-    :root[data-theme-pref="system"] .pick-theme .pick-btn [data-v="system"] { display: inline; }
-    html:not(.js) .pick-theme { display: none; }
-
-    /* Small phones: the theme pill keeps its icon only. */
-    @media (max-width: 419.98px) {
-        .app-header .pick-theme .pick-value { display: none; }
-        .app-header .pick-theme .pick-btn { padding-right: 6px; }
-    }
     @media (prefers-reduced-motion: reduce) {
         .pick-menu { animation: none; }
         .pick-chev { transition: none; }
+    }
+
+    /* Light / dark switch: the red knob rolls right as the sun turns into the moon. */
+    .theme-switch {
+        position: relative; flex: none; width: 64px; height: 36px; padding: 0;
+        border: 0; border-radius: 999px; cursor: pointer;
+        background: linear-gradient(90deg, #ffe9b8, #cfe6ff);
+        box-shadow: inset 0 0 0 1px var(--border);
+        transition: background 500ms ease;
+    }
+    :root[data-theme="dark"] .theme-switch { background: linear-gradient(90deg, #1c2340, #2c1d3f); }
+    .theme-switch:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .theme-switch::after {
+        /* two small stars that show at night */
+        content: ""; position: absolute; top: 9px; left: 12px; width: 3px; height: 3px; border-radius: 50%;
+        background: #fff; box-shadow: 8px 9px 0 -0.5px #fff, 14px 1px 0 -1px #fff;
+        opacity: 0; transition: opacity 400ms ease;
+    }
+    :root[data-theme="dark"] .theme-switch::after { opacity: .9; }
+    .theme-switch-knob {
+        position: absolute; top: 4px; left: 4px; display: grid; place-items: center;
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--brand); color: var(--brand-ink); box-shadow: 0 2px 6px rgb(0 0 0 / .25);
+        transition: transform 520ms cubic-bezier(.5, 1.6, .4, 1);
+    }
+    :root[data-theme="dark"] .theme-switch-knob { transform: translateX(28px) rotate(360deg); }
+    .theme-switch-knob svg { grid-area: 1 / 1; width: 17px; height: 17px; transition: opacity 300ms ease, transform 520ms ease; }
+    .theme-switch-moon { opacity: 0; transform: rotate(-90deg) scale(.4); }
+    :root[data-theme="dark"] .theme-switch-sun { opacity: 0; transform: rotate(90deg) scale(.4); }
+    :root[data-theme="dark"] .theme-switch-moon { opacity: 1; transform: none; }
+    html:not(.js) .theme-switch { display: none; }
+
+    /* The new theme sweeps across the page from the switch's side, with the sun
+       (or moon) crossing the sky, like a day passing. */
+    html.theme-sweep * { view-transition-name: none !important; }
+    html.theme-sweep::view-transition-old(root) { animation: none; }
+    html.theme-sweep::view-transition-new(root) { animation: sweep-from-right 900ms cubic-bezier(.65, 0, .35, 1); }
+    html.theme-sweep.sweep-from-left::view-transition-new(root) { animation-name: sweep-from-left; }
+    @keyframes sweep-from-right { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+    @keyframes sweep-from-left { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+
+    .sky-pass { position: fixed; inset: 0; z-index: 2000; overflow: hidden; pointer-events: none; }
+    .sky-glow {
+        position: absolute; top: 0; bottom: 0; left: 100%; width: 45vw;
+        background: linear-gradient(90deg, transparent, rgb(255 170 70 / .35), transparent);
+        animation: glow-right 900ms cubic-bezier(.65, 0, .35, 1) forwards;
+    }
+    .to-dark .sky-glow { background: linear-gradient(90deg, transparent, rgb(80 90 200 / .35), transparent); }
+    .sky-body {
+        position: absolute; left: 100%; top: 60%; width: 52px; height: 52px; border-radius: 50%;
+        background: radial-gradient(circle at 40% 40%, #fff6c8, #ffc43d 60%, #ff9a1f);
+        box-shadow: 0 0 40px 12px rgb(255 190 60 / .55);
+        animation: body-right 900ms cubic-bezier(.45, 0, .35, 1) forwards;
+    }
+    .to-dark .sky-body {
+        background: radial-gradient(circle at 35% 35%, #ffffff, #dfe4f2 60%, #b9c2dc);
+        box-shadow: 0 0 36px 10px rgb(200 210 255 / .45);
+    }
+    .from-left .sky-glow { left: auto; right: 100%; animation-name: glow-left; }
+    .from-left .sky-body { left: auto; right: 100%; animation-name: body-left; }
+    @keyframes glow-right { to { transform: translateX(calc(-100vw - 45vw)); } }
+    @keyframes glow-left { to { transform: translateX(calc(100vw + 45vw)); } }
+    @keyframes body-right {
+        0% { transform: translate(0, 0); }
+        50% { transform: translate(calc(-50vw - 26px), -45vh); }
+        100% { transform: translate(calc(-100vw - 60px), 0); }
+    }
+    @keyframes body-left {
+        0% { transform: translate(0, 0); }
+        50% { transform: translate(calc(50vw + 26px), -45vh); }
+        100% { transform: translate(calc(100vw + 60px), 0); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .theme-switch, .theme-switch-knob, .theme-switch-knob svg, .theme-switch::after { transition: none; }
+        .sky-pass { display: none; }
     }
 }

@@ -53,7 +53,8 @@
 <script>
 (function (d) {
     var r = d.documentElement, p, t, m;
-    try { p = localStorage.getItem('bp-theme'); } catch (e) {}
+    // Each visit starts like the phone; a tap on the switch lasts for this visit only.
+    try { localStorage.removeItem('bp-theme'); p = sessionStorage.getItem('bp-theme'); } catch (e) {}
     if (p !== 'light' && p !== 'dark' && p !== 'system') p = r.getAttribute('data-theme-default') || 'system';
     t = p === 'system' ? (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
     r.setAttribute('data-theme-pref', p);

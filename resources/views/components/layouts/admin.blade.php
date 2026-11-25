@@ -50,7 +50,7 @@
                     <div class="admin-user-actions">
                         <x-ui.help-button />
                         <x-ui.button variant="quiet" size="sm" :href="route('profile.edit')">Profile</x-ui.button>
-                        <x-ui.theme-toggle class="pick-up pick-left" />
+                        <x-ui.theme-toggle />
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
                             <x-ui.button type="submit" variant="quiet" size="sm">Log out</x-ui.button>

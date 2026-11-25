@@ -228,7 +228,7 @@
         ['[data-tour=calc]', __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
         [['.tabbar', '.app-nav'], __('Menu'), __('Use the menu to move between pages.')],
         ['.pick-lang', __('Language'), __('Switch between English, Tagalog and Bisaya.')],
-        ['.pick-theme', __('Theme'), __('Choose light, dark, or the same as your phone.')],
+        ['.theme-switch', __('Light or dark'), __('Tap to switch between light and dark. Each time you open the site, it starts like your phone.')],
         ['.help-btn', __('Help'), __('Tap Help on any page to see its guide again.')],
     ]" />
 </x-layouts.public>

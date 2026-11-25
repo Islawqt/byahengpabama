@@ -47,7 +47,6 @@
     "Confirm your password": "I-confirm ang imong password",
     "Continue": "Padayon",
     "Copy link": "Kopyaha ang link",
-    "Dark": "Dark",
     "Delayed": "Nalangan",
     "Direction": "Direksyon",
     "Don't rush. Your bus is still two towns away.": "Ayaw pagdali. Duha pa ka lungsod ang layo sa imong bus.",
@@ -87,7 +86,6 @@
     "Late for class? Check the bus first.": "Late na sa klase? I-check una ang bus.",
     "Latest report": "Pinakabag-ong report",
     "Less waiting by the road. More time at home.": "Gamay ra nga hulat sa dalan. Dugay sa balay.",
-    "Light": "Light",
     "Line Inspector": "Line Inspector",
     "Link copied": "Nakopya na ang link",
     "Log in": "Log in",
@@ -275,8 +273,7 @@
     "No, thanks": "Dili na, salamat",
     "Do not ask me again": "Ayaw na ko pangutan-a",
     "Switch between English, Tagalog and Bisaya.": "Ilisi sa English, Tagalog o Bisaya.",
-    "Theme": "Theme",
-    "Auto": "Auto",
-    "Same as my phone": "Parehas sa akong phone",
-    "Choose light, dark, or the same as your phone.": "Pilia ang light, dark, o parehas sa imong phone."
+    "Dark theme": "Dark nga theme",
+    "Light or dark": "Light o dark",
+    "Tap to switch between light and dark. Each time you open the site, it starts like your phone.": "I-tap aron mo-ilis sa light ug dark. Matag abli nimo sa site, mosunod kini sa imong phone."
 }

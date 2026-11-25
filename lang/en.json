@@ -47,7 +47,6 @@
     "Confirm your password": "Confirm your password",
     "Continue": "Continue",
     "Copy link": "Copy link",
-    "Dark": "Dark",
     "Delayed": "Delayed",
     "Direction": "Direction",
     "Don't rush. Your bus is still two towns away.": "Don't rush. Your bus is still two towns away.",
@@ -87,7 +86,6 @@
     "Late for class? Check the bus first.": "Late for class? Check the bus first.",
     "Latest report": "Latest report",
     "Less waiting by the road. More time at home.": "Less waiting by the road. More time at home.",
-    "Light": "Light",
     "Line Inspector": "Line Inspector",
     "Link copied": "Link copied",
     "Log in": "Log in",
@@ -275,8 +273,7 @@
     "No, thanks": "No, thanks",
     "Do not ask me again": "Do not ask me again",
     "Switch between English, Tagalog and Bisaya.": "Switch between English, Tagalog and Bisaya.",
-    "Theme": "Theme",
-    "Auto": "Auto",
-    "Same as my phone": "Same as my phone",
-    "Choose light, dark, or the same as your phone.": "Choose light, dark, or the same as your phone."
+    "Dark theme": "Dark theme",
+    "Light or dark": "Light or dark",
+    "Tap to switch between light and dark. Each time you open the site, it starts like your phone.": "Tap to switch between light and dark. Each time you open the site, it starts like your phone."
 }

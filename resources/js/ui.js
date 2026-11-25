@@ -16,7 +16,7 @@ const systemTheme = () => (media.matches ? 'dark' : 'light');
 
 function save(pref) {
     try {
-        localStorage.setItem(KEY, pref);
+        sessionStorage.setItem(KEY, pref);
     } catch (e) {
         // Private mode or storage blocked: the choice lasts for this page only.
     }
@@ -28,20 +28,45 @@ function applyTheme(pref) {
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CANVAS[theme]);
+    document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-checked', String(theme === 'dark')));
 }
 
-// Theme menu: Light, Dark, or the same as the phone.
-document.addEventListener('click', (event) => {
-    const option = event.target.closest('[data-theme-set]');
-    if (!option) return;
-    const pref = option.dataset.themeSet;
-    if (!PREFS.includes(pref)) return;
-    save(pref);
-    withTransition(() => applyTheme(pref));
-    option.closest('details')?.removeAttribute('open');
+// Theme switch: one tap, light <-> dark. The new theme sweeps across the page
+// from the switch's side, like day turning to night (or night to day).
+function sweepTheme(button, pref) {
+    const change = () => applyTheme(pref);
+    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        change();
+        return;
+    }
+    const r = button.getBoundingClientRect();
+    const fromRight = r.left + r.width / 2 > window.innerWidth / 2;
+    const sky = document.createElement('div');
+    sky.className = `sky-pass ${pref === 'dark' || (pref === 'system' && systemTheme() === 'dark') ? 'to-dark' : 'to-light'} ${fromRight ? 'from-right' : 'from-left'}`;
+    sky.setAttribute('aria-hidden', 'true');
+    sky.innerHTML = '<span class="sky-glow"></span><span class="sky-body"></span>';
+    root.classList.add('theme-sweep', fromRight ? 'sweep-from-right' : 'sweep-from-left');
+    const transition = document.startViewTransition(() => {
+        change();
+        document.body.append(sky);
+    });
+    transition.finished.finally(() => {
+        root.classList.remove('theme-sweep', 'sweep-from-right', 'sweep-from-left');
+        setTimeout(() => sky.remove(), 50);
+    });
+}
+
+document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+    button.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
+    button.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        const pref = next === systemTheme() ? 'system' : next;
+        save(pref);
+        sweepTheme(button, pref);
+    });
 });
 
-// Language and theme menus: one open at a time; tap outside or press Esc to close.
+// Language menu: one open at a time; tap outside or press Esc to close.
 const picks = [...document.querySelectorAll('details[data-pick]')];
 picks.forEach((pick) => pick.addEventListener('toggle', () => {
     if (pick.open) picks.forEach((other) => { if (other !== pick) other.open = false; });
@@ -59,11 +84,6 @@ document.addEventListener('keydown', (event) => {
 // Follow the phone switching between light and dark.
 media.addEventListener('change', () => {
     if (root.dataset.themePref === 'system') applyTheme('system');
-});
-
-// Keep other open tabs in step.
-window.addEventListener('storage', (event) => {
-    if (event.key === KEY && PREFS.includes(event.newValue)) applyTheme(event.newValue);
 });
 
 // Links marked data-swap="#id" (the direction switch on the landing page)
