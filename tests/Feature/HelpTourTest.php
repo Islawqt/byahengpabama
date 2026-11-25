@@ -53,3 +53,14 @@ it('keeps the tour script out of the page until Help is tapped', function () {
 
     expect($html)->not->toMatch('/<(script|link)[^>]+(src|href)="[^"]*\/tour-[^"]*\.js"/');
 });
+
+it('names each tour and words the welcome question for new visitors', function () {
+    $html = $this->get('/passenger')->getContent();
+
+    expect($html)->toContain('data-page="passenger"')
+        ->toContain('data-welcome-title="New to ByahengPabama?"')
+        ->toContain('data-welcome-never="Do not ask me again"');
+
+    $fil = $this->withUnencryptedCookie('bp_lang', 'fil')->get('/')->getContent();
+    expect($fil)->toContain('data-welcome-title="Bago ka ba sa ByahengPabama?"');
+});

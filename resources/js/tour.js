@@ -146,7 +146,7 @@ function show(i) {
 
 function onKey(e) {
     if (!tour) return;
-    if (e.key === 'Escape') { e.preventDefault(); end(); }
+    if (e.key === 'Escape') { e.preventDefault(); end('skip'); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
     else if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
     else if (e.key === 'Tab') {
@@ -168,12 +168,13 @@ function onMove() {
 function go(delta) {
     const i = tour.i + delta;
     if (i < 0) return;
-    if (i >= tour.steps.length) end();
+    if (i >= tour.steps.length) end('done');
     else show(i);
 }
 
-export function end() {
+export function end(reason = 'skip') {
     if (!tour) return;
+    const onEnd = tour.onEnd;
     tour.ui.layer.remove();
     document.removeEventListener('keydown', onKey, true);
     window.removeEventListener('scroll', onMove, true);
@@ -182,9 +183,10 @@ export function end() {
     tour = null;
     document.documentElement.classList.remove('tour-open');
     opener?.focus({ preventScroll: true });
+    onEnd?.(reason);
 }
 
-export function start(opener = null) {
+export function start(opener = null, onEnd = null) {
     const data = document.getElementById('tour-steps');
     if (!data || tour) return false;
     let steps;
@@ -204,11 +206,11 @@ export function start(opener = null) {
         count: data.dataset.count || ':n of :total',
     };
     const ui = build(labels);
-    tour = { steps, labels, ui, i: 0, opener };
+    tour = { steps, labels, ui, i: 0, opener, onEnd };
 
     ui.next.addEventListener('click', () => go(1));
     ui.back.addEventListener('click', () => go(-1));
-    ui.skip.addEventListener('click', end);
+    ui.skip.addEventListener('click', () => end('skip'));
     document.addEventListener('keydown', onKey, true);
     window.addEventListener('scroll', onMove, { capture: true, passive: true });
     window.addEventListener('resize', onMove);

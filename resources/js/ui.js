@@ -285,11 +285,105 @@ document.addEventListener('click', (event) => {
 });
 
 // Help: a guided tour of the page, for people new to the system. Optional: it
-// starts only from the Help button, which shows on pages that have a tour.
-// tour.js is fetched on the first tap, so pages stay light.
+// starts from the Help button, or after a new visitor says yes to the welcome
+// question. Answers are kept in this browser only. tour.js is fetched only when
+// a tour actually starts, so pages stay light.
 const tourSteps = document.getElementById('tour-steps');
-document.querySelectorAll('[data-tour-start]').forEach((helpButton) => {
-    if (!tourSteps) return;
-    helpButton.hidden = false;
-    helpButton.addEventListener('click', () => import('./tour.js').then((tour) => tour.start(helpButton)));
-});
+const helpButton = document.querySelector('[data-tour-start]');
+const HELP = { never: 'bp-help-never', guided: 'bp-help-guided', seen: 'bp-help-seen', asked: 'bp-help-asked' };
+
+function store(kind, key, value) {
+    try {
+        const s = kind === 'session' ? sessionStorage : localStorage;
+        if (value === undefined) return s.getItem(key);
+        if (value === null) s.removeItem(key);
+        else s.setItem(key, value);
+    } catch (e) {
+        // Storage blocked: the welcome question may come back next time.
+    }
+    return null;
+}
+
+function seenPages() {
+    try { return JSON.parse(store('local', HELP.seen) || '[]'); } catch (e) { return []; }
+}
+
+function startTour(opener) {
+    const page = tourSteps?.dataset.page;
+    import('./tour.js').then((tour) => tour.start(opener, (reason) => {
+        if (page && !seenPages().includes(page)) store('local', HELP.seen, JSON.stringify([...seenPages(), page]));
+        // Skipping a tour ends the guided first visit; Help still works anytime.
+        if (reason === 'skip') store('local', HELP.guided, null);
+    }));
+}
+
+function askNewVisitor() {
+    const d = tourSteps.dataset;
+    const box = document.createElement('div');
+    box.className = 'help-prompt';
+    box.setAttribute('role', 'dialog');
+    box.setAttribute('aria-labelledby', 'help-prompt-title');
+
+    const title = document.createElement('p');
+    title.className = 'help-prompt-title';
+    title.id = 'help-prompt-title';
+    title.textContent = d.welcomeTitle;
+    const text = document.createElement('p');
+    text.className = 'help-prompt-text';
+    text.textContent = d.welcomeText;
+
+    const label = document.createElement('label');
+    label.className = 'check help-prompt-check';
+    const check = document.createElement('input');
+    check.type = 'checkbox';
+    const checkText = document.createElement('span');
+    checkText.textContent = d.welcomeNever;
+    label.append(check, checkText);
+
+    const actions = document.createElement('div');
+    actions.className = 'help-prompt-actions';
+    const no = document.createElement('button');
+    no.type = 'button';
+    no.className = 'btn btn-quiet btn-sm';
+    no.textContent = d.welcomeNo;
+    const yes = document.createElement('button');
+    yes.type = 'button';
+    yes.className = 'btn btn-primary btn-sm';
+    yes.textContent = d.welcomeYes;
+    actions.append(no, yes);
+
+    box.append(title, text, label, actions);
+    const close = (startIt) => {
+        store('session', HELP.asked, '1');
+        if (check.checked) store('local', HELP.never, '1');
+        box.remove();
+        if (startIt) {
+            store('local', HELP.guided, '1');
+            startTour(helpButton);
+        }
+    };
+    no.addEventListener('click', () => close(false));
+    yes.addEventListener('click', () => close(true));
+    box.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(false); });
+
+    // Above the phone tab bar when it shows.
+    const tabbar = document.querySelector('.tabbar');
+    if (tabbar && tabbar.offsetHeight) box.style.bottom = `${tabbar.offsetHeight + 12}px`;
+    document.body.append(box);
+}
+
+if (tourSteps) {
+    document.querySelectorAll('[data-tour-start]').forEach((button) => {
+        button.hidden = false;
+        button.addEventListener('click', () => startTour(button));
+    });
+
+    const page = tourSteps.dataset.page;
+    const firstTimeHere = page && !seenPages().includes(page);
+    if (store('local', HELP.guided) && firstTimeHere) {
+        // A new visitor who said yes: show each page's tour the first time they open it.
+        setTimeout(() => startTour(helpButton), 600);
+    } else if (!store('local', HELP.never) && !store('local', HELP.guided) && !store('session', HELP.asked) && firstTimeHere) {
+        setTimeout(askNewVisitor, 900);
+    }
+}
