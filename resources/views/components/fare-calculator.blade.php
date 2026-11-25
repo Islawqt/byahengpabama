@@ -1,22 +1,39 @@
-{{-- Fare calculator: pick direction, from, to and bus type; the fare shows at
-     once. Every fare was worked out on the server (FareMatrix), so this only
-     looks numbers up. Without JavaScript the form opens the fare page. --}}
+{{-- Fare calculator, made for anyone: two plain questions (where you get on, where
+     you get off), a swap button, and the bus type. The direction is worked out
+     from the two stops. Every fare was worked out on the server (FareMatrix), so
+     this only looks numbers up. Without JavaScript the form opens the fare page. --}}
 @props(['matrices', 'type' => 'all', 'route' => null, 'from' => null, 'to' => null])
 @php
     $first = collect($matrices)->firstWhere('id', $route) ?? collect($matrices)->first();
     $labels = ['ordinary' => __('Ordinary bus'), 'aircon' => __('Aircon bus')];
+    // Every stop once, in the order of the first direction (CDO Agora Terminal → Kibawe).
+    $stops = collect($matrices)->first() ? collect(collect($matrices)->first()['stops']) : collect();
+    $fromId = $from && $stops->contains('id', $from) ? $from : $stops->first()['id'] ?? null;
+    $toId = $to && $stops->contains('id', $to) ? $to : $stops->last()['id'] ?? null;
+    $text = [
+        'matrices' => array_values($matrices),
+        'labels' => $labels,
+        'discount' => __('Student, senior or PWD'),
+        'km' => __('about :km km', ['km' => '__KM__']),
+        'same' => __('Pick a different stop to get off.'),
+    ];
 @endphp
 @if ($first)
 <form {{ $attributes->merge(['class' => 'fare-calc']) }} method="GET" action="{{ route('fares') }}" data-fare-calc>
-    <script type="application/json" data-fare-data>{!! json_encode(['matrices' => array_values($matrices), 'labels' => $labels, 'student' => __('₱:amount student, senior or PWD', ['amount' => '__AMOUNT__']), 'km' => __(':km km', ['km' => '__KM__'])], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    <script type="application/json" data-fare-data>{!! json_encode($text, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG) !!}</script>
+    <input type="hidden" name="route" value="{{ $first['id'] }}" data-fc="route">
     <div class="fare-calc-fields">
-        <x-ui.select :label="__('Direction')" name="route" :options="collect($matrices)->pluck('name', 'id')->all()" :selected="$first['id']" data-fc="route" />
-        <x-ui.select :label="__('From')" name="from" :options="collect($first['stops'])->slice(0, -1)->pluck('name', 'id')->all()" :selected="$from" data-fc="from" />
-        <x-ui.select :label="__('To')" name="to" :options="collect($first['stops'])->slice(1)->pluck('name', 'id')->all()" :selected="$to ?? collect($first['stops'])->last()['id']" data-fc="to" />
+        <div class="fare-calc-stops">
+            <x-ui.select :label="__('Where will you get on?')" name="from" :options="$stops->pluck('name', 'id')->all()" :selected="$fromId" size="lg" data-fc="from" />
+            <button type="button" class="fare-calc-swap" data-fc="swap" aria-label="{{ __('Switch the stops') }}" title="{{ __('Switch the stops') }}" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>
+            </button>
+            <x-ui.select :label="__('Where will you get off?')" name="to" :options="$stops->pluck('name', 'id')->all()" :selected="$toId" size="lg" data-fc="to" />
+        </div>
         <fieldset class="fieldset">
             <legend class="field-label">{{ __('Bus type') }}</legend>
             <div class="segmented">
-                @foreach (['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')] as $value => $label)
+                @foreach (['all' => __('Both'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')] as $value => $label)
                     <label><input class="choice-input" type="radio" name="type" value="{{ $value }}" @checked($type === $value) data-fc="type"><span class="segment">{{ $label }}</span></label>
                 @endforeach
             </div>

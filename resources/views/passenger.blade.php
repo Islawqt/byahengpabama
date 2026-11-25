@@ -116,13 +116,13 @@
 
                     <x-ui.card :title="__('Fare')" data-tour="fare">
                         @if ($fare)
-                            <p class="muted text-sm">{{ $from->name }} → {{ $to->name }} · {{ rtrim(rtrim(number_format($fare['km'], 1), '0'), '.') }} km</p>
+                            <p class="muted text-sm">{{ $from->name }} → {{ $to->name }} · {{ __('about :km km', ['km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}</p>
                             <dl class="fare-list mt-3">
                                 @foreach ($fare['classes'] as $row)
                                     <div>
                                         <dt>{{ __($row['class']->label().' bus') }}</dt>
                                         <dd class="num"><strong>₱{{ number_format($row['regular'], 2) }}</strong>
-                                            <span class="muted">· {{ __('₱:amount student, senior or PWD', ['amount' => number_format($row['discounted'], 2)]) }}</span></dd>
+                                            <span class="fare-disc">{{ __('Student, senior or PWD') }}: <strong>₱{{ number_format($row['discounted'], 2) }}</strong></span></dd>
                                     </div>
                                 @endforeach
                             </dl>

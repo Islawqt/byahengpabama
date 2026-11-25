@@ -1,49 +1,68 @@
 /*
- * Fare calculator (home page and Fares page). The server sends every fare on
- * each route; this only looks them up as the passenger changes the pickers.
+ * Fare calculator (home page and Fares page). The passenger only says where
+ * they get on and off; the direction is the route on which the first stop
+ * comes before the second. The server sends every fare; this looks them up.
  */
 const money = (n) => `₱${Number(n).toFixed(2)}`;
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 
 document.querySelectorAll('[data-fare-calc]').forEach((form) => {
     const data = JSON.parse(form.querySelector('[data-fare-data]').textContent);
     const field = (name) => form.querySelector(`[data-fc="${name}"]`);
     const result = field('result');
+    const swap = field('swap');
+    if (swap) swap.hidden = false;
 
-    const matrix = () => data.matrices.find((m) => String(m.id) === field('route').value) ?? data.matrices[0];
-
-    function fillStops(keepFrom, keepTo) {
-        const { stops } = matrix();
-        const from = field('from');
-        const to = field('to');
-        from.innerHTML = stops.slice(0, -1).map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
-        if (keepFrom && stops.some((s) => String(s.id) === keepFrom)) from.value = keepFrom;
-        const fromAt = stops.findIndex((s) => String(s.id) === from.value);
-        to.innerHTML = stops.slice(fromAt + 1).map((s) => `<option value="${s.id}">${s.name}</option>`).join('');
-        to.value = keepTo && stops.slice(fromAt + 1).some((s) => String(s.id) === keepTo) ? keepTo : String(stops[stops.length - 1].id);
+    // The direction in which "from" comes before "to".
+    function routeFor(from, to) {
+        return data.matrices.find((m) => {
+            const ids = m.stops.map((s) => String(s.id));
+            const a = ids.indexOf(from);
+            const b = ids.indexOf(to);
+            return a > -1 && b > -1 && a < b;
+        });
     }
 
     function show() {
-        const row = matrix().fares[`${field('from').value}-${field('to').value}`];
+        const from = field('from').value;
+        const to = field('to').value;
+        if (from === to) {
+            result.innerHTML = `<p class="fare-calc-note">${esc(data.same)}</p>`;
+            return;
+        }
+        const m = routeFor(from, to);
+        const row = m?.fares[`${from}-${to}`];
         if (!row) { result.innerHTML = ''; return; }
+        field('route').value = m.id;
+
         const type = form.querySelector('[data-fc="type"]:checked')?.value ?? 'all';
         const classes = Object.keys(data.labels).filter((c) => row[c] && (type === 'all' || type === c));
-        result.innerHTML = `<span class="fare-calc-km">${data.km.replace('__KM__', row.km)}</span>` + classes.map((c) => `
-            <span class="fare-calc-row">
-                <span class="fare-calc-class">${data.labels[c]}</span>
-                <span class="fare-calc-amount num">${money(row[c][0])}</span>
-                <span class="fare-calc-disc">${data.student.replace('__AMOUNT__', Number(row[c][1]).toFixed(2))}</span>
-            </span>`).join('');
+        const name = (id) => m.stops.find((s) => String(s.id) === id)?.name ?? '';
+        result.innerHTML = `<p class="fare-calc-trip">${esc(name(from))} → ${esc(name(to))} · ${esc(data.km.replace('__KM__', row.km))}</p>` + classes.map((c) => `
+            <div class="fare-calc-row">
+                <div class="fare-calc-main">
+                    <span class="fare-calc-class">${esc(data.labels[c])}</span>
+                    <span class="fare-calc-amount num">${money(row[c][0])}</span>
+                </div>
+                <div class="fare-calc-disc">
+                    <span>${esc(data.discount)}</span>
+                    <strong class="num">${money(row[c][1])}</strong>
+                </div>
+            </div>`).join('');
     }
 
+    swap?.addEventListener('click', () => {
+        const from = field('from');
+        const to = field('to');
+        [from.value, to.value] = [to.value, from.value];
+        show();
+    });
+
     form.addEventListener('change', (event) => {
-        const name = event.target.dataset.fc;
-        if (name === 'route') fillStops();
-        if (name === 'from') fillStops(field('from').value, field('to').value);
-        if (name === 'type') document.cookie = `bus_type=${event.target.value}; path=/; max-age=31536000; samesite=lax`;
+        if (event.target.dataset.fc === 'type') document.cookie = `bus_type=${event.target.value}; path=/; max-age=31536000; samesite=lax`;
         show();
     });
     form.addEventListener('submit', (event) => event.preventDefault());
 
-    fillStops(field('from').value, field('to').value);
     show();
 });

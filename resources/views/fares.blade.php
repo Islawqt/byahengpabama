@@ -60,7 +60,7 @@
         </section>
     @endif
     <x-tour :steps="[
-        ['[data-tour=calc]', __('Fare calculator'), __('Choose the direction, where you get on and off, and the bus type to see your fare.')],
+        ['[data-tour=calc]', __('Fare calculator'), __('Choose where you get on and off, and the bus type. Tap the arrows to switch the stops for the trip back.')],
         ['[data-tour=matrix-options]', __('Direction and bus type'), __('Switch the table to the other direction or bus type.')],
         ['.matrix-wrap', __('Fare matrix'), __('Find where you get on at the left and where you get off at the top. The smaller amount is the discounted fare.')],
     ]" />

@@ -5,7 +5,6 @@
 ":count min",":count min",":count min",":count min","CHECK: kept ""min"" (short, as on phone clocks) instead of ""minuto""."
 ":hours hr",":hours hr",":hours oras",":hours hr",
 ":hours hr :minutes min",":hours hr :minutes min",":hours oras :minutes min",":hours hr :minutes min",
-":km km",":km km",":km km",":km km",
 ":n of :total",":n of :total",":n sa :total",":n sa :total",
 ":problem reported :time",":problem reported :time",":problem, iniulat :time",":problem gi-report :time",":problem = Nasiraan / Na-flat ang gulong; :time = e.g. ""5 minuto ang nakalipas"". CHECK with a native speaker."
 "A Pabama double-decker bus","A Pabama double-decker bus","Double-decker na bus ng Pabama","Usa ka double-decker nga bus sa Pabama","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
@@ -33,6 +32,7 @@ Back,Back,Bumalik,Balik,
 "Back in a few minutes","Back in a few minutes","Babalik kami sa ilang minuto","Mobalik dayon",
 "Back to log in","Back to log in","Bumalik sa Mag-log in","Balik sa log in","CHECK: reads a bit stiff; alternative ""Bumalik sa log in""."
 "Based on LTFRB rates. The fare matrix posted inside the bus is the official one.","Based on LTFRB rates. The fare matrix posted inside the bus is the official one.","Batay sa rates ng LTFRB. Ang fare matrix na nakapaskil sa loob ng bus ang opisyal.","Base sa rate sa LTFRB. Ang fare matrix nga naka-post sulod sa bus ang opisyal.",
+Both,Both,Pareho,Parehas,
 Breakdown,Breakdown,Nasiraan,Naguba,
 "Bus :number","Bus :number","Bus :number","Bus :number",
 "Bus line between CDO Agora Terminal and Kibawe, Bukidnon.","Bus line between CDO Agora Terminal and Kibawe, Bukidnon.","Bus line sa pagitan ng CDO Agora Terminal at Kibawe, Bukidnon.","Bus line tali sa CDO Agora Terminal ug Kibawe, Bukidnon.",
@@ -53,11 +53,11 @@ Categories,Categories,"Mga kategorya","Mga kategorya",
 "Check the fare","Check the fare","Alamin ang pamasahe","Tan-awa ang plete","Landing page (Nov 16 rewrite)."
 Checking…,Checking…,Sinusuri…,"Gi-check pa…",
 "Choose a new password","Choose a new password","Pumili ng bagong password","Pagpili og bag-ong password",
-"Choose the direction, where you get on and off, and the bus type to see your fare.","Choose the direction, where you get on and off, and the bus type to see your fare.","Piliin ang direksyon, kung saan ka sasakay at bababa, at ang uri ng bus para makita ang iyong pamasahe.","Pilia ang direksyon, asa ka musakay ug manaog, ug ang klase sa bus aron makita ang imong plete.",
 "Choose the stop where you are waiting.","Choose the stop where you are waiting.","Piliin ang hintuan kung saan ka naghihintay.","Pilia ang hunonganan diin ka naghulat.",
 "Choose to see the fare","Choose to see the fare","Pumili para makita ang pamasahe","Pilia aron makita ang plete",
 "Choose where the bus is going.","Choose where the bus is going.","Piliin kung saan papunta ang bus.","Pilia kung asa padulong ang bus.",
 "Choose where you get on and off to see the regular fare and the student, senior or PWD fare.","Choose where you get on and off to see the regular fare and the student, senior or PWD fare.","Piliin kung saan ka sasakay at bababa para makita ang regular na pamasahe at ang pamasahe ng estudyante, senior o PWD.","Pilia kung asa ka musakay ug manaog aron makita ang regular nga plete ug ang plete sa estudyante, senior o PWD.",
+"Choose where you get on and off, and the bus type. Tap the arrows to switch the stops for the trip back.","Choose where you get on and off, and the bus type. Tap the arrows to switch the stops for the trip back.","Piliin kung saan ka sasakay at bababa, at ang uri ng bus. I-tap ang mga arrow para pagpalitin ang mga hintuan sa pabalik.","Pilia kung asa ka musakay ug manaog, ug ang klase sa bus. I-tap ang mga arrow aron ilisan ang mga hunonganan sa pagpauli.",
 "Choose where you're going to see the fare.","Choose where you're going to see the fare.","Piliin kung saan ka pupunta para makita ang pamasahe.","Pilia kung asa ka padulong aron makita ang plete.",
 "Choose your own password","Choose your own password","Pumili ng sarili mong password","Pagpili og imong kaugalingong password",
 "Choose your password","Choose your password","Pumili ng password","Pilia ang imong password",
@@ -99,7 +99,6 @@ Fares,Fares,Pamasahe,Plete,
 "Forgot password?","Forgot password?","Nakalimutan ang password?","Nakalimot sa password?",
 "Forgot your password?","Forgot your password?","Nakalimutan mo ang password mo?","Nakalimot ka sa imong password?",
 "Free to use","Free to use","Libre gamitin","Libre gamiton","Landing page (Nov 16 rewrite)."
-From,From,Mula,Gikan,
 "From ↓ / To →","From ↓ / To →","Mula ↓ / Papunta →","Gikan ↓ / Padulong →",
 "Full fare matrix","Full fare matrix","Buong fare matrix","Tibuok fare matrix",
 "Get off here","Get off here","Dito bababa","Kanaog diri",
@@ -177,6 +176,7 @@ Ordinary,Ordinary,Ordinaryo,Ordinary,
 Pages,Pages,"Mga page","Mga page","Screen-reader label for the pagination only."
 Passengers,Passengers,"Mga pasahero","Mga pasahero",
 Password,Password,Password,Password,
+"Pick a different stop to get off.","Pick a different stop to get off.","Pumili ng ibang bababaan.","Pagpili og laing kanaogan.",
 "Pick your stop and see which buses are coming, rain or shine.","Pick your stop and see which buses are coming, rain or shine.","Piliin ang hintuan mo at tingnan kung aling mga bus ang parating, umulan man o umaraw.","Pilia ang imong hunonganan ug tan-awa kung unsang mga bus ang padulong, init man o ulan.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "Pick your stop to see the buses coming and about how long they will take.","Pick your stop to see the buses coming and about how long they will take.","Piliin ang hintuan mo para makita ang mga paparating na bus at kung gaano pa katagal.","Pilia ang imong hunonganan aron makita ang mga bus nga padulong ug pila ka dugay pa sila moabot.",
 "Pick your stops. Students, senior citizens and PWDs get 20% off.","Pick your stops. Students, senior citizens and PWDs get 20% off.","Piliin ang iyong mga hintuan. May 20% discount ang mga estudyante, senior citizen, at PWD.","Pilia ang imong mga hunonganan. Ang estudyante, senior citizen ug PWD naay 20% nga discount.",
@@ -219,8 +219,10 @@ Skip,Skip,Laktawan,Skip,
 Staff,Staff,Staff,Staff,
 "Start here","Start here","Magsimula rito","Sugod diri",
 Stopped,Stopped,Nakahinto,Nahunong,"Status of a bus that stopped on the road because of a problem."
+"Student, senior or PWD","Student, senior or PWD","Estudyante, senior o PWD","Estudyante, senior o PWD",
 "Swipe the table sideways to see every stop.","Swipe the table sideways to see every stop.","I-swipe pakanan ang table para makita ang lahat ng hintuan.","I-swipe pakilid ang table aron makita ang tanang hunonganan.",
 "Switch between English, Tagalog and Bisaya.","Switch between English, Tagalog and Bisaya.","Lumipat sa English, Tagalog o Bisaya.","Ilisi sa English, Tagalog o Bisaya.",
+"Switch the stops","Switch the stops","Pagpalitin ang mga hintuan","Ilisi ang mga hunonganan",
 "Switch the table to the other direction or bus type.","Switch the table to the other direction or bus type.","Ilipat ang talaan sa kabilang direksyon o ibang uri ng bus.","Ilisi ang table sa pikas direksyon o laing klase sa bus.",
 "Tap Help on any page to see its guide again.","Tap Help on any page to see its guide again.","I-tap ang Tulong sa anumang pahina para makita ulit ang gabay nito.","I-tap ang Tabang sa bisan unsang page aron makita usab ang giya niini.",
 "Tap a post to read all of it and copy its link to share.","Tap a post to read all of it and copy its link to share.","I-tap ang post para mabasa ang buong nilalaman at kopyahin ang link nito para maibahagi.","I-tap ang post aron mabasa tanan ug makopya ang link aron i-share.",
@@ -235,7 +237,6 @@ Stopped,Stopped,Nakahinto,Nahunong,"Status of a bus that stopped on the road bec
 "This notice is shown until :date.","This notice is shown until :date.","Makikita ang abisong ito hanggang :date.","Makita kini nga abiso hangtod :date.",
 "This page expired","This page expired","Nag-expire na ang page na ito","Na-expire na kini nga page",
 "This page isn't for your account","This page isn't for your account","Hindi para sa account mo ang page na ito","Dili para sa imong account kini nga page",
-To,To,Papunta,Padulong,
 "Too many tries","Too many tries","Masyadong maraming subok","Daghan na kaayo og sulay","CHECK: alternative ""Sobrang daming subok""."
 "Track a Pabama bus: live arrival times","Track a Pabama bus: live arrival times","I-track ang Pabama bus: oras ng dating","I-track ang bus sa Pabama: live nga oras sa pag-abot",
 "Track a bus","Track a bus","I-track ang bus","I-track ang bus","CHECK: ""I-track ang bus"" vs ""Hanapin ang bus""."
@@ -255,6 +256,8 @@ To,To,Papunta,Padulong,
 "When a bus passes a checkpoint, the Line Inspector there reports it right away.","When a bus passes a checkpoint, the Line Inspector there reports it right away.","Kapag dumaan ang bus sa checkpoint, agad itong iniuulat ng Line Inspector doon.","Kung moagi ang bus sa checkpoint, i-report dayon kini sa Line Inspector didto.",
 "When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.","When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.","Kapag pumili ka ng biyahe, binibilang namin ito nang walang pangalan o device ID (direksyon, mga hintuan, at oras lang), para malaman kung aling hintuan ang pinakamatao. Ang iyong theme, wika, at uri ng bus ay naka-save sa sarili mong phone, hindi sa aming server.","Kung mopili ka og biyahe, among ihap kini nga walay ngalan o device ID (ang direksyon, mga hunonganan ug oras ra), aron makita kung asang hunonganan ang pinakadaghan og tawo. Ang imong theme, pinulongan ug klase sa bus naka-save sa imong kaugalingong phone, dili sa among server.",
 "Where are you headed today?","Where are you headed today?","Saan ang biyahe mo ngayon?","Asa ka padulong karon?","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
+"Where will you get off?","Where will you get off?","Saan ka bababa?","Asa ka manaog?",
+"Where will you get on?","Where will you get on?","Saan ka sasakay?","Asa ka musakay?",
 "Where you are going","Where you are going","Saan ka pupunta","Asa ka padulong",
 "Where's the bus? Now you'll know.","Where's the bus? Now you'll know.","Nasaan na ang bus? Malalaman mo na.","Asa na ang bus? Mahibal-an na nimo karon.","Landing page (Nov 16 rewrite). CHECK: should sound like everyday spoken Filipino."
 "Who sees the data","Who sees the data","Sino ang nakakakita ng data","Kinsa ang makakita sa data",
@@ -273,6 +276,6 @@ To,To,Papunta,Padulong,
 "Your stop","Your stop","Ang iyong hintuan","Imong hunonganan",
 "Your trip","Your trip","Ang biyahe mo","Imong biyahe",
 "Your trip is highlighted. Bus positions between checkpoints are estimates.","Your trip is highlighted. Bus positions between checkpoints are estimates.","Naka-highlight ang iyong biyahe. Tantiya lang ang posisyon ng bus sa pagitan ng mga checkpoint.","Naka-highlight ang imong biyahe. Banabana lang ang posisyon sa bus taliwala sa mga checkpoint.",
+"about :km km","about :km km","mga :km km","mga :km km",
 "no new report yet","no new report yet","wala pang bagong ulat","wala pay bag-ong report","Follows ""Last seen at … · 55 minutes ago ·""."
-"₱:amount student, senior or PWD","₱:amount student, senior or PWD","₱:amount estudyante, senior o PWD","₱:amount sa estudyante, senior o PWD","Discounted fare line."
 "₱:base for the first :km km, then ₱:rate for every km after. Effective :date.","₱:base for the first :km km, then ₱:rate for every km after. Effective :date.","₱:base sa unang :km km, tapos ₱:rate sa bawat susunod na km. Simula :date.","₱:base sa unang :km km, dayon ₱:rate sa matag km human niini. Epektibo sugod :date.",
