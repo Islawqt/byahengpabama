@@ -53,13 +53,10 @@ function build(root) {
 
     const logo = `<span class="helper-avatar" aria-hidden="true"><img src="${esc(T.logo)}" alt=""></span>`;
 
-    // Voice, for passengers who find reading hard: replies read aloud (speech
-    // synthesis) and questions spoken (speech recognition). Each button shows
-    // only when the browser supports it.
-    const Talk = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+    // Voice input: passengers can say their question (speech recognition),
+    // where the browser supports it. Screen readers read the replies, since the
+    // conversation is a live region.
     const Hear = window.SpeechRecognition || window.webkitSpeechRecognition || null;
-    let reading = false;
-    try { reading = !!Talk && localStorage.getItem('bp-kondi-voice') === '1'; } catch (e) { /* private mode */ }
 
     const panel = document.createElement('section');
     panel.className = 'helper-panel';
@@ -69,9 +66,6 @@ function build(root) {
         <header class="helper-head">
             ${logo}
             <div class="helper-who"><p class="helper-name">${esc(T.title)}</p><p class="helper-sub">${esc(T.bot)}</p></div>
-            ${Talk ? `<button type="button" class="helper-icon-btn" data-voice aria-pressed="${reading}" aria-label="${esc(T.readAloud)}" title="${esc(T.readAloud)}">
-                ${svg('<path d="M4 10v4a1 1 0 0 0 1 1h2.5L12 19V5L7.5 9H5a1 1 0 0 0-1 1Z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>')}
-            </button>` : ''}
             <button type="button" class="helper-icon-btn" data-home aria-label="${esc(T.home)}" title="${esc(T.home)}">
                 ${svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>')}
             </button>
@@ -104,7 +98,6 @@ function build(root) {
     // share one avatar, like a messaging app.
     function say(html, who = 'bot', extra = '') {
         if (who === 'me') {
-            if (reading) Talk.cancel(); // the passenger moved on; read the new answer instead
             clearChoices();
             log.append(bubble(html, 'me', extra));
             scroll();
@@ -114,10 +107,8 @@ function build(root) {
             const dots = typing();
             await pause(Math.min(900, 350 + html.length * 2));
             dots.remove();
-            const msg = bubble(html, 'bot', extra);
-            log.append(msg);
+            log.append(bubble(html, 'bot', extra));
             scroll();
-            read(msg.querySelector('.helper-bubble').innerText);
         });
         return queue;
     }
@@ -160,7 +151,6 @@ function build(root) {
             });
             log.append(box);
             scroll();
-            read(`${T.options} ${items.map(([label]) => label).join(', ')}`);
         });
     }
 
@@ -180,7 +170,6 @@ function build(root) {
                 tiles.append(b);
             });
             log.append(tiles);
-            read(`${T.options} ${Object.values(T.tiles).map(([title]) => title).join(', ')}`);
         });
         choices(Object.entries(T.topics).map(([key, label]) => [label, () => topic(key), key === 'urgent' ? 'urgent' : '']), 'is-topics');
     }
@@ -402,30 +391,10 @@ function build(root) {
 
     // ------------------------------------------------------------ voice
 
-    function read(text) {
-        if (!reading || !Talk || !text) return;
-        const line = new SpeechSynthesisUtterance(text.replace(/₱/g, 'PHP ').replace(/\s+/g, ' ').trim());
-        line.lang = T.speech;
-        const voice = Talk.getVoices().find((v) => v.lang.replace('_', '-').toLowerCase().startsWith(T.speech.slice(0, 3).toLowerCase()));
-        if (voice) line.voice = voice;
-        line.rate = 0.95;
-        Talk.speak(line); // queued after anything still being read
-    }
-
-    const voiceBtn = panel.querySelector('[data-voice]');
-    voiceBtn?.addEventListener('click', () => {
-        reading = !reading;
-        voiceBtn.setAttribute('aria-pressed', String(reading));
-        try { localStorage.setItem('bp-kondi-voice', reading ? '1' : '0'); } catch (e) { /* private mode */ }
-        Talk.cancel();
-        if (reading) read([...log.querySelectorAll('.from-bot .helper-bubble')].pop()?.innerText);
-    });
-
     const micBtn = panel.querySelector('[data-mic]');
     let hearing = null;
     micBtn?.addEventListener('click', () => {
         if (hearing) { hearing.stop(); return; }
-        Talk?.cancel();
         hearing = new Hear();
         hearing.lang = T.speech;
         hearing.interimResults = true;
@@ -455,11 +424,31 @@ function build(root) {
         return KEYWORDS.find(([, words]) => words.some((w) => t.includes(w)))?.[0] ?? null;
     }
 
+    // Typed or spoken text that names one of the buttons on screen ("valencia",
+    // "Valencia City", "fare") works like tapping it.
+    const norm = (v) => ` ${String(v).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9ñ]+/g, ' ').replace(/\b(city|terminal|po|lang|nga|na|the)\b/g, ' ').replace(/\s+/g, ' ').trim()} `;
+    // While a typed answer is awaited (complaint details), only an exact match
+    // counts, so "I skipped my stop" is not read as Skip. Longer sentences go to
+    // the keyword matcher instead.
+    function onScreen(text) {
+        const t = norm(text);
+        if (t.trim().length < 3) return null;
+        const exactOnly = pending || t.trim().split(' ').length > 4;
+        const buttons = [...log.querySelectorAll('.helper-choices button, .helper-tile')];
+        const label = (b) => norm(b.querySelector('.helper-tile-title')?.textContent ?? b.textContent);
+        return buttons.find((b) => label(b) === t)
+            ?? (exactOnly ? null : buttons.filter((b) => label(b).trim().length >= 3 && (t.includes(label(b)) || label(b).includes(t)))
+                .sort((x, y) => label(y).length - label(x).length)[0])
+            ?? null;
+    }
+
     form.addEventListener('submit', (e) => {
         e.preventDefault();
         const text = input.value.trim();
         if (!text) return;
         input.value = '';
+        const button = onScreen(text);
+        if (button) { button.click(); return; }
         say(esc(text), 'me');
         if (pending) { pending(text); return; }
         const key = match(text);
@@ -479,7 +468,6 @@ function build(root) {
     }
 
     function hide() {
-        Talk?.cancel();
         hearing?.abort();
         root.classList.remove('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));

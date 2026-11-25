@@ -5,13 +5,11 @@
         'title' => __('Kuya Kondi'),
         'bot' => __('Helper bot, not a person'),
         'logo' => asset('images/pabama-logo-small.svg'),
-        // Voice: read replies aloud and speak a question (where the browser can).
+        // Voice input: speak a question (where the browser can).
         'speech' => ['en' => 'en-PH', 'fil' => 'fil-PH', 'ceb' => 'fil-PH'][app()->getLocale()] ?? 'en-PH',
-        'readAloud' => __('Read replies aloud'),
         'speak' => __('Speak your question'),
         'listening' => __('Listening…'),
         'noMic' => __('I could not hear you. Check that the microphone is allowed, then try again.'),
-        'options' => __('Choices:'),
         'hello' => __('Hi! I\'m Kuya Kondi, Pabama\'s helper. What do you need?'),
         'placeholder' => __('Type a question…'),
         'send' => __('Send'),
