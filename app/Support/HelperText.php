@@ -77,7 +77,6 @@ class HelperText
             'waiting' => __('Where are you waiting?'),
             'direction' => __('Which way are you going?'),
             'goingTo' => __('Going to :stop'),
-            'checking' => __('Checking the latest reports…'),
             'busesTo' => __('Buses coming to :stop'),
             'busesToYou' => __('Buses coming to you'),
             'useLocation' => __('Use my location'),

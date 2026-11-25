@@ -12,8 +12,9 @@ const KEYWORDS = [
     ['ticket', ['bp-', 'ticket', 'tiket', 'status sa', 'status ng']],
     ['complaint', ['complaint', 'complain', 'reklamo', 'ireklamo', 'overcharg', 'sobra ang', 'sobra og', 'rude', 'bastos', 'reckless', 'kusog kaayo', 'wala mohunong', 'hindi huminto', 'did not stop', "didn't stop", 'abusado']],
     ['lost', ['lost', 'nawala', 'nawad-an', 'nabilin', 'naiwan', 'wallet', 'pitaka', 'bag ', 'cellphone', 'naiwala']],
-    ['discount', ['discount', 'diskwento', 'student', 'estudyante', 'senior', 'pwd', 'tigulang']],
+    // A fare question that mentions students still wants the fare (the card shows the discount).
     ['fare', ['fare', 'plete', 'pliti', 'pamasahe', 'price', 'magkano', 'tagpila', 'pila ang', 'pila akong', 'how much', 'bayad']],
+    ['discount', ['discount', 'diskwento', 'student', 'estudyante', 'senior', 'pwd', 'tigulang']],
     ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'abot', 'darating', 'dating', 'unsa oras', 'anong oras', 'what time', 'eta', 'track', 'bus']],
     ['news', ['announcement', 'news', 'balita', 'pahibalo', 'anunsyo', 'advisory', 'abiso', 'schedule']],
     ['contact', ['hotline', 'contact', 'number', 'numero', 'office', 'opisina', 'hours', 'oras', 'email', 'call', 'tawag', 'address']],
@@ -321,7 +322,7 @@ function build(root) {
     // After an answer: a few next steps instead of the whole menu again.
     function next(items = []) {
         pending = null;
-        choices([...items, [T.all, () => menu()]]);
+        choices([...items, [T.all, () => menu()]], 'is-next');
     }
 
     async function load() {
@@ -410,9 +411,11 @@ function build(root) {
     }
 
     async function showBuses(route, stop, along = 0) {
-        await say(esc(T.checking));
+        // Typing dots while the reports load, instead of a leftover "Checking..." bubble.
+        await queue;
+        const dots = typing();
         try {
-            const r = await fetch(`${ep.buses}?route=${route.id}&stop=${stop.id}${along ? `&at=${along}` : ''}`, { headers: { Accept: 'application/json' } });
+            const r = await fetch(`${ep.buses}?route=${route.id}&stop=${stop.id}${along ? `&at=${along}` : ''}`, { headers: { Accept: 'application/json' } }).finally(() => dots.remove());
             if (!r.ok) throw new Error('buses');
             const data = await r.json();
             if (!data.buses.length) {
@@ -829,6 +832,9 @@ function build(root) {
 
     function show(from, focus = true) {
         opener = from ?? null;
+        // On desktop the panel stops below the site header, never over it.
+        const head = document.querySelector('.app-header');
+        if (head) root.style.setProperty('--k-top', `${Math.max(0, head.getBoundingClientRect().bottom) + 12}px`);
         root.classList.add('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
         if (!log.querySelector('.helper-msg')) menu(T.hello);

@@ -1755,27 +1755,28 @@
     }
 
     /* ---------- Kuya Kondi, the Pabama Helper (chat) ----------
-       Steel greys and terminal blue from the bus body; Pabama red only for the
-       livery stripe, the logo and emergencies. Answers about money or tickets
-       look like a paper bus ticket. */
+       Pabama red and neutral greys, no blue. Light: white header with the red
+       livery stripe, red bubbles for the passenger. Dark: a solid Pabama-red
+       header and coral passenger bubbles with dark text (readable, AA).
+       Answers about money or tickets look like a paper bus ticket. */
     .helper {
-        --k-log: #EEF1F5; --k-head: #FFFFFF; --k-bot: #FFFFFF; --k-line: #D9DEE6;
-        --k-me: #24548A; --k-me-ink: #FFFFFF; --k-accent: #24548A; --k-accent-tint: #E4ECF6;
-        --k-steel: #535C6B; --k-paper: #FFF7E0; --k-paper-line: #DFC98F; --k-paper-ink: #3B2C00;
-        --k-shadow: 0 18px 48px rgb(20 30 45 / .22);
+        --k-log: #F3F3F1; --k-head: #FFFFFF; --k-head-ink: var(--ink); --k-bot: #FFFFFF; --k-line: #DEDCD8;
+        --k-me: #B00000; --k-me-ink: #FFFFFF; --k-accent: #B00000; --k-accent-tint: #FBEAE8;
+        --k-steel: #5E5A55; --k-paper: #FFF7E0; --k-paper-line: #DFC98F; --k-paper-ink: #3B2C00;
+        --k-shadow: 0 18px 48px rgb(30 20 20 / .22); --k-bar: #FFFFFF; --k-stripe: linear-gradient(var(--brand) 0 3px, transparent 3px 4px, var(--k-line) 4px);
     }
     :root[data-theme="dark"] .helper {
-        --k-log: #14171D; --k-head: #1D2129; --k-bot: #232832; --k-line: #353C49;
-        --k-me: #2F65A0; --k-me-ink: #FFFFFF; --k-accent: #8DB8EC; --k-accent-tint: #1E2E43;
-        --k-steel: #A6AEBB; --k-paper: #2A2416; --k-paper-line: #574A26; --k-paper-ink: #F3E3B8;
-        --k-shadow: 0 18px 48px rgb(0 0 0 / .55);
+        --k-log: #141414; --k-head: #B00000; --k-head-ink: #FFFFFF; --k-bot: #1F1F1F; --k-line: #333333;
+        --k-me: #FF8A80; --k-me-ink: #2B0805; --k-accent: #FF8A80; --k-accent-tint: #3A1E1C;
+        --k-steel: #ABABAB; --k-paper: #2A2416; --k-paper-line: #574A26; --k-paper-ink: #F3E3B8;
+        --k-shadow: 0 18px 48px rgb(0 0 0 / .6); --k-bar: #1A1A1A; --k-stripe: none;
     }
     @media (prefers-color-scheme: dark) {
         :root:not([data-theme]) .helper {
-            --k-log: #14171D; --k-head: #1D2129; --k-bot: #232832; --k-line: #353C49;
-            --k-me: #2F65A0; --k-me-ink: #FFFFFF; --k-accent: #8DB8EC; --k-accent-tint: #1E2E43;
-            --k-steel: #A6AEBB; --k-paper: #2A2416; --k-paper-line: #574A26; --k-paper-ink: #F3E3B8;
-            --k-shadow: 0 18px 48px rgb(0 0 0 / .55);
+            --k-log: #141414; --k-head: #B00000; --k-head-ink: #FFFFFF; --k-bot: #1F1F1F; --k-line: #333333;
+        --k-me: #FF8A80; --k-me-ink: #2B0805; --k-accent: #FF8A80; --k-accent-tint: #3A1E1C;
+        --k-steel: #ABABAB; --k-paper: #2A2416; --k-paper-line: #574A26; --k-paper-ink: #F3E3B8;
+        --k-shadow: 0 18px 48px rgb(0 0 0 / .6); --k-bar: #1A1A1A; --k-stripe: none;
         }
     }
     /* The logo always sits on white, in both themes. */
@@ -1813,6 +1814,7 @@
         border: 1px solid var(--k-line); border-radius: 20px; background: var(--k-log); color: var(--ink);
         box-shadow: var(--k-shadow);
     }
+    @media (min-width: 600px) { .helper-panel { height: min(640px, calc(100dvh - var(--k-top, 72px) - 20px)); } }
     .helper.is-open .helper-panel { display: flex; animation: helper-in 200ms cubic-bezier(.2,.8,.2,1); transform-origin: bottom right; }
     @keyframes helper-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
     @media (max-width: 599.98px) {
@@ -1827,19 +1829,19 @@
     }
 
     /* Kuya Kondi pointing at a part of the page */
-    .kondi-spot { position: relative; z-index: 5; border-radius: 14px; outline: 3px solid #2F65A0; outline-offset: 4px; animation: kondi-ring 1.2s ease-out 3; }
-    @keyframes kondi-ring { from { box-shadow: 0 0 0 0 rgb(47 101 160 / .55); } to { box-shadow: 0 0 0 18px rgb(47 101 160 / 0); } }
+    .kondi-spot { position: relative; z-index: 5; border-radius: 14px; outline: 3px solid var(--brand); outline-offset: 4px; animation: kondi-ring 1.2s ease-out 3; }
+    @keyframes kondi-ring { from { box-shadow: 0 0 0 0 rgb(176 0 0 / .45); } to { box-shadow: 0 0 0 18px rgb(176 0 0 / 0); } }
 
     /* Header with a Pabama livery stripe along the bottom */
-    .helper-head { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 8px 15px 14px; background: var(--k-head); }
-    .helper-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(var(--brand) 0 3px, transparent 3px 4px, var(--k-line) 4px); }
+    .helper-head { position: relative; display: flex; align-items: center; gap: 10px; padding: 12px 8px 15px 14px; background: var(--k-head); color: var(--k-head-ink); }
+    .helper-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--k-stripe); }
     .helper-head .helper-avatar { width: 42px; height: 42px; padding: 7px; }
     .helper-avatar { flex: none; display: grid; place-items: center; width: 30px; height: 30px; padding: 5px; border-radius: 50%; background: #FFFFFF; border: 1px solid var(--k-line); }
     .helper-who { flex: 1; min-width: 0; }
     .helper-name { font-size: var(--fs-lg); font-weight: 800; line-height: 1.15; }
-    .helper-sub { font-size: var(--fs-xs); color: var(--k-steel); }
-    .helper-icon-btn { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--k-steel); cursor: pointer; }
-    .helper-icon-btn:hover { background: var(--k-log); color: var(--ink); }
+    .helper-sub { font-size: var(--fs-xs); color: color-mix(in srgb, var(--k-head-ink) 72%, transparent); }
+    .helper-icon-btn { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--k-head-ink); cursor: pointer; }
+    .helper-icon-btn:hover { background: color-mix(in srgb, var(--k-head-ink) 12%, transparent); }
     .helper-icon-btn:focus-visible, .helper-send:focus-visible, .helper-chip:focus-visible, .helper-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
     /* Conversation */
@@ -1879,6 +1881,10 @@
     .helper-tile-title { font-weight: 800; }
     .helper-tile-sub { font-size: var(--fs-xs); line-height: 1.35; color: var(--k-steel); }
     .helper-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px 38px; }
+    /* After the first screen: one row of next steps that swipes sideways */
+    .helper-choices.is-next { flex-wrap: nowrap; overflow-x: auto; margin-right: -14px; padding: 2px 14px 4px 0; scrollbar-width: none; overscroll-behavior-x: contain; }
+    .helper-choices.is-next::-webkit-scrollbar { display: none; }
+    .helper-choices.is-next .helper-chip { flex: none; white-space: nowrap; }
     .helper-chip {
         min-height: 40px; padding: 6px 14px; border: 1px solid var(--k-line); border-radius: 999px;
         background: var(--k-bot); color: var(--k-accent); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
@@ -1898,6 +1904,9 @@
     .helper-bus.tone-info { border-left-color: var(--info); }
     .helper-bus-no, .helper-bus-eta { display: grid; font-weight: 800; }
     .helper-bus-eta { text-align: right; font-size: var(--fs-lg); line-height: 1.2; }
+    /* Times and fares lead the card, in the heading face with even figures */
+    .helper-bus-eta, .helper-fare-row strong, .helper-ticket-no { font-family: var(--font-heading); font-variant-numeric: tabular-nums; }
+    .helper-fare-row:not(.is-disc) strong { font-size: var(--fs-xl, 1.35rem); }
     .helper-bus small { font-size: var(--fs-xs); font-weight: 500; color: var(--k-steel); }
     .tone-ok .helper-bus-eta { color: var(--ok); }
     .tone-warn .helper-bus-eta { color: var(--warn); }
@@ -1940,10 +1949,10 @@
     .helper-call.is-911 { background: #B3261E; border-color: #B3261E; color: #FFFFFF !important; }
 
     /* Input */
-    .helper-input { display: flex; gap: 8px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--k-line); background: var(--k-head); }
+    .helper-input { display: flex; gap: 8px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--k-line); background: var(--k-bar); }
     .helper-input input { flex: 1; min-width: 0; min-height: 46px; padding: 0 16px; border: 1px solid var(--k-line); border-radius: 999px; background: var(--k-log); color: var(--ink); font: inherit; }
     .helper-input input::placeholder { color: var(--k-steel); }
-    .helper-input input:focus { outline: none; border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 25%, transparent); }
+    .helper-input input:focus { outline: none; border-color: var(--k-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--k-accent) 25%, transparent); }
     .helper-send { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--k-me); color: var(--k-me-ink); cursor: pointer; }
     .helper-send:hover { filter: brightness(1.1); }
     .helper-mic { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border: 1px solid var(--k-line); border-radius: 50%; background: var(--k-log); color: var(--k-accent); cursor: pointer; }
