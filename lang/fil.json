@@ -405,5 +405,7 @@
     "Police station": "Istasyon ng pulis",
     "Rescue / DRRM office": "Rescue / DRRM office",
     "Fire station (BFP)": "Istasyon ng bumbero (BFP)",
-    "Hospital or ambulance": "Ospital o ambulansya"
+    "Hospital or ambulance": "Ospital o ambulansya",
+    "Test version: ByahengPabama is a student capstone project still being tested with Pabama Corporation. Bus times, fares, and features may still change.": "Test version: Ang ByahengPabama ay capstone project ng mga estudyante na sinusubukan pa kasama ang Pabama Corporation. Maaari pang magbago ang oras ng bus, pamasahe, at mga feature.",
+    "Test version notice": "Paalala: test version"
 }

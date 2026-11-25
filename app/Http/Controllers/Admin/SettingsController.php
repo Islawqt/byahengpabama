@@ -14,7 +14,10 @@ class SettingsController extends Controller
     {
         return view('admin.settings', [
             'definitions' => Settings::DEFINITIONS,
-            'groups' => collect(Settings::GROUPS)->map(fn (array $prefixes) => collect(Settings::DEFINITIONS)
+            'groups' => collect(Settings::GROUPS)
+                // The test notice only exists on the demo site.
+                ->reject(fn ($prefixes) => in_array('notice.', $prefixes, true) && ! config('app.demo'))
+                ->map(fn (array $prefixes) => collect(Settings::DEFINITIONS)
                 ->filter(fn ($d, string $key) => str($key)->startsWith($prefixes))->keys()->all()),
             'values' => collect(Settings::DEFINITIONS)->map(fn ($d, $key) => $settings->get($key)),
         ]);

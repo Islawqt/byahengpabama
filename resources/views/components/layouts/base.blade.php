@@ -74,6 +74,7 @@
 <body {{ $attributes }}>
 @include('partials.app-splash')
 <a class="skip-link" href="#main">Skip to content</a>
+@include('partials.test-notice')
 {{ $slot }}
 </body>
 </html>

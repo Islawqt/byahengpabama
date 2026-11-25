@@ -41,6 +41,19 @@
     .wrap-narrow { max-width: calc(var(--w-narrow) + 2 * var(--gutter)); }
     .wrap-admin { max-width: calc(var(--w-admin) + 2 * var(--gutter)); }
 
+    /* Demo only: "test version" strip above the header, Pabama red, scrolling slowly */
+    .test-notice { overflow: hidden; background: #B00000; color: #FFFFFF; font-size: var(--fs-sm); font-weight: 700; line-height: 1; }
+    .test-notice-track { display: flex; width: max-content; padding: 7px 0; animation: test-notice-roll 38s linear infinite; outline: none; }
+    .test-notice-track span { flex: none; padding: 0 3rem; white-space: nowrap; }
+    .test-notice:hover .test-notice-track, .test-notice-track:focus, .test-notice-track:active { animation-play-state: paused; }
+    .test-notice-track:focus-visible { box-shadow: inset 0 0 0 2px #FFFFFF; }
+    @keyframes test-notice-roll { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) {
+        .test-notice-track { width: auto; animation: none; padding: 7px var(--s-4); }
+        .test-notice-track span { white-space: normal; padding: 0; line-height: 1.35; }
+        .test-notice-track span[aria-hidden] { display: none; }
+    }
+
     .app-header {
         position: relative;
         z-index: 40; /* language and theme menus open over the page */

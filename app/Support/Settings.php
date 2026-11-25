@@ -70,6 +70,18 @@ class Settings
             'hint' => 'Shown on the Data Privacy page. Leave empty to show only the name.',
         ],
 
+        // The scrolling "test version" strip, shown on the demo site only.
+        'notice.show' => [
+            'default' => true,
+            'label' => 'Show the test version notice at the top of every page',
+            'hint' => 'Demo site only. Tells testers the system is not final and may change.',
+        ],
+        'notice.text' => [
+            'default' => '', 'max' => 240,
+            'label' => 'Notice message',
+            'hint' => 'Leave empty to use the standard message in English, Tagalog, or Bisaya.',
+        ],
+
         // Pabama Corporation's details, shown in the footer and the lost-and-found box.
         // The defaults are placeholders until Pabama gives the real ones.
         'company.hotline' => [
@@ -100,6 +112,7 @@ class Settings
         'Chat helper (Kuya Kondi)' => ['helper.'],
         'Pabama Corporation details' => ['company.'],
         'Data privacy' => ['privacy.'],
+        'Test version notice (demo only)' => ['notice.'],
     ];
 
     /** @var array<string, string>|null */
