@@ -35,8 +35,8 @@ class InspectorController extends Controller
             // used for the checkpoint buttons.
             'checkpoints' => $routes->first()?->checkpoints ?? collect(),
             // Inspectors are usually posted at one checkpoint, so preselect
-            // the one they reported from last.
-            'defaultCheckpointId' => (int) old('checkpoint_id', $recent->first()?->checkpoint_id),
+            // the one they last sent a report from (newest saved, not newest time).
+            'defaultCheckpointId' => (int) old('checkpoint_id', $user->checkpointReports()->latest('id')->value('checkpoint_id')),
             'recent' => $recent,
         ]);
     }
