@@ -35,7 +35,10 @@ function applyTheme(pref) {
 // from the switch's side, like day turning to night (or night to day).
 function sweepTheme(button, pref) {
     const change = () => applyTheme(pref);
-    if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // Weak phones (4 cores or fewer, or 2 GB memory or less) skip the sweep: the
+    // knob still rolls, but the page switches at once so nothing stutters.
+    const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 2;
+    if (!document.startViewTransition || weak || matchMedia('(prefers-reduced-motion: reduce)').matches) {
         change();
         return;
     }
