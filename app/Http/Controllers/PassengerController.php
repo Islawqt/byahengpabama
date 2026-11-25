@@ -32,6 +32,12 @@ class PassengerController extends Controller
         $from = $picked ?? $route->destination();
 
         // Where they are going, used only for the fare. Must be further along.
+        // "Use my location" between two stops: how far along (0–0.95) from
+        // $from to the next stop. Only the stop and this share are sent;
+        // the phone keeps the exact location.
+        $next = $picked ? $route->checkpoints->firstWhere('pivot.sequence', $from->pivot->sequence + 1) : null;
+        $along = $next ? max(0, min(0.95, round((float) $request->input('at', 0), 2))) : 0;
+
         $to = $picked ? $route->stop($request->integer('to')) : null;
         if ($to && $to->pivot->sequence <= $from->pivot->sequence) {
             $to = null;
@@ -55,7 +61,7 @@ class PassengerController extends Controller
         $this->recordLookup($request, $route, $from, $to);
 
         $ofType = fn (BusPosition $p) => ! $type || $p->bus->class === $type;
-        $buses = $tracker->approaching($route, $from)->filter($ofType)->values();
+        $buses = $tracker->approaching($route, $from, $along)->filter($ofType)->values();
         $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route) && $ofType($p)
             && ($p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL))->values();
 
@@ -64,6 +70,12 @@ class PassengerController extends Controller
             'route' => $route,
             'from' => $from,
             'picked' => (bool) $picked,
+            'along' => $along,
+            'next' => $along > 0 ? $next : null,
+            // Stop pins for "Use my location" (worked out on the phone).
+            'pins' => $routes->mapWithKeys(fn (BusRoute $r) => [$r->id => $r->checkpoints
+                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => $c->latitude, 'lng' => $c->longitude])
+                ->values()->all()])->all(),
             'to' => $to,
             'fare' => $fare,
             'type' => BusPreference::value($type),
@@ -72,6 +84,7 @@ class PassengerController extends Controller
             // Changes only when the data does, so the page can skip redrawing.
             'version' => md5(json_encode([
                 $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->report->id])->all(),
+                $along,
                 $onRoute->map(fn ($p) => [$p->bus->id, round($tracker->progress($p) ?? 0, 1)])->all(),
                 $fare ? $fare['km'] : null,
                 BusPreference::value($type),

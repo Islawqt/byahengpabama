@@ -9,6 +9,7 @@
  */
 
 import { swapLive } from './live.js';
+import { canLocate, here, placeOnRoute } from './locate.js';
 
 const REFRESH_MS = 30000;
 
@@ -77,6 +78,7 @@ async function loadTrip() {
 
         form.innerHTML = freshForm.innerHTML;
         form.className = freshForm.className;
+        showLocate();
         freshLive.classList.add('is-swapped');
         freshLive.style.minHeight = old.style.minHeight;
         old.replaceWith(freshLive);
@@ -105,6 +107,41 @@ function schedule() {
 }
 
 if (form && live) {
+    // Use my location: find the stop (or the spot between two stops) on the
+    // phone, then load that trip like any other choice.
+    const PIN = JSON.parse(document.getElementById('stop-pins')?.textContent || '{"pins":{}}');
+    function showLocate() {
+        const btn = form.querySelector('[data-locate]');
+        if (btn) btn.hidden = !canLocate();
+    }
+    showLocate();
+
+    form.addEventListener('click', async (event) => {
+        const btn = event.target.closest('[data-locate]');
+        if (!btn) return;
+        const error = form.querySelector('[data-locate-error]');
+        const label = btn.querySelector('span');
+        const was = label.textContent;
+        error.hidden = true;
+        btn.disabled = true;
+        label.textContent = PIN.finding;
+        try {
+            const route = form.querySelector('[name="route"]:checked')?.value;
+            const placed = placeOnRoute(await here(), PIN.pins[route] || []);
+            if (!placed) throw new Error('far');
+            form.querySelector('#from').value = String(placed.stop.id);
+            form.querySelector('[data-at]').value = placed.along ? String(placed.along) : '';
+            const to = form.querySelector('[name="to"]');
+            if (to) to.value = '';
+            loadTrip();
+        } catch (e) {
+            error.textContent = PIN[e === 'denied' ? 'denied' : (e?.message === 'far' ? 'far' : 'failed')];
+            error.hidden = false;
+            btn.disabled = false;
+            label.textContent = was;
+        }
+    });
+
     // "Change" on the folded trip line opens the form again.
     form.addEventListener('click', (event) => {
         if (!event.target.closest('[data-trip-edit]')) return;
@@ -116,6 +153,11 @@ if (form && live) {
         // A new direction changes which stops can be picked.
         if (event.target.name === 'route') {
             form.querySelector('[name="to"]').value = '';
+        }
+        // Picking a stop by hand replaces "between two stops".
+        if (event.target.name === 'route' || event.target.name === 'from') {
+            const at = form.querySelector('[data-at]');
+            if (at) at.value = '';
         }
         loadTrip();
     });

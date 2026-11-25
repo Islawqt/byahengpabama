@@ -18,15 +18,16 @@ class CorridorSeeder extends Seeder
      * VERIFY: Manolo Fortich, Malaybalay and Valencia match the old fare
      * matrix; the rest are approximate road distances. Replace them with
      * Pabama's official matrix (admins can also edit km under Routes & Fares).
+     * Pins: each terminal on Google Maps (Nov 2026), for "Use my location".
      */
     public const CHECKPOINTS = [
-        ['code' => 'CDO', 'name' => 'CDO Agora Terminal', 'location' => 'Cagayan de Oro City', 'km' => 0],
-        ['code' => 'MFT', 'name' => 'Manolo Fortich', 'location' => 'Manolo Fortich, Bukidnon', 'km' => 28],
-        ['code' => 'MLY', 'name' => 'Malaybalay', 'location' => 'Malaybalay City, Bukidnon', 'km' => 92],
-        ['code' => 'VLC', 'name' => 'Valencia', 'location' => 'Valencia City, Bukidnon', 'km' => 108],
-        ['code' => 'MRG', 'name' => 'Maramag', 'location' => 'Maramag, Bukidnon', 'km' => 131],
-        ['code' => 'DCR', 'name' => 'Don Carlos', 'location' => 'Don Carlos, Bukidnon', 'km' => 150],
-        ['code' => 'KBW', 'name' => 'Kibawe', 'location' => 'Kibawe, Bukidnon', 'km' => 178],
+        ['code' => 'CDO', 'name' => 'CDO Agora Terminal', 'location' => 'Cagayan de Oro City', 'km' => 0, 'pin' => [8.48879, 124.65769]],
+        ['code' => 'MFT', 'name' => 'Manolo Fortich', 'location' => 'Manolo Fortich, Bukidnon', 'km' => 28, 'pin' => [8.36629, 124.86497]],
+        ['code' => 'MLY', 'name' => 'Malaybalay', 'location' => 'Malaybalay City, Bukidnon', 'km' => 92, 'pin' => [8.14805, 125.13317]],
+        ['code' => 'VLC', 'name' => 'Valencia', 'location' => 'Valencia City, Bukidnon', 'km' => 108, 'pin' => [7.9309, 125.09817]],
+        ['code' => 'MRG', 'name' => 'Maramag', 'location' => 'Maramag, Bukidnon', 'km' => 131, 'pin' => [7.75984, 125.00224]],
+        ['code' => 'DCR', 'name' => 'Don Carlos', 'location' => 'Don Carlos, Bukidnon', 'km' => 150, 'pin' => [7.68062, 124.99148]],
+        ['code' => 'KBW', 'name' => 'Kibawe', 'location' => 'Kibawe, Bukidnon', 'km' => 178, 'pin' => [7.57087, 124.98662]],
     ];
 
     public function run(): void
@@ -34,7 +35,7 @@ class CorridorSeeder extends Seeder
         $checkpoints = collect(self::CHECKPOINTS)->map(fn (array $row) => [
             'model' => Checkpoint::firstOrCreate(
                 ['code' => $row['code']],
-                ['name' => $row['name'], 'location' => $row['location']],
+                ['name' => $row['name'], 'location' => $row['location'], 'latitude' => $row['pin'][0], 'longitude' => $row['pin'][1]],
             ),
             'km' => $row['km'],
         ]);

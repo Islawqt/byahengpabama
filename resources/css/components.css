@@ -1501,6 +1501,19 @@
     }
 
     .tracker-form { display: grid; gap: var(--s-4); }
+    /* Use my location */
+    .locate-btn {
+        justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; margin-top: calc(var(--s-2) * -1);
+        padding: 0 4px; border: 0; background: none; color: var(--brand-text); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
+    }
+    .locate-btn svg { width: 18px; height: 18px; }
+    .locate-btn:disabled { opacity: .7; cursor: progress; }
+    .locate-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 8px; }
+    .locate-note { display: flex; align-items: center; gap: 6px; margin-top: calc(var(--s-2) * -1); }
+    .locate-note svg { width: 16px; height: 16px; flex: none; }
+    .fare-calc-on { display: grid; gap: var(--s-2); }
+    .fare-calc-on .locate-btn { margin-top: 0; }
+
     /* Phones: the trip folds into one line once both stops are picked. */
     .trip-summary { display: none; }
     @media (max-width: 767.98px) {
@@ -1871,6 +1884,7 @@
         background: var(--k-bot); color: var(--k-accent); font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
     }
     .helper-chip:hover { background: var(--k-accent-tint); border-color: var(--k-accent); }
+    .helper-chip.is-locate { border-style: dashed; }
     .helper-chip.is-urgent { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 45%, var(--k-line)); }
     .helper-chip.is-urgent:hover { background: var(--danger-bg); border-color: var(--danger); }
 

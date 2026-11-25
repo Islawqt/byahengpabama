@@ -30,7 +30,7 @@ class HelperController extends Controller
             'routes' => $routes->map(fn (BusRoute $r) => [
                 'id' => $r->id,
                 'to' => $r->destination()?->name,
-                'stops' => $r->checkpoints->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->values(),
+                'stops' => $r->checkpoints->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => $c->latitude, 'lng' => $c->longitude])->values(),
             ])->values(),
             'fares' => $routes->map(fn (BusRoute $r) => $matrix->forRoute($r))->values(),
             'contacts' => [
@@ -51,7 +51,9 @@ class HelperController extends Controller
         $stop = $route?->stop($request->integer('stop'));
         abort_unless($route && $stop, 404);
 
-        $buses = $tracker->approaching($route, $stop)->take(3)->values()->map(fn (BusPosition $p, int $n) => [
+        // Between two stops ("Use my location"): how far along to the next one.
+        $along = max(0, min(0.95, round((float) $request->input('at', 0), 2)));
+        $buses = $tracker->approaching($route, $stop, $along)->take(3)->values()->map(fn (BusPosition $p, int $n) => [
             'bus' => $p->bus->label(),
             'class' => __($p->bus->class->label()),
             'status' => $p->status === BusPosition::AT_TERMINAL && $p->etaMinutes
@@ -73,7 +75,7 @@ class HelperController extends Controller
         return response()->json([
             'stop' => $stop->name,
             'buses' => $buses,
-            'link' => route('passenger', ['route' => $route->id, 'from' => $stop->id]),
+            'link' => route('passenger', array_filter(['route' => $route->id, 'from' => $stop->id, 'at' => $along ?: null])),
         ]);
     }
 

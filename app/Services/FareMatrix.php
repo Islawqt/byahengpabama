@@ -41,7 +41,7 @@ class FareMatrix
         return [
             'id' => $route->id,
             'name' => $route->origin()?->name.' → '.$route->destination()?->name,
-            'stops' => $stops->map(fn ($s) => ['id' => $s->id, 'name' => $s->name])->all(),
+            'stops' => $stops->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'lat' => $s->latitude, 'lng' => $s->longitude])->all(),
             'fares' => $fares,
         ];
     }

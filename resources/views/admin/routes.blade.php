@@ -158,7 +158,7 @@
         {{-- Checkpoints --}}
         <x-ui.card flush class="span-8" title="Checkpoints" subtitle="Places inspectors report from. Rename them here; add them to a route above.">
             <table class="data-table" data-stack="md">
-                <thead><tr><th>Code</th><th>Name</th><th>Location</th><th></th></tr></thead>
+                <thead><tr><th>Code</th><th>Name</th><th>Location</th><th>Map pin</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($checkpoints as $checkpoint)
                         @php($cb = $errors->getBag('checkpoint'.$checkpoint->id))
@@ -166,6 +166,7 @@
                             <td data-label="Code" class="num">{{ $checkpoint->code }}</td>
                             <td data-label="Name" class="font-semibold">{{ $checkpoint->name }}</td>
                             <td data-label="Location">{{ $checkpoint->location ?? '—' }}</td>
+                            <td data-label="Map pin" class="num">{{ $checkpoint->pin() ?? 'Not set' }}</td>
                             <td>
                                 <details class="inline-details" @if ($cb->any()) open @endif>
                                     <summary class="btn btn-secondary btn-sm">Edit</summary>
@@ -173,6 +174,7 @@
                                         @csrf @method('PATCH')
                                         <x-ui.field label="Name" name="name" :id="'cp-name-'.$checkpoint->id" :value="$checkpoint->name" required :error="$cb->first('name')" />
                                         <x-ui.field label="Location" name="location" :id="'cp-loc-'.$checkpoint->id" :value="$checkpoint->location" :error="$cb->first('location')" />
+                                        <x-ui.field label="Map pin (optional)" name="pin" :id="'cp-pin-'.$checkpoint->id" :value="$checkpoint->pin()" placeholder="7.93090, 125.09817" :error="$cb->first('pin')" hint="In Google Maps, right-click the stop and click the numbers to copy them. Used by Use my location." />
                                         <x-ui.button type="submit" size="sm">Save</x-ui.button>
                                     </form>
                                 </details>

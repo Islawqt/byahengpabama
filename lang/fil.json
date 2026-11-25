@@ -387,5 +387,16 @@
     "Pabama bus news": "Mga balita ng Pabama bus",
     "Pabama bus news, advisories and lost and found": "Mga balita, abiso, at nawala at natagpuan ng Pabama bus",
     "Sorry, I can only help with Pabama buses, fares, news and complaints.": "Pasensya na, sa mga bus, pamasahe, balita at reklamo lang ng Pabama ako makakatulong.",
-    "You don't need an account to track buses, check fares or read the news. We don't ask for your name, number or location, and we don't use your phone's GPS.": "Hindi mo kailangan ng account para mag-track ng bus, tumingin ng pamasahe, o magbasa ng balita. Hindi namin hinihingi ang pangalan, numero, o lokasyon mo, at hindi namin ginagamit ang GPS ng phone mo."
+    "Buses coming to you": "Mga bus na papunta sa iyo",
+    "Could not find your location. Pick your stop from the list.": "Hindi makita ang lokasyon mo. Piliin ang hintuan mo sa listahan.",
+    "Finding your location…": "Hinahanap ang lokasyon mo…",
+    "If you tap \"Use my location\", your phone works out which stop you are at or between, by itself. Your exact location is never sent to our server: only the stop, and roughly how far you are along the road to the next one, the same as picking a stop from the list. Your phone asks your permission first, and you can say no.": "Kapag pinindot mo ang \"Use my location\", ang phone mo mismo ang aalam kung saang hintuan ka nasa o nasa pagitan. Hindi kailanman ipinapadala sa aming server ang eksaktong lokasyon mo: ang hintuan lang, at humigit-kumulang kung gaano ka na kalayo sa daan papunta sa susunod, gaya ng pagpili ng hintuan sa listahan. Hihingi muna ng pahintulot ang phone mo, at puwede kang tumanggi.",
+    "Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.": "Naka-off ang location para sa site na ito. I-on ito sa settings ng browser mo, o piliin ang hintuan mo sa listahan.",
+    "Near :stop": "Malapit sa :stop",
+    "Use my location": "Gamitin ang lokasyon ko",
+    "You are between :a and :b.": "Nasa pagitan ka ng :a at :b.",
+    "You are between :a and :b. Times are for where you are.": "Nasa pagitan ka ng :a at :b. Ang oras ay para sa kinaroroonan mo.",
+    "You are near :stop.": "Malapit ka sa :stop.",
+    "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.": "Hindi mo kailangan ng account para mag-track ng bus, tumingin ng pamasahe o magbasa ng balita. Hindi namin hinihingi ang pangalan o numero mo.",
+    "You seem to be far from the Pabama route. Pick your stop from the list.": "Mukhang malayo ka sa ruta ng Pabama. Piliin ang hintuan mo sa listahan."
 }

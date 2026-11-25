@@ -4,7 +4,8 @@
 
     <div class="post-body mt-5">
         <h2>{{ __('Passengers') }}</h2>
-        <p>{{ __('You don\'t need an account to track buses, check fares or read the news. We don\'t ask for your name, number or location, and we don\'t use your phone\'s GPS.') }}</p>
+        <p>{{ __('You don\'t need an account to track buses, check fares or read the news. We don\'t ask for your name or number.') }}</p>
+        <p>{{ __('If you tap "Use my location", your phone works out which stop you are at or between, by itself. Your exact location is never sent to our server: only the stop, and roughly how far you are along the road to the next one, the same as picking a stop from the list. Your phone asks your permission first, and you can say no.') }}</p>
         <p>{{ __('When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.') }}</p>
 
         <p>{{ __('If you file a complaint through Pabama Helper, we keep what you write and the contact number or email you choose to give, so Pabama can look into it and reply. Only Pabama admins can see complaints.') }}</p>

@@ -387,5 +387,16 @@
     "Pabama bus news": "Pabama bus news",
     "Pabama bus news, advisories and lost and found": "Pabama bus news, advisories and lost and found",
     "Sorry, I can only help with Pabama buses, fares, news and complaints.": "Sorry, I can only help with Pabama buses, fares, news and complaints.",
-    "You don't need an account to track buses, check fares or read the news. We don't ask for your name, number or location, and we don't use your phone's GPS.": "You don't need an account to track buses, check fares or read the news. We don't ask for your name, number or location, and we don't use your phone's GPS."
+    "Buses coming to you": "Buses coming to you",
+    "Could not find your location. Pick your stop from the list.": "Could not find your location. Pick your stop from the list.",
+    "Finding your location…": "Finding your location…",
+    "If you tap \"Use my location\", your phone works out which stop you are at or between, by itself. Your exact location is never sent to our server: only the stop, and roughly how far you are along the road to the next one, the same as picking a stop from the list. Your phone asks your permission first, and you can say no.": "If you tap \"Use my location\", your phone works out which stop you are at or between, by itself. Your exact location is never sent to our server: only the stop, and roughly how far you are along the road to the next one, the same as picking a stop from the list. Your phone asks your permission first, and you can say no.",
+    "Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.": "Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.",
+    "Near :stop": "Near :stop",
+    "Use my location": "Use my location",
+    "You are between :a and :b.": "You are between :a and :b.",
+    "You are between :a and :b. Times are for where you are.": "You are between :a and :b. Times are for where you are.",
+    "You are near :stop.": "You are near :stop.",
+    "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.": "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.",
+    "You seem to be far from the Pabama route. Pick your stop from the list.": "You seem to be far from the Pabama route. Pick your stop from the list."
 }

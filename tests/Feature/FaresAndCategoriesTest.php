@@ -96,3 +96,14 @@ test('the footer shows only real Pabama details and links to the privacy page', 
     $this->get('/privacy')->assertOk()->assertSee('Data Privacy Act of 2012')->assertSee('Julius Edgar V. Siapoc');
     $this->getJson('/helper/info')->assertJsonPath('contacts.hotline', '0917-123-4567')->assertJsonPath('contacts.email', null);
 });
+
+test('a stop pin pasted from Google Maps is saved, and bad ones are refused', function () {
+    $admin = User::factory()->admin()->create();
+    $stop = \App\Models\Checkpoint::firstOrCreate(['code' => 'TST'], ['name' => 'Test stop']);
+
+    $this->actingAs($admin)->patch(route('admin.checkpoints.update', $stop), ['name' => 'Test stop', 'pin' => '7.93090, 125.09817'])->assertRedirect();
+    expect($stop->fresh()->latitude)->toBe(7.9309)->and($stop->fresh()->longitude)->toBe(125.09817);
+
+    $this->actingAs($admin)->patch(route('admin.checkpoints.update', $stop), ['name' => 'Test stop', 'pin' => 'Valencia'])
+        ->assertSessionHasErrorsIn('checkpoint'.$stop->id, 'pin');
+});

@@ -333,8 +333,39 @@ function build(root) {
         withInfo((data) => {
             const stops = data.routes[0]?.stops ?? [];
             say(esc(T.waiting));
-            choices(stops.map((s) => [s.name, () => busFrom(data, s)]), 'is-stops');
+            choices([...locateChoice((point) => busNear(data, point)), ...stops.map((s) => [s.name, () => busFrom(data, s)])], 'is-stops');
         });
+    }
+
+    // "Use my location" as the first choice, where the phone can do it. The
+    // location is worked out on the phone (locate.js) and never sent.
+    function locateChoice(then) {
+        if (!('geolocation' in navigator) || !window.isSecureContext) return [];
+        return [[T.useLocation, async () => {
+            await say(esc(T.finding));
+            try {
+                const { here } = await import('./locate.js');
+                then(await here());
+            } catch (e) {
+                say(esc(e === 'denied' ? T.locDenied : T.locFailed));
+                next([[T.tiles.bus[0], askBus]]);
+            }
+        }, 'locate']];
+    }
+
+    // Between two stops the direction matters: ask it, then place the
+    // passenger along that direction's stops.
+    async function busNear(data, point) {
+        const { placeOnRoute } = await import('./locate.js');
+        const first = placeOnRoute(point, data.routes[0]?.stops ?? []);
+        if (!first) { say(esc(T.locFar)); next([[T.tiles.bus[0], askBus]]); return; }
+        if (!first.next) { say(esc(fill(T.nearStop, { stop: first.stop.name }))); busFrom(data, first.stop); return; }
+        say(esc(fill(T.between, { a: first.stop.name, b: first.next.name })));
+        say(esc(T.direction));
+        choices(data.routes.map((r) => [fill(T.goingTo, { stop: r.to }), () => {
+            const placed = placeOnRoute(point, r.stops);
+            showBuses(r, placed.stop, placed.along);
+        }]));
     }
 
     // Buses to a stop; with a destination the direction is worked out.
@@ -348,16 +379,16 @@ function build(root) {
         choices(ways.map((r) => [fill(T.goingTo, { stop: r.to }), () => showBuses(r, stop)]));
     }
 
-    async function showBuses(route, stop) {
+    async function showBuses(route, stop, along = 0) {
         await say(esc(T.checking));
         try {
-            const r = await fetch(`${ep.buses}?route=${route.id}&stop=${stop.id}`, { headers: { Accept: 'application/json' } });
+            const r = await fetch(`${ep.buses}?route=${route.id}&stop=${stop.id}${along ? `&at=${along}` : ''}`, { headers: { Accept: 'application/json' } });
             if (!r.ok) throw new Error('buses');
             const data = await r.json();
             if (!data.buses.length) {
                 say(`${esc(fill(T.noBuses, { stop: data.stop }))}<a class="helper-link" href="${esc(data.link)}">${esc(T.track)}</a>`);
             } else {
-                say(`<p class="helper-card-title">${esc(fill(T.busesTo, { stop: data.stop }))}</p>
+                say(`<p class="helper-card-title">${esc(along ? T.busesToYou : fill(T.busesTo, { stop: data.stop }))}</p>
                     <ul class="helper-buses">${data.buses.map((b) => `
                     <li class="helper-bus tone-${esc(b.tone)}">
                         <span class="helper-bus-no">${esc(b.bus)}<small>${esc(b.class)}</small></span>
@@ -377,11 +408,18 @@ function build(root) {
     function askFare() {
         withInfo((data) => {
             const stops = data.routes[0]?.stops ?? [];
-            say(esc(T.getOn));
-            choices(stops.map((from) => [from.name, () => {
+            const getOff = (from) => {
                 say(esc(T.getOff));
                 choices(stops.filter((s) => s.id !== from.id).map((to) => [to.name, () => showFare(data, from, to)]), 'is-stops');
-            }]), 'is-stops');
+            };
+            say(esc(T.getOn));
+            choices([...locateChoice(async (point) => {
+                const { nearestStop } = await import('./locate.js');
+                const from = nearestStop(point, stops);
+                if (!from) { say(esc(T.locFar)); next([[T.tiles.fare[0], askFare]]); return; }
+                say(esc(fill(T.nearStop, { stop: from.name })));
+                getOff(from);
+            }), ...stops.map((from) => [from.name, () => getOff(from)])], 'is-stops');
         });
     }
 

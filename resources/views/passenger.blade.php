@@ -16,11 +16,12 @@
         <div class="tracker">
             {{-- Phones: once both stops are picked the form folds into one line, so
                  the bus list (the point of the page) sits near the top. --}}
+            <script type="application/json" id="stop-pins">{!! json_encode(['pins' => $pins, 'far' => __('You seem to be far from the Pabama route. Pick your stop from the list.'), 'denied' => __('Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.'), 'failed' => __('Could not find your location. Pick your stop from the list.'), 'finding' => __('Finding your location…')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
             <form id="trip" class="card tracker-form @if ($picked && $to) is-collapsed @endif" method="GET" action="{{ route('passenger') }}" data-tracker-form>
                 <h2 class="visually-hidden">{{ __('Your trip') }}</h2>
                 @if ($picked && $to)
                     <div class="trip-summary">
-                        <p class="trip-summary-text"><strong>{{ $from->name }} → {{ $to->name }}</strong><span>{{ ['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')][$type] ?? '' }}</span></p>
+                        <p class="trip-summary-text"><strong>{{ $next ? __('Near :stop', ['stop' => $from->name]) : $from->name }} → {{ $to->name }}</strong><span>{{ ['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')][$type] ?? '' }}</span></p>
                         <button type="button" class="trip-summary-edit" data-trip-edit>{{ __('Change') }}</button>
                     </div>
                 @endif
@@ -36,6 +37,14 @@
                     </div>
                 </fieldset>
                 <x-ui.select :label="__('I\'m waiting at')" name="from" id="from" :placeholder="$picked ? null : __('Choose your stop')" :options="$route->checkpoints->pluck('name', 'id')->all()" :selected="$picked ? $from->id : null" size="lg" />
+                {{-- Use my location: the phone finds the nearest stop, or where you are
+                     between two stops, and only that is sent (never the exact spot). --}}
+                <input type="hidden" name="at" value="{{ $along ?: '' }}" data-at>
+                @if ($next)
+                    <p class="field-hint locate-note" data-locate-note><x-ui.icon name="pin" />{{ __('You are between :a and :b. Times are for where you are.', ['a' => $from->name, 'b' => $next->name]) }}</p>
+                @endif
+                <button type="button" class="locate-btn" data-locate hidden><x-ui.icon name="pin" /><span>{{ __('Use my location') }}</span></button>
+                <p class="field-error locate-error" data-locate-error role="status" hidden></p>
                 @if ($picked)
                     <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Choose to see the fare')"
                         :options="$route->checkpoints->filter(fn ($c) => $c->pivot->sequence > $from->pivot->sequence)->pluck('name', 'id')->all()"
@@ -62,7 +71,7 @@
                 </div>
                 <div class="live-content grid gap-4">
                     <div class="live-status">
-                        <h2 id="live-h" class="text-lg">{{ $picked ? __('Buses coming to :stop', ['stop' => $from->name]) : __('Buses on this route') }}</h2>
+                        <h2 id="live-h" class="text-lg">{{ $next ? __('Buses coming to you') : ($picked ? __('Buses coming to :stop', ['stop' => $from->name]) : __('Buses on this route')) }}</h2>
                         <p class="muted text-sm"><span class="live-dot" aria-hidden="true"></span><span data-updated>{{ __('Updated :time', ['time' => now()->format('g:i A')]) }}</span></p>
                     </div>
 

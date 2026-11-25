@@ -16,6 +16,10 @@
         'discount' => __('Student, senior or PWD'),
         'km' => __('about :km km', ['km' => '__KM__']),
         'same' => __('Pick a different stop to get off.'),
+        'far' => __('You seem to be far from the Pabama route. Pick your stop from the list.'),
+        'denied' => __('Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.'),
+        'failed' => __('Could not find your location. Pick your stop from the list.'),
+        'finding' => __('Finding your location…'),
     ];
 @endphp
 @if ($first)
@@ -24,7 +28,11 @@
     <input type="hidden" name="route" value="{{ $first['id'] }}" data-fc="route">
     <div class="fare-calc-fields">
         <div class="fare-calc-stops">
-            <x-ui.select :label="__('Where will you get on?')" name="from" :options="$stops->pluck('name', 'id')->all()" :selected="$fromId" size="lg" data-fc="from" />
+            <div class="fare-calc-on">
+                <x-ui.select :label="__('Where will you get on?')" name="from" :options="$stops->pluck('name', 'id')->all()" :selected="$fromId" size="lg" data-fc="from" />
+                <button type="button" class="locate-btn" data-fc="locate" hidden><x-ui.icon name="pin" /><span>{{ __('Use my location') }}</span></button>
+                <p class="field-error locate-error" data-fc="locate-error" role="status" hidden></p>
+            </div>
             <button type="button" class="fare-calc-swap" data-fc="swap" aria-label="{{ __('Switch the stops') }}" title="{{ __('Switch the stops') }}" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>
             </button>

@@ -29,9 +29,15 @@ class CheckpointController extends Controller
         $validated = $request->validateWithBag('checkpoint'.$checkpoint->id, [
             'name' => ['required', 'string', 'max:120', Rule::unique('checkpoints', 'name')->ignore($checkpoint)],
             'location' => ['nullable', 'string', 'max:255'],
+            // Pasted from Google Maps: right-click the place, click the numbers.
+            'pin' => ['nullable', 'string', 'regex:/^\s*-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/'],
+        ], [
+            'pin.regex' => 'Paste the map pin as two numbers, like 7.93090, 125.09817.',
         ]);
 
-        $checkpoint->update($validated);
+        [$lat, $lng] = filled($validated['pin'] ?? null) ? array_map('floatval', explode(',', $validated['pin'])) : [null, null];
+        unset($validated['pin']);
+        $checkpoint->update($validated + ['latitude' => $lat, 'longitude' => $lng]);
 
         return redirect()->route('admin.routes')->with('status', "Checkpoint {$checkpoint->name} saved.");
     }

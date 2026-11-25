@@ -118,3 +118,13 @@ it('lets the AI point only at passenger places', function () {
     $this->postJson('/helper/understand', ['text' => 'show me the admin settings page please'])->assertJson(['topic' => 'guide', 'place' => null]);
     $this->postJson('/helper/understand', ['text' => 'how do i log in as line inspector'])->assertJson(['topic' => 'restricted']);
 });
+
+it('gives arrival times for a passenger between two stops', function () {
+    $route = BusRoute::with('checkpoints')->first();
+    $stop = $route->checkpoints->get(3); // fourth stop
+    $this->getJson("/helper/buses?route={$route->id}&stop={$stop->id}&at=0.5")
+        ->assertOk()
+        ->assertJsonPath('link', route('passenger', ['route' => $route->id, 'from' => $stop->id, 'at' => 0.5]));
+    $this->get("/passenger?route={$route->id}&from={$stop->id}&at=0.5")
+        ->assertOk()->assertSee('Buses coming to you');
+});

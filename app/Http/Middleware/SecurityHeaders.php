@@ -28,7 +28,8 @@ class SecurityHeaders
         $headers->set('X-Frame-Options', 'SAMEORIGIN');
         $headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         // Camera: the Line Inspector's QR scanner. Microphone: the chat's voice input.
-        $headers->set('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(), payment=(), usb=()');
+        // Location: "Use my location" (worked out on the phone, never sent).
+        $headers->set('Permissions-Policy', 'camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()');
         $headers->remove('X-Powered-By');
         if (! headers_sent()) {
             header_remove('X-Powered-By'); // set by PHP itself (expose_php); the server's php.ini should turn it off too

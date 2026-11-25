@@ -3,6 +3,8 @@
  * they get on and off; the direction is the route on which the first stop
  * comes before the second. The server sends every fare; this looks them up.
  */
+import { canLocate, here, nearestStop } from './locate.js';
+
 const money = (n) => `₱${Number(n).toFixed(2)}`;
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 
@@ -63,6 +65,33 @@ document.querySelectorAll('[data-fare-calc]').forEach((form) => {
         show();
     });
     form.addEventListener('submit', (event) => event.preventDefault());
+
+    // Use my location: "Where will you get on?" becomes the nearest stop.
+    const locate = field('locate');
+    if (locate && canLocate()) {
+        locate.hidden = false;
+        locate.addEventListener('click', async () => {
+            const error = field('locate-error');
+            const label = locate.querySelector('span');
+            const was = label.textContent;
+            error.hidden = true;
+            locate.disabled = true;
+            label.textContent = data.finding;
+            try {
+                const stop = nearestStop(await here(), data.matrices[0]?.stops || []);
+                if (!stop) throw new Error('far');
+                field('from').value = String(stop.id);
+                if (field('to').value === field('from').value) field('to').value = '';
+                show();
+            } catch (e) {
+                error.textContent = data[e === 'denied' ? 'denied' : (e?.message === 'far' ? 'far' : 'failed')];
+                error.hidden = false;
+            } finally {
+                locate.disabled = false;
+                label.textContent = was;
+            }
+        });
+    }
 
     show();
 });

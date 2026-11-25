@@ -62,9 +62,14 @@ class BusTracker
      * Buses on the given route that have not yet passed the passenger's stop,
      * soonest first, each with an ETA to that stop.
      *
+     * $along places the passenger between two stops ("Use my location"):
+     * 0.4 = 40% of the way from $stop to the next stop. The ETA then adds that
+     * share of the drive, and a bus reported at $stop counts as passed once
+     * it has had time to drive that far.
+     *
      * @return Collection<int, BusPosition>
      */
-    public function approaching(BusRoute $route, Checkpoint $stop): Collection
+    public function approaching(BusRoute $route, Checkpoint $stop, float $along = 0): Collection
     {
         $stop = $route->stop($stop->id);
 
@@ -72,13 +77,17 @@ class BusTracker
             return collect();
         }
 
+        $next = $route->checkpoints->firstWhere('pivot.sequence', $stop->pivot->sequence + 1);
+        $along = $next ? max(0, min(0.95, $along)) : 0;
+        $extra = $along > 0 ? (int) round($along * $this->minutesBetween($route, $stop, $next)) : 0;
+
         return $this->positions()
             ->filter(fn (BusPosition $p) => $p->route?->is($route)
                 && $p->status !== BusPosition::ARRIVED
                 && $p->checkpoint->pivot->sequence <= $stop->pivot->sequence
-                && ! $this->hasLeft($p, $stop))
-            ->map(function (BusPosition $p) use ($route, $stop) {
-                $minutes = $this->minutesBetween($route, $p->checkpoint, $stop);
+                && ! $this->hasLeft($p, $stop, $extra))
+            ->map(function (BusPosition $p) use ($route, $stop, $extra) {
+                $minutes = $this->minutesBetween($route, $p->checkpoint, $stop) + $extra;
 
                 // A bus waiting at the terminal hasn't started moving, so the
                 // clock only starts once it departs.
@@ -102,11 +111,11 @@ class BusTracker
      * Whether a bus reported at the passenger's own stop has since moved on.
      * A bus waiting at its terminal has not left until it is reported elsewhere.
      */
-    private function hasLeft(BusPosition $p, Checkpoint $stop): bool
+    private function hasLeft(BusPosition $p, Checkpoint $stop, int $extra = 0): bool
     {
         return $p->checkpoint->is($stop)
             && $p->status !== BusPosition::AT_TERMINAL
-            && $p->report->reported_at->lt(now()->subMinutes($this->settings->get('eta.dwell_minutes')));
+            && $p->report->reported_at->lt(now()->subMinutes($this->settings->get('eta.dwell_minutes') + $extra));
     }
 
     /**
