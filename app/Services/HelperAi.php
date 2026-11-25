@@ -103,7 +103,7 @@ class HelperAi
         contact (hotline, office, hours, email), discount (student, senior, PWD),
         complaint (report bad service, overcharging, rude staff, reckless driving),
         ticket (status of a complaint ticket), urgent (accident, injury, crime, danger),
-        hello (greeting only), about (asks who or what the helper is, or what it can do),
+        hello (greeting only), about (asks who or what the helper or bot is, what kind of bot it is, or what it can do),
         thanks (thanking), howareyou (small talk such as how are you),
         offtopic (anything not about Pabama buses, fares, stops, announcements or complaints:
         weather, homework, other companies, jokes, general questions), or null if unsure.

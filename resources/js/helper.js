@@ -554,6 +554,8 @@ function build(root) {
             if (r.ok) sorted = await r.json();
         } catch (e) { /* treated as not understood */ }
         dots.remove();
+        // The keyword rules found a topic but the AI called it off-topic: trust the rules.
+        if (sorted.topic === 'offtopic' && fallback) sorted.topic = null;
 
         const stop = (id) => data.routes.flatMap((r) => r.stops).find((s) => s.id === id) ?? null;
         const from = stop(sorted.from);
