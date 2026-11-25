@@ -25,7 +25,7 @@
                             <x-ui.logo :height="26" />
                             <span class="qr-brand">Byaheng<span class="brand-accent">Pabama</span></span>
                         </div>
-                        <div class="qr-code" data-qr="{{ route('inspector', ['bus' => $bus->number]) }}" role="img" aria-label="QR code for {{ $bus->label() }}"></div>
+                        <div class="qr-code" data-qr="{{ route('inspector', ['bus' => $bus->number]) }}" data-qr-logo="{{ asset('images/pabama-logo-small.svg') }}" role="img" aria-label="QR code for {{ $bus->label() }}"></div>
                         <p class="qr-bus">{{ $bus->label() }}</p>
                         <p class="qr-hint">Line Inspector: scan to report this bus</p>
                     </section>
