@@ -31,41 +31,15 @@ function applyTheme(pref) {
     document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-checked', String(theme === 'dark')));
 }
 
-// Theme switch: one tap, light <-> dark. The new theme sweeps in on a diagonal
-// like day and night on a turning globe: night and the moon from the left,
-// day and the sun from the right.
-function sweepTheme(pref) {
-    const change = () => applyTheme(pref);
-    // Weak phones (4 cores or fewer, or 4 GB memory or less) skip the sweep: the
-    // knob still rolls, but the page switches at once so nothing stutters.
-    const weak = (navigator.hardwareConcurrency || 8) <= 4 || (navigator.deviceMemory || 8) <= 4;
-    if (!document.startViewTransition || weak || matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        change();
-        return;
-    }
-    const toDark = pref === 'dark' || (pref === 'system' && systemTheme() === 'dark');
-    const sky = document.createElement('div');
-    sky.className = `sky-pass ${toDark ? 'to-dark' : 'to-light'}`;
-    sky.setAttribute('aria-hidden', 'true');
-    sky.innerHTML = '<span class="sky-body"></span>';
-    root.classList.add('theme-sweep', toDark ? 'sweep-to-dark' : 'sweep-to-light');
-    const transition = document.startViewTransition(() => {
-        change();
-        document.body.append(sky);
-    });
-    transition.finished.finally(() => {
-        root.classList.remove('theme-sweep', 'sweep-to-dark', 'sweep-to-light');
-        setTimeout(() => sky.remove(), 50);
-    });
-}
-
+// Theme switch: one tap, light <-> dark. The page changes at once; only the
+// switch itself animates (knob, sun and moon, the little bus and its lights).
 document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
     button.setAttribute('aria-checked', String(root.dataset.theme === 'dark'));
     button.addEventListener('click', () => {
         const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
         const pref = next === systemTheme() ? 'system' : next;
         save(pref);
-        sweepTheme(pref);
+        applyTheme(pref);
     });
 });
 
