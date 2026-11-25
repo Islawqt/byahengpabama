@@ -48,16 +48,7 @@ class HelperAi
             $reply = Http::withToken(config('services.groq.key'))
                 ->timeout(config('services.groq.timeout', 6))
                 ->acceptJson()
-                ->post('https://api.groq.com/openai/v1/chat/completions', [
-                    'model' => config('services.groq.model'),
-                    'temperature' => 0,
-                    'max_tokens' => 60,
-                    'response_format' => ['type' => 'json_object'],
-                    'messages' => [
-                        ['role' => 'system', 'content' => $this->instructions($stops)],
-                        ['role' => 'user', 'content' => $question],
-                    ],
-                ])
+                ->post('https://api.groq.com/openai/v1/chat/completions', $this->request($question, $stops))
                 ->throw()
                 ->json('choices.0.message.content');
         } catch (Throwable $e) {
@@ -71,6 +62,30 @@ class HelperAi
         Cache::put($key, $result, now()->addDay()); // the same question is not sent twice
 
         return $result;
+    }
+
+    /**
+     * gpt-oss models think before they answer, so they get room for that
+     * (kept short with low reasoning effort); other models need only the JSON.
+     *
+     * @param  array<int, string>  $stops
+     * @return array<string, mixed>
+     */
+    private function request(string $question, array $stops): array
+    {
+        $model = (string) config('services.groq.model');
+        $thinks = str_starts_with($model, 'openai/gpt-oss');
+
+        return [
+            'model' => $model,
+            'temperature' => 0,
+            'max_completion_tokens' => $thinks ? 600 : 80,
+            'response_format' => ['type' => 'json_object'],
+            'messages' => [
+                ['role' => 'system', 'content' => $this->instructions($stops)],
+                ['role' => 'user', 'content' => $question],
+            ],
+        ] + ($thinks ? ['reasoning_effort' => 'low', 'include_reasoning' => false] : []);
     }
 
     /** @param array<int, string> $stops */

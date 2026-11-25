@@ -32,7 +32,7 @@ return [
     // (App\Services\HelperAi). Off unless the admin turns it on in Settings.
     'groq' => [
         'key' => env('GROQ_API_KEY'),
-        'model' => env('GROQ_MODEL', 'llama-3.1-8b-instant'),
+        'model' => env('GROQ_MODEL', 'openai/gpt-oss-20b'),
         'timeout' => (int) env('GROQ_TIMEOUT', 6),
     ],
 
