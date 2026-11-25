@@ -22,30 +22,37 @@ function save(pref) {
     }
 }
 
-function syncToggle(button) {
-    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-    button.setAttribute('aria-label', next === 'dark' ? button.dataset.toDark : button.dataset.toLight);
-    button.title = button.getAttribute('aria-label');
-}
-
 function applyTheme(pref) {
     const theme = pref === 'system' ? systemTheme() : pref;
     root.dataset.themePref = pref;
     root.dataset.theme = theme;
     root.style.colorScheme = theme;
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', CANVAS[theme]);
-    document.querySelectorAll('[data-theme-toggle]').forEach(syncToggle);
 }
 
-// One tap: light <-> dark. Tapping back to what the phone itself uses means
-// "follow the phone" again, so a later change of the phone's setting applies.
-document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
-    syncToggle(button);
-    button.addEventListener('click', () => {
-        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-        const pref = next === systemTheme() ? 'system' : next;
-        save(pref);
-        withTransition(() => applyTheme(pref));
+// Theme menu: Light, Dark, or the same as the phone.
+document.addEventListener('click', (event) => {
+    const option = event.target.closest('[data-theme-set]');
+    if (!option) return;
+    const pref = option.dataset.themeSet;
+    if (!PREFS.includes(pref)) return;
+    save(pref);
+    withTransition(() => applyTheme(pref));
+    option.closest('details')?.removeAttribute('open');
+});
+
+// Language and theme menus: one open at a time; tap outside or press Esc to close.
+const picks = [...document.querySelectorAll('details[data-pick]')];
+picks.forEach((pick) => pick.addEventListener('toggle', () => {
+    if (pick.open) picks.forEach((other) => { if (other !== pick) other.open = false; });
+}));
+document.addEventListener('click', (event) => {
+    picks.forEach((pick) => { if (pick.open && !pick.contains(event.target)) pick.open = false; });
+});
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+    picks.forEach((pick) => {
+        if (pick.open) { pick.open = false; pick.querySelector('summary')?.focus(); }
     });
 });
 
@@ -284,6 +291,21 @@ document.addEventListener('click', (event) => {
     link.setAttribute('aria-current', 'true');
 });
 
+// Admin on phones and tablets: Menu / More slides up the sheet with every page.
+const adminSide = document.querySelector('[data-admin-side]');
+if (adminSide) {
+    const scrim = document.querySelector('.admin-scrim');
+    const toggles = document.querySelectorAll('button[data-admin-menu]');
+    const setMenu = (open) => {
+        adminSide.classList.toggle('is-open', open);
+        if (scrim) scrim.hidden = !open;
+        toggles.forEach((b) => b.setAttribute('aria-expanded', String(open)));
+        if (open) adminSide.querySelector('.admin-nav a')?.focus({ preventScroll: true });
+    };
+    document.querySelectorAll('[data-admin-menu]').forEach((el) => el.addEventListener('click', () => setMenu(!adminSide.classList.contains('is-open') && el !== scrim)));
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && adminSide.classList.contains('is-open')) setMenu(false); });
+}
+
 // Help: a guided tour of the page, for people new to the system. Optional: it
 // starts from the Help button, or after a new visitor says yes to the welcome
 // question. Answers are kept in this browser only. tour.js is fetched only when
@@ -354,9 +376,9 @@ function askNewVisitor() {
 
     // Language first: the guide is shown in the language picked here.
     const langs = document.createElement('nav');
-    langs.className = 'lang-switch help-prompt-langs';
+    langs.className = 'lang-seg';
     langs.setAttribute('aria-label', d.langLabel);
-    [['en', 'English', d.langEn], ['fil', 'Filipino', d.langFil]].forEach(([code, name, href]) => {
+    [['en', 'English', d.langEn], ['fil', 'Tagalog', d.langFil], ['ceb', 'Bisaya', d.langCeb]].forEach(([code, name, href]) => {
         const a = document.createElement('a');
         a.href = href;
         a.lang = code;

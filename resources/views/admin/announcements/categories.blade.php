@@ -6,7 +6,7 @@
     <div class="bento">
         <x-ui.card flush class="span-8" title="Categories">
             <table class="data-table" data-stack="md">
-                <thead><tr><th>Category</th><th>Filipino</th><th>Posts</th><th></th></tr></thead>
+                <thead><tr><th>Category</th><th>Tagalog</th><th>Posts</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($categories as $category)
                         <tr>
@@ -14,7 +14,7 @@
                                 <x-ui.badge :tone="$category->tone">{{ $category->name }}</x-ui.badge>
                                 @if ($category->is_default)<span class="muted text-sm ml-1">Default</span>@endif
                             </td>
-                            <td data-label="Filipino" class="text-sm">{{ $category->name_fil ?: '—' }}</td>
+                            <td data-label="Tagalog" class="text-sm">{{ $category->name_fil ?: '—' }}</td>
                             <td data-label="Posts" class="num">{{ $counts[$category->name] ?? 0 }}</td>
                             <td class="text-right">
                                 <div class="flex flex-wrap justify-end gap-2">
@@ -40,7 +40,7 @@
             <form method="POST" action="{{ route('admin.categories.store') }}" class="grid gap-4">
                 @csrf
                 <x-ui.field label="Name (English)" name="name" required maxlength="30" hint="For example: Lost and Found, Weather, Promo." />
-                <x-ui.field label="Name (Filipino, optional)" name="name_fil" maxlength="40" lang="fil" />
+                <x-ui.field label="Name (Tagalog, optional)" name="name_fil" maxlength="40" lang="fil" />
                 <x-ui.select label="Colour" name="tone" :options="\App\Models\AnnouncementCategory::TONES" selected="neutral" />
                 <x-ui.select label="Icon" name="icon" :options="\App\Models\AnnouncementCategory::ICONS" selected="info" />
                 <div><x-ui.button type="submit">Add category</x-ui.button></div>

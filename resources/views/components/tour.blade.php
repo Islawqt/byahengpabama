@@ -11,4 +11,4 @@
     data-welcome-yes="{{ __('Show me around') }}" data-welcome-no="{{ __('No, thanks') }}"
     data-welcome-never="{{ __('Do not ask me again') }}"
     data-lang="{{ app()->getLocale() }}" data-lang-label="{{ __('Language') }}"
-    data-lang-en="{{ route('language', 'en') }}" data-lang-fil="{{ route('language', 'fil') }}">{!! json_encode($tourSteps, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
+    data-lang-en="{{ route('language', 'en') }}" data-lang-fil="{{ route('language', 'fil') }}" data-lang-ceb="{{ route('language', 'ceb') }}">{!! json_encode($tourSteps, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>

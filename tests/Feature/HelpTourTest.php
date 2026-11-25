@@ -44,8 +44,8 @@ it('gives the inspector page and the admin dashboard a tour', function () {
         ->toContain('#scan-btn', '#problem-btn', '#confirm-btn');
 
     $admin = User::factory()->admin()->create();
-    expect(collect(tourSteps($this->actingAs($admin)->get('/admin')->assertOk()->getContent()))->pluck('el'))
-        ->toContain('.admin-nav', '[data-tour=buses]');
+    expect(collect(tourSteps($this->actingAs($admin)->get('/admin')->assertOk()->getContent()))->pluck('el')->flatten())
+        ->toContain('.admin-nav', '.admin-tabbar', '[data-tour=buses]');
 });
 
 it('keeps the tour script out of the page until Help is tapped', function () {

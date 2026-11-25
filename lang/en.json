@@ -145,8 +145,6 @@
     "Showing info from :time": "Showing info from :time",
     "Signed in as :email": "Signed in as :email",
     "Something went wrong on our side": "Something went wrong on our side",
-    "Switch to dark theme": "Switch to dark theme",
-    "Switch to light theme": "Switch to light theme",
     "Tell them what time to pick you up.": "Tell them what time to pick you up.",
     "Temporary password": "Temporary password",
     "The link may be old or mistyped. Check the address, or start from the home page.": "The link may be old or mistyped. Check the address, or start from the home page.",
@@ -262,7 +260,6 @@
     "Shows every stop and where the buses are. Your part of the trip is highlighted.": "Shows every stop and where the buses are. Your part of the trip is highlighted.",
     "Skip": "Skip",
     "Start here": "Start here",
-    "Switch between English and Filipino.": "Switch between English and Filipino.",
     "Switch the table to the other direction or bus type.": "Switch the table to the other direction or bus type.",
     "Tap Help on any page to see its guide again.": "Tap Help on any page to see its guide again.",
     "Tap a post to read all of it and copy its link to share.": "Tap a post to read all of it and copy its link to share.",
@@ -276,5 +273,10 @@
     "We can show you around, one part of the page at a time. It takes about a minute.": "We can show you around, one part of the page at a time. It takes about a minute.",
     "Show me around": "Show me around",
     "No, thanks": "No, thanks",
-    "Do not ask me again": "Do not ask me again"
+    "Do not ask me again": "Do not ask me again",
+    "Switch between English, Tagalog and Bisaya.": "Switch between English, Tagalog and Bisaya.",
+    "Theme": "Theme",
+    "Auto": "Auto",
+    "Same as my phone": "Same as my phone",
+    "Choose light, dark, or the same as your phone.": "Choose light, dark, or the same as your phone."
 }

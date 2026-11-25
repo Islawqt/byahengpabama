@@ -41,7 +41,7 @@ Route::get('/announcements/{announcement}', [AnnouncementController::class, 'sho
 Route::get('/passenger', PassengerController::class)->name('passenger');
 
 // EN | FIL switch, remembered per device.
-Route::get('/lang/{locale}', LanguageController::class)->where('locale', 'en|fil')->name('language');
+Route::get('/lang/{locale}', LanguageController::class)->where('locale', 'en|fil|ceb')->name('language');
 
 // Local only — the design system reference.
 Route::get('/styleguide', StyleguideController::class)->name('styleguide');

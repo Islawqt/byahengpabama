@@ -15,7 +15,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-{{-- The site has its own English/Filipino switch: stop Chrome offering Google Translate. --}}
+{{-- The site has its own language switch: stop Chrome offering Google Translate. --}}
 <meta name="google" content="notranslate">
 <title>{{ $documentTitle ?? ($title ? $title.' · ByahengPabama' : 'ByahengPabama') }}</title>
 @if ($description)

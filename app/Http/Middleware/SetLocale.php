@@ -11,10 +11,11 @@ class SetLocale
 {
     public const COOKIE = 'bp_lang';
 
-    public const LOCALES = ['en' => 'English', 'fil' => 'Filipino'];
+    public const LOCALES = ['en' => 'English', 'fil' => 'Tagalog', 'ceb' => 'Bisaya'];
 
     /**
-     * English or Filipino, from the EN | FIL switch (remembered per device).
+     * English, Tagalog (code fil) or Bisaya (code ceb), from the language switch
+     * (remembered per device).
      * Admin pages stay in English for now.
      */
     public function handle(Request $request, Closure $next): Response

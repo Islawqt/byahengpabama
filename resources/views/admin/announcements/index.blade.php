@@ -21,7 +21,7 @@
                             <td data-label="Post">
                                 <a class="font-semibold" href="{{ route('admin.announcements.edit', $post) }}">{{ $post->title }}</a>
                                 @if ($post->is_pinned)<x-ui.badge tone="danger" class="ml-1">Pinned</x-ui.badge>@endif
-                                <br><span class="muted text-sm">{{ $post->title_fil ? 'English + Filipino' : 'English only' }}</span>
+                                <br><span class="muted text-sm">{{ $post->title_fil ? 'English + Tagalog' : 'English only' }}</span>
                             </td>
                             <td data-label="Category"><x-ui.badge :tone="\App\Models\AnnouncementCategory::toneFor($post->category)">{{ $post->category }}</x-ui.badge></td>
                             <td data-label="Status"><x-ui.badge :tone="$tones[$status]">{{ ucfirst($status) }}</x-ui.badge></td>

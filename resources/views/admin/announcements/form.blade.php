@@ -7,7 +7,7 @@
         default => 'now',
     });
 @endphp
-<x-layouts.admin :title="$editing ? 'Edit post' : 'New post'" active="bulletins" :heading="$editing ? 'Edit post' : 'New post'" intro="Plain text only, no images, so it loads fast on weak signal. The Filipino version is optional: if it's blank, the post shows as written.">
+<x-layouts.admin :title="$editing ? 'Edit post' : 'New post'" active="bulletins" :heading="$editing ? 'Edit post' : 'New post'" intro="Plain text only, no images, so it loads fast on weak signal. The Tagalog version is optional: if it's blank, the post shows as written.">
     <form method="POST" action="{{ $editing ? route('admin.announcements.update', $post) : route('admin.announcements.store') }}" class="bento">
         @csrf
         @if ($editing) @method('PUT') @endif
@@ -21,8 +21,8 @@
                 <x-ui.field label="Title (English)" name="title" :value="$post->title" required maxlength="120" />
                 <x-ui.field label="Message (English)" name="body" type="textarea" :value="$post->body" required maxlength="2000" rows="7" hint="Up to 2,000 characters. Leave a blank line between paragraphs." />
                 <hr class="divider">
-                <x-ui.field label="Title (Filipino, optional)" name="title_fil" :value="$post->title_fil" maxlength="150" lang="fil" />
-                <x-ui.field label="Message (Filipino, optional)" name="body_fil" type="textarea" :value="$post->body_fil" maxlength="2500" rows="7" lang="fil" hint="Shown when a passenger switches to FIL." />
+                <x-ui.field label="Title (Tagalog, optional)" name="title_fil" :value="$post->title_fil" maxlength="150" lang="fil" />
+                <x-ui.field label="Message (Tagalog, optional)" name="body_fil" type="textarea" :value="$post->body_fil" maxlength="2500" rows="7" lang="fil" hint="Shown when a passenger picks Tagalog." />
             </div>
         </x-ui.card>
 

@@ -227,7 +227,8 @@
         ['#hero-live', __('Buses on the road'), __('Shows each bus on the route and the last stop it passed. It updates by itself.')],
         ['[data-tour=calc]', __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
         [['.tabbar', '.app-nav'], __('Menu'), __('Use the menu to move between pages.')],
-        ['.lang-switch', __('Language'), __('Switch between English and Filipino.')],
+        ['.pick-lang', __('Language'), __('Switch between English, Tagalog and Bisaya.')],
+        ['.pick-theme', __('Theme'), __('Choose light, dark, or the same as your phone.')],
         ['.help-btn', __('Help'), __('Tap Help on any page to see its guide again.')],
     ]" />
 </x-layouts.public>

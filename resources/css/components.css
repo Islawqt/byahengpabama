@@ -42,6 +42,8 @@
     .wrap-admin { max-width: calc(var(--w-admin) + 2 * var(--gutter)); }
 
     .app-header {
+        position: relative;
+        z-index: 40; /* language and theme menus open over the page */
         background: var(--surface);
         border-bottom: 1px solid var(--border);
     }
@@ -809,16 +811,6 @@
         .data-table[data-stack="md"] td:not([data-label])::before { display: none; }
     }
 
-    /* ---------- Theme toggle: one tap, light <-> dark ---------- */
-
-    /* Needs JavaScript to switch; without it the page follows the phone. */
-    html:not(.js) .theme-toggle { display: none; }
-
-    .theme-toggle-icon { display: inline-flex; }
-    .theme-toggle [data-v] { display: none; }
-    :root[data-theme="light"] .theme-toggle [data-v="light"],
-    :root[data-theme="dark"] .theme-toggle [data-v="dark"] { display: inline; }
-
     /* ---------- Misc ---------- */
 
     .divider {
@@ -858,12 +850,9 @@
 
 @layer components {
     /* Small phones: keep the header on one line without sideways scrolling. */
-    @media (max-width: 399.98px) {
-        .theme-toggle-value { display: none; }
-    }
-
     @media (max-width: 359.98px) {
         .brand-mark .brand-text { display: none; }
+        .app-header .brand-mark .badge { display: none; }
         .app-header-inner { gap: var(--s-2); }
     }
 }
@@ -927,19 +916,57 @@
         padding: var(--s-5) var(--gutter) var(--s-7);
     }
 
-    /* Phones and tablets: account actions sit in a row under the nav. */
-    @media (max-width: 1023.98px) {
-        .admin-user {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: var(--s-2);
-        }
+    /* Phones and tablets: a slim top bar (logo, Help, Menu) and a bottom tab bar.
+       Menu (or More) slides up a sheet with every page and the account actions. */
+    .admin-top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+    .admin-top-actions { display: flex; align-items: center; gap: 6px; }
+    .admin-menu-btn svg { width: 18px; height: 18px; }
+    .admin-scrim { position: fixed; inset: 0; z-index: 55; background: rgb(0 0 0 / .45); }
+    .admin-scrim[hidden] { display: none; }
+    .admin-more { border: 0; background: none; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
+    .admin-tabbar { z-index: 50; }
 
-        .admin-user-name, .admin-user-email { display: none; }
+    @media (max-width: 1023.98px) {
+        .admin-side {
+            position: sticky; top: 0; z-index: 45;
+            gap: 0; padding: var(--s-2) var(--gutter);
+        }
+        .admin-main { padding-bottom: calc(var(--tap) + 40px + env(safe-area-inset-bottom)); }
+        .admin-side.is-open { z-index: 70; }
+        .admin-panel { display: none; }
+        html:not(.js) .admin-panel { display: flex; flex-direction: column; gap: var(--s-3); padding-top: var(--s-3); }
+        .admin-side.is-open .admin-panel {
+            position: fixed; inset: auto 0 calc(var(--tap) + 12px + env(safe-area-inset-bottom)) 0; z-index: 60;
+            display: flex; flex-direction: column; gap: var(--s-3);
+            max-height: calc(100dvh - 150px); overflow-y: auto;
+            padding: var(--s-4) var(--gutter); border-radius: 18px 18px 0 0;
+            background: var(--surface); box-shadow: 0 -12px 32px rgb(0 0 0 / .25);
+            animation: sheet-up 200ms ease-out;
+        }
+        .admin-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+        .admin-nav a { display: flex; min-height: 48px; background: var(--surface-2); }
+        .admin-user {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2);
+            padding-top: var(--s-3); border-top: 1px solid var(--border);
+        }
+        .admin-user-email { font-size: var(--fs-xs); }
         .admin-user-actions { margin-top: 0; }
+        .admin-user-actions .help-btn { display: none; }
+        .admin-top .brand-mark { min-width: 0; }
+        html:not(.js) .admin-tabbar { display: none; }
     }
+    @media (max-width: 479.98px) {
+        .admin-top .brand-text { display: none; }
+    }
+    @media (min-width: 768px) and (max-width: 1023.98px) {
+        .tabbar.admin-tabbar { display: grid; }
+    }
+    @media (min-width: 1024px) {
+        .admin-top-actions, .admin-tabbar, .admin-scrim { display: none !important; }
+        .admin-panel { display: contents; }
+    }
+    @keyframes sheet-up { from { transform: translateY(24px); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .admin-side.is-open .admin-panel { animation: none; } }
 
     @media (min-width: 1024px) {
         .admin-shell { grid-template-columns: 240px minmax(0, 1fr); }
@@ -954,7 +981,7 @@
             padding: var(--s-5) var(--s-3);
         }
 
-        .admin-side .brand-mark { padding: 0 var(--s-2); }
+        .admin-side .brand-mark { flex-wrap: wrap; padding: 0 var(--s-2); }
         .admin-nav { flex-direction: column; flex-wrap: nowrap; }
         .admin-nav a { display: flex; }
         .admin-nav-divider { display: block; height: 1px; margin: var(--s-2) var(--s-2); background: var(--border); }
@@ -986,60 +1013,6 @@
     /* Headers with extra buttons (Log out): drop the wordmark text on phones; the logo stays. */
     @media (max-width: 479.98px) {
         .app-header-busy .brand-text { display: none; }
-    }
-}
-
-@layer components {
-    /* EN | FIL: a pill with a brand-red thumb that slides to the language you tap. */
-    .lang-switch {
-        position: relative;
-        display: inline-grid;
-        grid-auto-columns: minmax(0, 1fr);
-        grid-auto-flow: column;
-        padding: 3px;
-        border-radius: 999px;
-        background: var(--surface-2);
-        box-shadow: inset 0 0 0 1px var(--border);
-    }
-
-    .lang-switch::before {
-        content: "";
-        position: absolute;
-        top: 3px;
-        bottom: 3px;
-        left: 3px;
-        width: calc(50% - 3px);
-        border-radius: 999px;
-        background: var(--brand);
-        transition: transform 260ms cubic-bezier(0.3, 1.25, 0.5, 1);
-    }
-
-    .lang-switch:has(a[lang="fil"][aria-current])::before { transform: translateX(100%); }
-    .lang-switch:not(:has([aria-current]))::before { opacity: 0; }
-
-    .lang-switch a {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 44px;
-        min-height: 34px;
-        padding: 0 10px;
-        border-radius: 999px;
-        color: var(--ink-2);
-        font-size: var(--fs-sm);
-        font-weight: 700;
-        letter-spacing: 0.02em;
-        text-decoration: none;
-        transition: color 200ms ease;
-    }
-
-    .lang-switch a:hover { color: var(--ink); }
-    .lang-switch a[aria-current] { color: var(--brand-ink); }
-    .lang-switch a:focus-visible { outline-offset: 1px; }
-
-    @media (prefers-reduced-motion: reduce) {
-        .lang-switch::before { transition: none; }
     }
 }
 
@@ -1220,7 +1193,7 @@
         .app-header .brand-text { display: none; }
     }
 
-    /* Phones: logo, EN | FIL and Theme must all fit at 320 px. */
+    /* Phones: logo, Help, language and theme must all fit at 320 px. */
     @media (max-width: 479.98px) {
         .app-header .brand-text { display: none; }
         .app-header-actions { gap: 6px; }
@@ -1633,9 +1606,86 @@
         background: var(--surface); color: var(--ink); box-shadow: 0 12px 32px rgb(0 0 0 / .22);
     }
     @media (max-width: 599.98px) { .help-prompt { left: 12px; right: 12px; width: auto; } }
-    .help-prompt-langs { margin-bottom: var(--s-3); }
     .help-prompt-title { font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-tight); }
     .help-prompt-text { margin-top: var(--s-1); color: var(--ink-2); }
     .help-prompt-check { margin-top: var(--s-2); font-size: var(--fs-sm); }
     .help-prompt-actions { display: flex; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-2); }
+
+    /* Welcome card: three languages side by side. */
+    .lang-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-bottom: var(--s-3); padding: 4px; border-radius: 999px; background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border); }
+    .lang-seg a { display: flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 999px; color: var(--ink-2); font-size: var(--fs-sm); font-weight: 700; text-decoration: none; }
+    .lang-seg a:hover { color: var(--ink); }
+    .lang-seg a[aria-current] { background: var(--brand); color: var(--brand-ink); }
+}
+
+@layer components {
+    /* Language and theme: a pill (round icon badge, current choice, chevron)
+       that opens a short menu. Built on <details>, so it opens without JavaScript. */
+    .pick { position: relative; }
+    .pick > summary { list-style: none; }
+    .pick > summary::-webkit-details-marker { display: none; }
+    .pick-btn {
+        display: inline-flex; align-items: center; gap: 6px;
+        min-height: 40px; padding: 3px 10px 3px 3px; border-radius: 999px;
+        background: var(--surface-2); box-shadow: inset 0 0 0 1px var(--border);
+        color: var(--ink); font-size: var(--fs-sm); font-weight: 700; white-space: nowrap;
+        cursor: pointer; user-select: none; transition: box-shadow var(--dur), background-color var(--dur);
+    }
+    .pick-btn:hover { box-shadow: inset 0 0 0 1px var(--border-strong); }
+    .pick[open] > .pick-btn { box-shadow: inset 0 0 0 1.5px var(--brand); }
+    .pick-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .pick-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); }
+    .pick-icon svg { width: 18px; height: 18px; }
+    .pick-chev { width: 16px; height: 16px; color: var(--ink-2); transition: transform 200ms ease; }
+    .pick[open] .pick-chev { transform: rotate(180deg); }
+
+    .pick-menu {
+        position: absolute; top: calc(100% + 8px); right: 0; z-index: 60;
+        min-width: 236px; padding: 6px; border: 1px solid var(--border); border-radius: var(--r-md);
+        background: var(--surface); box-shadow: 0 12px 28px rgb(0 0 0 / .18);
+        transform-origin: top right; animation: pick-in 160ms ease-out;
+    }
+    .pick-up .pick-menu { top: auto; bottom: calc(100% + 8px); transform-origin: bottom left; }
+    .pick-left .pick-menu { right: auto; left: 0; }
+    @keyframes pick-in { from { opacity: 0; transform: translateY(-4px) scale(.96); } }
+    .pick-title { padding: 6px 10px 4px; color: var(--ink-2); font-size: var(--fs-xs); font-weight: 600; }
+    .pick-option {
+        display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 10px;
+        border: 0; border-radius: var(--r-sm); background: none; color: var(--ink);
+        font: inherit; font-size: var(--fs-md); font-weight: 600; text-align: left; text-decoration: none; cursor: pointer;
+    }
+    .pick-option:hover { background: var(--surface-2); }
+    .pick-option:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .pick-code {
+        display: inline-grid; place-items: center; min-width: 36px; height: 26px; padding: 0 5px; border-radius: 7px;
+        background: var(--surface-2); color: var(--ink-2); font-size: 11px; font-weight: 800; letter-spacing: .05em;
+    }
+    .pick-code svg { width: 16px; height: 16px; }
+    .pick-name { flex: 1; }
+    .pick-tick { width: 18px; height: 18px; color: var(--brand-text); visibility: hidden; }
+    .pick-option[aria-current] .pick-tick,
+    :root[data-theme-pref="light"] [data-theme-set="light"] .pick-tick,
+    :root[data-theme-pref="dark"] [data-theme-set="dark"] .pick-tick,
+    :root[data-theme-pref="system"] [data-theme-set="system"] .pick-tick { visibility: visible; }
+    .pick-option[aria-current] .pick-code,
+    :root[data-theme-pref="light"] [data-theme-set="light"] .pick-code,
+    :root[data-theme-pref="dark"] [data-theme-set="dark"] .pick-code,
+    :root[data-theme-pref="system"] [data-theme-set="system"] .pick-code { background: var(--brand); color: var(--brand-ink); }
+
+    /* The theme pill shows the current choice. */
+    .pick-theme .pick-btn [data-v] { display: none; }
+    :root[data-theme-pref="light"] .pick-theme .pick-btn [data-v="light"],
+    :root[data-theme-pref="dark"] .pick-theme .pick-btn [data-v="dark"],
+    :root[data-theme-pref="system"] .pick-theme .pick-btn [data-v="system"] { display: inline; }
+    html:not(.js) .pick-theme { display: none; }
+
+    /* Small phones: the theme pill keeps its icon only. */
+    @media (max-width: 419.98px) {
+        .app-header .pick-theme .pick-value { display: none; }
+        .app-header .pick-theme .pick-btn { padding-right: 6px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .pick-menu { animation: none; }
+        .pick-chev { transition: none; }
+    }
 }

@@ -72,13 +72,15 @@ test('an expired form shows a page explaining what to do', function () {
         ->assertSee('Log in again');
 });
 
-test('the landing page has one hero button, a one-tap theme toggle and an in-place direction switch', function () {
+test('the landing page has one hero button, language and theme menus and an in-place direction switch', function () {
     $this->seed();
     $html = $this->get('/')->assertOk()->getContent();
 
     expect(substr_count($html, 'class="btn btn-primary btn-lg'))->toBe(1)
-        ->and($html)->toContain('data-theme-toggle')
-        ->and($html)->not->toContain('data-theme-menu')
+        ->and($html)->toContain('data-theme-set="light"')
+        ->and($html)->toContain('data-theme-set="system"')
+        ->and($html)->toContain('>Tagalog<')
+        ->and($html)->toContain('>Bisaya<')
         ->and($html)->toContain('data-swap="#hero-live"')
         ->and($html)->toContain('class="route-path"');
 });

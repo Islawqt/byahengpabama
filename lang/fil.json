@@ -145,8 +145,6 @@
     "Showing info from :time": "Impormasyon mula :time",
     "Signed in as :email": "Naka-log in bilang :email",
     "Something went wrong on our side": "May nagkaproblema sa amin",
-    "Switch to dark theme": "Lumipat sa madilim na tema",
-    "Switch to light theme": "Lumipat sa maliwanag na tema",
     "Tell them what time to pick you up.": "Sabihin sa susundo kung anong oras ka darating.",
     "Temporary password": "Pansamantalang password",
     "The link may be old or mistyped. Check the address, or start from the home page.": "Maaaring luma o mali ang link. Tingnan ang address, o magsimula sa home page.",
@@ -262,7 +260,6 @@
     "Shows every stop and where the buses are. Your part of the trip is highlighted.": "Ipinapakita ang bawat hintuan at kung nasaan ang mga bus. Naka-highlight ang bahagi ng iyong biyahe.",
     "Skip": "Laktawan",
     "Start here": "Magsimula rito",
-    "Switch between English and Filipino.": "Lumipat sa pagitan ng English at Filipino.",
     "Switch the table to the other direction or bus type.": "Ilipat ang talaan sa kabilang direksyon o ibang uri ng bus.",
     "Tap Help on any page to see its guide again.": "I-tap ang Tulong sa anumang pahina para makita ulit ang gabay nito.",
     "Tap a post to read all of it and copy its link to share.": "I-tap ang post para mabasa ang buong nilalaman at kopyahin ang link nito para maibahagi.",
@@ -276,5 +273,10 @@
     "We can show you around, one part of the page at a time. It takes about a minute.": "Maipapakita namin kung paano ito gamitin, isa-isang bahagi ng pahina. Mga isang minuto lang.",
     "Show me around": "Ipakita sa akin",
     "No, thanks": "Hindi, salamat",
-    "Do not ask me again": "Huwag na itong itanong ulit"
+    "Do not ask me again": "Huwag na itong itanong ulit",
+    "Switch between English, Tagalog and Bisaya.": "Lumipat sa English, Tagalog o Bisaya.",
+    "Theme": "Tema",
+    "Auto": "Auto",
+    "Same as my phone": "Kapareho ng phone ko",
+    "Choose light, dark, or the same as your phone.": "Piliin ang light, dark, o kapareho ng iyong phone."
 }

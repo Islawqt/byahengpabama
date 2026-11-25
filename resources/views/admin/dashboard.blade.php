@@ -77,7 +77,7 @@
     </x-ui.card>
     </div>
     <x-tour :steps="[
-        ['.admin-nav', 'Menu', 'Manage buses, routes and fares, bulletins, staff accounts and settings. Analytics shows trends from the reports.'],
+        [['.admin-tabbar', '.admin-nav'], 'Menu', 'Manage buses, routes and fares, bulletins, staff accounts and settings. On a phone, More shows every page.'],
         ['.bento', 'Today at a glance', 'Buses in service, buses on the road, and the reports sent today.'],
         ['[data-tour=buses]', 'Buses', 'Where each bus was last reported, by whom, and when. It updates by itself.'],
         ['.section-header .btn', 'Add a bus', 'Register a new bus and its route.'],
