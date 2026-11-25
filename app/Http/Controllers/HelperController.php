@@ -9,6 +9,7 @@ use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareMatrix;
 use App\Services\HelperAi;
+use App\Support\HelperText;
 use App\Support\Duration;
 use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
@@ -93,6 +94,17 @@ class HelperController extends Controller
             ->all();
 
         return response()->json($ai->sort($data['text'], $stops));
+    }
+
+    /** Kuya Kondi's words in the given language (the site's own language is unchanged). */
+    public function text(string $locale): JsonResponse
+    {
+        $was = app()->getLocale();
+        app()->setLocale($locale);
+        $text = HelperText::make();
+        app()->setLocale($was);
+
+        return response()->json($text);
     }
 
     public function storeComplaint(Request $request): JsonResponse

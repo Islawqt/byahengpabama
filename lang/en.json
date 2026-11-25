@@ -398,5 +398,6 @@
     "You are between :a and :b. Times are for where you are.": "You are between :a and :b. Times are for where you are.",
     "You are near :stop.": "You are near :stop.",
     "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.": "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.",
-    "You seem to be far from the Pabama route. Pick your stop from the list.": "You seem to be far from the Pabama route. Pick your stop from the list."
+    "You seem to be far from the Pabama route. Pick your stop from the list.": "You seem to be far from the Pabama route. Pick your stop from the list.",
+    "Going to :stop. Where will you get on?": "Going to :stop. Where will you get on?"
 }

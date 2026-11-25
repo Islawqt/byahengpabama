@@ -128,3 +128,10 @@ it('gives arrival times for a passenger between two stops', function () {
     $this->get("/passenger?route={$route->id}&from={$stop->id}&at=0.5")
         ->assertOk()->assertSee('Buses coming to you');
 });
+
+it('sends the chat words in another language without changing the site language', function () {
+    $this->getJson('/helper/text/ceb')->assertOk()->assertJsonPath('lang', 'ceb')
+        ->assertJsonPath('tiles.fare.0', 'Plete');
+    $this->getJson('/helper/text/xx')->assertNotFound();
+    expect(app()->getLocale())->toBe('en');
+});

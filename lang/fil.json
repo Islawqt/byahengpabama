@@ -398,5 +398,6 @@
     "You are between :a and :b. Times are for where you are.": "Nasa pagitan ka ng :a at :b. Ang oras ay para sa kinaroroonan mo.",
     "You are near :stop.": "Malapit ka sa :stop.",
     "You don't need an account to track buses, check fares or read the news. We don't ask for your name or number.": "Hindi mo kailangan ng account para mag-track ng bus, tumingin ng pamasahe o magbasa ng balita. Hindi namin hinihingi ang pangalan o numero mo.",
-    "You seem to be far from the Pabama route. Pick your stop from the list.": "Mukhang malayo ka sa ruta ng Pabama. Piliin ang hintuan mo sa listahan."
+    "You seem to be far from the Pabama route. Pick your stop from the list.": "Mukhang malayo ka sa ruta ng Pabama. Piliin ang hintuan mo sa listahan.",
+    "Going to :stop. Where will you get on?": "Papunta sa :stop. Saan ka sasakay?"
 }

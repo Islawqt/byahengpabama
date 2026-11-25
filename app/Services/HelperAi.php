@@ -41,7 +41,7 @@ class HelperAi
             return $none;
         }
 
-        $key = 'helper-ai2:'.sha1(mb_strtolower($question).'|'.implode(',', array_keys($stops)));
+        $key = 'helper-ai3:'.sha1(mb_strtolower($question).'|'.implode(',', array_keys($stops)));
 
         if (is_array($hit = Cache::get($key))) {
             return $hit;
@@ -114,7 +114,8 @@ class HelperAi
         weather, homework, other companies, jokes, general questions), or null if unsure.
         from and to are stop ids from this list, or null: {$list}.
         For bus, put the passenger's waiting stop in from and where they are going in to.
-        For fare, from is where they get on and to is where they get off.
+        For fare, from is where they get on and to is where they get off. If only one stop is named,
+        put it in to (where they are going) unless they say they get on there (from, gikan, mula, galing).
         Match stop names loosely (Valencia City = Valencia, CDO or Cagayan = CDO Agora Terminal).
         place is only for topic guide, one of: track (bus tracking page), route (route map),
         fare (fare calculator), matrix (fare matrix), news (announcements page), lost (lost and found),

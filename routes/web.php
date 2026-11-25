@@ -48,6 +48,8 @@ Route::prefix('helper')->name('helper.')->middleware('throttle:60,1')->group(fun
     Route::get('/info', [HelperController::class, 'info'])->name('info');
     Route::get('/buses', [HelperController::class, 'buses'])->name('buses');
     Route::get('/complaints/{ticket}', [HelperController::class, 'complaint'])->name('complaints.show');
+    // The chat's words in another language, when the passenger writes in it.
+    Route::get('/text/{locale}', [HelperController::class, 'text'])->whereIn('locale', ['en', 'fil', 'ceb'])->name('text');
     Route::post('/understand', [HelperController::class, 'understand'])->middleware('throttle:20,1')->name('understand');
     Route::post('/complaints', [HelperController::class, 'storeComplaint'])->middleware('throttle:5,10')->name('complaints.store');
 });

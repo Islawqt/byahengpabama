@@ -62,6 +62,21 @@ export function spotlight(key) {
 }
 const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Words that give away the language of a typed message. Words Tagalog and
+// Bisaya share (salamat, gusto, mga, sa, ko, mo, wala) are left out.
+const LANG_WORDS = {
+    ceb: ['unsa', 'unsay', 'asa', 'pila', 'tagpila', 'nako', 'nimo', 'imong', 'akong', 'karon', 'gikan', 'padung', 'padulong', 'naa', 'kanus-a', 'unsaon', 'ganina', 'ugma', 'diri', 'didto', 'plete', 'pliti', 'nganong', 'ngano', 'dili', 'mosakay', 'manaog', 'moabot', 'kaayo', 'ug', 'hangtod', 'nabilin', 'kinsa', 'sab', 'pud', 'bitaw', 'nag', 'unta', 'lagi'],
+    fil: ['ano', 'saan', 'nasaan', 'magkano', 'ako', 'ikaw', 'ngayon', 'galing', 'papunta', 'mayroon', 'meron', 'kailan', 'ng', 'po', 'pamasahe', 'dito', 'doon', 'bukas', 'kanina', 'paano', 'hindi', 'sasakay', 'bababa', 'darating', 'naman', 'ba', 'hanggang', 'naiwan', 'sino', 'yung', 'nang', 'kasi', 'talaga', 'opo'],
+    en: ['the', 'what', 'where', 'how', 'much', 'when', 'is', 'are', 'from', 'please', 'next', 'my', 'can', 'i', 'does', 'will', 'thanks', 'which', 'going', 'left', 'there', 'you', 'your', 'who'],
+};
+
+export function detectLang(text) {
+    const words = String(text).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z-]+/).filter(Boolean);
+    const score = Object.fromEntries(Object.entries(LANG_WORDS).map(([code, list]) => [code, words.filter((w) => list.includes(w)).length]));
+    const [best, second] = Object.entries(score).sort((a, b) => b[1] - a[1]);
+    return best[1] >= 1 && best[1] > second[1] ? best[0] : null;
+}
+
 // Small line icons for the four tiles.
 const ICONS = {
     bus: '<path d="M6 17h12M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5V17H5Z"/><path d="M5 11h14M7.5 20v-3M16.5 20v-3"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',
@@ -108,7 +123,19 @@ export function resume(root) {
 }
 
 function build(root) {
-    const T = JSON.parse(root.querySelector('[data-helper-text]').textContent);
+    // Kuya Kondi's words. They switch to the language the passenger writes
+    // in (Tagalog, Bisaya or English), even if the site is in another one.
+    let T = JSON.parse(root.querySelector('[data-helper-text]').textContent);
+    const SITE = T.lang;
+    const texts = { [SITE]: T };
+    async function useLang(code) {
+        if (!code || code === T.lang) return;
+        try {
+            texts[code] ??= await fetch(`${ep.text}/${code}`, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : Promise.reject()));
+            T = texts[code];
+            input.placeholder = T.placeholder;
+        } catch (e) { /* keep the current language */ }
+    }
     const ep = root.dataset;
     let info = null;
     let pending = null; // what the next typed message answers (a step of a flow)
@@ -184,7 +211,7 @@ function build(root) {
             extra: ['is-card', 'is-urgent'].filter((c) => m.classList.contains(c)).join(' '),
         }));
         try {
-            localStorage.setItem(STORE, JSON.stringify({ lang: T.lang, at: Date.now(), msgs }));
+            localStorage.setItem(STORE, JSON.stringify({ lang: T.lang, site: SITE, at: Date.now(), msgs }));
             sessionStorage.setItem(OPEN, root.classList.contains('is-open') ? '1' : '0');
         } catch (e) { /* storage full or off */ }
     }
@@ -192,6 +219,9 @@ function build(root) {
     // Bring back the conversation. A complaint or ticket question left
     // half-answered (page change, phone reloaded the tab) picks up where it was.
     const before = stored();
+    // The passenger's chat language carries over, unless they changed the
+    // site's language since (then the chat follows the site).
+    if (before?.site === SITE && before.lang && before.lang !== SITE) useLang(before.lang);
     if (before?.msgs?.length) {
         before.msgs.forEach((m) => log.append(bubble(m.html, m.who, m.extra)));
         const draft = readDraft();
@@ -405,21 +435,25 @@ function build(root) {
     }
 
     // Fare: where they get on and off; the direction is worked out.
-    function askFare() {
+    // Fare: where they get on and off. A stop already named in the question
+    // ("pamasahe sa Maramag" = going to Maramag) is not asked again.
+    function askFare(knownTo = null, knownFrom = null) {
         withInfo((data) => {
             const stops = data.routes[0]?.stops ?? [];
             const getOff = (from) => {
+                if (knownTo && knownTo.id !== from.id) { showFare(data, from, knownTo); return; }
                 say(esc(T.getOff));
                 choices(stops.filter((s) => s.id !== from.id).map((to) => [to.name, () => showFare(data, from, to)]), 'is-stops');
             };
-            say(esc(T.getOn));
+            if (knownFrom) { getOff(knownFrom); return; }
+            say(esc(knownTo ? fill(T.getOnTo, { stop: knownTo.name }) : T.getOn));
             choices([...locateChoice(async (point) => {
                 const { nearestStop } = await import('./locate.js');
                 const from = nearestStop(point, stops);
                 if (!from) { say(esc(T.locFar)); next([[T.tiles.fare[0], askFare]]); return; }
                 say(esc(fill(T.nearStop, { stop: from.name })));
                 getOff(from);
-            }), ...stops.map((from) => [from.name, () => getOff(from)])], 'is-stops');
+            }), ...stops.filter((st) => st.id !== knownTo?.id).map((from) => [from.name, () => getOff(from)])], 'is-stops');
         });
     }
 
@@ -665,7 +699,7 @@ function build(root) {
             ?? null;
     }
 
-    form.addEventListener('submit', (e) => {
+    form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const text = input.value.trim();
         if (!text) return;
@@ -673,6 +707,8 @@ function build(root) {
         const button = onScreen(text);
         if (button) { button.click(); return; }
         say(esc(text), 'me');
+        // Answer in the passenger's language (the site's stays as it is).
+        await useLang(detectLang(text));
         if (pending) { pending(text); return; }
         const key = match(text);
         if (key !== 'urgent') {
@@ -708,11 +744,22 @@ function build(root) {
         return found.sort((a, b) => a[0] - b[0]).map(([, s]) => s);
     }
 
+    // One stop in a fare question: "from/gikan/mula/galing X" is where they get
+    // on; otherwise ("sa X", "to X", "padung X") it is where they are going.
+    const FROM_WORDS = ['from', 'gikan', 'mula', 'galing', 'sakay', 'mosakay', 'sumakay', 'sasakay'];
+    function startsHere(text, stop) {
+        const t = norm(text);
+        const at = t.indexOf(norm(stop.name).trim().split(' ')[0]);
+        const before = t.slice(0, Math.max(0, at)).trim().split(' ').slice(-2);
+        return FROM_WORDS.some((w) => before.includes(w));
+    }
+
     function withStops(key, text) {
         if (!info) return false; // stop names are known once the chat has loaded them
         const [from, to] = stopsIn(text, info);
         if (!from) return false;
         if (key === 'fare' && to) showFare(info, from, to);
+        else if (key === 'fare') { if (startsHere(text, from)) askFare(null, from); else askFare(from); }
         else if (key === 'bus') busFrom(info, from, to);
         else return false;
         return true;
@@ -745,10 +792,9 @@ function build(root) {
         const to = stop(sorted.to);
         if (sorted.topic === 'bus' && from) busFrom(data, from, to);
         else if (sorted.topic === 'fare' && from && to) showFare(data, from, to);
-        else if (sorted.topic === 'fare' && from) {
-            say(esc(T.getOff));
-            choices(data.routes[0].stops.filter((s) => s.id !== from.id).map((s) => [s.name, () => showFare(data, from, s)]), 'is-stops');
-        } else if (sorted.topic === 'guide' && sorted.place) guide(sorted.place);
+        else if (sorted.topic === 'fare' && from) askFare(null, from);
+        else if (sorted.topic === 'fare' && to) askFare(to);
+        else if (sorted.topic === 'guide' && sorted.place) guide(sorted.place);
         else if (sorted.topic && sorted.topic !== 'guide') topic(sorted.topic);
         else if (fallback && ((fallback !== 'fare' && fallback !== 'bus') || !withStops(fallback, text))) topic(fallback);
         else if (!fallback) menu(T.notGot);
