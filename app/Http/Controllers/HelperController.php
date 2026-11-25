@@ -14,7 +14,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Pabama Helper: a rule-based chat helper (no AI). These endpoints give it the
+ * Kuya Kondi, the Pabama Helper: a rule-based chat helper (no AI). These endpoints give it the
  * current bus positions, fares, announcements and contacts, and take complaints.
  */
 class HelperController extends Controller
@@ -53,6 +53,7 @@ class HelperController extends Controller
             'bus' => $p->bus->label(),
             'class' => __($p->bus->class->label()),
             'status' => __($p->statusLabel()),
+            'tone' => BusPosition::toneFor($p->status),
             'eta' => match (true) {
                 $p->isStopped() => __('Stopped'),
                 $p->status === BusPosition::DELAYED => __('Delayed'),

@@ -1,9 +1,9 @@
 /*
- * Pabama Helper: a rule-based chat helper (no AI). Topic buttons lead through
- * short flows; typed questions are matched by keywords in English, Tagalog and
- * Bisaya. Answers come from the system itself: the latest checkpoint reports,
- * the fare matrix, announcements and the contacts set by the admin.
- * Loaded only when the Helper button is first tapped (see ui.js).
+ * Kuya Kondi, the Pabama Helper: a rule-based chat helper (no AI). Topic tiles
+ * and chips lead through short flows; typed questions are matched by keywords in
+ * English, Tagalog and Bisaya. Answers come from the system itself: the latest
+ * checkpoint reports, the fare matrix, announcements and the contacts set by
+ * the admin. Loaded only when the chat button is first tapped (see ui.js).
  */
 
 // Checked in this order: an emergency always comes first.
@@ -17,12 +17,24 @@ const KEYWORDS = [
     ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'darating', 'eta', 'track', 'bus']],
     ['news', ['announcement', 'news', 'balita', 'pahibalo', 'anunsyo', 'advisory', 'abiso', 'schedule']],
     ['contact', ['hotline', 'contact', 'number', 'numero', 'office', 'opisina', 'hours', 'oras', 'email', 'call', 'tawag', 'address']],
+    ['hello', ['hello', 'hi ', 'hey', 'kumusta', 'kamusta', 'maayong', 'magandang', 'kuya']],
 ];
+
+// Small line icons for the four tiles.
+const ICONS = {
+    bus: '<path d="M6 17h12M5 6.5A2.5 2.5 0 0 1 7.5 4h9A2.5 2.5 0 0 1 19 6.5V17H5Z"/><path d="M5 11h14M7.5 20v-3M16.5 20v-3"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>',
+    fare: '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6h13A1.5 1.5 0 0 1 20 7.5V10a2 2 0 0 0 0 4v2.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 16.5V14a2 2 0 0 0 0-4Z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+    news: '<path d="M4 10v4a1 1 0 0 0 1 1h2l6 4V5L7 9H5a1 1 0 0 0-1 1Z"/><path d="M17 9a4 4 0 0 1 0 6"/>',
+    complaint: '<path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4 4v-4h-.5A1.5 1.5 0 0 1 4 14.5Z"/><path d="M12 7.5v3.5M12 13.5h.01"/>',
+};
+const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 const money = (n) => `₱${Number(n).toFixed(2)}`;
 const fill = (s, vars) => s.replace(/:([a-z]+)/g, (m, k) => (k in vars ? vars[k] : m));
 const tel = (n) => String(n || '').replace(/[^0-9+]/g, '');
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pause = (ms) => new Promise((r) => { setTimeout(r, calm() ? 0 : ms); });
 
 let ui = null;
 
@@ -37,6 +49,17 @@ function build(root) {
     const ep = root.dataset;
     let info = null;
     let pending = null; // what the next typed message answers (a step of a flow)
+    let queue = Promise.resolve(); // bot replies come out one at a time
+
+    const logo = `<span class="helper-avatar" aria-hidden="true"><img src="${esc(T.logo)}" alt=""></span>`;
+
+    // Voice, for passengers who find reading hard: replies read aloud (speech
+    // synthesis) and questions spoken (speech recognition). Each button shows
+    // only when the browser supports it.
+    const Talk = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+    const Hear = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    let reading = false;
+    try { reading = !!Talk && localStorage.getItem('bp-kondi-voice') === '1'; } catch (e) { /* private mode */ }
 
     const panel = document.createElement('section');
     panel.className = 'helper-panel';
@@ -44,16 +67,27 @@ function build(root) {
     panel.setAttribute('aria-label', T.title);
     panel.innerHTML = `
         <header class="helper-head">
-            <span class="helper-avatar" aria-hidden="true">P</span>
+            ${logo}
             <div class="helper-who"><p class="helper-name">${esc(T.title)}</p><p class="helper-sub">${esc(T.bot)}</p></div>
-            <button type="button" class="helper-close" data-close aria-label="${esc(T.close)}">
-                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            ${Talk ? `<button type="button" class="helper-icon-btn" data-voice aria-pressed="${reading}" aria-label="${esc(T.readAloud)}" title="${esc(T.readAloud)}">
+                ${svg('<path d="M4 10v4a1 1 0 0 0 1 1h2.5L12 19V5L7.5 9H5a1 1 0 0 0-1 1Z"/><path class="wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>')}
+            </button>` : ''}
+            <button type="button" class="helper-icon-btn" data-home aria-label="${esc(T.home)}" title="${esc(T.home)}">
+                ${svg('<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>')}
+            </button>
+            <button type="button" class="helper-icon-btn" data-close aria-label="${esc(T.close)}" title="${esc(T.close)}">
+                ${svg('<path d="M6 6l12 12M18 6 6 18"/>')}
             </button>
         </header>
         <div class="helper-log" aria-live="polite"></div>
         <form class="helper-input">
-            <input type="text" maxlength="1000" autocomplete="off" placeholder="${esc(T.placeholder)}" aria-label="${esc(T.placeholder)}">
-            <button type="submit" class="btn btn-primary btn-sm">${esc(T.send)}</button>
+            <input type="text" maxlength="1000" autocomplete="off" enterkeyhint="send" placeholder="${esc(T.placeholder)}" aria-label="${esc(T.placeholder)}">
+            ${Hear ? `<button type="button" class="helper-mic" data-mic aria-pressed="false" aria-label="${esc(T.speak)}" title="${esc(T.speak)}">
+                ${svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/>')}
+            </button>` : ''}
+            <button type="submit" class="helper-send" aria-label="${esc(T.send)}" title="${esc(T.send)}">
+                ${svg('<path d="M5 12h13M13 6l6 6-6 6"/>')}
+            </button>
         </form>`;
     root.append(panel);
 
@@ -64,42 +98,98 @@ function build(root) {
 
     // ------------------------------------------------------------ messages
 
-    function say(html, who = 'bot') {
+    const scroll = () => { log.scrollTop = log.scrollHeight; };
+
+    // A bot bubble, after a short "typing" moment. Consecutive bot bubbles
+    // share one avatar, like a messaging app.
+    function say(html, who = 'bot', extra = '') {
+        if (who === 'me') {
+            if (reading) Talk.cancel(); // the passenger moved on; read the new answer instead
+            clearChoices();
+            log.append(bubble(html, 'me', extra));
+            scroll();
+            return Promise.resolve();
+        }
+        queue = queue.then(async () => {
+            const dots = typing();
+            await pause(Math.min(900, 350 + html.length * 2));
+            dots.remove();
+            const msg = bubble(html, 'bot', extra);
+            log.append(msg);
+            scroll();
+            read(msg.querySelector('.helper-bubble').innerText);
+        });
+        return queue;
+    }
+
+    function bubble(html, who, extra) {
+        const prev = log.lastElementChild;
         const msg = document.createElement('div');
-        msg.className = `helper-msg from-${who}`;
-        msg.innerHTML = html;
-        log.append(msg);
-        log.scrollTop = log.scrollHeight;
+        msg.className = `helper-msg from-${who} ${extra}`.trim();
+        if (who === 'bot' && !(prev && prev.classList.contains('from-bot'))) msg.classList.add('is-first');
+        msg.innerHTML = (msg.classList.contains('is-first') ? logo : '') + `<div class="helper-bubble">${html}</div>`;
         return msg;
     }
 
-    function choices(items) {
-        // items: [label, handler] pairs. Old buttons stay visible but stop working.
-        log.querySelectorAll('.helper-choices button').forEach((b) => { b.disabled = true; });
-        const box = document.createElement('div');
-        box.className = 'helper-choices';
-        items.forEach(([label, handler]) => {
-            const b = document.createElement('button');
-            b.type = 'button';
-            b.className = 'helper-chip';
-            b.textContent = label;
-            b.addEventListener('click', () => {
-                say(esc(label), 'me');
-                handler();
-            });
-            box.append(b);
-        });
-        log.append(box);
-        log.scrollTop = log.scrollHeight;
+    function typing() {
+        const dots = document.createElement('div');
+        dots.className = 'helper-typing';
+        dots.setAttribute('aria-label', T.typing);
+        dots.innerHTML = '<span></span><span></span><span></span>';
+        log.append(dots);
+        scroll();
+        return dots;
     }
 
+    // Old choices disappear once one is picked; the pick shows as the passenger's message.
+    function clearChoices() {
+        log.querySelectorAll('.helper-choices, .helper-tiles').forEach((el) => el.remove());
+    }
+
+    function choices(items, cls = '') {
+        queue = queue.then(() => {
+            const box = document.createElement('div');
+            box.className = `helper-choices ${cls}`.trim();
+            items.forEach(([label, handler, tone]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = `helper-chip${tone ? ` is-${tone}` : ''}`;
+                b.textContent = label;
+                b.addEventListener('click', () => { say(esc(label), 'me'); handler(); });
+                box.append(b);
+            });
+            log.append(box);
+            scroll();
+            read(`${T.options} ${items.map(([label]) => label).join(', ')}`);
+        });
+    }
+
+    // The home screen: four tiles, then the smaller topics.
     function menu(intro = T.more) {
         pending = null;
         say(esc(intro));
-        choices(Object.entries(T.topics).map(([key, label]) => [label, () => topic(key)]));
+        queue = queue.then(() => {
+            const tiles = document.createElement('div');
+            tiles.className = 'helper-tiles';
+            Object.entries(T.tiles).forEach(([key, [title, sub]]) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'helper-tile';
+                b.innerHTML = `<span class="helper-tile-icon">${svg(ICONS[key])}</span><span class="helper-tile-title">${esc(title)}</span><span class="helper-tile-sub">${esc(sub)}</span>`;
+                b.addEventListener('click', () => { say(esc(title), 'me'); topic(key); });
+                tiles.append(b);
+            });
+            log.append(tiles);
+            read(`${T.options} ${Object.values(T.tiles).map(([title]) => title).join(', ')}`);
+        });
+        choices(Object.entries(T.topics).map(([key, label]) => [label, () => topic(key), key === 'urgent' ? 'urgent' : '']), 'is-topics');
     }
 
-    const backChoice = () => [T.back, () => menu()];
+    // After an answer: a few next steps instead of the whole menu again.
+    function next(items = []) {
+        pending = null;
+        choices([...items, [T.all, () => menu()]]);
+    }
 
     async function load() {
         if (info) return info;
@@ -109,12 +199,12 @@ function build(root) {
         return info;
     }
 
-    async function withInfo(next) {
+    async function withInfo(then) {
         try {
-            next(await load());
+            then(await load());
         } catch (e) {
             say(esc(T.offline));
-            menu();
+            next();
         }
     }
 
@@ -124,6 +214,7 @@ function build(root) {
         ({
             bus: askBus, fare: askFare, news: showNews, lost: showLost, contact: showContacts,
             discount: showDiscount, complaint: startComplaint, ticket: askTicket, urgent: showUrgent,
+            hello: () => menu(T.hello),
         })[key]?.();
     }
 
@@ -137,31 +228,33 @@ function build(root) {
                 if (ways.length === 1) return showBuses(ways[0], s);
                 say(esc(T.direction));
                 choices(ways.map((r) => [fill(T.goingTo, { stop: r.to }), () => showBuses(r, s)]));
-            }]).concat([backChoice()]));
+            }]), 'is-stops');
         });
     }
 
     async function showBuses(route, stop) {
-        const wait = say(esc(T.checking));
+        await say(esc(T.checking));
         try {
             const r = await fetch(`${ep.buses}?route=${route.id}&stop=${stop.id}`, { headers: { Accept: 'application/json' } });
             if (!r.ok) throw new Error('buses');
             const data = await r.json();
-            wait.remove();
             if (!data.buses.length) {
-                say(`${esc(fill(T.noBuses, { stop: data.stop }))}<br><a href="${esc(data.link)}">${esc(T.track)}</a>`);
+                say(`${esc(fill(T.noBuses, { stop: data.stop }))}<a class="helper-link" href="${esc(data.link)}">${esc(T.track)}</a>`);
             } else {
-                say(`<strong>${esc(fill(T.busesTo, { stop: data.stop }))}</strong><ul class="helper-list">${data.buses.map((b) => `
-                    <li><span class="helper-row"><strong>${esc(b.bus)}</strong> <span class="helper-eta">${esc(b.eta ?? b.status)}</span></span>
-                    <span class="helper-small">${esc(b.class)} · ${esc(b.status)}${b.seen ? ` · ${esc(b.seen)}` : ''}</span>
-                    ${b.problem ? `<span class="helper-alert">${esc(b.problem)}</span>` : ''}</li>`).join('')}</ul>
-                    <a href="${esc(data.link)}">${esc(T.track)}</a>`);
+                say(`<p class="helper-card-title">${esc(fill(T.busesTo, { stop: data.stop }))}</p>
+                    <ul class="helper-buses">${data.buses.map((b) => `
+                    <li class="helper-bus tone-${esc(b.tone)}">
+                        <span class="helper-bus-no">${esc(b.bus)}<small>${esc(b.class)}</small></span>
+                        <span class="helper-bus-eta">${esc(b.eta ?? b.status)}${b.eta && b.eta !== b.status ? `<small>${esc(b.status)}</small>` : ''}</span>
+                        ${b.seen ? `<span class="helper-bus-seen">${esc(b.seen)}</span>` : ''}
+                        ${b.problem ? `<span class="helper-bus-problem">${esc(b.problem)}</span>` : ''}
+                    </li>`).join('')}</ul>
+                    <a class="helper-link" href="${esc(data.link)}">${esc(T.track)}</a>`, 'bot', 'is-card');
             }
         } catch (e) {
-            wait.remove();
             say(esc(T.offline));
         }
-        menu();
+        next([[T.anotherStop, askBus], [T.tiles.fare[0], askFare]]);
     }
 
     // Fare: where they get on and off; the direction is worked out.
@@ -171,32 +264,36 @@ function build(root) {
             say(esc(T.getOn));
             choices(stops.map((from) => [from.name, () => {
                 say(esc(T.getOff));
-                choices(stops.filter((s) => s.id !== from.id).map((to) => [to.name, () => showFare(data, from, to)]).concat([backChoice()]));
-            }]).concat([backChoice()]));
+                choices(stops.filter((s) => s.id !== from.id).map((to) => [to.name, () => showFare(data, from, to)]), 'is-stops');
+            }]), 'is-stops');
         });
     }
 
+    // The answer looks like a bus ticket: route on top, a tear line, then the prices.
     function showFare(data, from, to) {
         const m = data.fares.find((f) => {
             const ids = f.stops.map((s) => s.id);
             return ids.indexOf(from.id) > -1 && ids.indexOf(from.id) < ids.indexOf(to.id);
         });
         const row = m?.fares[`${from.id}-${to.id}`];
-        if (!row) { say(esc(T.same)); menu(); return; }
+        if (!row) { say(esc(T.same)); next([[T.anotherTrip, askFare]]); return; }
         const lines = Object.entries(T.classes).filter(([c]) => row[c]).map(([c, label]) => `
-            <li><span class="helper-row"><strong>${esc(label)}</strong> <span class="helper-eta">${money(row[c][0])}</span></span>
-            <span class="helper-row helper-small">${esc(T.discountLabel)} <strong>${money(row[c][1])}</strong></span></li>`).join('');
-        say(`<strong>${esc(fill(T.fareFor, { from: from.name, to: to.name }))}</strong><ul class="helper-list">${lines}</ul>
-            <a href="${esc(ep.fares)}">${esc(T.fullMatrix)}</a>`);
-        menu();
+            <div class="helper-fare-row"><span>${esc(label)}</span><strong>${money(row[c][0])}</strong></div>
+            <div class="helper-fare-row is-disc"><span>${esc(T.discountLabel)}</span><span>${money(row[c][1])}</span></div>`).join('');
+        say(`<div class="helper-ticket-card">
+                <p class="helper-ticket-head">${esc(fill(T.fareFor, { from: from.name, to: to.name }))}</p>
+                <div class="helper-ticket-body">${lines}</div>
+            </div>
+            <a class="helper-link" href="${esc(ep.fares)}">${esc(T.fullMatrix)}</a>`, 'bot', 'is-card');
+        next([[T.anotherTrip, askFare], [T.tiles.bus[0], askBus]]);
     }
 
     function showNews() {
         withInfo((data) => {
             say(data.posts.length
-                ? `${esc(T.latest)}<ul class="helper-list">${data.posts.map((p) => `<li><a href="${esc(p.url)}">${esc(p.title)}</a></li>`).join('')}</ul><a href="/announcements">${esc(T.allPosts)}</a>`
+                ? `${esc(T.latest)}<ul class="helper-posts">${data.posts.map((p) => `<li><a href="${esc(p.url)}">${esc(p.title)}</a></li>`).join('')}</ul><a class="helper-link" href="/announcements">${esc(T.allPosts)}</a>`
                 : esc(T.noPosts));
-            menu();
+            next([[T.tiles.bus[0], askBus]]);
         });
     }
 
@@ -204,25 +301,31 @@ function build(root) {
         <div><dt>${esc(label)}</dt><dd>${k === 'hotline' && tel(c[k]).length > 6 ? `<a href="tel:${esc(tel(c[k]))}">${esc(c[k])}</a>` : esc(c[k])}</dd></div>`).join('')}</dl>`;
 
     function showLost() {
-        withInfo((data) => { say(`${esc(T.lostText)}${contactCard({ hotline: data.contacts.hotline })}`); menu(); });
+        withInfo((data) => {
+            say(esc(T.lostText));
+            say(contactCard({ hotline: data.contacts.hotline }));
+            next([[T.topics.contact, showContacts]]);
+        });
     }
 
     function showContacts() {
-        withInfo((data) => { say(contactCard(data.contacts)); menu(); });
+        withInfo((data) => { say(contactCard(data.contacts)); next([[T.topics.lost, showLost]]); });
     }
 
     function showDiscount() {
         say(esc(T.discountText));
-        menu();
+        next([[T.tiles.fare[0], askFare]]);
     }
 
     function showUrgent() {
         withInfo((data) => {
             const hot = tel(data.contacts.hotline);
-            say(`<p class="helper-urgent">${esc(T.urgentText)}</p>
-                <a class="btn btn-primary btn-sm helper-call" href="tel:911">${esc(T.call911)}</a>
-                ${hot.length > 6 ? `<a class="btn btn-secondary btn-sm helper-call" href="tel:${esc(hot)}">${esc(T.callHotline)}: ${esc(data.contacts.hotline)}</a>` : `<p>${esc(T.labels.hotline)}: ${esc(data.contacts.hotline)}</p>`}`);
-            menu();
+            say(`<p>${esc(T.urgentText)}</p>
+                <div class="helper-calls">
+                    <a class="helper-call is-911" href="tel:911">${esc(T.call911)}</a>
+                    ${hot.length > 6 ? `<a class="helper-call" href="tel:${esc(hot)}">${esc(T.callHotline)}<small>${esc(data.contacts.hotline)}</small></a>` : `<p class="helper-muted">${esc(T.labels.hotline)}: ${esc(data.contacts.hotline)}</p>`}
+                </div>`, 'bot', 'is-urgent');
+            next();
         });
     }
 
@@ -242,7 +345,7 @@ function build(root) {
                     }, 5);
                 });
             });
-        }]).concat([backChoice()]));
+        }]));
     }
 
     // A question answered by typing; optional ones get a Skip button.
@@ -254,7 +357,7 @@ function build(root) {
             done(text.trim());
         };
         if (optional) choices([[T.skip, () => { pending = null; done(''); }]]);
-        input.focus();
+        queue.then(() => input.focus({ preventScroll: true }));
     }
 
     async function sendComplaint(c) {
@@ -266,33 +369,83 @@ function build(root) {
             });
             if (!r.ok) throw new Error(String(r.status));
             const { ticket } = await r.json();
-            say(`<p class="helper-ticket">${esc(fill(T.sent, { ticket }))}</p>`);
+            say(`<div class="helper-ticket-card is-complaint">
+                    <p class="helper-ticket-head">${esc(T.sent)}</p>
+                    <div class="helper-ticket-body"><span class="helper-muted">${esc(T.ticketLabel)}</span><strong class="helper-ticket-no">${esc(ticket)}</strong></div>
+                </div><p class="helper-muted">${esc(T.keep)}</p>`, 'bot', 'is-card');
         } catch (e) {
             say(esc(T.failed));
         }
-        menu();
+        next([[T.topics.ticket, askTicket]]);
     }
 
     function askTicket() {
         say(esc(T.askTicket));
+        next();
         pending = (text) => { pending = null; checkTicket(text); };
-        choices([backChoice()]);
-        input.focus();
+        queue.then(() => input.focus({ preventScroll: true }));
     }
 
     async function checkTicket(text) {
         const ticket = (text.match(/bp-\d{4}-\d{1,4}/i)?.[0] ?? text).trim().toUpperCase();
         try {
             const r = await fetch(`${ep.ticket}/${encodeURIComponent(ticket)}`, { headers: { Accept: 'application/json' } });
-            if (r.status === 404) { say(esc(T.noTicket)); menu(); return; }
+            if (r.status === 404) { say(esc(T.noTicket)); next([[T.topics.ticket, askTicket]]); return; }
             if (!r.ok) throw new Error('ticket');
             const d = await r.json();
             say(esc(fill(T.ticketStatus, { ticket: d.ticket, status: d.status, time: d.filed })));
         } catch (e) {
             say(esc(T.offline));
         }
-        menu();
+        next();
     }
+
+    // ------------------------------------------------------------ voice
+
+    function read(text) {
+        if (!reading || !Talk || !text) return;
+        const line = new SpeechSynthesisUtterance(text.replace(/₱/g, 'PHP ').replace(/\s+/g, ' ').trim());
+        line.lang = T.speech;
+        const voice = Talk.getVoices().find((v) => v.lang.replace('_', '-').toLowerCase().startsWith(T.speech.slice(0, 3).toLowerCase()));
+        if (voice) line.voice = voice;
+        line.rate = 0.95;
+        Talk.speak(line); // queued after anything still being read
+    }
+
+    const voiceBtn = panel.querySelector('[data-voice]');
+    voiceBtn?.addEventListener('click', () => {
+        reading = !reading;
+        voiceBtn.setAttribute('aria-pressed', String(reading));
+        try { localStorage.setItem('bp-kondi-voice', reading ? '1' : '0'); } catch (e) { /* private mode */ }
+        Talk.cancel();
+        if (reading) read([...log.querySelectorAll('.from-bot .helper-bubble')].pop()?.innerText);
+    });
+
+    const micBtn = panel.querySelector('[data-mic]');
+    let hearing = null;
+    micBtn?.addEventListener('click', () => {
+        if (hearing) { hearing.stop(); return; }
+        Talk?.cancel();
+        hearing = new Hear();
+        hearing.lang = T.speech;
+        hearing.interimResults = true;
+        hearing.maxAlternatives = 1;
+        micBtn.setAttribute('aria-pressed', 'true');
+        input.placeholder = T.listening;
+        let heard = '';
+        hearing.onresult = (e) => {
+            heard = [...e.results].map((r) => r[0].transcript).join(' ');
+            input.value = heard;
+        };
+        hearing.onerror = (e) => { if (e.error !== 'aborted' && e.error !== 'no-speech') say(esc(T.noMic)); };
+        hearing.onend = () => {
+            hearing = null;
+            micBtn.setAttribute('aria-pressed', 'false');
+            input.placeholder = T.placeholder;
+            if (heard.trim()) form.requestSubmit();
+        };
+        hearing.start();
+    });
 
     // ------------------------------------------------------------ typing
 
@@ -326,12 +479,15 @@ function build(root) {
     }
 
     function hide() {
+        Talk?.cancel();
+        hearing?.abort();
         root.classList.remove('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
         opener?.focus({ preventScroll: true });
     }
 
     panel.querySelector('[data-close]').addEventListener('click', hide);
+    panel.querySelector('[data-home]').addEventListener('click', () => { clearChoices(); menu(); });
     panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
 
     return { show, hide };
