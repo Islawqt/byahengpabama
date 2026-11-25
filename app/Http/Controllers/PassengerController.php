@@ -26,10 +26,13 @@ class PassengerController extends Controller
 
         // Where the passenger is waiting; defaults to the end of the line so
         // every bus on the route is listed until they pick a stop.
-        $from = $route->stop($request->integer('from')) ?? $route->destination();
+        // Until a stop is picked the form shows "Choose your stop" (so "Going to"
+        // never starts empty) and the list shows every bus on the route.
+        $picked = $route->stop($request->integer('from'));
+        $from = $picked ?? $route->destination();
 
         // Where they are going, used only for the fare. Must be further along.
-        $to = $route->stop($request->integer('to'));
+        $to = $picked ? $route->stop($request->integer('to')) : null;
         if ($to && $to->pivot->sequence <= $from->pivot->sequence) {
             $to = null;
         }
@@ -60,6 +63,7 @@ class PassengerController extends Controller
             'routes' => $routes,
             'route' => $route,
             'from' => $from,
+            'picked' => (bool) $picked,
             'to' => $to,
             'fare' => $fare,
             'type' => BusPreference::value($type),

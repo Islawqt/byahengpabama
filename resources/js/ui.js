@@ -428,6 +428,22 @@ if (helper) {
         button.hidden = false;
         button.addEventListener('click', () => import('./helper.js').then((m) => m.toggle(helper, button)));
     });
+    // Phones: while the passenger scrolls or taps the page, the round chat
+    // button tucks into the edge so it doesn't cover what they are reading,
+    // then comes back once they stop.
+    const fab = helper.querySelector('.helper-fab');
+    if (fab) {
+        let idle;
+        const tuck = (event) => {
+            if (event?.target?.closest?.('.helper')) return;
+            fab.classList.add('is-mini');
+            clearTimeout(idle);
+            idle = setTimeout(() => fab.classList.remove('is-mini'), 1400);
+        };
+        window.addEventListener('scroll', tuck, { passive: true });
+        document.addEventListener('pointerdown', tuck, { passive: true });
+    }
+
     // Kuya Kondi sent the passenger here to see something: point at it.
     try {
         const show = sessionStorage.getItem('bp-kondi-show');
@@ -440,4 +456,9 @@ if (helper) {
     try {
         if (sessionStorage.getItem('bp-kondi-open') === '1') import('./helper.js').then((m) => m.resume(helper));
     } catch (e) { /* nothing saved */ }
+}
+
+// Offline page and "Install app" on every page (public/sw.js).
+if ('serviceWorker' in navigator && window.isSecureContext) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }

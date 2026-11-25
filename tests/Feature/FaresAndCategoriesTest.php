@@ -79,17 +79,20 @@ test('lost and found is a built-in default category, and admins can add their ow
     $this->delete(route('admin.categories.destroy', AnnouncementCategory::firstWhere('name', 'Weather')))->assertSessionHasErrors('category');
 });
 
-test('the footer shows Pabama details from settings and links to the privacy page', function () {
+test('the footer shows only real Pabama details and links to the privacy page', function () {
     $admin = User::factory()->admin()->create();
-    $this->get('/')->assertSee('0900-000-0000 (to be provided)')->assertSee(route('privacy'), false);
+    // Placeholders are never shown to the public.
+    $this->get('/')->assertDontSee('0900-000-0000')->assertDontSee('pabama.example')->assertSee(route('privacy'), false);
 
     $this->actingAs($admin)->put('/admin/settings', [
         'eta_average_speed_kph' => 40, 'eta_incoming_within_minutes' => 15, 'eta_delayed_after_minutes' => 15,
         'eta_stale_after_minutes' => 240, 'eta_dwell_minutes' => 5, 'reports_duplicate_minutes' => 2,
         'company_hotline' => '0917-123-4567', 'company_email' => '', 'company_address' => '', 'company_hours' => '',
+        'privacy_officer' => 'Julius Edgar V. Siapoc', 'privacy_contact' => '',
     ])->assertRedirect();
 
     auth()->logout();
-    $this->get('/')->assertSee('0917-123-4567')->assertSee('info@pabama.example (to be provided)');
-    $this->get('/privacy')->assertOk()->assertSee('Data Privacy Act of 2012');
+    $this->get('/')->assertSee('0917-123-4567')->assertDontSee('pabama.example');
+    $this->get('/privacy')->assertOk()->assertSee('Data Privacy Act of 2012')->assertSee('Julius Edgar V. Siapoc');
+    $this->getJson('/helper/info')->assertJsonPath('contacts.hotline', '0917-123-4567')->assertJsonPath('contacts.email', null);
 });

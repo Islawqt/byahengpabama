@@ -55,6 +55,7 @@
             @php($schedule = $schedules[$tableClass->value])
             <p class="field-hint mt-3">
                 {{ __('₱:base for the first :km km, then ₱:rate for every km after. Effective :date.', ['base' => number_format($schedule->base_fare, 2), 'km' => rtrim(rtrim(number_format($schedule->base_km, 1), '0'), '.'), 'rate' => number_format($schedule->rate_per_succeeding_km, 2), 'date' => $schedule->effective_date->isoFormat('LL')]) }}
+                @if ($schedule->valid_until) {{ __('Valid until :date.', ['date' => $schedule->valid_until->isoFormat('LL')]) }} @endif
                 {{ __('Based on LTFRB rates. The fare matrix posted inside the bus is the official one.') }}
             </p>
         </section>

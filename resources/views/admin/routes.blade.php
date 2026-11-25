@@ -17,7 +17,7 @@
                         ₱{{ number_format($current->base_fare, 2) }} for the first {{ rtrim(rtrim(number_format($current->base_km, 1), '0'), '.') }} km,
                         then ₱{{ number_format($current->rate_per_succeeding_km, 2) }} per km ·
                         {{ rtrim(rtrim(number_format($current->discount_rate * 100, 1), '0'), '.') }}% off for students, seniors and PWDs ·
-                        {{ $current->rounding->label() }} · since {{ $current->effective_date->format('M j, Y') }}
+                        {{ $current->rounding->label() }} · since {{ $current->effective_date->format('M j, Y') }}@if ($current->valid_until) · valid until {{ $current->valid_until->format('M j, Y') }}@endif
                     </p>
                 @else
                     <p class="muted text-sm">No fare set yet, so passengers don't see a fare for these buses.</p>
@@ -71,7 +71,8 @@
                 <x-ui.field label="Discount (%)" name="discount_percent" type="number" step="0.1" min="0" max="100" value="20" required :error="$fe->first('discount_percent')" hint="Students, senior citizens, PWDs." />
                 <x-ui.select label="Rounding" name="rounding" :options="collect($roundings)->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" :error="$fe->first('rounding')" />
                 <x-ui.field label="Source (LTFRB memorandum circular no.)" name="source_reference" required class="span-full" :error="$fe->first('source_reference')" />
-                <x-ui.field label="Effective date" name="effective_date" type="date" required :error="$fe->first('effective_date')" />
+                <x-ui.field label="Effective date" name="effective_date" type="date" required :error="$fe->first('effective_date')" hint="The day the rates actually took effect (e.g. Sept 28, 2026, after the March suspension)." />
+                <x-ui.field label="Valid until (optional)" name="valid_until" type="date" :error="$fe->first('valid_until')" hint="The end date printed on the LTFRB fare guide." />
                 <x-ui.field label="Official PDF link (optional)" name="official_pdf_url" type="url" placeholder="https://" :error="$fe->first('official_pdf_url')" />
                 <div class="span-full"><x-ui.button type="submit" data-busy-label="Saving…">Save fare schedule</x-ui.button></div>
             </form>

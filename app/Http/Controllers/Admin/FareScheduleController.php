@@ -27,8 +27,10 @@ class FareScheduleController extends Controller
             'rounding' => ['required', Rule::enum(FareRounding::class)],
             'source_reference' => ['required', 'string', 'max:255'],
             'effective_date' => ['required', 'date', Rule::unique('fare_schedules')->where('bus_class', $request->input('bus_class'))],
+            'valid_until' => ['nullable', 'date', 'after_or_equal:effective_date'],
             'official_pdf_url' => ['nullable', 'url:http,https', 'max:500'],
         ], [
+            'valid_until.after_or_equal' => 'The end date must be on or after the effective date.',
             'effective_date.unique' => 'There is already a fare for this bus class starting on that date.',
         ]);
 

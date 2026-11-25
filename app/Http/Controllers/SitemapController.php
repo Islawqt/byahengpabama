@@ -79,8 +79,8 @@ class SitemapController extends Controller
             '',
             '## Contact',
             '',
-            '- Pabama Corporation hotline: '.$settings->get('company.hotline'),
-            '- Email: '.$settings->get('company.email'),
+            '- Pabama Corporation hotline: '.($settings->real('company.hotline') ?? 'not published yet'),
+            '- Email: '.($settings->real('company.email') ?? 'not published yet'),
         ];
 
         return response(implode("\n", $lines)."\n", 200, ['Content-Type' => 'text/plain; charset=UTF-8']);

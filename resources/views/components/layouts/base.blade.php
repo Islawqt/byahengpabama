@@ -41,7 +41,7 @@
 <meta name="theme-color" content="#F4F3EF">
 @include('partials.icons', ['manifest' => $manifest])
 {{-- Set the theme before any CSS paints, so there is no flash of the wrong one. --}}
-<script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     // Installed app, first open this visit: show the driving-bus opening screen.
     try {
         if (matchMedia('(display-mode: standalone)').matches && !sessionStorage.getItem('bp-splash')) {
@@ -50,7 +50,7 @@
         }
     } catch (e) {}
 </script>
-<script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
 (function (d) {
     var r = d.documentElement, p, t, m;
     // Each visit starts like the phone; a tap on the switch lasts for this visit only.
@@ -67,7 +67,7 @@
 </script>
 @vite(['resources/css/app.css', 'resources/js/ui.js'])
 {{-- Start fetching a page as soon as a link is pressed or hovered, so it opens faster. --}}
-<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/lang/*","/logout","/admin/analytics/export*"]}}]},"eagerness":"moderate"}]}</script>
+<script type="speculationrules" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/lang/*","/logout","/admin/analytics/export*"]}}]},"eagerness":"moderate"}]}</script>
 {{ $head ?? '' }}
 </head>
 <body {{ $attributes }}>

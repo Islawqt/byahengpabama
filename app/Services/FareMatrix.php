@@ -46,10 +46,21 @@ class FareMatrix
         ];
     }
 
-    /** Lowest regular fare across classes, for "Fares from ₱12.00". */
+    /**
+     * Cheapest regular fare a passenger can actually pay between two stops,
+     * for "Fares from ₱…". (The ₱12 minimum fare covers the first 5 km, but
+     * no two stops on the line are that close.)
+     */
     public function lowest(): ?float
     {
-        $values = array_map(fn (BusClass $c) => $this->fares->schedule($c)->base_fare, $this->classes());
+        $values = [];
+        foreach (BusRoute::with('checkpoints')->get() as $route) {
+            foreach ($this->forRoute($route)['fares'] as $row) {
+                foreach ($this->classes() as $class) {
+                    $values[] = $row[$class->value][0];
+                }
+            }
+        }
 
         return $values ? min($values) : null;
     }

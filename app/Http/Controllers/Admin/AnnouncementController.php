@@ -77,8 +77,10 @@ class AnnouncementController extends Controller
         $data = $request->validate([
             'title' => ['required', 'string', 'max:120'],
             'title_fil' => ['nullable', 'string', 'max:150'],
+            'title_ceb' => ['nullable', 'string', 'max:150'],
             'body' => ['required', 'string', 'max:2000'],
             'body_fil' => ['nullable', 'string', 'max:2500'],
+            'body_ceb' => ['nullable', 'string', 'max:2500'],
             'category' => ['required', Rule::in(Announcement::categories())],
             'bus_number' => ['nullable', 'string', 'max:20'],
             'is_pinned' => ['nullable', 'boolean'],
@@ -100,8 +102,10 @@ class AnnouncementController extends Controller
         return [
             'title' => $data['title'],
             'title_fil' => $data['title_fil'] ?? null,
+            'title_ceb' => $data['title_ceb'] ?? null,
             'body' => $data['body'],
             'body_fil' => $data['body_fil'] ?? null,
+            'body_ceb' => $data['body_ceb'] ?? null,
             'category' => $data['category'],
             'bus_number' => filled($data['bus_number'] ?? null) ? trim($data['bus_number']) : null,
             'is_pinned' => (bool) ($data['is_pinned'] ?? false),

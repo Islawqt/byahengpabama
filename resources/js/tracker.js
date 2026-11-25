@@ -76,6 +76,7 @@ async function loadTrip() {
         if (old !== live) return; // a newer choice already replaced this one
 
         form.innerHTML = freshForm.innerHTML;
+        form.className = freshForm.className;
         freshLive.classList.add('is-swapped');
         freshLive.style.minHeight = old.style.minHeight;
         old.replaceWith(freshLive);
@@ -104,6 +105,13 @@ function schedule() {
 }
 
 if (form && live) {
+    // "Change" on the folded trip line opens the form again.
+    form.addEventListener('click', (event) => {
+        if (!event.target.closest('[data-trip-edit]')) return;
+        form.classList.remove('is-collapsed');
+        form.querySelector('#from')?.focus({ preventScroll: true });
+    });
+
     form.addEventListener('change', (event) => {
         // A new direction changes which stops can be picked.
         if (event.target.name === 'route') {

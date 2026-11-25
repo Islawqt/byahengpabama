@@ -26,8 +26,10 @@ class Announcement extends Model
         'bus_number',
         'title',
         'title_fil',
+        'title_ceb',
         'body',
         'body_fil',
+        'body_ceb',
         'category',
         'is_pinned',
         'published_at',
@@ -68,16 +70,25 @@ class Announcement extends Model
     }
 
     /**
-     * The Filipino version when the page is in Filipino and one was written.
+     * The Tagalog or Bisaya version when the page is in that language and one
+     * was written; otherwise the English.
      */
     public function localizedTitle(): string
     {
-        return app()->getLocale() === 'fil' && filled($this->title_fil) ? $this->title_fil : $this->title;
+        return $this->inLocale('title');
     }
 
     public function localizedBody(): string
     {
-        return app()->getLocale() === 'fil' && filled($this->body_fil) ? $this->body_fil : $this->body;
+        return $this->inLocale('body');
+    }
+
+    private function inLocale(string $field): string
+    {
+        $locale = app()->getLocale();
+        $version = in_array($locale, ['fil', 'ceb'], true) ? $this->{$field.'_'.$locale} : null;
+
+        return filled($version) ? $version : $this->{$field};
     }
 
     /**

@@ -12,6 +12,8 @@ class ComplaintController extends Controller
 {
     public function index(Request $request): View
     {
+        Complaint::pruneOld(); // no scheduler on shared hosting: tidy up when the list is opened
+
         $status = array_key_exists($request->query('status'), Complaint::STATUSES) ? $request->query('status') : null;
 
         return view('admin.complaints', [

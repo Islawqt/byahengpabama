@@ -25,6 +25,14 @@ class Complaint extends Model
 
     protected $fillable = ['category', 'bus_number', 'when', 'details', 'contact', 'status', 'admin_note', 'locale'];
 
+    /** Complaints are kept for one year (Data Privacy page), then deleted. */
+    public const KEEP_MONTHS = 12;
+
+    public static function pruneOld(): void
+    {
+        static::where('created_at', '<', now()->subMonths(self::KEEP_MONTHS))->delete();
+    }
+
     protected static function booted(): void
     {
         // BP-1127-0042: month and day it was filed, then a running number.

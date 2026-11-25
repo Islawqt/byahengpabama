@@ -8,7 +8,8 @@
         <p>{{ __('When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.') }}</p>
 
         <p>{{ __('If you file a complaint through Pabama Helper, we keep what you write and the contact number or email you choose to give, so Pabama can look into it and reply. Only Pabama admins can see complaints.') }}</p>
-        @if (app(\App\Services\HelperAi::class)->enabled())
+        @php($ai = app(\App\Services\HelperAi::class)->enabled())
+        @if ($ai)
             <p>{{ __('If you type a question the chat helper does not understand, it sends only that question to Groq, an AI service, to work out what you are asking. No name, number or location goes with it, and complaint details and contact numbers are never sent.') }}</p>
         @endif
         <p>{{ __('The chat conversation is saved on your own phone for one day, so it is still there when you come back. What you type for a complaint is not saved there.') }}</p>
@@ -18,11 +19,31 @@
         <p>{{ __('For admins and Line Inspectors we keep the name, email and password (scrambled, never readable) needed to log in, and each bus report with who filed it and when. These are used only to run the bus tracking and are kept while the account is active.') }}</p>
 
         <h2>{{ __('Who sees the data') }}</h2>
-        <p>{{ __('Only Pabama Corporation\'s admins can see staff accounts and reports. We don\'t sell or share data with anyone, and the site uses no ads or tracking from other companies.') }}</p>
+        <p>{{ __('Only Pabama Corporation\'s admins can see complaints, staff accounts and reports. We never sell data, and the site uses no ads or tracking from other companies.') }}</p>
+        <p>{{ __('Data leaves this site only in these cases: the company that hosts the server stores it for us, and, when the chat\'s AI is turned on, unclear chat questions go to Groq as described above.') }}</p>
+
+        <h2>{{ __('Why we use it') }}</h2>
+        <ul>
+            <li>{{ __('Trip counts and chat questions: to run and improve bus information for passengers (legitimate interest, Section 12(f) of the Data Privacy Act).') }}</li>
+            <li>{{ __('Complaints: because you choose to send one (consent, Section 12(a)). Giving a contact number or email is optional.') }}</li>
+            <li>{{ __('Staff accounts and bus reports: needed for staff to do their work for Pabama (Section 12(b)).') }}</li>
+        </ul>
+
+        <h2>{{ __('How long we keep it') }}</h2>
+        <ul>
+            <li>{{ __('Complaints: deleted one year after they are filed.') }}</li>
+            <li>{{ __('Trip counts: kept only as totals with no personal details.') }}</li>
+            <li>{{ __('Chat questions sorted by AI: the answer is remembered on our server for one day.') }}</li>
+            <li>{{ __('Staff accounts and their bus reports: while the account is active.') }}</li>
+        </ul>
 
         <h2>{{ __('Your rights') }}</h2>
-        <p>{{ __('You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact Pabama Corporation:') }}</p>
-        <p><strong>{{ app(\App\Support\Settings::class)->get('company.email') }}</strong> · <strong>{{ app(\App\Support\Settings::class)->get('company.hotline') }}</strong></p>
+        <p>{{ __('You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact our Data Protection Officer:') }}</p>
+        @php($settings = app(\App\Support\Settings::class))
+        <p><strong>{{ $settings->get('privacy.officer') }}</strong>@if ($dpo = $settings->real('privacy.contact')) · <strong>{{ $dpo }}</strong>@endif</p>
+        @if ($email = $settings->real('company.email'))
+            <p>{{ __('Or contact Pabama Corporation:') }} <strong>{{ $email }}</strong></p>
+        @endif
         <p class="field-hint">{{ __('You may also contact the National Privacy Commission at privacy.gov.ph.') }}</p>
     </div>
 </x-layouts.public>

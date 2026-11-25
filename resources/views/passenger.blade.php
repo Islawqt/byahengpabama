@@ -14,8 +14,16 @@
         <x-ui.card class="mt-5"><x-ui.empty :title="__('No routes yet')" icon="pin">{{ __('Routes appear here once Pabama sets them up.') }}</x-ui.empty></x-ui.card>
     @else
         <div class="tracker">
-            <form id="trip" class="card tracker-form" method="GET" action="{{ route('passenger') }}" data-tracker-form>
+            {{-- Phones: once both stops are picked the form folds into one line, so
+                 the bus list (the point of the page) sits near the top. --}}
+            <form id="trip" class="card tracker-form @if ($picked && $to) is-collapsed @endif" method="GET" action="{{ route('passenger') }}" data-tracker-form>
                 <h2 class="visually-hidden">{{ __('Your trip') }}</h2>
+                @if ($picked && $to)
+                    <div class="trip-summary">
+                        <p class="trip-summary-text"><strong>{{ $from->name }} → {{ $to->name }}</strong><span>{{ ['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')][$type] ?? '' }}</span></p>
+                        <button type="button" class="trip-summary-edit" data-trip-edit>{{ __('Change') }}</button>
+                    </div>
+                @endif
                 <fieldset class="fieldset" data-tour="direction">
                     <legend class="field-label">{{ __('Direction') }}</legend>
                     <div class="segmented">
@@ -27,10 +35,14 @@
                         @endforeach
                     </div>
                 </fieldset>
-                <x-ui.select :label="__('I\'m waiting at')" name="from" id="from" :options="$route->checkpoints->pluck('name', 'id')->all()" :selected="$from->id" size="lg" />
-                <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Choose to see the fare')"
-                    :options="$route->checkpoints->filter(fn ($c) => $c->pivot->sequence > $from->pivot->sequence)->pluck('name', 'id')->all()"
-                    :selected="$to?->id" />
+                <x-ui.select :label="__('I\'m waiting at')" name="from" id="from" :placeholder="$picked ? null : __('Choose your stop')" :options="$route->checkpoints->pluck('name', 'id')->all()" :selected="$picked ? $from->id : null" size="lg" />
+                @if ($picked)
+                    <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Choose to see the fare')"
+                        :options="$route->checkpoints->filter(fn ($c) => $c->pivot->sequence > $from->pivot->sequence)->pluck('name', 'id')->all()"
+                        :selected="$to?->id" />
+                @else
+                    <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Pick where you are waiting first')" :options="[]" disabled />
+                @endif
                 <fieldset class="fieldset" data-tour="type">
                     <legend class="field-label">{{ __('Bus type') }}</legend>
                     <div class="segmented">
@@ -50,7 +62,7 @@
                 </div>
                 <div class="live-content grid gap-4">
                     <div class="live-status">
-                        <h2 id="live-h" class="text-lg">{{ __('Buses coming to :stop', ['stop' => $from->name]) }}</h2>
+                        <h2 id="live-h" class="text-lg">{{ $picked ? __('Buses coming to :stop', ['stop' => $from->name]) : __('Buses on this route') }}</h2>
                         <p class="muted text-sm"><span class="live-dot" aria-hidden="true"></span><span data-updated>{{ __('Updated :time', ['time' => now()->format('g:i A')]) }}</span></p>
                     </div>
 
@@ -70,6 +82,8 @@
                         @php
                             $etaText = fn ($p, $first = false) => match (true) {
                                 $p->isStopped() => __('Stopped'),
+                                // Still at the terminal: the minutes are the trip time, not a countdown.
+                                $p->status === BusPosition::AT_TERMINAL => __('Not left yet'),
                                 $p->status === BusPosition::DELAYED => __('Delayed'),
                                 $p->etaMinutes === 0 => $first ? __('Arriving now') : __('Now'),
                                 default => Duration::minutes($p->etaMinutes),
@@ -93,8 +107,8 @@
                                             </span>
                                         </span>
                                         <span class="bus-row-eta num {{ $position->isStopped() || $position->status === BusPosition::DELAYED ? 'eta-delayed' : '' }}">
-                                            @if ($n === 0 && $position->status === BusPosition::AT_TERMINAL)<small>{{ __('After it leaves') }}</small>@endif
                                             <span data-watch="eta-{{ $position->bus->id }}">{{ $etaText($position, $n === 0) }}</span>
+                                            @if ($position->status === BusPosition::AT_TERMINAL && $position->etaMinutes)<small>{{ __('about :time after it leaves', ['time' => Duration::minutes($position->etaMinutes)]) }}</small>@endif
                                         </span>
                                         <x-ui.icon name="chevron-down" class="bus-row-chevron" />
                                     </summary>
@@ -133,7 +147,7 @@
                     </x-ui.card>
 
                     <x-ui.card :title="__('Along the route')" data-tour="route">
-                        <x-route-line :route="$route" :positions="$onRoute" :highlight="$from->id" :to="$to?->id" />
+                        <x-route-line :route="$route" :positions="$onRoute" :highlight="$picked ? $from->id : null" :to="$to?->id" />
                         <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
                     </x-ui.card>
 

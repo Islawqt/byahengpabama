@@ -46,12 +46,16 @@
                     <p class="footer-name">Pabama Corporation</p>
                     <p class="footer-note">{{ __('Bus line between CDO Agora Terminal and Kibawe, Bukidnon.') }}</p>
                 </div>
-                <dl class="footer-details">
-                    <div><dt><x-ui.icon name="phone" /><span>{{ __('Hotline') }}</span></dt><dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $company->get('company.hotline')) }}">{{ $company->get('company.hotline') }}</a></dd></div>
-                    <div><dt><x-ui.icon name="mail" /><span>{{ __('Email') }}</span></dt><dd>{{ $company->get('company.email') }}</dd></div>
-                    <div><dt><x-ui.icon name="clock" /><span>{{ __('Hours') }}</span></dt><dd>{{ $company->get('company.hours') }}</dd></div>
-                    <div><dt><x-ui.icon name="pin" /><span>{{ __('Office') }}</span></dt><dd>{{ $company->get('company.address') }}</dd></div>
-                </dl>
+                {{-- Only real details show: placeholders stay hidden until an admin sets them. --}}
+                @php($details = array_filter(['hotline' => $company->real('company.hotline'), 'email' => $company->real('company.email'), 'hours' => $company->real('company.hours'), 'address' => $company->real('company.address')]))
+                @if ($details)
+                    <dl class="footer-details">
+                        @isset($details['hotline'])<div><dt><x-ui.icon name="phone" /><span>{{ __('Hotline') }}</span></dt><dd><a href="tel:{{ preg_replace('/[^0-9+]/', '', $details['hotline']) }}">{{ $details['hotline'] }}</a></dd></div>@endisset
+                        @isset($details['email'])<div><dt><x-ui.icon name="mail" /><span>{{ __('Email') }}</span></dt><dd><a href="mailto:{{ $details['email'] }}">{{ $details['email'] }}</a></dd></div>@endisset
+                        @isset($details['hours'])<div><dt><x-ui.icon name="clock" /><span>{{ __('Hours') }}</span></dt><dd>{{ $details['hours'] }}</dd></div>@endisset
+                        @isset($details['address'])<div><dt><x-ui.icon name="pin" /><span>{{ __('Office') }}</span></dt><dd>{{ $details['address'] }}</dd></div>@endisset
+                    </dl>
+                @endif
                 <p class="footer-legal">
                     <span>&copy; {{ now()->year }} Pabama Corporation</span>
                     <a href="{{ route('privacy') }}">{{ __('Data Privacy') }}</a>
@@ -66,7 +70,7 @@
             <a class="tab" href="{{ route('welcome') }}" @if (request()->routeIs('welcome')) aria-current="page" @endif><x-ui.icon name="home" /><span>{{ __('Home') }}</span></a>
             <a class="tab" href="{{ route('passenger') }}" @if ($active === 'track') aria-current="page" @endif><x-ui.icon name="bus" /><span>{{ __('Track a bus') }}</span></a>
             <a class="tab" href="{{ route('fares') }}" @if ($active === 'fares') aria-current="page" @endif><x-ui.icon name="calculator" /><span>{{ __('Fares') }}</span></a>
-            <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('News') }}</span></a>
+            <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('Announcements') }}</span></a>
         </nav>
     </div>
 </x-layouts.base>

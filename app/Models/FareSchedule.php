@@ -25,6 +25,7 @@ class FareSchedule extends Model
         'rounding',
         'source_reference',
         'effective_date',
+        'valid_until',
         'official_pdf_url',
         'created_by',
     ];
@@ -39,6 +40,7 @@ class FareSchedule extends Model
             'rate_per_succeeding_km' => 'float',
             'discount_rate' => 'float',
             'effective_date' => 'date',
+            'valid_until' => 'date',
         ];
     }
 

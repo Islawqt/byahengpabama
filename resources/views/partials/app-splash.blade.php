@@ -37,7 +37,7 @@
         <p class="splash-text">{{ __('Loading') }}<span class="splash-dots"><span>.</span><span>.</span><span>.</span></span></p>
     </div>
 </div>
-<script>
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     (function () {
         var root = document.documentElement;
         if (!root.classList.contains('show-splash')) return;

@@ -419,13 +419,16 @@ function build(root) {
     function showLost() {
         withInfo((data) => {
             say(esc(T.lostText));
-            say(contactCard({ hotline: data.contacts.hotline }));
+            say(data.contacts.hotline ? contactCard({ hotline: data.contacts.hotline }) : esc(T.askTerminal));
             next([[T.topics.contact, showContacts]]);
         });
     }
 
     function showContacts() {
-        withInfo((data) => { say(contactCard(data.contacts)); next([[T.topics.lost, showLost]]); });
+        withInfo((data) => {
+            say(Object.values(data.contacts).some(Boolean) ? contactCard(data.contacts) : esc(T.noContacts));
+            next([[T.topics.lost, showLost]]);
+        });
     }
 
     function showDiscount() {
@@ -436,10 +439,11 @@ function build(root) {
     function showUrgent() {
         withInfo((data) => {
             const hot = tel(data.contacts.hotline);
-            say(`<p>${esc(T.urgentText)}</p>
+            // Only a real hotline gets a button: never a placeholder number.
+            say(`<p>${esc(hot.length > 6 ? T.urgentText : T.urgentOnly)}</p>
                 <div class="helper-calls">
                     <a class="helper-call is-911" href="tel:911">${esc(T.call911)}</a>
-                    ${hot.length > 6 ? `<a class="helper-call" href="tel:${esc(hot)}">${esc(T.callHotline)}<small>${esc(data.contacts.hotline)}</small></a>` : `<p class="helper-muted">${esc(T.labels.hotline)}: ${esc(data.contacts.hotline)}</p>`}
+                    ${hot.length > 6 ? `<a class="helper-call" href="tel:${esc(hot)}">${esc(T.callHotline)}<small>${esc(data.contacts.hotline)}</small></a>` : ''}
                 </div>`, 'bot', 'is-urgent');
             next();
         });
@@ -738,6 +742,11 @@ function build(root) {
     panel.querySelector('[data-close]').addEventListener('click', () => hide());
     panel.querySelector('[data-home]').addEventListener('click', () => { clearChoices(); menu(); });
     panel.addEventListener('keydown', (e) => { if (e.key === 'Escape') hide(); });
+    // A tap anywhere outside the chat minimizes it (the conversation stays).
+    document.addEventListener('pointerdown', (e) => {
+        if (!root.classList.contains('is-open') || e.target.closest('.helper-panel, [data-helper-open]')) return;
+        hide(false);
+    });
 
     return { show, hide };
 }

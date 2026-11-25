@@ -76,10 +76,10 @@
                         <span><span class="callout-label">{{ __('Latest report') }}</span><span class="callout-value">{{ $lastSeen->bus->label() }} · {{ $lastSeen->checkpoint->name }}</span></span>
                     </li>
                 @endif
-                @if ($fare)
+                @if ($fareFrom)
                     <li class="callout callout-c">
                         <span class="callout-icon"><x-ui.icon name="info" /></span>
-                        <span><span class="callout-label">{{ __('Fares from') }}</span><span class="callout-value num">₱{{ number_format($fare->base_fare, 2) }}</span></span>
+                        <span><span class="callout-label">{{ __('Fares from') }}</span><span class="callout-value num">₱{{ number_format($fareFrom, 2) }}</span></span>
                     </li>
                 @endif
                 <li class="callout callout-d">
@@ -109,7 +109,7 @@
         </a>
         <a class="quick-tile" href="{{ route('announcements.index') }}">
             <span class="quick-icon"><x-ui.icon name="megaphone" /></span>
-            <span class="quick-title">{{ __('News') }}</span>
+            <span class="quick-title">{{ __('Announcements') }}</span>
             <span class="quick-sub">{{ __('Advisories and schedule changes') }}</span>
         </a>
     </nav>

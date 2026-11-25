@@ -58,6 +58,18 @@ class Settings
             'hint' => 'Only the typed question is sent to Groq, which picks a topic and stops. Answers still come from this system. Needs GROQ_API_KEY in the .env file.',
         ],
 
+        // Data privacy notice
+        'privacy.officer' => [
+            'default' => 'Julius Edgar V. Siapoc', 'max' => 120,
+            'label' => 'Data Protection Officer',
+            'hint' => 'Named on the Data Privacy page.',
+        ],
+        'privacy.contact' => [
+            'default' => '', 'max' => 120,
+            'label' => 'Data Protection Officer contact (email or phone)',
+            'hint' => 'Shown on the Data Privacy page. Leave empty to show only the name.',
+        ],
+
         // Pabama Corporation's details, shown in the footer and the lost-and-found box.
         // The defaults are placeholders until Pabama gives the real ones.
         'company.hotline' => [
@@ -87,6 +99,7 @@ class Settings
         'Arrival estimates and reports' => ['eta.', 'reports.', 'routes.'],
         'Chat helper (Kuya Kondi)' => ['helper.'],
         'Pabama Corporation details' => ['company.'],
+        'Data privacy' => ['privacy.'],
     ];
 
     /** @var array<string, string>|null */
@@ -106,6 +119,18 @@ class Settings
             is_string($definition['default']) => $value,
             default => (int) $value,
         };
+    }
+
+    /**
+     * A contact detail that is safe to show the public: null while it is still
+     * a placeholder ("(to be provided)", an .example address), so pages hide
+     * it instead of showing a fake number.
+     */
+    public function real(string $key): ?string
+    {
+        $value = trim((string) $this->get($key));
+
+        return $value === '' || preg_match('/\(to be (provided|confirmed)\)|\.example\b|0900-000-0000/i', $value) ? null : $value;
     }
 
     public function set(string $key, int|bool|string $value, ?int $userId = null): void

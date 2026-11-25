@@ -34,10 +34,10 @@ class HelperController extends Controller
             ])->values(),
             'fares' => $routes->map(fn (BusRoute $r) => $matrix->forRoute($r))->values(),
             'contacts' => [
-                'hotline' => $settings->get('company.hotline'),
-                'email' => $settings->get('company.email'),
-                'hours' => $settings->get('company.hours'),
-                'address' => $settings->get('company.address'),
+                'hotline' => $settings->real('company.hotline'),
+                'email' => $settings->real('company.email'),
+                'hours' => $settings->real('company.hours'),
+                'address' => $settings->real('company.address'),
             ],
             'posts' => Announcement::query()->live()->latest('published_at')->limit(3)->get()
                 ->map(fn (Announcement $a) => ['title' => $a->localizedTitle(), 'url' => route('announcements.show', $a)]),
@@ -54,16 +54,19 @@ class HelperController extends Controller
         $buses = $tracker->approaching($route, $stop)->take(3)->values()->map(fn (BusPosition $p, int $n) => [
             'bus' => $p->bus->label(),
             'class' => __($p->bus->class->label()),
-            'status' => __($p->statusLabel()),
+            'status' => $p->status === BusPosition::AT_TERMINAL && $p->etaMinutes
+                ? __('about :time after it leaves', ['time' => Duration::minutes($p->etaMinutes)])
+                : __($p->statusLabel()),
             'tone' => BusPosition::toneFor($p->status),
             'eta' => match (true) {
                 $p->isStopped() => __('Stopped'),
+                $p->status === BusPosition::AT_TERMINAL => __('Not left yet'),
                 $p->status === BusPosition::DELAYED => __('Delayed'),
                 $p->etaMinutes === 0 => $n === 0 ? __('Arriving now') : __('Now'),
                 $p->etaMinutes === null => null,
                 default => Duration::minutes($p->etaMinutes),
             },
-            'seen' => $p->checkpoint ? __('Last seen at :stop', ['stop' => $p->checkpoint->name]).' · '.$p->report->reported_at->diffForHumans() : null,
+            'seen' => $p->checkpoint ? ($p->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $p->checkpoint->name]) : __('Last seen at :stop', ['stop' => $p->checkpoint->name])).' · '.$p->report->reported_at->diffForHumans() : null,
             'problem' => $p->problem ? __($p->problem->label()) : null,
         ]);
 
@@ -92,6 +95,8 @@ class HelperController extends Controller
 
     public function storeComplaint(Request $request): JsonResponse
     {
+        Complaint::pruneOld();
+
         $data = $request->validate([
             'category' => ['required', 'in:'.implode(',', array_keys(Complaint::CATEGORIES))],
             'bus_number' => ['nullable', 'string', 'max:20'],

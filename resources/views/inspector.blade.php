@@ -180,7 +180,7 @@
         </main>
     </div>
 
-    <script>
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     (function () {
         var form = document.getElementById('report-form');
         if (!form) return;
