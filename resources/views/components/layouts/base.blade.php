@@ -36,7 +36,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A Pabama double-decker bus beside the words: Where's the bus? Now you'll know.">
-<meta property="og:locale" content="{{ app()->getLocale() === 'fil' ? 'fil_PH' : 'en_PH' }}">
+<meta property="og:locale" content="{{ ['fil' => 'fil_PH', 'ceb' => 'ceb_PH'][app()->getLocale()] ?? 'en_PH' }}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F3EF">
 @include('partials.icons', ['manifest' => $manifest])
