@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Announcement;
+use App\Models\BusRoute;
+use App\Models\Complaint;
+use App\Services\BusPosition;
+use App\Services\BusTracker;
+use App\Services\FareMatrix;
+use App\Support\Duration;
+use App\Support\Settings;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+/**
+ * Pabama Helper: a rule-based chat helper (no AI). These endpoints give it the
+ * current bus positions, fares, announcements and contacts, and take complaints.
+ */
+class HelperController extends Controller
+{
+    /** Stops, directions, fares, contacts and the latest posts, fetched when the chat opens. */
+    public function info(FareMatrix $matrix, Settings $settings): JsonResponse
+    {
+        $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
+
+        return response()->json([
+            'routes' => $routes->map(fn (BusRoute $r) => [
+                'id' => $r->id,
+                'to' => $r->destination()?->name,
+                'stops' => $r->checkpoints->map(fn ($c) => ['id' => $c->id, 'name' => $c->name])->values(),
+            ])->values(),
+            'fares' => $routes->map(fn (BusRoute $r) => $matrix->forRoute($r))->values(),
+            'contacts' => [
+                'hotline' => $settings->get('company.hotline'),
+                'email' => $settings->get('company.email'),
+                'hours' => $settings->get('company.hours'),
+                'address' => $settings->get('company.address'),
+            ],
+            'posts' => Announcement::query()->live()->latest('published_at')->limit(3)->get()
+                ->map(fn (Announcement $a) => ['title' => $a->localizedTitle(), 'url' => route('announcements.show', $a)]),
+        ]);
+    }
+
+    /** The next buses to a stop, from the latest checkpoint reports. */
+    public function buses(Request $request, BusTracker $tracker): JsonResponse
+    {
+        $route = BusRoute::with('checkpoints')->find($request->integer('route'));
+        $stop = $route?->stop($request->integer('stop'));
+        abort_unless($route && $stop, 404);
+
+        $buses = $tracker->approaching($route, $stop)->take(3)->values()->map(fn (BusPosition $p, int $n) => [
+            'bus' => $p->bus->label(),
+            'class' => __($p->bus->class->label()),
+            'status' => __($p->statusLabel()),
+            'eta' => match (true) {
+                $p->isStopped() => __('Stopped'),
+                $p->status === BusPosition::DELAYED => __('Delayed'),
+                $p->etaMinutes === 0 => $n === 0 ? __('Arriving now') : __('Now'),
+                $p->etaMinutes === null => null,
+                default => Duration::minutes($p->etaMinutes),
+            },
+            'seen' => $p->checkpoint ? __('Last seen at :stop', ['stop' => $p->checkpoint->name]).' · '.$p->report->reported_at->diffForHumans() : null,
+            'problem' => $p->problem ? __($p->problem->label()) : null,
+        ]);
+
+        return response()->json([
+            'stop' => $stop->name,
+            'buses' => $buses,
+            'link' => route('passenger', ['route' => $route->id, 'from' => $stop->id]),
+        ]);
+    }
+
+    public function storeComplaint(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'category' => ['required', 'in:'.implode(',', array_keys(Complaint::CATEGORIES))],
+            'bus_number' => ['nullable', 'string', 'max:20'],
+            'when' => ['nullable', 'string', 'max:60'],
+            'details' => ['required', 'string', 'min:5', 'max:1000'],
+            'contact' => ['nullable', 'string', 'max:120'],
+        ]);
+
+        $complaint = Complaint::create($data + ['locale' => app()->getLocale(), 'status' => 'new']);
+
+        return response()->json(['ticket' => $complaint->ticket], 201);
+    }
+
+    /** Where a ticket stands. No details or contact are shown. */
+    public function complaint(string $ticket): JsonResponse
+    {
+        $complaint = Complaint::where('ticket', strtoupper(trim($ticket)))->first();
+        abort_unless($complaint, 404);
+
+        return response()->json([
+            'ticket' => $complaint->ticket,
+            'status' => __($complaint->statusLabel()),
+            'filed' => $complaint->created_at->diffForHumans(),
+        ]);
+    }
+}

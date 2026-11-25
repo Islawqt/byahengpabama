@@ -6,6 +6,7 @@
         'buses' => ['admin.buses.index', 'Buses', 'bus'],
         'routes' => ['admin.routes', 'Routes & fares', 'pin'],
         'bulletins' => ['admin.announcements.index', 'Bulletins', 'info'],
+        'complaints' => ['admin.complaints.index', 'Complaints', 'mail'],
         'accounts' => ['admin.accounts.index', 'Accounts', 'check-circle'],
         'settings' => ['admin.settings', 'Settings', 'clock'],
     ];
@@ -81,7 +82,7 @@
                 @php([$route, $label, $icon] = $links[$key])
                 <a class="tab" href="{{ route($route) }}" @if ($active === $key) aria-current="page" @endif><x-ui.icon :name="$icon" /><span>{{ $key === 'tracking' ? 'Tracking' : ($key === 'routes' ? 'Routes' : $label) }}</span></a>
             @endforeach
-            <button type="button" class="tab admin-more" data-admin-menu aria-expanded="false" aria-controls="admin-panel" @if (in_array($active, ['analytics', 'accounts', 'settings'], true)) aria-current="page" @endif>
+            <button type="button" class="tab admin-more" data-admin-menu aria-expanded="false" aria-controls="admin-panel" @if (in_array($active, ['analytics', 'complaints', 'accounts', 'settings'], true)) aria-current="page" @endif>
                 <x-ui.icon name="menu" /><span>More</span>
             </button>
         </nav>

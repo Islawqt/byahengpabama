@@ -7,6 +7,8 @@
         <p>{{ __('You don\'t need an account to track buses, check fares or read announcements. We don\'t ask for your name, number or location, and we don\'t use your phone\'s GPS.') }}</p>
         <p>{{ __('When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.') }}</p>
 
+        <p>{{ __('If you file a complaint through Pabama Helper, we keep what you write and the contact number or email you choose to give, so Pabama can look into it and reply. Only Pabama admins can see complaints.') }}</p>
+
         <h2>{{ __('Staff') }}</h2>
         <p>{{ __('For admins and Line Inspectors we keep the name, email and password (scrambled, never readable) needed to log in, and each bus report with who filed it and when. These are used only to run the bus tracking and are kept while the account is active.') }}</p>
 

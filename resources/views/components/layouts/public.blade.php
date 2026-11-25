@@ -59,12 +59,16 @@
             </div>
         </footer>
 
+        @include('partials.helper')
+
         {{-- Phones: the main pages are one thumb-tap away. --}}
         <nav class="tabbar" aria-label="{{ __('Main') }}">
             <a class="tab" href="{{ route('welcome') }}" @if (request()->routeIs('welcome')) aria-current="page" @endif><x-ui.icon name="home" /><span>{{ __('Home') }}</span></a>
             <a class="tab" href="{{ route('passenger') }}" @if ($active === 'track') aria-current="page" @endif><x-ui.icon name="bus" /><span>{{ __('Track a bus') }}</span></a>
             <a class="tab" href="{{ route('fares') }}" @if ($active === 'fares') aria-current="page" @endif><x-ui.icon name="calculator" /><span>{{ __('Fares') }}</span></a>
             <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('News') }}</span></a>
+            {{-- Phones: Pabama Helper sits in the tab bar, so it never covers the bus list. --}}
+            <button type="button" class="tab helper-tab" data-helper-open aria-label="{{ __('Ask Pabama Helper') }}" hidden><x-ui.icon name="chat" /><span>{{ __('Helper') }}</span></button>
         </nav>
     </div>
 </x-layouts.base>

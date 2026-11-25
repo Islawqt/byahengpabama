@@ -419,3 +419,13 @@ if (tourSteps) {
         setTimeout(askNewVisitor, 900);
     }
 }
+
+// Pabama Helper: the chat button shows on public pages; the chat itself loads
+// on the first tap.
+const helper = document.querySelector('[data-helper]');
+if (helper) {
+    document.querySelectorAll('[data-helper-open]').forEach((button) => {
+        button.hidden = false;
+        button.addEventListener('click', () => import('./helper.js').then((m) => m.toggle(helper, button)));
+    });
+}

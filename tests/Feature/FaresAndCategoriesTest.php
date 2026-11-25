@@ -30,10 +30,10 @@ test('aircon and ordinary buses have their own fare, with the discount', functio
     $to = Checkpoint::where('code', 'MRG')->first();
 
     $html = $this->get("/passenger?route={$this->route->id}&from={$from->id}&to={$to->id}&type=all")->assertOk()->getContent();
-    expect($html)->toContain('Ordinary bus')->toContain('Aircon bus');
+    expect($html)->toContain('<dt>Ordinary bus</dt>')->toContain('<dt>Aircon bus</dt>');
 
     $this->get("/passenger?route={$this->route->id}&from={$from->id}&to={$to->id}&type=aircon")
-        ->assertSee('Aircon bus')->assertDontSee('Ordinary bus')
+        ->assertSee('<dt>Aircon bus</dt>', false)->assertDontSee('<dt>Ordinary bus</dt>', false)
         ->assertCookie('bus_type', 'aircon', false);
 });
 

@@ -5,6 +5,7 @@ use App\Models\AnnouncementCategory;
 use App\Models\Bus;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
+use App\Models\Complaint;
 use App\Models\FareSchedule;
 use App\Models\User;
 use Database\Seeders\CorridorSeeder;
@@ -38,6 +39,7 @@ function fillUri(string $uri): string
         'problem' => Bus::factory()->create()->problems()->create(['kind' => 'breakdown', 'reported_at' => now()])->id,
         'fareSchedule' => FareSchedule::first()->id,
         'announcement' => Announcement::create(['title' => 't', 'body' => 'b', 'category' => 'Advisory'])->id,
+        'complaint' => Complaint::create(['category' => 'other', 'details' => 'Test complaint'])->id,
     }, $uri);
 }
 

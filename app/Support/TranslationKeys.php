@@ -16,6 +16,9 @@ class TranslationKeys
         'Advisory', 'Schedule', 'Fare Update', 'Holiday', 'Route Change',
         'Ordinary', 'Aircon', 'Ordinary bus', 'Aircon bus', 'Admin', 'Line Inspector',
         'Breakdown', 'Flat tire', 'Other problem',
+        // Pabama Helper complaints (App\Models\Complaint)
+        'Overcharging', 'Rude driver or conductor', 'Reckless driving', 'Bus did not stop', 'Something else',
+        'New', 'In progress', 'Resolved',
     ];
 
     private const SKIP = ['admin/', 'layouts/admin', 'layouts/staff', 'profile/', 'styleguide', 'inspector.blade'];
@@ -36,7 +39,7 @@ class TranslationKeys
             $keys = [...$keys, ...self::scan($file->getContents())];
         }
 
-        foreach (['app/Support/Duration.php', 'app/Http/Controllers/Auth/ChangePasswordController.php', 'app/Http/Controllers/Auth/PasswordResetLinkController.php'] as $php) {
+        foreach (['app/Support/Duration.php', 'app/Http/Controllers/HelperController.php', 'app/Http/Controllers/Auth/ChangePasswordController.php', 'app/Http/Controllers/Auth/PasswordResetLinkController.php'] as $php) {
             $keys = [...$keys, ...self::scan(file_get_contents(base_path($php)))];
         }
 

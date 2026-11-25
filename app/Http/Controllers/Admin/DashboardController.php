@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Bus;
 use App\Models\Checkpoint;
 use App\Models\CheckpointReport;
+use App\Models\Complaint;
 use App\Services\BusPosition;
 use App\Services\BusTracker;
 use Illuminate\View\View;
@@ -19,6 +20,7 @@ class DashboardController extends Controller
 
         return view('admin.dashboard', [
             'positions' => $positions,
+            'newComplaints' => Complaint::where('status', 'new')->count(),
             'stats' => [
                 'active_buses' => Bus::active()->count(),
                 'on_the_road' => $positions->filter->isOnRoad()->count(),

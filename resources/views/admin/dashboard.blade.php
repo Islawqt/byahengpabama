@@ -3,6 +3,11 @@
     <x-slot:head><noscript><meta http-equiv="refresh" content="30"></noscript></x-slot:head>
     <x-slot:actions><x-ui.button :href="route('admin.buses.index')" icon="bus">Add a bus</x-ui.button></x-slot:actions>
 
+    @if ($newComplaints)
+        <x-ui.alert tone="warn" class="mb-4" :title="$newComplaints === 1 ? '1 new complaint' : $newComplaints.' new complaints'">
+            <a href="{{ route('admin.complaints.index', ['status' => 'new']) }}">Open complaints</a>
+        </x-ui.alert>
+    @endif
     <div id="dashboard-live" data-live="30" data-version="{{ $version }}">
     <p class="muted text-sm mb-3"><span class="live-dot" aria-hidden="true"></span><span data-updated>Updated {{ now()->format('g:i A') }}</span></p>
 

@@ -7,12 +7,14 @@ use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementContro
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\BusProblemController;
 use App\Http\Controllers\Admin\CheckpointController;
+use App\Http\Controllers\Admin\ComplaintController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FareScheduleController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\AnnouncementController;
 use App\Http\Controllers\FareController;
+use App\Http\Controllers\HelperController;
 use App\Http\Controllers\InspectorController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PassengerController;
@@ -41,6 +43,14 @@ Route::get('/announcements/{announcement}', [AnnouncementController::class, 'sho
 Route::get('/passenger', PassengerController::class)->name('passenger');
 
 // EN | FIL switch, remembered per device.
+// Pabama Helper (rule-based chat, no AI).
+Route::prefix('helper')->name('helper.')->middleware('throttle:60,1')->group(function () {
+    Route::get('/info', [HelperController::class, 'info'])->name('info');
+    Route::get('/buses', [HelperController::class, 'buses'])->name('buses');
+    Route::get('/complaints/{ticket}', [HelperController::class, 'complaint'])->name('complaints.show');
+    Route::post('/complaints', [HelperController::class, 'storeComplaint'])->middleware('throttle:5,10')->name('complaints.store');
+});
+
 Route::get('/lang/{locale}', LanguageController::class)->where('locale', 'en|fil|ceb')->name('language');
 
 // Local only — the design system reference.
@@ -63,6 +73,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/', DashboardController::class)->name('admin');
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('admin.analytics');
+    Route::get('/complaints', [ComplaintController::class, 'index'])->name('admin.complaints.index');
+    Route::patch('/complaints/{complaint}', [ComplaintController::class, 'update'])->name('admin.complaints.update');
     Route::get('/analytics/export/{table}', [AnalyticsController::class, 'export'])->name('admin.analytics.export');
     Route::get('/buses', [BusController::class, 'index'])->name('admin.buses.index');
     Route::post('/buses', [BusController::class, 'store'])->name('admin.buses.store');

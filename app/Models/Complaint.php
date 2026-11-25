@@ -1,0 +1,58 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+/**
+ * A passenger complaint filed through Pabama Helper. Only admins see these.
+ */
+class Complaint extends Model
+{
+    public const CATEGORIES = [
+        'overcharging' => 'Overcharging',
+        'staff' => 'Rude driver or conductor',
+        'driving' => 'Reckless driving',
+        'no_stop' => 'Bus did not stop',
+        'other' => 'Something else',
+    ];
+
+    public const STATUSES = [
+        'new' => 'New',
+        'in_progress' => 'In progress',
+        'resolved' => 'Resolved',
+    ];
+
+    protected $fillable = ['category', 'bus_number', 'when', 'details', 'contact', 'status', 'admin_note', 'locale'];
+
+    protected static function booted(): void
+    {
+        // BP-1127-0042: month and day it was filed, then a running number.
+        static::created(function (Complaint $complaint) {
+            $complaint->ticket = sprintf('BP-%s-%04d', $complaint->created_at->format('md'), $complaint->id % 10000);
+            $complaint->saveQuietly();
+        });
+        static::creating(function (Complaint $complaint) {
+            $complaint->ticket ??= 'PENDING-'.bin2hex(random_bytes(4));
+        });
+    }
+
+    public function categoryLabel(): string
+    {
+        return self::CATEGORIES[$this->category] ?? $this->category;
+    }
+
+    public function statusLabel(): string
+    {
+        return self::STATUSES[$this->status] ?? $this->status;
+    }
+
+    public function tone(): string
+    {
+        return match ($this->status) {
+            'new' => 'danger',
+            'in_progress' => 'warn',
+            default => 'ok',
+        };
+    }
+}
