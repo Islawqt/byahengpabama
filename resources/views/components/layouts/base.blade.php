@@ -15,6 +15,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<link rel="preload" href="/fonts/overpass-var.woff2" as="font" type="font/woff2" crossorigin>
 {{-- The site has its own language switch: stop Chrome offering Google Translate. --}}
 <meta name="google" content="notranslate">
 <title>{{ $documentTitle ?? ($title ? $title.' · ByahengPabama' : 'ByahengPabama') }}</title>

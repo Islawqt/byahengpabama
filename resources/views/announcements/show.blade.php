@@ -12,7 +12,7 @@
         <meta name="twitter:card" content="summary">
     </x-slot:head>
 
-    <a class="font-semibold" href="{{ route('announcements.index') }}">← {{ __('All announcements') }}</a>
+    <a class="font-semibold" href="{{ route('announcements.index') }}">← {{ __('All news') }}</a>
 
     <article class="mt-5">
         <div class="post-meta">
@@ -42,7 +42,7 @@
 
     @if ($more->isNotEmpty())
         <section class="section" aria-labelledby="more-h">
-            <h2 id="more-h">{{ __('More announcements') }}</h2>
+            <h2 id="more-h">{{ __('More news') }}</h2>
             <div class="mt-4 grid gap-3">
                 @foreach ($more as $other)
                     <x-announcement-card :post="$other" />

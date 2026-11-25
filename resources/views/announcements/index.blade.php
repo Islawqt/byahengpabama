@@ -1,9 +1,9 @@
-<x-layouts.public :title="__('Announcements')" width="page" active="announcements"
-    :document-title="$category ? \App\Models\AnnouncementCategory::label($category).' · '.__('Pabama bus announcements').' · ByahengPabama' : __('Pabama bus announcements, advisories and lost and found').' · ByahengPabama'"
+<x-layouts.public :title="__('News')" width="page" active="announcements"
+    :document-title="$category ? \App\Models\AnnouncementCategory::label($category).' · '.__('Pabama bus news').' · ByahengPabama' : __('Pabama bus news, advisories and lost and found').' · ByahengPabama'"
     :description="__('Advisories, schedule changes, lost and found items and news from Pabama Corporation, for passengers between CDO Agora Terminal and Kibawe.')">
     <div class="section-header">
         <div>
-            <h1 class="text-3xl">{{ __('Announcements') }}</h1>
+            <h1 class="text-3xl">{{ __('News') }}</h1>
             <p class="lede mt-1">{{ __('Advisories, schedule changes and news from Pabama.') }}</p>
         </div>
     </div>
@@ -17,7 +17,7 @@
 
     @if ($posts->isEmpty())
         <x-ui.card>
-            <x-ui.empty :title="$category ? __('No :category posts right now', ['category' => \App\Models\AnnouncementCategory::label($category)]) : __('No announcements right now')" icon="info">
+            <x-ui.empty :title="$category ? __('No :category posts right now', ['category' => \App\Models\AnnouncementCategory::label($category)]) : __('No news right now')" icon="info">
                 {{ __('Check back later for advisories and schedule changes.') }}
             </x-ui.empty>
         </x-ui.card>
@@ -37,6 +37,6 @@
     @endif
     <x-tour :steps="[
         ['[data-tour=categories]', __('Categories'), __('Show only one kind of post, like Lost and Found.')],
-        ['.post-card', __('Announcements'), __('Tap a post to read all of it and copy its link to share.')],
+        ['.post-card', __('News'), __('Tap a post to read all of it and copy its link to share.')],
     ]" />
 </x-layouts.public>

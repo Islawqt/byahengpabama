@@ -109,7 +109,7 @@
         </a>
         <a class="quick-tile" href="{{ route('announcements.index') }}">
             <span class="quick-icon"><x-ui.icon name="megaphone" /></span>
-            <span class="quick-title">{{ __('Announcements') }}</span>
+            <span class="quick-title">{{ __('News') }}</span>
             <span class="quick-sub">{{ __('Advisories and schedule changes') }}</span>
         </a>
     </nav>
@@ -184,18 +184,18 @@
     <section class="section" aria-labelledby="news-h">
         <div class="section-header">
             <div>
-                <h2 id="news-h" class="text-2xl">{{ __('Announcements') }}</h2>
+                <h2 id="news-h" class="text-2xl">{{ __('News') }}</h2>
                 <p class="muted mt-1">{{ __('Advisories, schedule changes and news from Pabama.') }}</p>
             </div>
             <a class="font-semibold" href="{{ route('announcements.index') }}">{{ __('View all') }}</a>
         </div>
 
         @if ($posts->isEmpty())
-            <x-ui.card><x-ui.empty :title="__('No announcements right now')" icon="info">{{ __('Check back later for advisories and schedule changes.') }}</x-ui.empty></x-ui.card>
+            <x-ui.card><x-ui.empty :title="__('No news right now')" icon="info">{{ __('Check back later for advisories and schedule changes.') }}</x-ui.empty></x-ui.card>
         @else
             <div class="carousel" data-carousel>
                 <button type="button" class="carousel-btn carousel-prev" data-carousel-prev aria-label="{{ __('Previous') }}" hidden><x-ui.icon name="arrow-right" /></button>
-                <ul class="carousel-track" data-carousel-track tabindex="0" aria-label="{{ __('Announcements') }}">
+                <ul class="carousel-track" data-carousel-track tabindex="0" aria-label="{{ __('News') }}">
                     @foreach ($posts as $post)
                         @php $tone = \App\Models\AnnouncementCategory::toneFor($post->category); @endphp
                         <li>

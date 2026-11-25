@@ -14,6 +14,9 @@
 /* Tailwind utilities read the design tokens, so they follow the theme too. */
 /* Tailwind's type scale matches the tokens: 13, 14, 16, 18, 20, 24, 32. */
 @theme {
+    /* Display face for headings and numbers (bus numbers, arrival times,
+       fares). Self-hosted: public/fonts/overpass-var.woff2, see base.css. */
+    --font-heading: "Overpass", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
     --text-xs: 0.8125rem;
     --text-xs--line-height: 1.4;
     --text-3xl: 2rem;

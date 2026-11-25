@@ -462,3 +462,92 @@ if (helper) {
 if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
+
+// ---------------------------------------------------------------- swipe tabs
+// Phones: a sideways swipe on the page moves to the next or previous tab in
+// the bottom bar (Home, Track a bus, Fares, News). Built to avoid accidents:
+// - only a clear, mostly sideways swipe counts (long enough, not diagonal);
+// - swipes that start at the screen edge are left to the phone's own Back gesture;
+// - never on things that scroll sideways or take input: the fare table, the
+//   news carousel, the direction and bus-type buttons, forms, the chat, menus,
+//   the guided tour, or a zoomed-in page;
+// - the page follows the finger a little, so a half swipe can be dropped
+//   by letting go early, and nothing happens.
+(() => {
+    const bar = document.querySelector('.tabbar:not(.admin-tabbar)');
+    const main = document.getElementById('main');
+    if (!bar || !main || !window.matchMedia('(pointer: coarse)').matches) return;
+
+    const EDGE = 28; // px left to the phone's own back/forward gestures
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tabs = [...bar.querySelectorAll('a.tab')];
+    const here = tabs.findIndex((t) => t.getAttribute('aria-current') === 'page');
+    if (here < 0) return;
+
+    const blocked = (el) => {
+        if (el.closest('input, select, textarea, button, [contenteditable], .segmented, .helper, .pick, .tour-pop, .tour-spot, .carousel-track, .matrix-wrap, dialog')) return true;
+        // Anything that scrolls sideways keeps its own swipe.
+        for (let n = el; n && n !== document.body; n = n.parentElement) {
+            const o = getComputedStyle(n).overflowX;
+            if ((o === 'auto' || o === 'scroll') && n.scrollWidth > n.clientWidth + 4) return true;
+        }
+        return false;
+    };
+
+    let start = null;
+    let dx = 0;
+    let decided = null; // 'x' once it is clearly sideways, 'y' once it is a scroll
+
+    const reset = () => {
+        main.style.transition = calm ? '' : 'transform 200ms ease';
+        main.style.transform = '';
+        setTimeout(() => { main.style.transition = ''; }, 220);
+        start = null; dx = 0; decided = null;
+    };
+
+    document.addEventListener('touchstart', (e) => {
+        start = null;
+        if (e.touches.length !== 1 || window.innerWidth >= 768) return;
+        if ((window.visualViewport?.scale ?? 1) > 1.01) return; // zoomed in: panning, not swiping
+        if (document.querySelector('.helper.is-open, .tour-pop, details.pick[open]')) return;
+        const t = e.touches[0];
+        if (t.clientX < EDGE || t.clientX > window.innerWidth - EDGE) return;
+        if (!main.contains(e.target) || blocked(e.target)) return;
+        start = { x: t.clientX, y: t.clientY, at: Date.now() };
+        dx = 0; decided = null;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+        if (!start) return;
+        const t = e.touches[0];
+        dx = t.clientX - start.x;
+        const dy = t.clientY - start.y;
+        if (!decided && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+            decided = Math.abs(dx) > Math.abs(dy) * 2 ? 'x' : 'y';
+        }
+        if (decided === 'y') { start = null; return; }
+        if (decided === 'x' && !calm) {
+            const target = tabs[here + (dx < 0 ? 1 : -1)];
+            const pull = target ? dx * 0.35 : dx * 0.1; // barely moves where there is no tab
+            main.style.transform = `translateX(${Math.max(-70, Math.min(70, pull))}px)`;
+        }
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => {
+        if (!start || decided !== 'x') { if (start) reset(); return; }
+        const quick = Date.now() - start.at < 450;
+        const far = Math.abs(dx) > Math.max(90, window.innerWidth * 0.3);
+        const target = tabs[here + (dx < 0 ? 1 : -1)];
+        if (target && (far || (quick && Math.abs(dx) > 70))) {
+            start = null;
+            main.style.transform = ''; // let the page transition start from a still page
+            target.click();
+            return;
+        }
+        reset();
+    }, { passive: true });
+
+    document.addEventListener('touchcancel', () => { if (start) reset(); }, { passive: true });
+    // Coming back with the browser's Back button: put the page straight.
+    window.addEventListener('pageshow', () => { main.style.transform = ''; });
+})();

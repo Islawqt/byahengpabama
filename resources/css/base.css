@@ -1,3 +1,14 @@
+/* Overpass, self-hosted (no Google Fonts request, works offline): one
+   variable file, weights 100–900, subset to Latin plus ₱, – — ‘ ’ “ ” • … ← →.
+   Licence: public/fonts/OFL.txt. */
+@font-face {
+    font-family: "Overpass";
+    src: url('/fonts/overpass-var.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}
+
 @layer base {
     html {
         -webkit-text-size-adjust: 100%;
@@ -30,6 +41,24 @@
     h1 { font-size: var(--fs-2xl); }
     h2 { font-size: var(--fs-xl); }
     h3 { font-size: var(--fs-lg); }
+
+    /* Overpass: headings and the numbers people scan for. Sizes, colours and
+       spacing stay as they are; only the typeface changes. */
+    h1, h2, h3,
+    .bus-row-name, .route-bus span, .helper-bus-no,
+    .bus-row-eta, [data-updated], .helper-bus-eta,
+    .fare-calc-amount, .fare-calc-disc strong, .matrix td, .fare-list dd strong,
+    .callout-c .callout-value, .helper-fare-row strong, .helper-fare-row.is-disc span + span, .helper-ticket-no {
+        font-family: var(--font-heading);
+    }
+    /* Small captions under those numbers stay in the body face. */
+    .bus-row-eta small, .helper-bus-no small, .helper-bus-eta small { font-family: var(--font-body); }
+    /* Digits line up and countdowns don't shift as they change. */
+    .bus-row-eta, [data-updated], .helper-bus-eta,
+    .fare-calc-amount, .fare-calc-disc strong, .matrix td, .fare-list dd strong,
+    .callout-c .callout-value, .helper-fare-row, .helper-ticket-no {
+        font-variant-numeric: tabular-nums;
+    }
 
     a {
         color: var(--brand-text);
