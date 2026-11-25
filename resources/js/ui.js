@@ -430,6 +430,6 @@ if (helper) {
     });
     // Left open on the last page: open it again here, conversation and all.
     try {
-        if (JSON.parse(sessionStorage.getItem('bp-kondi-chat'))?.open) import('./helper.js').then((m) => m.resume(helper));
+        if (sessionStorage.getItem('bp-kondi-open') === '1') import('./helper.js').then((m) => m.resume(helper));
     } catch (e) { /* nothing saved */ }
 }

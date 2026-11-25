@@ -11,6 +11,7 @@
         @if (app(\App\Services\HelperAi::class)->enabled())
             <p>{{ __('If you type a question the chat helper does not understand, it sends only that question to Groq, an AI service, to work out what you are asking. No name, number or location goes with it, and complaint details and contact numbers are never sent.') }}</p>
         @endif
+        <p>{{ __('The chat conversation is saved on your own phone for one day, so it is still there when you come back. What you type for a complaint is not saved there.') }}</p>
         <p>{{ __('If you use the chat\'s microphone, your phone\'s browser turns your voice into text. Some browsers do this through their maker, such as Google or Apple.') }}</p>
 
         <h2>{{ __('Staff') }}</h2>

@@ -41,10 +41,19 @@ const pause = (ms) => new Promise((r) => { setTimeout(r, calm() ? 0 : ms); });
 
 let ui = null;
 
-// The conversation is kept for this browser tab (sessionStorage), so it
-// carries over from page to page. Closing the tab starts a new one.
+// The conversation is kept on this phone only (localStorage) for a day, so it
+// survives page changes and closing the browser. Whether the chat was left
+// open is kept per tab (sessionStorage), so a new visit starts with it closed.
 const STORE = 'bp-kondi-chat';
-const stored = () => { try { return JSON.parse(sessionStorage.getItem(STORE)) || null; } catch (e) { return null; } };
+const OPEN = 'bp-kondi-open';
+const KEEP_MS = 24 * 60 * 60 * 1000;
+const stored = () => {
+    try {
+        const data = JSON.parse(localStorage.getItem(STORE));
+        return data && Date.now() - data.at < KEEP_MS ? data : null;
+    } catch (e) { return null; }
+};
+const wasOpen = () => { try { return sessionStorage.getItem(OPEN) === '1'; } catch (e) { return false; } };
 
 export function toggle(root, opener) {
     if (!ui) ui = build(root);
@@ -54,7 +63,7 @@ export function toggle(root, opener) {
 
 // On page load: reopen the chat if it was open on the previous page.
 export function resume(root) {
-    if (!stored()?.open || root.classList.contains('is-open')) return;
+    if (!wasOpen() || root.classList.contains('is-open')) return;
     if (!ui) ui = build(root);
     ui.show(null, false);
 }
@@ -108,10 +117,13 @@ function build(root) {
     function save() {
         const msgs = [...log.querySelectorAll('.helper-msg')].slice(-60).map((m) => ({
             who: m.classList.contains('from-me') ? 'me' : 'bot',
-            html: m.querySelector('.helper-bubble').innerHTML,
+            html: m.classList.contains('is-private') ? '•••' : m.querySelector('.helper-bubble').innerHTML,
             extra: ['is-card', 'is-urgent'].filter((c) => m.classList.contains(c)).join(' '),
         }));
-        try { sessionStorage.setItem(STORE, JSON.stringify({ lang: T.lang, open: root.classList.contains('is-open'), msgs })); } catch (e) { /* storage full or off */ }
+        try {
+            localStorage.setItem(STORE, JSON.stringify({ lang: T.lang, at: Date.now(), msgs }));
+            sessionStorage.setItem(OPEN, root.classList.contains('is-open') ? '1' : '0');
+        } catch (e) { /* storage full or off */ }
     }
 
     // Bring back this tab's conversation (same language only).
@@ -130,7 +142,8 @@ function build(root) {
     function say(html, who = 'bot', extra = '') {
         if (who === 'me') {
             clearChoices();
-            log.append(bubble(html, 'me', extra));
+            // Complaint answers (details, phone, email) are not kept on the phone.
+            log.append(bubble(html, 'me', pending ? `${extra} is-private`.trim() : extra));
             scroll();
             save();
             return Promise.resolve();
