@@ -1,10 +1,12 @@
 /*
- * Ate Ally, the Pabama Helper: a rule-based chat helper (no AI). Topic tiles
+ * Ally, the chat helper: a rule-based chat helper (no AI). Topic tiles
  * and chips lead through short flows; typed questions are matched by keywords in
  * English, Tagalog and Bisaya. Answers come from the system itself: the latest
  * checkpoint reports, the fare matrix, announcements and the contacts set by
  * the admin. Loaded only when the chat button is first tapped (see ui.js).
  */
+
+import { appKind } from './app-promo.js';
 
 // Checked in this order: an emergency always comes first.
 const KEYWORDS = [
@@ -17,7 +19,8 @@ const KEYWORDS = [
     ['whoMade', ['who made', 'who created', 'who built', 'who developed', 'sino gumawa', 'sino ang gumawa', 'kinsa naghimo', 'kinsay naghimo', 'capstone']],
     ['whatIs', ['what is byahengpabama', 'what is this', 'what\'s this', 'ano ito', 'ano ba ito', 'ano ang byahengpabama', 'unsa ni', 'unsa ning', 'unsa ang byahengpabama']],
     ['privacy', ['privacy', 'my data', 'personal info', 'track me', 'tracking me', 'datos', 'impormasyon ko', 'akong impormasyon', 'safe ba']],
-    ['free', ['free', 'libre', 'walay bayad', 'walang bayad', 'account', 'sign up', 'signup', 'register', 'download', 'install']],
+    ['app', ['apk', 'download', 'install', 'android app', 'the app', 'an app', 'app ba', 'app sa', 'app ng', 'app nyo', 'app ninyo', 'home screen', 'homescreen']],
+    ['free', ['free', 'libre', 'walay bayad', 'walang bayad', 'account', 'sign up', 'signup', 'register']],
     ['howWorks', ['how does it work', 'how does this work', 'how do you know', 'paano gumagana', 'paano mo nalalaman', 'paano mo alam', 'unsaon pagtrabaho', 'unsaon nimo pagkahibalo', 'accurate', 'tama ba', 'sakto ba', 'gps']],
     ['fare', ['fare', 'plete', 'pliti', 'pamasahe', 'price', 'magkano', 'tagpila', 'pila ang', 'pila akong', 'how much', 'bayad']],
     ['discount', ['discount', 'diskwento', 'student', 'estudyante', 'senior', 'pwd', 'tigulang']],
@@ -132,7 +135,7 @@ export function resume(root) {
 }
 
 function build(root) {
-    // Ate Ally's words. They switch to the language the passenger writes
+    // Ally's words. They switch to the language the passenger writes
     // in (Tagalog, Bisaya or English), even if the site is in another one.
     let T = JSON.parse(root.querySelector('[data-helper-text]').textContent);
     const SITE = T.lang;
@@ -365,7 +368,9 @@ function build(root) {
             });
             log.append(tiles);
         });
-        choices(Object.entries(T.topics).map(([key, label]) => [label, () => topic(key), key === 'urgent' ? 'urgent' : '']), 'is-topics');
+        // "Get the app" only on a phone, and not inside the app.
+        const topics = Object.entries(T.topics).filter(([key]) => key !== 'app' || appWanted());
+        choices(topics.map(([key, label]) => [label, () => topic(key), key === 'urgent' ? 'urgent' : '']), 'is-topics');
     }
 
     // After an answer: a few next steps instead of the whole menu again.
@@ -399,6 +404,7 @@ function build(root) {
             bus: askBus, fare: askFare, news: showNews, lost: showLost, contact: showContacts,
             discount: showDiscount, complaint: startComplaint, ticket: askTicket, urgent: showUrgent,
             hello: () => menu(pick(T.hello)),
+            app: showApp,
             // A little small talk, always steered back to the trip. Fixed
             // replies only: the helper never makes up an answer.
             // Answers end without "anything else?": the chips below are enough.
@@ -413,6 +419,23 @@ function build(root) {
             whoMade: () => { say(esc(pick(T.whoMade))); next(); },
             restricted: () => { say(esc(T.restricted)); next([[T.places.track[0], () => guide('track')], [T.places.fare[0], () => guide('fare')]]); },
         })[key]?.();
+    }
+
+    // Get the app: the Android download, or the iPhone Home Screen steps.
+    function appWanted() {
+        const kind = appKind();
+        return kind === 'ios' || (kind === 'android' && !!T.app.apk);
+    }
+    function showApp() {
+        const kind = appKind();
+        if (kind === 'android' && T.app.apk) {
+            say(`${esc(T.app.android)}<a class="helper-link" href="${esc(T.app.apk)}" download>${esc(T.app.download)}</a><a class="helper-link" href="${esc(T.app.page)}">${esc(T.app.how)}</a>`);
+        } else if (kind === 'ios') {
+            say(`${esc(T.app.ios)}<a class="helper-link" href="${esc(T.app.page)}#iphone">${esc(T.app.how)}</a>`);
+        } else {
+            say(`${esc(T.app.elsewhere)}<a class="helper-link" href="${esc(T.app.page)}">${esc(T.app.how)}</a>`);
+        }
+        next();
     }
 
     // Next bus: the stop, then the direction (terminals have only one).
@@ -655,13 +678,27 @@ function build(root) {
         menu();
     }
 
+    // A page opened from the phone's saved copy can carry an old form token:
+    // on "page expired" (419), get a fresh one and send again once.
+    async function postJson(url, body) {
+        const send = () => fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf },
+            body: JSON.stringify(body),
+        });
+        let r = await send();
+        if (r.status === 419 && ep.token) {
+            try {
+                const fresh = await fetch(ep.token, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then((x) => x.json());
+                if (fresh.token) { root.dataset.csrf = fresh.token; r = await send(); }
+            } catch (e) { /* keep the first answer */ }
+        }
+        return r;
+    }
+
     async function sendComplaint(c) {
         try {
-            const r = await fetch(ep.complaints, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf },
-                body: JSON.stringify(c),
-            });
+            const r = await postJson(ep.complaints, c);
             if (!r.ok) throw new Error(String(r.status));
             const { ticket } = await r.json();
             say(`<div class="helper-ticket-card is-complaint">
@@ -873,11 +910,7 @@ function build(root) {
         const dots = typing();
         let sorted = {};
         try {
-            const r = await fetch(ep.understand, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf },
-                body: JSON.stringify({ text }),
-            });
+            const r = await postJson(ep.understand, { text });
             if (r.ok) sorted = await r.json();
         } catch (e) { /* treated as not understood */ }
         dots.remove();
@@ -899,11 +932,128 @@ function build(root) {
 
     // ------------------------------------------------------------ open / close
 
+    // The genie effect: the chat pours out of the button like a genie out of
+    // a lamp. A narrow red stream rises and sways like cloth, its top widens,
+    // then it spreads into the whole chat and the conversation slides in.
+    // Closing pulls it back into the button. Only the outline bends (a web
+    // page can't bend the text itself). Reduced motion: it just appears.
+    let morph = null; // { raf, token, closing }
+    const fab = root.querySelector('.helper-fab');
+    const clamp01 = (v) => Math.max(0, Math.min(1, v));
+    const outCubic = (t) => 1 - (1 - t) ** 3;
+    const inOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+    const lerp = (a, b, t) => a + (b - a) * t;
+
+    // `keep`: leave is-genie on while the chat stays open (taking it off would
+    // restart the plain fade-in from the stylesheet).
+    function stopMorph(keep = false) {
+        if (morph) cancelAnimationFrame(morph.raf);
+        morph?.blob?.remove();
+        morph = null;
+        if (!keep) root.classList.remove('is-genie');
+        panel.style.clipPath = '';
+        [...panel.children].forEach((el) => { el.style.opacity = ''; });
+    }
+
+    /** The outline at time t (0 = the button, 1 = the whole chat), in the panel's own pixels. */
+    function outline(t, box) {
+        const { W, H, bx0, by0, bx1, by1 } = box;
+        const bw = bx1 - bx0;
+        const bcx = (bx0 + bx1) / 2;
+        const cap0 = Math.min(bw, by1 - by0) / 2;
+        const rise = outCubic(clamp01(t / 0.62));        // the stream climbs
+        const spread = inOutCubic(clamp01((t - 0.38) / 0.62)); // then fills the chat
+        const cap = cap0 * (1 - spread);
+        const yTop = lerp(by0 + cap0, 0, rise);
+        const yBot = lerp(by1 - cap0, H, spread);
+        const topW = lerp(bw, W * 0.92, rise ** 1.3);
+        const ROWS = 26;
+        const left = [];
+        const right = [];
+        for (let i = 0; i <= ROWS; i++) {
+            const y = lerp(yTop, yBot, i / ROWS);
+            const s = clamp01((by1 - cap0 - y) / Math.max(1, by1 - cap0 - yTop)); // 0 at the button, 1 at the top
+            const w = lerp(bw, topW, s ** 1.7);
+            // A soft sway, like cloth being pulled, that settles as it spreads.
+            const sway = Math.sin(s * Math.PI * 1.6 - t * 7) * 16 * s * (1 - s) * 4 * (1 - spread);
+            const cx = lerp(bcx, W / 2, s * s * (3 - 2 * s)) + sway;
+            left.push([lerp(cx - w / 2, 0, spread), y]);
+            right.push([lerp(cx + w / 2, W, spread), y]);
+        }
+        const arc = (cx, cy, rx, ry, from, to) => {
+            const pts = [];
+            for (let k = 0; k <= 8; k++) {
+                const a = lerp(from, to, k / 8);
+                pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
+            }
+            return pts;
+        };
+        const tl = left[0];
+        const tr = right[0];
+        const bl = left[ROWS];
+        const br = right[ROWS];
+        const top = arc((tl[0] + tr[0]) / 2, yTop, (tr[0] - tl[0]) / 2, Math.min(cap, yTop), Math.PI, 2 * Math.PI);
+        const bottom = arc((bl[0] + br[0]) / 2, yBot, (br[0] - bl[0]) / 2, Math.min(cap, H - yBot), 0, Math.PI);
+        const pts = [...top, ...right, ...bottom, ...left.reverse()];
+        return `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+    }
+
+    /** Run the genie between the button and the chat. Resolves true when it ran to the end. */
+    function genie(opening, button) {
+        if (!button) return null;
+        const b = button.getBoundingClientRect();
+        const p = panel.getBoundingClientRect();
+        if (!b.width || !p.width) return null;
+        const box = { W: p.width, H: p.height, bx0: b.left - p.left, by0: b.top - p.top, bx1: b.right - p.left, by1: b.bottom - p.top };
+        const blob = document.createElement('span');
+        blob.className = 'helper-genie';
+        blob.setAttribute('aria-hidden', 'true');
+        const words = [...panel.children];
+        panel.append(blob);
+        const token = {};
+        morph = { token, closing: !opening, blob };
+        // First frame now, so the full chat never flashes before the stream.
+        panel.style.clipPath = outline(opening ? 0 : 1, box);
+        blob.style.opacity = opening ? '1' : '0';
+        words.forEach((el) => { el.style.opacity = opening ? '0' : '1'; });
+        const duration = opening ? 720 : 460;
+        const start = performance.now();
+        let spreadOut = false;
+        return new Promise((resolve) => {
+            const frame = (now) => {
+                if (morph?.token !== token) { resolve(false); return; }
+                const k = clamp01((now - start) / duration);
+                const t = opening ? k : 1 - outCubic(k);
+                panel.style.clipPath = outline(t, box);
+                blob.style.opacity = String(1 - clamp01((t - 0.42) / 0.33));
+                const shown = String(clamp01((t - 0.5) / 0.4));
+                words.forEach((el) => { el.style.opacity = shown; });
+                // The conversation spreads in once the chat has opened up.
+                if (opening && !spreadOut && t > 0.62) { spreadOut = true; spreadConversation(); }
+                if (k < 1) { morph.raf = requestAnimationFrame(frame); return; }
+                resolve(true);
+            };
+            morph.raf = requestAnimationFrame(frame);
+        });
+    }
+
+    function spreadConversation() {
+        const items = [...log.querySelectorAll(':scope > *')].slice(-6);
+        items.forEach((el, i) => el.animate(
+            [{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }],
+            { duration: 320, delay: i * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' },
+        ));
+    }
+
     function show(from, focus = true) {
         opener = from ?? null;
         // On desktop the panel stops below the site header, never over it.
         const head = document.querySelector('.app-header');
         if (head) root.style.setProperty('--k-top', `${Math.max(0, head.getBoundingClientRect().bottom) + 12}px`);
+        // Grows out of the button that was tapped (not when the chat reopens on a new page).
+        const grow = !!from && !calm() && !(root.classList.contains('is-open') && !morph);
+        if (morph) stopMorph(true);
+        if (grow) root.classList.add('is-genie');
         root.classList.add('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
         if (!log.querySelector('.helper-msg')) menu(pick(T.hello));
@@ -911,16 +1061,31 @@ function build(root) {
         save();
         scroll();
         fitKeyboard();
+        // It always pours out of the round chat button, where the chat lives.
+        const growing = grow ? genie(true, fab) : null;
+        if (!growing && grow) root.classList.remove('is-genie');
+        else growing?.then((mine) => { if (mine) stopMorph(true); });
         if (focus && !touch) setTimeout(() => input.focus({ preventScroll: true }), 50);
     }
 
     function hide(refocus = true) {
+        if (!root.classList.contains('is-open') || morph?.closing) return;
         hearing?.abort();
         input.blur();
-        root.classList.remove('is-open');
-        save();
-        document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-        if (refocus) opener?.focus({ preventScroll: true });
+        const done = () => {
+            root.classList.remove('is-open');
+            stopMorph();
+            save();
+            document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            if (refocus) opener?.focus({ preventScroll: true });
+        };
+        stopMorph(true);
+        if (calm()) { done(); return; }
+        // Pulled back into the round button, which lives where the chat does.
+        root.classList.add('is-genie');
+        const shrinking = genie(false, fab);
+        if (!shrinking) { done(); return; }
+        shrinking.then((mine) => { if (mine) done(); });
     }
 
     panel.querySelector('[data-close]').addEventListener('click', () => hide());

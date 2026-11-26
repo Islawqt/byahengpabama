@@ -5,10 +5,11 @@
     <div class="post-body mt-5">
         <h2>{{ __('Passengers') }}</h2>
         <p>{{ __('You don\'t need an account to track buses, check fares or read the news. We don\'t ask for your name or number.') }}</p>
-        <p>{{ __('If you tap "Use my location", your phone works out which stop you are at or between, by itself. Your exact location is never sent to our server: only the stop, and roughly how far you are along the road to the next one, the same as picking a stop from the list. Your phone asks your permission first, and you can say no.') }}</p>
+        <p>{{ __('If you tap "Use my location", your phone works out which stop you are at or between, by itself. Your exact location is never sent to our server: only the stop, and roughly how far you are along the road to the next one, the same as picking a stop from the list. Your phone asks your permission first, and you can say no.') }} {{ __('The map shows where you are on your own phone only.') }}</p>
         <p>{{ __('When you choose a trip, we count it without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. Your theme, language and bus type are saved on your own phone, not on our server.') }}</p>
+        <p>{{ __('Pages you open are saved on your own phone, so they open quickly and work with weak signal. Bus times refresh as soon as there is signal.') }} {{ __('The Android app is this website opened in Chrome, with its own icon. It collects nothing more than the website does.') }}</p>
 
-        <p>{{ __('If you file a complaint through Pabama Helper, we keep what you write and the contact number or email you choose to give, so Pabama can look into it and reply. Only Pabama admins can see complaints.') }}</p>
+        <p>{{ __('If you file a complaint through Ally, the chat helper, we keep what you write and the contact number or email you choose to give, so Pabama can look into it and reply. Only Pabama admins can see complaints.') }}</p>
         @php($ai = app(\App\Services\HelperAi::class)->enabled())
         @if ($ai)
             <p>{{ __('If you type a question the chat helper does not understand, it sends only that question to Groq, an AI service, to work out what you are asking. No name, number or location goes with it, and complaint details and contact numbers are never sent.') }} {{ __('Groq is a company in the United States, so that question is processed outside the Philippines.') }}</p>

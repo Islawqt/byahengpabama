@@ -17,6 +17,17 @@ export function withTransition(change) {
     return Promise.resolve();
 }
 
+/**
+ * This page came from the copy saved on the phone (sw.js marks it), or is
+ * much older than now (a tab left open, Back): its live parts must refresh.
+ */
+export function fromSavedCopy() {
+    const nav = performance.getEntriesByType?.('navigation')?.[0];
+    if (nav?.serverTiming?.some((t) => t.name === 'saved')) return true;
+    const made = Number(document.querySelector('meta[name="bp-made"]')?.content);
+    return made > 0 && Date.now() / 1000 - made > 60;
+}
+
 export async function fetchDoc(url) {
     const response = await fetch(url, { headers: { 'X-Requested-With': 'refresh' }, credentials: 'same-origin' });
     if (!response.ok || response.redirected) throw new Error(`HTTP ${response.status}`);

@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Every word Ate Ally says, in the current language. The page sends it
+ * Every word Ally says, in the current language. The page sends it
  * with the chat; /helper/text/{locale} sends it in another language when the
  * passenger writes in Tagalog, Bisaya or English (the chat answers in kind).
  */
@@ -13,7 +13,7 @@ class HelperText
     public static function make(): array
     {
         return [
-            'title' => __('Ate Ally'),
+            'title' => __('Ally'),
             'bot' => __('A bot helper by Pabama'),
             'lang' => app()->getLocale(),
             'langs' => \App\Http\Middleware\SetLocale::LOCALES,
@@ -26,7 +26,7 @@ class HelperText
             'nowLight' => __('Done, light mode is on.'),
             'nowDark' => __('Done, dark mode is on.'),
             'restricted' => __('That part is only for Pabama staff, so I can\'t guide you there. I can show you around the passenger pages.'),
-            // Places on the site Ate Ally can point at: [name, what it is].
+            // Places on the site Ally can point at: [name, what it is].
             'places' => [
                 'track' => [__('Track a bus'), __('Track a bus shows the buses coming to your stop and about when each one arrives. Pick your direction and where you are waiting.')],
                 'route' => [__('Route map'), __('The route map on Track a bus shows where each bus was last reported along the line.')],
@@ -41,10 +41,10 @@ class HelperText
             ],
             'whatIs' => [__('ByahengPabama is a website for Pabama bus passengers on the CDO Agora Terminal – Kibawe route. It shows when the next bus should reach your stop, the fare between any two stops, and Pabama\'s news. It\'s a capstone project of 4th-year BSIS students of STI College Valencia, made with Pabama Corporation.')],
             'howWorks' => __('Line Inspectors at the checkpoints report each bus as it passes. From the latest report and the usual travel time between stops, the system estimates when the bus reaches your stop. It\'s an estimate, not GPS, so traffic or a long stop can make it a few minutes off.'),
-            'free' => __('Yes, it\'s free. No account and no app needed: just open the website on any phone. You can also add it to your home screen.'),
+            'free' => __('Yes, it\'s free. No account needed: just open the website on any phone. You can also get the Android app, or add it to your home screen.'),
             'privacy' => [__('You don\'t need to give your name or sign up. If you use Use my location, your location stays on your phone and is only used to find the nearest stop. Complaints are seen only by Pabama staff and deleted after a year. More under Data privacy at the bottom of the page.')],
             'whoMade' => __('I was made by 4th-year BSIS students of STI College Valencia as their capstone project, with Pabama Corporation.'),
-            'about' => __('I\'m Ate Ally, Pabama\'s helper bot, not a real person. I can tell you when the next bus reaches your stop, how much your fare is, and the latest news and contacts. I can also take a complaint and give you a ticket number.'),
+            'about' => __('I\'m Ally, Pabama\'s helper bot, not a real person. I can tell you when the next bus reaches your stop, how much your fare is, and the latest news and contacts. I can also take a complaint and give you a ticket number.'),
             'thanks' => __('You\'re welcome! Ingat sa byahe.'),
             'howAreYou' => __('I\'m good, thanks for asking!'),
             'offTopic' => __('Sorry, I can only help with Pabama buses, fares, news and complaints.'),
@@ -54,12 +54,12 @@ class HelperText
             'speak' => __('Speak your question'),
             'listening' => __('Listening…'),
             'noMic' => __('I could not hear you. Check that the microphone is allowed, then try again.'),
-            'hello' => __('Hi! I\'m Ate Ally, Pabama\'s helper. Tap a topic below or type your question.'),
+            'hello' => __('Hi! I\'m Ally, Pabama\'s helper. Tap a topic below or type your question.'),
             'placeholder' => __('Type a question…'),
             'send' => __('Send'),
             'close' => __('Close'),
             'home' => __('Show all topics'),
-            'typing' => __('Ate Ally is typing'),
+            'typing' => __('Ally is typing'),
             'all' => __('All topics'),
             'more' => __('Here\'s everything I can help with.'),
             'notGot' => __('Sorry, I did not get that. Pick a topic below.'),
@@ -75,7 +75,18 @@ class HelperText
                 'discount' => __('Discounts'),
                 'contact' => __('Contacts'),
                 'ticket' => __('Check my ticket'),
+                'app' => __('Get the app'),
                 'urgent' => __('Emergency'),
+            ],
+            // Get the app (Android download, iPhone Home Screen steps).
+            'app' => [
+                'apk' => AndroidApp::available() ? AndroidApp::url() : null,
+                'page' => route('app'),
+                'android' => __('Get ByahengPabama as an Android app: it opens faster and works on weak signal. If your phone asks, allow installing from Chrome.'),
+                'ios' => __('On iPhone, add ByahengPabama to your Home Screen: in Safari, tap Share, then Add to Home Screen. It opens like an app.'),
+                'elsewhere' => __('Open byahengpabama.site on your phone to get the app.'),
+                'download' => __('Download (:size)', ['size' => AndroidApp::size()]),
+                'how' => __('How to install'),
             ],
             'anotherStop' => __('Another stop'),
             'anotherTrip' => __('Another trip'),

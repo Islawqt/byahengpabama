@@ -39,6 +39,12 @@ let layers = null;      // { casing, line, stops: Marker[], chips: Marker[] }
 let road = null;        // { points, cum, at: index of each station on the road }
 let selected = null;    // checkpoint id
 const roads = {};       // road line per url
+let renderer = null;    // draws the red line (redrawn on every frame of a zoom)
+let lastHere;           // the stop picked on the last section (Track a bus)
+let me = null;          // where the phone says you are ("Use my location"); never sent anywhere
+let meShown = false;    // the blue dot has been revealed for this position
+let meLayers = null;    // { dot, ring }
+let intro = null;       // the line drawing itself: { raf, seen }
 
 function usable() {
     return !failed && navigator.onLine !== false && navigator.connection?.saveData !== true;
@@ -200,6 +206,11 @@ function declutter() {
     });
 }
 
+/** With your own spot on the map, your stop is a blue ring instead of a blue dot. */
+function markMine() {
+    layers?.stops.forEach((m) => m.getElement()?.firstElementChild?.classList.toggle('has-me', !!me));
+}
+
 function markSelected() {
     layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-selected', data.stops[i].id === selected));
     showFull();
@@ -229,6 +240,166 @@ function twoFingers(box) {
     box.addEventListener('touchend', (event) => { if (event.touches.length === 0) map.dragging.disable(); }, { passive: true });
 }
 
+/* ---------- Motion: the red line draws itself ---------- */
+
+// From the first station to the last, then the stations pop up as the line
+// reaches them and the bus tags land. Plays when the map first shows, when
+// the direction changes and when a stop is picked; never on the 30-second
+// refresh. Waits until the map is on screen. Reduced motion: no drawing.
+
+const DRAW_MS = 1500;
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+function routePaths() {
+    return [layers.casing, layers.line].map((l) => l.getElement()).filter(Boolean);
+}
+
+function stopIntro() {
+    if (!intro) return;
+    cancelAnimationFrame(intro.raf);
+    intro.seen?.disconnect();
+    intro = null;
+    if (!layers) return;
+    routePaths().forEach((p) => { p.style.visibility = ''; p.style.strokeDasharray = ''; p.style.strokeDashoffset = ''; });
+    layers.stops.forEach((m) => m.getElement()?.firstElementChild?.classList.remove('is-waiting'));
+    holder?.classList.remove('is-drawing');
+}
+
+/** Hide the line, the dots and the bus tags until they are drawn in. */
+function hideRoute() {
+    stopIntro();
+    if (calm() || !layers) return false;
+    intro = {};
+    holder.classList.add('is-drawing');
+    routePaths().forEach((p) => { p.style.visibility = 'hidden'; });
+    layers.stops.forEach((m) => {
+        const dot = m.getElement()?.firstElementChild;
+        dot?.classList.remove('is-popping');
+        dot?.classList.add('is-waiting');
+    });
+    return true;
+}
+
+/** Draw the route in once the map is on screen, then run `then`. */
+function drawIn(then) {
+    if (!hideRoute()) { then?.(); return; }
+    const mine = intro;
+    mine.seen = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting) || intro !== mine) return;
+        mine.seen.disconnect();
+        play(mine, then);
+    }, { threshold: 0.4 });
+    mine.seen.observe(holder);
+}
+
+function play(mine, then) {
+    const paths = routePaths();
+    const dots = layers.stops.map((m) => m.getElement()?.firstElementChild);
+    const total = road.cum[road.cum.length - 1] || 1;
+    const reach = data.stops.map((_, i) => road.cum[road.at[i]] / total);
+    const start = performance.now();
+    const frame = (now) => {
+        if (intro !== mine) return;
+        const t = Math.min(1, (now - start) / DRAW_MS);
+        const done = ease(t);
+        // Measured every frame: the line's length on screen changes if the map zooms meanwhile.
+        paths.forEach((p) => {
+            const len = p.getTotalLength();
+            p.style.strokeDasharray = `${len} ${len}`;
+            p.style.strokeDashoffset = String(len * (1 - done));
+            p.style.visibility = '';
+        });
+        dots.forEach((dot, i) => {
+            if (dot?.classList.contains('is-waiting') && done >= reach[i] - 0.005) {
+                dot.classList.remove('is-waiting');
+                dot.classList.add('is-popping');
+            }
+        });
+        if (t < 1) {
+            mine.raf = requestAnimationFrame(frame);
+            return;
+        }
+        stopIntro();
+        // The bus tags land one after another.
+        holder.classList.add('is-landing');
+        setTimeout(() => holder.classList.remove('is-landing'), 900);
+        then?.();
+    };
+    mine.raf = requestAnimationFrame(frame);
+}
+
+/* ---------- You are here ("Use my location") ---------- */
+
+// Called by the tracker when the phone has found you. Your exact spot stays
+// on the phone: only the stop goes to the server. The map shows you as a
+// blue dot (a soft circle shows how sure the phone is), and your stop
+// becomes a blue ring.
+export function showMe(point) {
+    me = point && Number.isFinite(point.lat) ? point : null;
+    meShown = false;
+}
+
+function placeMe(hidden) {
+    if (!me || !map || !L) return;
+    const acc = Math.min(me.acc || 0, 1500);
+    if (!meLayers) {
+        const icon = L.divIcon({ className: '', iconSize: [22, 22], iconAnchor: [11, 11], html: '<span class="route-map-me"><span></span></span>' });
+        meLayers = {
+            ring: L.circle([me.lat, me.lng], { renderer, radius: acc, stroke: false, fillColor: '#1A73E8', fillOpacity: 0.12, interactive: false }).addTo(map),
+            dot: L.marker([me.lat, me.lng], { icon, keyboard: false, interactive: false, zIndexOffset: 500 }).addTo(map),
+        };
+    } else {
+        meLayers.ring.setLatLng([me.lat, me.lng]).setRadius(acc);
+        meLayers.dot.setLatLng([me.lat, me.lng]);
+    }
+    meLayers.dot.getElement()?.firstElementChild?.classList.toggle('is-waiting', !!hidden);
+    meLayers.ring.getElement()?.classList.toggle('is-waiting', !!hidden);
+    meLayers.ring.getElement()?.classList.add('route-map-accuracy');
+}
+
+function revealMe() {
+    if (!meLayers) return;
+    const dot = meLayers.dot.getElement()?.firstElementChild;
+    meLayers.ring.getElement()?.classList.remove('is-waiting');
+    if (!dot) return;
+    dot.classList.remove('is-waiting', 'is-found');
+    void dot.offsetWidth;
+    dot.classList.add('is-found');
+    meShown = true;
+}
+
+/** Track a bus: after the line is drawn, glide in to your stop and the next bus (and you). */
+function focusTrip() {
+    if (data.mode !== 'next' || !data.here) return;
+    const stop = data.stops.find((s) => s.id === data.here);
+    if (!stop) return;
+    const spots = [[stop.lat, stop.lng]];
+    if (data.buses[0] && road) spots.push(pointAt(data.buses[0].at));
+    const reveal = me && !meShown;
+    if (me) {
+        spots.push([me.lat, me.lng]);
+        placeMe(reveal);
+    }
+    // More room at the top: the next-bus tag stands above the line like a pin.
+    const fit = { paddingTopLeft: [48, 84], paddingBottomRight: [48, 48], maxZoom: 13 };
+    const target = L.latLngBounds(spots);
+    if (calm()) {
+        map.fitBounds(target, fit);
+        if (reveal) revealMe();
+        return;
+    }
+    map.flyToBounds(target, { ...fit, duration: 1.3, easeLinearity: 0.2 });
+    map.once('moveend', () => {
+        if (reveal) revealMe();
+        const dot = layers.stops.find((m, i) => data.stops[i].id === data.here)?.getElement()?.firstElementChild;
+        if (!dot) return;
+        dot.classList.remove('is-pulsing');
+        void dot.offsetWidth;
+        dot.classList.add('is-pulsing');
+        setTimeout(() => dot.classList.remove('is-pulsing'), 2600);
+    });
+}
+
 function select(id) {
     selected = id;
     const stop = data.stops.find((s) => s.id === id);
@@ -255,25 +426,26 @@ function drawBuses() {
         const key = Math.round(b.at * 10);
         groups.set(key, [...(groups.get(key) || []), b]);
     });
-    groups.forEach((group) => {
+    [...groups.values()].forEach((group, n) => {
         const one = group.length === 1;
         const text = one ? group[0].number : `×${group.length}`;
         const eta = one && group[0].eta ? `<em>${esc(group[0].eta)}</em>` : '';
         const stopId = group[0].stop;
-        const icon = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: `<button type="button" class="route-map-chip${data.mode === 'next' ? ' is-next' : ''}" aria-label="${esc(group.map((b) => b.label).join(', '))}">${BUS_ICON}<span>${esc(text)}</span>${eta}</button>` });
+        const icon = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: `<button type="button" class="route-map-chip${data.mode === 'next' ? ' is-next' : ''}" style="--i: ${n}" aria-label="${esc(group.map((b) => b.label).join(', '))}">${BUS_ICON}<span>${esc(text)}</span>${eta}</button>` });
         layers.chips.push(L.marker(pointAt(group[0].at), { icon, zIndexOffset: 1000, keyboard: false }).addTo(map).on('click', () => select(stopId)));
     });
 }
 
 function drawRoute() {
+    stopIntro();
     layers?.casing.remove();
     layers?.line.remove();
     layers?.stops.forEach((m) => m.remove());
     layers?.chips.forEach((c) => c.remove());
     selected = null;
     buildRoad([]);
-    const casing = L.polyline(road.points, { className: 'route-map-casing', weight: 12, opacity: 1, interactive: false }).addTo(map);
-    const line = L.polyline(road.points, { color: brand(), weight: 7, opacity: 1, interactive: false, lineJoin: 'round' }).addTo(map);
+    const casing = L.polyline(road.points, { renderer, className: 'route-map-casing', weight: 12, opacity: 1, interactive: false }).addTo(map);
+    const line = L.polyline(road.points, { renderer, color: brand(), weight: 7, opacity: 1, interactive: false, lineJoin: 'round' }).addTo(map);
     const last = data.stops.length - 1;
     const stops = data.stops.map((stop, i) => {
         const end = i === 0 || i === last;
@@ -283,17 +455,23 @@ function drawRoute() {
     });
     layers = { casing, line, stops, chips: [] };
     markSelected();
+    markMine();
     map.invalidateSize();
     map.fitBounds(bounds(), FIT);
+    // Hidden until the road arrives, then drawn from the first station.
+    hideRoute();
 
     const url = data.road;
     roadFor(url).then((points) => {
-        if (data.road !== url || points.length < 2) return;
-        buildRoad(points);
-        casing.setLatLngs(points);
-        line.setLatLngs(points);
-        drawBuses();
-        requestAnimationFrame(declutter);
+        if (layers?.line !== line) return; // another direction was picked meanwhile
+        if (points.length >= 2) {
+            buildRoad(points);
+            casing.setLatLngs(points);
+            line.setLatLngs(points);
+            drawBuses();
+            requestAnimationFrame(declutter);
+        }
+        drawIn(focusTrip);
     });
 }
 
@@ -331,6 +509,13 @@ async function show(card) {
         if (touch) twoFingers(holder);
         map.attributionControl.setPrefix(false);
         setTiles();
+        // While the map glides or a pinch zooms, Leaflet only stretches the
+        // line's picture and redraws it at the end, so the red line swells and
+        // then shrinks. Redraw it on every frame instead: it keeps its width.
+        renderer = L.svg({ padding: 0.3 });
+        map.on('zoom', () => {
+            if (!map._animatingZoom && typeof renderer._reset === 'function' && renderer._map) renderer._reset();
+        });
         map.on('zoomend moveend', () => { declutter(); showFull(); });
         holder.querySelector('[data-route-map-full]').addEventListener('click', full);
     } else if (holder.parentElement !== slot) {
@@ -338,17 +523,30 @@ async function show(card) {
     }
 
     const newRoute = routeId !== data.route;
+    const picked = !newRoute && data.here && data.here !== lastHere;
     routeId = data.route;
+    lastHere = data.here;
     if (newRoute) {
         drawRoute();
     } else {
-        if (selected && !data.stops.some((s) => s.id === selected)) selected = null;
+        if (picked || (selected && !data.stops.some((s) => s.id === selected))) selected = null;
         // Stations keep their markers; refresh the "you are here" ring.
         layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-here', data.stops[i].id === data.here));
+        markMine();
         markSelected();
         map.invalidateSize();
     }
     if (road && road.at.length === data.stops.length) drawBuses();
+    if (picked) {
+        // A stop was picked: the whole route again, the line draws itself,
+        // then the map glides in to your stop and the next bus.
+        map.stop();
+        map.fitBounds(bounds(), { ...FIT, animate: false });
+        drawIn(focusTrip);
+    } else if (!newRoute && me && !meShown && data.mode === 'next') {
+        // "Use my location" found the stop that was already picked: just show you.
+        focusTrip();
+    }
     drawInfo();
     requestAnimationFrame(declutter);
 }

@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
- * Ate Ally, the Pabama Helper: a rule-based chat helper (no AI). These endpoints give it the
+ * Ally, the chat helper: a rule-based chat helper (no AI). These endpoints give it the
  * current bus positions, fares, announcements and contacts, and take complaints.
  */
 class HelperController extends Controller
@@ -126,7 +126,16 @@ class HelperController extends Controller
         return response()->json($ai->sort($data['text'], $stops));
     }
 
-    /** Ate Ally's words in the given language (the site's own language is unchanged). */
+    /**
+     * The current form token. Pages the phone keeps (sw.js) can be older than
+     * the session, so they ask for a fresh token before sending anything.
+     */
+    public function token(): JsonResponse
+    {
+        return response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store');
+    }
+
+    /** Ally's words in the given language (the site's own language is unchanged). */
     public function text(string $locale): JsonResponse
     {
         $was = app()->getLocale();

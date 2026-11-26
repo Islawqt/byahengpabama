@@ -36,6 +36,8 @@ Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
 // Public — bulletin board
 Route::get('/fares', FareController::class)->name('fares');
 Route::view('/privacy', 'privacy')->name('privacy');
+Route::get('/app', [\App\Http\Controllers\AppController::class, 'show'])->name('app');
+Route::get('/.well-known/assetlinks.json', [\App\Http\Controllers\AppController::class, 'assetLinks'])->name('assetlinks');
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
 
@@ -43,7 +45,7 @@ Route::get('/announcements/{announcement}', [AnnouncementController::class, 'sho
 Route::get('/passenger', PassengerController::class)->name('passenger');
 Route::get('/passenger/road/{route}', \App\Http\Controllers\RoadLineController::class)->name('passenger.road');
 
-// Ate Ally, the Pabama Helper: rule-based chat. Questions the rules miss can
+// Ally, the chat helper: rule-based chat. Questions the rules miss can
 // be sorted by AI (Groq) when an admin turns that on in Settings.
 Route::prefix('helper')->name('helper.')->middleware('throttle:helper')->group(function () {
     Route::get('/info', [HelperController::class, 'info'])->name('info');
@@ -51,6 +53,8 @@ Route::prefix('helper')->name('helper.')->middleware('throttle:helper')->group(f
     Route::get('/complaints/{ticket}', [HelperController::class, 'complaint'])->name('complaints.show');
     // The chat's words in another language, when the passenger writes in it.
     Route::get('/text/{locale}', [HelperController::class, 'text'])->whereIn('locale', ['en', 'fil', 'ceb'])->name('text');
+    // A fresh form token, for a page the phone opened from its saved copy.
+    Route::get('/token', [HelperController::class, 'token'])->name('token');
     Route::post('/understand', [HelperController::class, 'understand'])->middleware('throttle:understand')->name('understand');
     Route::post('/complaints', [HelperController::class, 'storeComplaint'])->middleware('throttle:complaints')->name('complaints.store');
 });

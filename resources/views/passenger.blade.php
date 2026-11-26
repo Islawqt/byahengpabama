@@ -145,6 +145,10 @@
                         </section>
                     @endif
 
+                    @if ($picked)
+                        @include('partials.app-hint')
+                    @endif
+
                     <x-ui.card :title="__('Fare')" data-tour="fare">
                         @if ($fare)
                             <p class="muted text-sm">{{ $from->name }} → {{ $to->name }} · {{ __('about :km km', ['km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}</p>

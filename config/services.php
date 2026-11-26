@@ -49,4 +49,15 @@ return [
         'key' => env('CARTO_KEY'),
     ],
 
+    // The Android app (a Trusted Web Activity: this site in a Chrome window
+    // with its own icon). The APK is uploaded to public/downloads; until it
+    // is there, nothing on the site offers it. ANDROID_SHA256 is the signing
+    // certificate's SHA-256 fingerprint (public, not a secret): it lets the
+    // app open the site full screen, without an address bar.
+    'android' => [
+        'package' => env('ANDROID_PACKAGE', 'site.byahengpabama.app'),
+        'sha256' => array_values(array_filter(array_map('trim', explode(',', (string) env('ANDROID_SHA256', ''))))),
+        'apk' => 'downloads/ByahengPabama.apk',
+    ],
+
 ];

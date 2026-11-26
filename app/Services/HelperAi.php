@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 use Throwable;
 
 /**
- * Ate Ally's AI fallback (Groq). Used only when the keyword rules do not
+ * Ally's AI fallback (Groq). Used only when the keyword rules do not
  * understand a typed question. The model never writes an answer: it only picks
  * one of the helper's topics and, where named, the stops. The chat then answers
  * from this system's own data. Anything outside the allowed topics or stops is
@@ -56,7 +56,7 @@ class HelperAi
                 ->json('choices.0.message.content');
         } catch (Throwable $e) {
             // Groq down, slow, out of free quota or a bad key: the chat shows its menu.
-            Log::warning('Ate Ally AI sorting failed: '.$e->getMessage());
+            Log::warning('Ally AI sorting failed: '.$e->getMessage());
 
             return $none;
         }

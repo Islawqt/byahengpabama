@@ -18,6 +18,8 @@
 <link rel="preload" href="/fonts/overpass-var.woff2" as="font" type="font/woff2" crossorigin>
 {{-- The site has its own language switch: stop Chrome offering Google Translate. --}}
 <meta name="google" content="notranslate">
+{{-- When this page was made. A page much older than that came from the phone's saved copy (sw.js), so its live parts refresh at once. --}}
+<meta name="bp-made" content="{{ now()->timestamp }}">
 <title>{{ $documentTitle ?? ($title ? $title.' · ByahengPabama' : 'ByahengPabama') }}</title>
 @if ($description)
 <meta name="description" content="{{ $description }}">

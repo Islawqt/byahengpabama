@@ -1778,7 +1778,7 @@
         .theme-switch, .theme-switch-knob, .theme-switch-knob svg, .theme-switch::before, .theme-switch::after, .theme-switch-bus, .bus-beam, .bus-window { transition: none; }
     }
 
-    /* ---------- Ate Ally, the Pabama Helper (chat) ----------
+    /* ---------- Ally, the chat helper (chat) ----------
        Pabama red and neutral greys, no blue. Light: white header with the red
        livery stripe, red bubbles for the passenger. Dark: a solid Pabama-red
        header and coral passenger bubbles with dark text (readable, AA).
@@ -1829,7 +1829,8 @@
         /* Tucked: half off the edge and see-through while the page is in use */
         .has-tabbar .helper-fab.is-mini { transform: translateX(34px) scale(.8); opacity: .55; }
     }
-    .helper.is-open .helper-fab { display: none; }
+    /* Hidden but still measured: the chat grows out of it and shrinks back into it. */
+    .helper.is-open .helper-fab { visibility: hidden; }
 
     .helper-panel {
         position: fixed; right: 16px; bottom: 20px; z-index: 950; display: none;
@@ -1841,6 +1842,10 @@
     @media (min-width: 600px) { .helper-panel { height: min(640px, calc(100dvh - var(--k-top, 72px) - 20px)); } }
     .helper.is-open .helper-panel { display: flex; animation: helper-in 200ms cubic-bezier(.2,.8,.2,1); transform-origin: bottom right; }
     @keyframes helper-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+    @media (prefers-reduced-motion: reduce) { .helper.is-open .helper-panel { animation: none; } }
+    /* The genie effect (helper.js): a red stream pours out of the chat button, then becomes the chat. */
+    .helper.is-genie .helper-panel { animation: none; will-change: clip-path; }
+    .helper-genie { position: absolute; inset: 0; z-index: 10; border-radius: inherit; background: var(--brand); pointer-events: none; }
     @media (max-width: 599.98px) {
         /* --kb / --vh come from helper.js: the keyboard's height and the screen
            left above it, so the typing box always shows above the keyboard. */
@@ -1852,7 +1857,7 @@
         }
     }
 
-    /* Ate Ally pointing at a part of the page */
+    /* Ally pointing at a part of the page */
     .kondi-spot { position: relative; z-index: 5; border-radius: 14px; outline: 3px solid var(--brand); outline-offset: 4px; animation: kondi-ring 1.2s ease-out 3; }
     @keyframes kondi-ring { from { box-shadow: 0 0 0 0 rgb(176 0 0 / .45); } to { box-shadow: 0 0 0 18px rgb(176 0 0 / 0); } }
 
@@ -2159,10 +2164,96 @@
     .route-map-buses { display: grid; gap: 6px; margin: var(--s-2) 0 0; padding: 0; list-style: none; }
     .route-map-buses li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--surface-2); }
     .route-map-note { padding: var(--s-6) var(--s-4); color: var(--ink-2); text-align: center; }
+
+    /* The red line draws itself (route-map.js); stations pop up as it reaches
+       them, then the bus tags land. `scale` and `translate` add to the tags'
+       own centring transform; scaling from the corner keeps them on their spot. */
+    .route-map-chip { transform-origin: 0 0; }
+    @media (prefers-reduced-motion: no-preference) {
+        .route-map-stop-dot.is-waiting { scale: 0; }
+        .route-map-stop-dot.is-popping { animation: map-dot-pop 360ms cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+        .route-map.is-drawing .route-map-chip { opacity: 0; }
+        .route-map.is-landing .route-map-chip { animation: map-tag-in 380ms cubic-bezier(0.3, 1.5, 0.6, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
+        .route-map.is-landing .route-map-chip.is-next { animation: map-pin-drop 520ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards; }
+        /* Your stop after the map glides in: two soft blue rings. */
+        .route-map-stop-dot.is-here.is-pulsing::before {
+            content: ""; position: absolute; inset: -3px; border-radius: 50%;
+            border: 2px solid #1A73E8; animation: map-here-ring 1.2s ease-out 2; pointer-events: none;
+        }
+    }
+    /* You ("Use my location"): a blue dot with a soft halo, as map apps show
+       it. Your stop becomes a blue ring so the two don't look alike. */
+    .route-map-me { position: relative; display: block; width: 22px; height: 22px; }
+    .route-map-me::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; background: rgb(26 115 232 / 0.22); }
+    .route-map-me > span { position: absolute; inset: 2px; border: 3px solid #FFFFFF; border-radius: 50%; background: #1A73E8; box-shadow: 0 1px 4px rgb(0 0 0 / 0.35); }
+    .route-map-stop-dot.is-here.has-me { background: #FFFFFF; border: 4px solid #1A73E8; box-shadow: 0 1px 3px rgb(0 0 0 / 0.35); }
+    @media (prefers-reduced-motion: no-preference) {
+        .route-map-me.is-waiting { scale: 0; }
+        .route-map-me.is-found { animation: map-dot-pop 460ms cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+        .route-map-me.is-found::after { content: ""; position: absolute; inset: 0; border: 2px solid #1A73E8; border-radius: 50%; animation: map-here-ring 1.1s ease-out 3; }
+    }
+    @keyframes map-dot-pop { from { scale: 0; } }
+    @keyframes map-tag-in { from { opacity: 0; scale: 0.3; } }
+    @keyframes map-pin-drop { 0% { opacity: 0; translate: 0 -22px; } 55% { opacity: 1; translate: 0 3px; } 100% { translate: 0 0; } }
+    @keyframes map-here-ring { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 3.2; } }
+}
+
+@layer components {
+    /* ---------- Get the app (partials/app-card, app-hint, /app) ----------
+       Phones only, never inside the app (app-promo.js). One quiet card on
+       Home, one thin line under the bus times after a few lookups. */
+    .app-card {
+        margin-top: var(--s-4);
+        padding: var(--s-4);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        background: var(--surface);
+        box-shadow: var(--soft-up, none);
+    }
+    .app-card[hidden] { display: none; }
+    .app-card-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: var(--s-3); align-items: start; }
+    .app-card-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: var(--brand); color: var(--brand-ink); }
+    .app-card-icon svg { width: 24px; height: 24px; }
+    .app-card-title { margin: 0; font-size: var(--fs-lg, 1.125rem); font-weight: 800; line-height: 1.25; }
+    .app-card-sub { margin: 2px 0 0; color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.4; }
+    .app-card-close, .app-hint-close {
+        display: grid; place-items: center; width: 40px; height: 40px; margin: -8px -8px 0 0; padding: 0;
+        border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer;
+    }
+    .app-card-close:hover, .app-hint-close:hover { background: var(--surface-2); color: var(--ink); }
+    .app-card-close svg, .app-hint-close svg { width: 20px; height: 20px; }
+    /* The download: a dark button, so it doesn't compete with the red "Track a bus". */
+    .app-card-download {
+        display: flex; align-items: center; justify-content: center; gap: var(--s-2);
+        width: 100%; min-height: 50px; margin-top: var(--s-4); padding: var(--s-2) var(--s-4);
+        border-radius: var(--r-md); background: var(--ink); color: var(--surface);
+        font-weight: 700; text-decoration: none;
+    }
+    .app-card-download svg { width: 20px; height: 20px; }
+    .app-card-download:active { transform: scale(0.98); }
+    .app-card-note { margin: var(--s-2) 0 0; color: var(--ink-2); font-size: var(--fs-sm); }
+    .app-card-note a { color: inherit; font-weight: 600; }
+    .app-card-steps, .app-steps ol { display: grid; gap: var(--s-2); margin: 0; padding-left: 1.4em; line-height: 1.45; list-style: decimal; }
+    .app-card-steps li::marker, .app-steps li::marker { color: var(--ink-2); font-weight: 700; }
+    .app-card-steps { margin-top: var(--s-4); padding: var(--s-3) var(--s-4) var(--s-3) calc(var(--s-4) + 1.2em); border-radius: var(--r-md); background: var(--surface-2); }
+    .inline-icon { display: inline-block; width: 1.05em; height: 1.05em; margin-inline: 1px; vertical-align: -0.15em; }
+
+    .app-hint {
+        display: flex; align-items: center; gap: var(--s-2);
+        margin: 0; padding: var(--s-2) var(--s-2) var(--s-2) var(--s-4);
+        border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface);
+        color: var(--ink-2); font-size: var(--fs-sm);
+    }
+    .app-hint[hidden] { display: none; }
+    .app-hint-text { flex: 1; min-width: 0; }
+    .app-hint a { color: var(--brand-text); font-weight: 700; white-space: nowrap; }
+    .app-hint-close { margin: 0 0 0 auto; }
 }
 
 /* Leaflet's own stylesheet is not in a layer, so these overrides can't be either. */
 .route-map-casing { stroke: #FFFFFF; }
+.route-map .route-map-accuracy { transition: opacity 600ms ease; }
+.route-map .route-map-accuracy.is-waiting { opacity: 0; }
 .route-map .leaflet-container { font: inherit; background: var(--surface-2); }
 .route-map .leaflet-control-attribution { font-size: 11px; }
 .route-map .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; color: #1A1A1A; }

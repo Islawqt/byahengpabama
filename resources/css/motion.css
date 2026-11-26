@@ -153,6 +153,30 @@
         .segmented:has(> label:nth-child(2):last-child) { --n: 2; }
         .segmented:has(> label:nth-child(3):last-child) { --n: 3; }
         .segmented:has(> label:nth-child(4):last-child) { --n: 4; }
+        /* Home's direction switch (two links): the same sliding highlight. */
+        .direction-switch:has(> a:nth-child(2):last-child) {
+            position: relative;
+
+            &::before {
+                content: "";
+                position: absolute;
+                top: 4px;
+                bottom: 4px;
+                left: 4px;
+                width: calc((100% - 12px) / 2);
+                border-radius: var(--r-sm);
+                background: var(--surface);
+                box-shadow: 0 0 0 1.5px var(--border-strong);
+                transform: translateX(calc(var(--at, 0) * (100% + 4px)));
+                transition: transform 220ms cubic-bezier(0.3, 0.9, 0.3, 1);
+            }
+
+            &:not(:has(> [aria-current]))::before { opacity: 0; }
+            & > a { position: relative; z-index: 1; }
+            & > a[aria-current] { background: transparent; box-shadow: none; }
+        }
+        .direction-switch:has(> a:nth-child(2)[aria-current]) { --at: 1; }
+
         .segmented:has(> label:nth-child(2) > :checked) { --at: 1; }
         .segmented:has(> label:nth-child(3) > :checked) { --at: 2; }
         .segmented:has(> label:nth-child(4) > :checked) { --at: 3; }

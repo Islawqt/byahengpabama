@@ -4,7 +4,8 @@
  * before the CSS paints, so there's no flash. This file handles changes.
  */
 
-import { withTransition, swapLive, fetchDoc } from './live.js';
+import { withTransition, swapLive, fetchDoc, fromSavedCopy } from './live.js';
+import { revealPromos } from './app-promo.js';
 
 const KEY = 'bp-theme';
 const PREFS = ['light', 'dark', 'system'];
@@ -74,9 +75,15 @@ document.addEventListener('click', async (event) => {
     event.preventDefault();
     if (link.getAttribute('aria-current')) return;
 
+    // The highlight slides to the tapped direction right away; the new
+    // content waits until it has finished sliding, so it doesn't jump.
+    link.parentElement.querySelectorAll('a[aria-current]').forEach((a) => a.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'true');
+    const slid = new Promise((resolve) => { setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240); });
+
     target.setAttribute('aria-busy', 'true');
     try {
-        const response = await fetch(link.href, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' });
+        const [response] = await Promise.all([fetch(link.href, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' }), slid]);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const fresh = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector(link.dataset.swap);
         if (!fresh) throw new Error('Nothing to swap in');
@@ -250,7 +257,7 @@ document.querySelectorAll('[data-live][id]').forEach((section) => {
     const id = section.id;
     const every = (Number(section.dataset.live) || 30) * 1000;
 
-    setInterval(async () => {
+    const tick = async () => {
         const current = document.getElementById(id); // may have been swapped since
         if (!current || document.visibilityState !== 'visible') return;
         try {
@@ -260,6 +267,7 @@ document.querySelectorAll('[data-live][id]').forEach((section) => {
                 fresh.classList.remove('route-intro');
                 fresh.querySelectorAll('.route-intro').forEach((el) => el.classList.remove('route-intro'));
                 await swapLive(current, fresh);
+                revealPromos(document.getElementById(id) ?? document);
             } else {
                 current.querySelectorAll('[data-updated]').forEach((el, i) => {
                     el.textContent = fresh.querySelectorAll('[data-updated]')[i]?.textContent ?? el.textContent;
@@ -269,7 +277,29 @@ document.querySelectorAll('[data-live][id]').forEach((section) => {
         } catch (e) {
             current.classList.add('is-stale');
         }
-    }, every);
+    };
+    setInterval(tick, every);
+    // Opened from the phone's saved copy: the buses shown are old, so update now.
+    if (fromSavedCopy()) tick();
+    document.addEventListener('bp:old-page', tick);
+});
+
+// A page opened from the saved copy (or brought back with Back) is older
+// than it looks: live sections refresh (above, tracker.js) and Ally gets a
+// fresh form token for sending a complaint.
+function freshenOldPage() {
+    const helper = document.querySelector('[data-helper]');
+    if (!helper?.dataset.token) return;
+    fetch(helper.dataset.token, { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' })
+        .then((r) => r.json())
+        .then((d) => { if (d.token) helper.dataset.csrf = d.token; })
+        .catch(() => {});
+}
+if (fromSavedCopy()) freshenOldPage();
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    freshenOldPage();
+    document.dispatchEvent(new Event('bp:old-page'));
 });
 
 // ---------- Card carousels (announcements on the landing page) ----------
@@ -433,7 +463,7 @@ if (tourSteps) {
     }
 }
 
-// Pabama Helper: the chat button shows on public pages; the chat itself loads
+// Ally, the chat helper: the chat button shows on public pages; the chat itself loads
 // on the first tap.
 const helper = document.querySelector('[data-helper]');
 if (helper) {
@@ -457,7 +487,7 @@ if (helper) {
         document.addEventListener('pointerdown', tuck, { passive: true });
     }
 
-    // Ate Ally sent the passenger here to see something: point at it.
+    // Ally sent the passenger here to see something: point at it.
     try {
         const show = sessionStorage.getItem('bp-kondi-show');
         if (show) {
@@ -471,7 +501,10 @@ if (helper) {
     } catch (e) { /* nothing saved */ }
 }
 
-// Offline page and "Install app" on every page (public/sw.js).
+// "Get the app" spots: Android or iPhone only, never inside the app.
+revealPromos();
+
+// Pages saved on the phone, offline page, "Install app" (public/sw.js).
 if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }

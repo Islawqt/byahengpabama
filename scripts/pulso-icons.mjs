@@ -37,6 +37,7 @@ export const MAP = {
     'phone': 'phone',
     'mail': 'mail',
     'copy': 'copy',
+    'share': 'share',
     'calculator': 'calculator',
     'sun': 'sun',
     'theme': 'sun-moon',

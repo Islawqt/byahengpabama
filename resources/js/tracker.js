@@ -8,9 +8,10 @@
  * Without JavaScript the form still submits normally.
  */
 
-import { swapLive } from './live.js';
+import { swapLive, fromSavedCopy } from './live.js';
+import { countLookup, revealPromos } from './app-promo.js';
 import { canLocate, here, placeOnRoute } from './locate.js';
-import './route-map.js';
+import { showMe } from './route-map.js';
 
 const REFRESH_MS = 30000;
 
@@ -44,6 +45,7 @@ async function refresh() {
             const old = live;
             live = fresh;
             await swapLive(old, fresh);
+            revealPromos(fresh);
         } else {
             // Same data: only the "Updated" time changes.
             live.querySelector('[data-updated]').textContent = fresh.querySelector('[data-updated]').textContent;
@@ -54,6 +56,29 @@ async function refresh() {
     } catch (e) {
         setStale(true);
     }
+}
+
+// Swap in the new copy of the form, except the switches (Direction, Bus
+// type): those stay in the page untouched, so the sliding highlight the
+// passenger just set off finishes its slide. (Taking an element out of the
+// page, even for a moment, stops its slide.)
+function refreshForm(fresh) {
+    const kept = new Map([...form.querySelectorAll(':scope > fieldset[data-tour]')]
+        .filter((f) => f.querySelector('.segmented'))
+        .map((f) => [f.dataset.tour, f]));
+    const wanted = [...fresh.children].map((child) => {
+        const old = child.matches('fieldset[data-tour]') ? kept.get(child.dataset.tour) : null;
+        if (!old) return document.adoptNode(child);
+        const on = [...child.querySelectorAll('input')].map((input) => input.checked);
+        old.querySelectorAll('input').forEach((input, k) => { input.checked = on[k] ?? input.checked; });
+        return old;
+    });
+    [...form.childNodes].forEach((node) => { if (!wanted.includes(node)) node.remove(); });
+    let ref = form.firstChild;
+    wanted.forEach((node) => {
+        if (node === ref) { ref = node.nextSibling; return; }
+        form.insertBefore(node, ref);
+    });
 }
 
 async function loadTrip() {
@@ -77,13 +102,15 @@ async function loadTrip() {
         const freshLive = doc.getElementById('live');
         if (old !== live) return; // a newer choice already replaced this one
 
-        form.innerHTML = freshForm.innerHTML;
+        refreshForm(freshForm);
         form.className = freshForm.className;
         showLocate();
         freshLive.classList.add('is-swapped');
         freshLive.style.minHeight = old.style.minHeight;
         old.replaceWith(freshLive);
         live = freshLive;
+        if (params.get('from')) countLookup();
+        revealPromos(freshLive);
         // Let the height settle once the new results have faded in.
         setTimeout(() => { freshLive.style.minHeight = ''; }, 260);
 
@@ -100,6 +127,13 @@ async function loadTrip() {
     }
 }
 
+// "Use my location" shows only where the phone can find it. (Module level:
+// loadTrip calls it too, after each new copy of the form.)
+function showLocate() {
+    const btn = form?.querySelector('[data-locate]');
+    if (btn) btn.hidden = !canLocate();
+}
+
 function schedule() {
     clearInterval(timer);
     timer = setInterval(() => {
@@ -111,10 +145,6 @@ if (form && live) {
     // Use my location: find the stop (or the spot between two stops) on the
     // phone, then load that trip like any other choice.
     const PIN = JSON.parse(document.getElementById('stop-pins')?.textContent || '{"pins":{}}');
-    function showLocate() {
-        const btn = form.querySelector('[data-locate]');
-        if (btn) btn.hidden = !canLocate();
-    }
     showLocate();
 
     form.addEventListener('click', async (event) => {
@@ -128,8 +158,11 @@ if (form && live) {
         label.textContent = PIN.finding;
         try {
             const route = form.querySelector('[name="route"]:checked')?.value;
-            const placed = placeOnRoute(await here(), PIN.pins[route] || []);
+            const point = await here();
+            const placed = placeOnRoute(point, PIN.pins[route] || []);
             if (!placed) throw new Error('far');
+            // The map shows you as a blue dot (on this phone only).
+            showMe(point);
             form.querySelector('#from').value = String(placed.stop.id);
             form.querySelector('[data-at]').value = placed.along ? String(placed.along) : '';
             const to = form.querySelector('[name="to"]');
@@ -168,4 +201,10 @@ if (form && live) {
     });
 
     schedule();
+    // A trip on screen counts as a lookup (the "Get the app" hint comes after two).
+    if (new URLSearchParams(location.search).get('from')) countLookup();
+    revealPromos(live);
+    // Opened from the phone's saved copy (or Back): the times shown are old.
+    if (fromSavedCopy()) refresh();
+    document.addEventListener('bp:old-page', refresh);
 }

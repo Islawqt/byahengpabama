@@ -12,7 +12,7 @@ export const canLocate = () => 'geolocation' in navigator && window.isSecureCont
 export function here() {
     return new Promise((resolve, reject) => {
         navigator.geolocation.getCurrentPosition(
-            (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude }),
+            (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
             (e) => reject(e.code === 1 ? 'denied' : 'failed'),
             { enableHighAccuracy: false, timeout: 12000, maximumAge: 120000 },
         );
