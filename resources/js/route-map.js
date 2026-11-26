@@ -73,7 +73,8 @@ function tileLayer() {
     if (!key) {
         return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: credit });
     }
-    const style = dark() && !tileState.inverted ? 'dark_all' : 'rastertiles/voyager';
+    // No place names on the map: the station names are the only labels, like a railway map.
+    const style = dark() && !tileState.inverted ? 'dark_nolabels' : 'rastertiles/voyager_nolabels';
     return L.tileLayer(`https://basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(key)}`, {
         maxZoom: 18,
         attribution: `${credit}, © <a href="https://carto.com/attribution/">CARTO</a>`,
@@ -145,7 +146,7 @@ function bounds() {
 }
 
 // Room for bus tags on the left and station names on the right.
-const FIT = { paddingTopLeft: [70, 28], paddingBottomRight: [150, 28] };
+const FIT = { paddingTopLeft: [44, 24], paddingBottomRight: [118, 24] };
 
 function drawInfo() {
     const box = current?.querySelector('[data-route-map-info]');
