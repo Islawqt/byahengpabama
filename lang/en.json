@@ -445,5 +445,6 @@
     "Last seen at :stop, :ago": "Last seen at :stop, :ago",
     "No bus is coming to your stop yet.": "No bus is coming to your stop yet.",
     "Tap a stop to zoom in.": "Tap a stop to zoom in.",
-    "Tap a bus or a stop for details.": "Tap a bus or a stop for details."
+    "Tap a bus or a stop for details.": "Tap a bus or a stop for details.",
+    "Use two fingers to move the map.": "Use two fingers to move the map."
 }

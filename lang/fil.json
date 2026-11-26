@@ -445,5 +445,6 @@
     "Last seen at :stop, :ago": "Huling nakita sa :stop, :ago",
     "No bus is coming to your stop yet.": "Wala pang bus na papunta sa iyong hintuan.",
     "Tap a stop to zoom in.": "I-tap ang hintuan para mag-zoom.",
-    "Tap a bus or a stop for details.": "I-tap ang bus o hintuan para sa detalye."
+    "Tap a bus or a stop for details.": "I-tap ang bus o hintuan para sa detalye.",
+    "Use two fingers to move the map.": "Gumamit ng dalawang daliri para igalaw ang mapa."
 }

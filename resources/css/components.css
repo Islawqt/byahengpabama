@@ -2078,6 +2078,24 @@
     }
     .route-map-full[hidden] { display: none; }
 
+    /* Phones: "use two fingers" shows over the map when one finger drags it. */
+    .route-map-hint {
+        position: absolute;
+        inset: 0;
+        z-index: 600;
+        display: grid;
+        place-items: center;
+        padding: var(--s-4);
+        background: rgb(0 0 0 / 0.45);
+        color: #FFFFFF;
+        font-weight: 700;
+        text-align: center;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 200ms ease;
+    }
+    .route-map-hint.is-shown { opacity: 1; }
+
     /* Stops: hollow circles; the chosen one turns red. */
     .route-map-stop-dot {
         position: relative;
@@ -2147,3 +2165,4 @@
 .route-map-casing { stroke: #FFFFFF; }
 .route-map .leaflet-container { font: inherit; background: var(--surface-2); }
 .route-map .leaflet-control-attribution { font-size: 11px; }
+.route-map .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; color: #1A1A1A; }

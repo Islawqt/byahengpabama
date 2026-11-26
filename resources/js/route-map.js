@@ -1,8 +1,9 @@
 /*
  * "Along the route" as a railway-style map (Track a bus page).
- * - A thick red line on a Google-style map, a dot and name for each station, and a
- *   red tag for each bus. The map cannot be dragged or zoomed by hand:
- *   tapping a station or a bus tag glides in; "Full route" glides back out.
+ * - A thick red line on a Google-style map, a dot for each station, and a
+ *   red tag for each bus. The map moves and zooms like a map app (two fingers
+ *   on a phone, so one finger still scrolls the page); tapping a station or a
+ *   bus tag glides in; "Full route" glides back out.
  * - The red line follows the saved road (fetched once by the admin);
  *   without it, straight lines join the stations.
  * - Buses sit where the route line puts them: at the last reported station,
@@ -28,7 +29,7 @@ let L = null;           // Leaflet, loaded on first use
 let loading = null;
 let map = null;
 let holder = null;      // the map's own element, moved into each new section
-let tiles = null;       // current tile layer
+let tiles = null;       // current tile layers (map, and CARTO's names on top)
 const tileState = { loaded: 0, errors: 0 };
 let failed = false;     // the map could not load: show the line diagram
 let data = null;        // the current section's JSON
@@ -71,30 +72,39 @@ async function roadFor(url) {
 
 /* ---------- Map pictures: CARTO Voyager with its key, else OpenStreetMap ---------- */
 
-function tileLayer() {
-    const key = data.tiles?.key;
-    const credit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-    if (!key) {
-        return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: credit });
-    }
-    // CARTO Voyager: the closest free look to Google's default map (light,
-    // coloured, with place names), in light and dark theme alike.
-    const style = 'rastertiles/voyager';
-    return L.tileLayer(`https://basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(key)}`, {
-        maxZoom: 18,
-        attribution: `${credit}, © <a href="https://carto.com/attribution/">CARTO</a>`,
-    });
+// CARTO comes in two layers: the map, and its place names on top. The names
+// go in their own pane above the red line (but under the dots and bus tags),
+// so the line never hides a town's name.
+function cartoUrl(style, key) {
+    return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(key)}`;
 }
 
 function setTiles() {
-    tiles?.remove();
+    tiles?.forEach((t) => t.remove());
     tileState.loaded = 0;
     tileState.errors = 0;
-    tiles = tileLayer().addTo(map);
-    tiles.on('tileload', () => { tileState.loaded++; });
-    tiles.on('tileerror', () => {
-        tileState.errors++;
-        if (!tileState.loaded && tileState.errors >= 6) fallBack();
+    const key = data.tiles?.key;
+    const credit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+    if (key) {
+        if (!map.getPane('labels')) {
+            map.createPane('labels');
+            map.getPane('labels').style.zIndex = 450; // over the line (400), under the markers (600)
+            map.getPane('labels').style.pointerEvents = 'none';
+        }
+        tiles = [
+            L.tileLayer(cartoUrl('voyager_nolabels', key), { maxZoom: 18, attribution: `${credit}, © <a href="https://carto.com/attribution/">CARTO</a>` }),
+            L.tileLayer(cartoUrl('voyager_only_labels', key), { maxZoom: 18, pane: 'labels' }),
+        ];
+    } else {
+        tiles = [L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: credit })];
+    }
+    tiles.forEach((t) => {
+        t.addTo(map);
+        t.on('tileload', () => { tileState.loaded++; });
+        t.on('tileerror', () => {
+            tileState.errors++;
+            if (!tileState.loaded && tileState.errors >= 6) fallBack();
+        });
     });
 }
 
@@ -192,7 +202,30 @@ function declutter() {
 
 function markSelected() {
     layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-selected', data.stops[i].id === selected));
-    holder.querySelector('[data-route-map-full]').hidden = selected === null;
+    showFull();
+}
+
+/** "Full route" shows whenever part of the route is off screen. */
+function showFull() {
+    if (!map || !holder || !data) return;
+    holder.querySelector('[data-route-map-full]').hidden = selected === null && map.getBounds().pad(0.05).contains(bounds());
+}
+
+/** Phones: one finger on the map scrolls the page, so say how to move the map. */
+function twoFingers(box) {
+    const hint = document.createElement('div');
+    hint.className = 'route-map-hint';
+    hint.textContent = data.t.fingers;
+    box.append(hint);
+    let timer = null;
+    box.addEventListener('touchmove', (event) => {
+        if (event.touches.length !== 1) { hint.classList.remove('is-shown'); return; }
+        hint.classList.add('is-shown');
+        clearTimeout(timer);
+        timer = setTimeout(() => hint.classList.remove('is-shown'), 1200);
+    }, { passive: true });
+    box.addEventListener('touchstart', (event) => { if (event.touches.length > 1) map.dragging.enable(); }, { passive: true });
+    box.addEventListener('touchend', (event) => { if (event.touches.length === 0) map.dragging.disable(); }, { passive: true });
 }
 
 function select(id) {
@@ -286,13 +319,18 @@ async function show(card) {
         holder.className = 'route-map';
         holder.innerHTML = `<div class="route-map-canvas"></div><button type="button" class="route-map-full" data-route-map-full hidden>← ${esc(data.t.full)}</button>`;
         slot.append(holder);
+        // Move and zoom like a map app. On a phone, one finger still scrolls
+        // the page; two fingers move and pinch the map (a hint says so).
+        const touch = matchMedia('(pointer: coarse)').matches;
         map = L.map(holder.firstElementChild, {
-            dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false,
-            boxZoom: false, keyboard: false, zoomControl: false, zoomSnap: 0.25,
+            dragging: !touch, touchZoom: true, scrollWheelZoom: false, doubleClickZoom: true,
+            boxZoom: false, keyboard: true, zoomControl: true, zoomSnap: 0.25, minZoom: 6, maxZoom: 17,
         });
+        map.zoomControl.setPosition('bottomright');
+        if (touch) twoFingers(holder);
         map.attributionControl.setPrefix(false);
         setTiles();
-        map.on('zoomend moveend', declutter);
+        map.on('zoomend moveend', () => { declutter(); showFull(); });
         holder.querySelector('[data-route-map-full]').addEventListener('click', full);
     } else if (holder.parentElement !== slot) {
         slot.append(holder);
