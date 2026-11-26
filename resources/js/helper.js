@@ -13,11 +13,18 @@ const KEYWORDS = [
     ['complaint', ['complaint', 'complain', 'reklamo', 'ireklamo', 'overcharg', 'sobra ang', 'sobra og', 'rude', 'bastos', 'reckless', 'kusog kaayo', 'wala mohunong', 'hindi huminto', 'did not stop', "didn't stop", 'abusado']],
     ['lost', ['lost', 'nawala', 'nawad-an', 'nabilin', 'naiwan', 'wallet', 'pitaka', 'bag ', 'cellphone', 'naiwala']],
     // A fare question that mentions students still wants the fare (the card shows the discount).
+    // Questions about ByahengPabama itself, before fare/bus so "is it free" or "how do you know" are not read as a trip.
+    ['whoMade', ['who made', 'who created', 'who built', 'who developed', 'sino gumawa', 'sino ang gumawa', 'kinsa naghimo', 'kinsay naghimo', 'capstone']],
+    ['whatIs', ['what is byahengpabama', 'what is this', 'what\'s this', 'ano ito', 'ano ba ito', 'ano ang byahengpabama', 'unsa ni', 'unsa ning', 'unsa ang byahengpabama']],
+    ['privacy', ['privacy', 'my data', 'personal info', 'track me', 'tracking me', 'datos', 'impormasyon ko', 'akong impormasyon', 'safe ba']],
+    ['free', ['free', 'libre', 'walay bayad', 'walang bayad', 'account', 'sign up', 'signup', 'register', 'download', 'install']],
+    ['howWorks', ['how does it work', 'how does this work', 'how do you know', 'paano gumagana', 'paano mo nalalaman', 'paano mo alam', 'unsaon pagtrabaho', 'unsaon nimo pagkahibalo', 'accurate', 'tama ba', 'sakto ba', 'gps']],
     ['fare', ['fare', 'plete', 'pliti', 'pamasahe', 'price', 'magkano', 'tagpila', 'pila ang', 'pila akong', 'how much', 'bayad']],
     ['discount', ['discount', 'diskwento', 'student', 'estudyante', 'senior', 'pwd', 'tigulang']],
     ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'abot', 'darating', 'dating', 'unsa oras', 'anong oras', 'what time', 'eta', 'track', 'bus']],
     ['news', ['announcement', 'news', 'balita', 'pahibalo', 'anunsyo', 'advisory', 'abiso', 'schedule']],
     ['contact', ['hotline', 'contact', 'number', 'numero', 'office', 'opisina', 'hours', 'oras', 'email', 'call', 'tawag', 'address']],
+    ['joke', ['joke', 'funny', 'patawa', 'pakatawa', 'kwela', 'komedya', 'biro', 'make me laugh']],
     ['thanks', ['thank', 'salamat', 'tenkyu', 'thx', ' ty ']],
     ['about', ['who are you', 'what are you', 'sino ka', 'ano ka', 'kinsa ka', 'unsa ka', 'what can you do', 'ano kaya mo', 'ano ang kaya', 'unsa imong mahimo', 'unsay imong mahimo', 'your name', 'pangalan mo', 'imong ngalan', 'robot', 'bot ka', 'tao ka', 'tawo ka', 'real person']],
     ['howareyou', ['how are you', 'kumusta ka', 'kamusta ka', 'musta ka', 'kumusta ikaw', 'kamusta ikaw', 'okay ka lang', 'ok ra ka']],
@@ -87,6 +94,8 @@ const ICONS = {
 };
 const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 
+// Small talk has a few versions so Ate Ally does not sound like a recording.
+const pick = (v) => (Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 const money = (n) => `₱${Number(n).toFixed(2)}`;
 const fill = (s, vars) => s.replace(/:([a-z]+)/g, (m, k) => (k in vars ? vars[k] : m));
@@ -348,13 +357,20 @@ function build(root) {
         ({
             bus: askBus, fare: askFare, news: showNews, lost: showLost, contact: showContacts,
             discount: showDiscount, complaint: startComplaint, ticket: askTicket, urgent: showUrgent,
-            hello: () => menu(T.hello),
+            hello: () => menu(pick(T.hello)),
             // A little small talk, always steered back to the trip. Fixed
             // replies only: the helper never makes up an answer.
-            about: () => menu(T.about),
-            thanks: () => { say(esc(T.thanks)); next(); },
-            howareyou: () => { say(esc(T.howAreYou)); next(); },
-            offtopic: () => menu(T.offTopic),
+            // Answers end without "anything else?": the chips below are enough.
+            about: () => { say(esc(pick(T.about))); next(); },
+            thanks: () => { say(esc(pick(T.thanks))); next(); },
+            howareyou: () => { say(esc(pick(T.howAreYou))); next(); },
+            joke: () => { say(esc(pick(T.joke))); next(); },
+            offtopic: () => { say(esc(pick(T.offTopic))); next(); },
+            whatIs: () => { say(esc(pick(T.whatIs))); next([[T.places.track[0], () => guide('track')]]); },
+            howWorks: () => { say(esc(pick(T.howWorks))); next([[T.places.track[0], () => guide('track')]]); },
+            free: () => { say(esc(pick(T.free))); next(); },
+            privacy: () => { say(esc(pick(T.privacy))); next([[T.places.privacy[0], () => guide('privacy')]]); },
+            whoMade: () => { say(esc(pick(T.whoMade))); next(); },
             restricted: () => { say(esc(T.restricted)); next([[T.places.track[0], () => guide('track')], [T.places.fare[0], () => guide('fare')]]); },
         })[key]?.();
     }
@@ -837,7 +853,7 @@ function build(root) {
         if (head) root.style.setProperty('--k-top', `${Math.max(0, head.getBoundingClientRect().bottom) + 12}px`);
         root.classList.add('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
-        if (!log.querySelector('.helper-msg')) menu(T.hello);
+        if (!log.querySelector('.helper-msg')) menu(pick(T.hello));
         load().catch(() => {});
         save();
         scroll();

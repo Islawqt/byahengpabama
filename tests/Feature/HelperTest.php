@@ -13,8 +13,8 @@ beforeEach(function () {
 });
 
 it('shows the Ate Ally button on public pages, with its text in the chosen language', function () {
-    $this->get('/')->assertOk()->assertSee('data-helper-open', false)->assertSee("Hi! I'm Ate Ally, Pabama's helper. What do you need?", false);
-    $this->withUnencryptedCookie('bp_lang', 'ceb')->get('/fares')->assertSee('Hi! Ako si Ate Ally, ang helper sa Pabama. Unsay imong kinahanglan?');
+    $this->get('/')->assertOk()->assertSee('data-helper-open', false)->assertSee("Hi! I'm Ate Ally, Pabama's helper. Tap a topic below or just type your question.", false);
+    $this->withUnencryptedCookie('bp_lang', 'ceb')->get('/fares')->assertSee('Hi! Ako si Ate Ally, ang helper sa Pabama. Pili og topic sa ubos o i-type lang imong pangutana.');
 });
 
 it('gives the helper the stops, fares and contacts', function () {

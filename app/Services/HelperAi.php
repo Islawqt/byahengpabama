@@ -17,7 +17,7 @@ use Throwable;
  */
 class HelperAi
 {
-    public const TOPICS = ['bus', 'fare', 'news', 'lost', 'contact', 'discount', 'complaint', 'ticket', 'urgent', 'hello', 'about', 'thanks', 'howareyou', 'offtopic', 'guide', 'restricted'];
+    public const TOPICS = ['bus', 'fare', 'news', 'lost', 'contact', 'discount', 'complaint', 'ticket', 'urgent', 'hello', 'about', 'thanks', 'howareyou', 'offtopic', 'guide', 'restricted', 'joke', 'whatIs', 'howWorks', 'free', 'privacy', 'whoMade'];
 
     /** Parts of the passenger pages the helper can point at. */
     public const PLACES = ['track', 'route', 'fare', 'matrix', 'news', 'lost', 'lang', 'theme', 'help', 'privacy'];
@@ -107,11 +107,14 @@ class HelperAi
         complaint (report bad service, overcharging, rude staff, reckless driving),
         ticket (status of a complaint ticket), urgent (accident, injury, crime, danger),
         hello (greeting only), about (asks who or what the helper or bot is, what kind of bot it is, or what it can do),
-        thanks (thanking), howareyou (small talk such as how are you),
+        thanks (thanking), howareyou (small talk such as how are you), joke (asks for a joke or something funny),
+        whatIs (what ByahengPabama or this website is), howWorks (how arrival times are known or how accurate they are),
+        free (whether it costs anything or needs an account or app), privacy (personal data, tracking, location),
+        whoMade (who made or developed the system or the helper),
         guide (asks where something is on this website or how to use it: then set place),
         restricted (asks about admin, staff, Line Inspector, login or any staff-only page),
         offtopic (anything not about Pabama buses, fares, stops, announcements or complaints:
-        weather, homework, other companies, jokes, general questions), or null if unsure.
+        weather, homework, other companies, general questions), or null if unsure.
         from and to are stop ids from this list, or null: {$list}.
         For bus, put the passenger's waiting stop in from and where they are going in to.
         For fare, from is where they get on and to is where they get off. If only one stop is named,
