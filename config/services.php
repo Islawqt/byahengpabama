@@ -43,4 +43,10 @@ return [
         ],
     ],
 
+    // Clean map pictures for the passenger route map (free key from
+    // carto.com/basemaps/apikey). Without a key the map uses OpenStreetMap.
+    'carto' => [
+        'key' => env('CARTO_KEY'),
+    ],
+
 ];

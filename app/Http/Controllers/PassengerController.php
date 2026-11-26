@@ -81,7 +81,7 @@ class PassengerController extends Controller
             'type' => BusPreference::value($type),
             'buses' => $buses,
             'onRoute' => $onRoute,
-            'map' => $this->mapData($route, $picked ? $from : null, $onRoute),
+            'map' => $this->mapData($route, $picked ? $from : null, $onRoute, $tracker),
             // Changes only when the data does, so the page can skip redrawing.
             'version' => md5(json_encode([
                 $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->report->id])->all(),
@@ -94,11 +94,12 @@ class PassengerController extends Controller
     }
 
     /**
-     * What the route map needs: the stops with a map pin, and each bus at the
-     * checkpoint it was last reported at (no GPS, no guessing in between).
+     * What the route map needs: the stops with a map pin, and each bus with
+     * the checkpoint it was last reported at and where the route line puts it
+     * (`at`: stop index with a fraction, the same estimate as the line view).
      * The road line itself is a separate, cached file.
      */
-    private function mapData(BusRoute $route, ?Checkpoint $here, $onRoute): array
+    private function mapData(BusRoute $route, ?Checkpoint $here, $onRoute, BusTracker $tracker): array
     {
         return [
             'route' => $route->id,
@@ -107,8 +108,11 @@ class PassengerController extends Controller
                 ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => (float) $c->latitude, 'lng' => (float) $c->longitude, 'km' => (float) $c->pivot->km_from_origin])
                 ->values()->all(),
             'here' => $here?->id,
-            'buses' => $onRoute->filter(fn (BusPosition $p) => $p->checkpoint)->map(fn (BusPosition $p) => [
+            // Map pictures: CARTO's clean style when a key is set, else OpenStreetMap.
+            'tiles' => ['key' => config('services.carto.key')],
+            'buses' => $onRoute->filter(fn (BusPosition $p) => $p->checkpoint && $tracker->progress($p) !== null)->map(fn (BusPosition $p) => [
                 'stop' => $p->checkpoint->id,
+                'at' => round($tracker->progress($p), 3),
                 'number' => (string) $p->bus->number,
                 'label' => $p->bus->label(),
                 'class' => __($p->bus->class->label()),

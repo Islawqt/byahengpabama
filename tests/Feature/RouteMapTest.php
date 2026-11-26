@@ -126,7 +126,16 @@ test('the track page has the map data, with each bus at its last reported stop',
         ->and($data['stops'][0]['km'])->toEqual(0)
         ->and($data['buses'])->toHaveCount(1)
         ->and($data['buses'][0]['stop'])->toBe($valencia->id)
-        ->and($data['buses'][0]['number'])->toBe('31');
+        ->and($data['buses'][0]['number'])->toBe('31')
+        ->and($data['buses'][0]['at'])->toBeGreaterThanOrEqual(3)->toBeLessThan(4); // Valencia is the 4th stop
+});
+
+test('the map uses CARTO\'s clean style when a key is set', function () {
+    config(['services.carto.key' => 'test-key']);
+    $html = $this->get('/passenger')->getContent();
+    preg_match('/<script type="application\/json" data-route-map-data>(.*?)<\/script>/s', $html, $m);
+
+    expect(json_decode($m[1], true)['tiles']['key'])->toBe('test-key');
 });
 
 test('the track page works before any map pins are set', function () {
@@ -136,7 +145,7 @@ test('the track page works before any map pins are set', function () {
 
 test('the map pictures are allowed by the security policy', function () {
     expect($this->get('/passenger')->headers->get('Content-Security-Policy'))
-        ->toContain('img-src \'self\' data: blob: https://tile.openstreetmap.org');
+        ->toContain('img-src \'self\' data: blob: https://basemaps.cartocdn.com https://tile.openstreetmap.org');
 });
 
 test('the phone tab bar marks the current tab for the red circle', function () {

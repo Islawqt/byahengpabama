@@ -1,37 +1,47 @@
 /*
- * "Along the route" as a map (Track a bus page).
- * - Line view is the default; the map (and its pictures, which use mobile
- *   data) loads only when the passenger picks Map. The choice is remembered.
- * - The map cannot be dragged or zoomed by hand: tapping a stop, or a red bus
- *   tag, glides in to that stop; "Full route" glides back out.
- * - The red road line is the saved road (fetched once by the admin); without
- *   it, straight lines join the stops.
- * - Bus tags sit to the LEFT of their stop, km labels to the RIGHT; a km label
- *   that would overlap another label or a bus tag fades out.
+ * "Along the route" as a railway-style map (Track a bus page).
+ * - A thick red line on a faded map, a dot and name for each station, and a
+ *   red tag for each bus. The map cannot be dragged or zoomed by hand:
+ *   tapping a station or a bus tag glides in; "Full route" glides back out.
+ * - The red line follows the saved road (fetched once by the admin);
+ *   without it, straight lines join the stations.
+ * - Buses sit where the route line puts them: at the last reported station,
+ *   or part of the way to the next one (the same estimate as the line view).
+ * - Bus tags sit to the LEFT, station names to the RIGHT; a name that would
+ *   overlap a tag or another name fades out until you zoom in.
+ * - Falls back to the plain line diagram (no map pictures) when the phone
+ *   saves data, is offline, or the map cannot load.
  * - The bus section is replaced every 30 s (tracker.js); the same map moves
  *   into the new section and only its buses are redrawn.
  */
 
-const KEY = 'bp-route-view';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const dark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const BUS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21v-3M16 21v-3"/></svg>';
 
 let L = null;           // Leaflet, loaded on first use
+let loading = null;
 let map = null;
 let holder = null;      // the map's own element, moved into each new section
+let tiles = null;       // current tile layer
+const tileState = { loaded: 0, errors: 0, inverted: false };
+let failed = false;     // the map could not load: show the line diagram
 let data = null;        // the current section's JSON
+let current = null;     // the section on screen now
 let routeId = null;
-let layers = null;      // { line, stops: Marker[], chips: Marker[] }
+let layers = null;      // { casing, line, stops: Marker[], chips: Marker[] }
+let road = null;        // { points, cum, at: index of each station on the road }
 let selected = null;    // checkpoint id
-let roads = {};         // road line per route url
-let loading = null;
-let current = null;    // the section on screen now (replaced every update)
+const roads = {};       // road line per url
 
-function remembered() {
-    try { return localStorage.getItem(KEY) === 'map' ? 'map' : 'line'; } catch (e) { return 'line'; }
+function usable() {
+    return !failed && navigator.onLine !== false && navigator.connection?.saveData !== true;
 }
-function remember(mode) {
-    try { localStorage.setItem(KEY, mode); } catch (e) { /* private window */ }
+
+function fallBack() {
+    failed = true;
+    document.querySelectorAll('.route-card').forEach((c) => c.classList.add('is-fallback'));
 }
 
 function brand() {
@@ -39,7 +49,6 @@ function brand() {
 }
 
 async function loadLeaflet() {
-    if (L) return L;
     loading ??= Promise.all([import('leaflet'), import('leaflet/dist/leaflet.css')]).then(([mod]) => mod.default);
     L = await loading;
     return L;
@@ -56,13 +65,87 @@ async function roadFor(url) {
     return roads[url];
 }
 
-function bounds() {
-    return L.latLngBounds(data.stops.map((s) => [s.lat, s.lng])).pad(0.12);
+/* ---------- Map pictures: CARTO (clean) with its key, else OpenStreetMap ---------- */
+
+function tileLayer() {
+    const key = data.tiles?.key;
+    const credit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+    if (!key) {
+        return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: credit });
+    }
+    const style = dark() && !tileState.inverted ? 'dark_all' : 'rastertiles/voyager';
+    return L.tileLayer(`https://basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(key)}`, {
+        maxZoom: 18,
+        attribution: `${credit}, © <a href="https://carto.com/attribution/">CARTO</a>`,
+    });
 }
 
-function busesAt(id) {
-    return data.buses.filter((b) => b.stop === id);
+function setTiles() {
+    tiles?.remove();
+    tileState.loaded = 0;
+    tileState.errors = 0;
+    tiles = tileLayer().addTo(map);
+    holder.classList.toggle('is-inverted', tileState.inverted && dark());
+    tiles.on('tileload', () => { tileState.loaded++; });
+    tiles.on('tileerror', () => {
+        tileState.errors++;
+        if (tileState.loaded) return;
+        // The dark style failed: use the light one, darkened.
+        if (dark() && !tileState.inverted && tileState.errors >= 3) {
+            tileState.inverted = true;
+            setTiles();
+        } else if (tileState.errors >= 6) {
+            fallBack();
+        }
+    });
 }
+
+/* ---------- Where things sit on the road ---------- */
+
+function buildRoad(points) {
+    const pts = points.length >= 2 ? points : data.stops.map((s) => [s.lat, s.lng]);
+    const cum = [0];
+    for (let i = 1; i < pts.length; i++) {
+        cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], (pts[i][1] - pts[i - 1][1]) * Math.cos(pts[i][0] * Math.PI / 180)));
+    }
+    // Each station's place on the road: the nearest point, never going backwards.
+    let from = 0;
+    const at = data.stops.map((s) => {
+        let best = from;
+        let bestD = Infinity;
+        for (let i = from; i < pts.length; i++) {
+            const d = (pts[i][0] - s.lat) ** 2 + (pts[i][1] - s.lng) ** 2;
+            if (d < bestD) { bestD = d; best = i; }
+        }
+        from = best;
+        return best;
+    });
+    road = { points: pts, cum, at };
+}
+
+/** The spot on the road for a stop index with a fraction (2.4 = 40% from stop 3 to stop 4). */
+function pointAt(progress) {
+    const i = Math.max(0, Math.min(data.stops.length - 1, Math.floor(progress)));
+    const f = progress - i;
+    if (i >= data.stops.length - 1 || f <= 0) return road.points[road.at[i]];
+    const target = road.cum[road.at[i]] + f * (road.cum[road.at[i + 1]] - road.cum[road.at[i]]);
+    let k = road.at[i];
+    while (k < road.at[i + 1] && road.cum[k + 1] < target) k++;
+    const a = road.points[k];
+    const b = road.points[Math.min(k + 1, road.points.length - 1)];
+    const span = road.cum[k + 1] - road.cum[k] || 1;
+    const t = Math.max(0, Math.min(1, (target - road.cum[k]) / span));
+    return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+
+/* ---------- Drawing ---------- */
+
+function bounds() {
+    return L.latLngBounds(data.stops.map((s) => [s.lat, s.lng]));
+}
+
+// Room for bus tags on the left and station names on the right.
+const FIT = { paddingTopLeft: [70, 28], paddingBottomRight: [150, 28] };
 
 function drawInfo() {
     const box = current?.querySelector('[data-route-map-info]');
@@ -74,12 +157,12 @@ function drawInfo() {
     }
     const origin = data.stops[0];
     const km = Math.round(Math.abs(stop.km - origin.km) * 10) / 10;
-    const here = busesAt(stop.id);
+    const here = data.buses.filter((b) => b.stop === stop.id);
     const list = here.length
         ? `<ul class="route-map-buses">${here.map((b) => `<li><strong>${esc(b.label)}</strong><span class="muted">${esc(b.class)} · ${esc(b.ago)}</span></li>`).join('')}</ul>`
         : `<p class="muted text-sm">${esc(data.t.none)}</p>`;
-    const form = document.querySelector('[data-tracker-form] #from');
-    const canPick = form && stop.id !== data.here && [...form.options].some((o) => o.value === String(stop.id));
+    const from = document.querySelector('[data-tracker-form] #from');
+    const canPick = from && stop.id !== data.here && [...from.options].some((o) => o.value === String(stop.id));
     box.innerHTML = `
         <p class="route-map-stop">${esc(stop.name)}${stop.id === data.here ? ` <span class="route-map-here">${esc(data.t.here)}</span>` : ''}</p>
         <p class="muted text-sm">${esc(data.t.km.replace(':km', km).replace(':stop', origin.name))}</p>
@@ -93,7 +176,7 @@ function declutter() {
     const taken = layers.chips.map((c) => c.getElement()?.firstElementChild?.getBoundingClientRect()).filter(Boolean);
     const hit = (a, b) => !(a.right + 4 < b.left || b.right + 4 < a.left || a.bottom + 2 < b.top || b.bottom + 2 < a.top);
     const last = data.stops.length - 1;
-    const rank = (i) => (data.stops[i].id === selected ? 0 : (i === 0 || i === last ? 1 : 2));
+    const rank = (i) => (data.stops[i].id === selected ? 0 : (data.stops[i].id === data.here ? 1 : (i === 0 || i === last ? 2 : 3)));
     data.stops.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b).forEach((i) => {
         const el = layers.stops[i].getTooltip()?.getElement();
         if (!el) return;
@@ -104,87 +187,96 @@ function declutter() {
     });
 }
 
+function markSelected() {
+    layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-selected', data.stops[i].id === selected));
+    holder.querySelector('[data-route-map-full]').hidden = selected === null;
+}
+
 function select(id) {
     selected = id;
     const stop = data.stops.find((s) => s.id === id);
-    layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-selected', data.stops[i].id === id));
-    holder.querySelector('[data-route-map-full]').hidden = false;
-    if (calm()) map.setView([stop.lat, stop.lng], 13);
-    else map.flyTo([stop.lat, stop.lng], 13, { duration: 1.4, easeLinearity: 0.2 });
+    markSelected();
+    if (calm()) map.setView([stop.lat, stop.lng], 12);
+    else map.flyTo([stop.lat, stop.lng], 12, { duration: 1.4, easeLinearity: 0.2 });
     drawInfo();
 }
 
 function full() {
     selected = null;
-    layers.stops.forEach((m) => m.getElement()?.firstElementChild?.classList.remove('is-selected'));
-    holder.querySelector('[data-route-map-full]').hidden = true;
-    if (calm()) map.fitBounds(bounds());
-    else map.flyToBounds(bounds(), { duration: 1.2 });
+    markSelected();
+    if (calm()) map.fitBounds(bounds(), FIT);
+    else map.flyToBounds(bounds(), { ...FIT, duration: 1.2 });
     drawInfo();
 }
 
 function drawBuses() {
     layers.chips.forEach((c) => c.remove());
     layers.chips = [];
-    data.stops.forEach((stop) => {
-        const here = busesAt(stop.id);
-        if (!here.length) return;
-        const text = here.length === 1 ? here[0].number : `×${here.length}`;
-        const icon = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: `<button type="button" class="route-map-chip" aria-label="${esc(here.map((b) => b.label).join(', '))}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21v-3M16 21v-3"/></svg><span>${esc(text)}</span></button>` });
-        layers.chips.push(L.marker([stop.lat, stop.lng], { icon, zIndexOffset: 1000, keyboard: false }).addTo(map).on('click', () => select(stop.id)));
+    // Buses at (nearly) the same spot share one tag.
+    const groups = new Map();
+    data.buses.forEach((b) => {
+        const key = Math.round(b.at * 10);
+        groups.set(key, [...(groups.get(key) || []), b]);
+    });
+    groups.forEach((group) => {
+        const text = group.length === 1 ? group[0].number : `×${group.length}`;
+        const stopId = group[0].stop;
+        const icon = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: `<button type="button" class="route-map-chip" aria-label="${esc(group.map((b) => b.label).join(', '))}">${BUS_ICON}<span>${esc(text)}</span></button>` });
+        layers.chips.push(L.marker(pointAt(group[0].at), { icon, zIndexOffset: 1000, keyboard: false }).addTo(map).on('click', () => select(stopId)));
     });
 }
 
-async function draw(newRoute) {
-    if (newRoute) {
-        layers?.line.remove();
-        layers?.casing.remove();
-        layers?.stops.forEach((m) => m.remove());
-        selected = null;
-        const color = brand();
-        const straight = data.stops.map((s) => [s.lat, s.lng]);
-        const casing = L.polyline(straight, { color: '#FFFFFF', weight: 9, opacity: 0.9, interactive: false }).addTo(map);
-        const line = L.polyline(straight, { color, weight: 5, opacity: 0.95, interactive: false }).addTo(map);
-        const stops = data.stops.map((stop) => {
-            const icon = L.divIcon({ className: '', iconSize: [18, 18], iconAnchor: [9, 9], html: `<button type="button" class="route-map-stop-dot${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}"></button>` });
-            const km = Math.round(Math.abs(stop.km - data.stops[0].km));
-            return L.marker([stop.lat, stop.lng], { icon, keyboard: false }).addTo(map)
-                .bindTooltip(`${km} km`, { permanent: true, direction: 'right', offset: [10, 0], className: 'route-map-km', interactive: false })
-                .on('click', () => select(stop.id));
-        });
-        layers = { casing, line, stops, chips: layers?.chips || [] };
-        holder.querySelector('[data-route-map-full]').hidden = true;
-        map.invalidateSize();
-        map.fitBounds(bounds());
-        const url = data.road;
-        roadFor(url).then((points) => {
-            if (data.road !== url || points.length < 2) return;
-            casing.setLatLngs(points);
-            line.setLatLngs(points);
-        });
-    }
-    drawBuses();
-    drawInfo();
-    requestAnimationFrame(declutter);
+function drawRoute() {
+    layers?.casing.remove();
+    layers?.line.remove();
+    layers?.stops.forEach((m) => m.remove());
+    layers?.chips.forEach((c) => c.remove());
+    selected = null;
+    buildRoad([]);
+    const casing = L.polyline(road.points, { className: 'route-map-casing', weight: 12, opacity: 1, interactive: false }).addTo(map);
+    const line = L.polyline(road.points, { color: brand(), weight: 7, opacity: 1, interactive: false, lineJoin: 'round' }).addTo(map);
+    const last = data.stops.length - 1;
+    const stops = data.stops.map((stop, i) => {
+        const end = i === 0 || i === last;
+        const icon = L.divIcon({ className: '', iconSize: [20, 20], iconAnchor: [10, 10], html: `<button type="button" class="route-map-stop-dot${end ? ' is-end' : ''}${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}"></button>` });
+        return L.marker([stop.lat, stop.lng], { icon, keyboard: false }).addTo(map)
+            .bindTooltip(esc(stop.name), { permanent: true, direction: 'right', offset: [12, 0], className: `route-map-name${end ? ' is-end' : ''}`, interactive: false })
+            .on('click', () => select(stop.id));
+    });
+    layers = { casing, line, stops, chips: [] };
+    markSelected();
+    map.invalidateSize();
+    map.fitBounds(bounds(), FIT);
+
+    const url = data.road;
+    roadFor(url).then((points) => {
+        if (data.road !== url || points.length < 2) return;
+        buildRoad(points);
+        casing.setLatLngs(points);
+        line.setLatLngs(points);
+        drawBuses();
+        requestAnimationFrame(declutter);
+    });
 }
 
 async function show(card) {
-    const slot = card.querySelector('[data-route-map]');
     const json = card.querySelector('[data-route-map-data]');
-    if (!slot || !json) return;
+    const slot = card.querySelector('[data-route-map]');
+    if (!json || !slot) return;
     data = JSON.parse(json.textContent);
     current = card;
     if (data.stops.length < 2) {
-        slot.innerHTML = `<p class="route-map-note">${esc(data.t.nopins)}</p>`;
-        card.querySelector('[data-route-map-info]').innerHTML = '';
+        card.classList.add('is-fallback');
         return;
     }
     try {
         await loadLeaflet();
     } catch (e) {
-        slot.innerHTML = `<p class="route-map-note">${esc(data.t.failed)}</p>`;
+        fallBack();
         return;
     }
+    if (current !== card) return; // a newer section arrived while loading
+
     if (!holder) {
         holder = document.createElement('div');
         holder.className = 'route-map';
@@ -195,42 +287,41 @@ async function show(card) {
             boxZoom: false, keyboard: false, zoomControl: false, zoomSnap: 0.25,
         });
         map.attributionControl.setPrefix(false);
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            maxZoom: 18,
-            attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-        }).addTo(map);
+        setTiles();
         map.on('zoomend moveend', declutter);
+        holder.querySelector('[data-route-map-full]').addEventListener('click', full);
+        // Light or dark map with the page's theme.
+        new MutationObserver(() => { if (map) setTiles(); })
+            .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     } else if (holder.parentElement !== slot) {
         slot.append(holder);
     }
-    holder.querySelector('[data-route-map-full]').onclick = () => full();
+
     const newRoute = routeId !== data.route;
     routeId = data.route;
-    // A new section: keep the zoomed-in stop if it is still on the route.
-    if (!newRoute && selected && !data.stops.some((s) => s.id === selected)) selected = null;
-    map.invalidateSize();
-    await draw(newRoute);
-    if (!newRoute && selected) {
-        layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-selected', data.stops[i].id === selected));
-        holder.querySelector('[data-route-map-full]').hidden = false;
+    if (newRoute) {
+        drawRoute();
+    } else {
+        if (selected && !data.stops.some((s) => s.id === selected)) selected = null;
+        // Stations keep their markers; refresh the "you are here" ring.
+        layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-here', data.stops[i].id === data.here));
+        markSelected();
+        map.invalidateSize();
     }
+    if (road && road.at.length === data.stops.length) drawBuses();
+    drawInfo();
+    requestAnimationFrame(declutter);
 }
 
 function setUp(card) {
     if (card.dataset.routeMapReady) return;
     card.dataset.routeMapReady = '1';
-    const mode = remembered();
-    const input = card.querySelector(`[data-route-view][value="${mode}"]`);
-    if (input) input.checked = true;
-    if (mode === 'map') show(card);
+    if (!usable()) {
+        card.classList.add('is-fallback');
+        return;
+    }
+    show(card);
 }
-
-document.addEventListener('change', (event) => {
-    const input = event.target.closest('[data-route-view]');
-    if (!input) return;
-    remember(input.value);
-    if (input.value === 'map') show(input.closest('.route-card'));
-});
 
 document.addEventListener('click', (event) => {
     const pick = event.target.closest('[data-route-map-pick]');
