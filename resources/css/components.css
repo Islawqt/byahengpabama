@@ -1086,9 +1086,9 @@
         width: 16px;
         height: 16px;
         margin-top: -8px;
-        border: 3px solid var(--ink);
+        border: 3px solid #1A1A1A; /* the map is light in both themes */
         border-radius: 50%;
-        background: var(--surface);
+        background: #FFFFFF;
     }
 
     /* Terminals: bigger */
@@ -2086,9 +2086,9 @@
         height: 16px;
         margin: 2px;
         padding: 0;
-        border: 3px solid var(--ink);
+        border: 3px solid #1A1A1A; /* the map is light in both themes */
         border-radius: 50%;
-        background: var(--surface);
+        background: #FFFFFF;
         box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
         cursor: pointer;
         transition: transform 200ms ease, border-color 200ms ease;
@@ -2135,12 +2135,7 @@
 }
 
 /* Leaflet's own stylesheet is not in a layer, so these overrides can't be either. */
-/* A faded map, so the red line reads like a railway map on top of it. */
-.route-map .leaflet-tile-pane { opacity: 0.6; }
-:root[data-theme="dark"] .route-map .leaflet-tile-pane { opacity: 0.75; }
-/* Only if CARTO's dark style fails: the light one, darkened. */
-.route-map.is-inverted .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.85); }
-.route-map-casing { stroke: var(--surface); }
+.route-map-casing { stroke: #FFFFFF; }
 .route-map .leaflet-container { font: inherit; background: var(--surface-2); }
 .route-map .leaflet-control-attribution { font-size: 11px; }
 .leaflet-tooltip.route-map-name {
@@ -2148,12 +2143,12 @@
     border: 0;
     background: none;
     box-shadow: none;
-    color: var(--ink);
+    color: #1A1A1A;
     font-family: var(--font-heading, inherit);
     font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
-    text-shadow: 0 0 3px var(--surface), 0 0 3px var(--surface), 0 0 3px var(--surface);
+    text-shadow: 0 0 3px #FFFFFF, 0 0 3px #FFFFFF, 0 0 3px #FFFFFF;
     transition: opacity 200ms ease;
 }
 .leaflet-tooltip.route-map-name.is-end { font-weight: 800; }

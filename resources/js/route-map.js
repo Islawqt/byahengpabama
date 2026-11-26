@@ -1,6 +1,6 @@
 /*
  * "Along the route" as a railway-style map (Track a bus page).
- * - A thick red line on a faded map, a dot and name for each station, and a
+ * - A thick red line on a Google-style map, a dot and name for each station, and a
  *   red tag for each bus. The map cannot be dragged or zoomed by hand:
  *   tapping a station or a bus tag glides in; "Full route" glides back out.
  * - The red line follows the saved road (fetched once by the admin);
@@ -16,7 +16,6 @@
  */
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const dark = () => document.documentElement.getAttribute('data-theme') === 'dark';
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BUS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21v-3M16 21v-3"/></svg>';
 
@@ -25,7 +24,7 @@ let loading = null;
 let map = null;
 let holder = null;      // the map's own element, moved into each new section
 let tiles = null;       // current tile layer
-const tileState = { loaded: 0, errors: 0, inverted: false };
+const tileState = { loaded: 0, errors: 0 };
 let failed = false;     // the map could not load: show the line diagram
 let data = null;        // the current section's JSON
 let current = null;     // the section on screen now
@@ -65,7 +64,7 @@ async function roadFor(url) {
     return roads[url];
 }
 
-/* ---------- Map pictures: CARTO (clean) with its key, else OpenStreetMap ---------- */
+/* ---------- Map pictures: CARTO Voyager with its key, else OpenStreetMap ---------- */
 
 function tileLayer() {
     const key = data.tiles?.key;
@@ -73,8 +72,9 @@ function tileLayer() {
     if (!key) {
         return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: credit });
     }
-    // No place names on the map: the station names are the only labels, like a railway map.
-    const style = dark() && !tileState.inverted ? 'dark_nolabels' : 'rastertiles/voyager_nolabels';
+    // CARTO Voyager: the closest free look to Google's default map (light,
+    // coloured, with place names), in light and dark theme alike.
+    const style = 'rastertiles/voyager';
     return L.tileLayer(`https://basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(key)}`, {
         maxZoom: 18,
         attribution: `${credit}, © <a href="https://carto.com/attribution/">CARTO</a>`,
@@ -86,18 +86,10 @@ function setTiles() {
     tileState.loaded = 0;
     tileState.errors = 0;
     tiles = tileLayer().addTo(map);
-    holder.classList.toggle('is-inverted', tileState.inverted && dark());
     tiles.on('tileload', () => { tileState.loaded++; });
     tiles.on('tileerror', () => {
         tileState.errors++;
-        if (tileState.loaded) return;
-        // The dark style failed: use the light one, darkened.
-        if (dark() && !tileState.inverted && tileState.errors >= 3) {
-            tileState.inverted = true;
-            setTiles();
-        } else if (tileState.errors >= 6) {
-            fallBack();
-        }
+        if (!tileState.loaded && tileState.errors >= 6) fallBack();
     });
 }
 
@@ -291,9 +283,6 @@ async function show(card) {
         setTiles();
         map.on('zoomend moveend', declutter);
         holder.querySelector('[data-route-map-full]').addEventListener('click', full);
-        // Light or dark map with the page's theme.
-        new MutationObserver(() => { if (map) setTiles(); })
-            .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     } else if (holder.parentElement !== slot) {
         slot.append(holder);
     }
