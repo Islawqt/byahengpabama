@@ -1843,9 +1843,15 @@
     .helper.is-open .helper-panel { display: flex; animation: helper-in 200ms cubic-bezier(.2,.8,.2,1); transform-origin: bottom right; }
     @keyframes helper-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
     @media (prefers-reduced-motion: reduce) { .helper.is-open .helper-panel { animation: none; } }
-    /* The genie effect (helper.js): a red stream pours out of the chat button, then becomes the chat. */
-    .helper.is-genie .helper-panel { animation: none; will-change: clip-path; }
-    .helper-genie { position: absolute; inset: 0; z-index: 10; border-radius: inherit; background: var(--brand); pointer-events: none; }
+    /* Opening from the chat button (helper.js): it springs out like a Messenger chat head. */
+    .helper.is-springing .helper-panel { animation: none; will-change: transform; }
+    /* New messages pop in from their own side, like chat bubbles. */
+    .helper-msg.from-bot { transform-origin: 0 100%; }
+    .helper-msg.from-me { transform-origin: 100% 100%; }
+    @media (prefers-reduced-motion: no-preference) {
+        .helper-msg.is-arriving { animation: helper-bubble 340ms cubic-bezier(.3, 1.4, .5, 1) backwards; }
+    }
+    @keyframes helper-bubble { from { opacity: 0; scale: .6; } }
     @media (max-width: 599.98px) {
         /* --kb / --vh come from helper.js: the keyboard's height and the screen
            left above it, so the typing box always shows above the keyboard. */

@@ -276,7 +276,8 @@ function build(root) {
     // site's language since (then the chat follows the site).
     if (before?.site === SITE && before.lang && before.lang !== SITE) useLang(before.lang);
     if (before?.msgs?.length) {
-        before.msgs.forEach((m) => log.append(bubble(m.html, m.who, m.extra)));
+        // Brought back as they were: no pop.
+        before.msgs.forEach((m) => { const msg = bubble(m.html, m.who, m.extra); msg.classList.remove('is-arriving'); log.append(msg); });
         const draft = readDraft();
         if (draft?.kind === 'complaint') complaintStep(draft.c, draft.i, true);
         else if (draft?.kind === 'ticket') { awaitTicket(); }
@@ -315,6 +316,9 @@ function build(root) {
         msg.className = `helper-msg from-${who} ${extra}`.trim();
         if (who === 'bot' && !(prev && prev.classList.contains('from-bot'))) msg.classList.add('is-first');
         msg.innerHTML = (msg.classList.contains('is-first') ? logo : '') + `<div class="helper-bubble">${html}</div>`;
+        // Pops in from its own side, once (helper-bubble in the stylesheet).
+        msg.classList.add('is-arriving');
+        msg.addEventListener('animationend', () => msg.classList.remove('is-arriving'), { once: true });
         return msg;
     }
 
@@ -932,117 +936,67 @@ function build(root) {
 
     // ------------------------------------------------------------ open / close
 
-    // The genie effect: the chat pours out of the button like a genie out of
-    // a lamp. A narrow red stream rises and sways like cloth, its top widens,
-    // then it spreads into the whole chat and the conversation slides in.
-    // Closing pulls it back into the button. Only the outline bends (a web
-    // page can't bend the text itself). Reduced motion: it just appears.
-    let morph = null; // { raf, token, closing }
+    // Opens like a Messenger chat head: the chat springs out of the round
+    // button (a little overshoot, then it settles) and the conversation pops
+    // in bubble by bubble. Closing shrinks it back into the button, which
+    // pops back. Reduced motion: it just appears.
+    let morph = null; // { anims, token, closing }
     const fab = root.querySelector('.helper-fab');
-    const clamp01 = (v) => Math.max(0, Math.min(1, v));
-    const outCubic = (t) => 1 - (1 - t) ** 3;
-    const inOutCubic = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-    const lerp = (a, b, t) => a + (b - a) * t;
 
-    // `keep`: leave is-genie on while the chat stays open (taking it off would
+    // `keep`: leave is-springing on while the chat stays open (taking it off would
     // restart the plain fade-in from the stylesheet).
     function stopMorph(keep = false) {
-        if (morph) cancelAnimationFrame(morph.raf);
-        morph?.blob?.remove();
+        morph?.anims.forEach((a) => a.cancel());
         morph = null;
-        if (!keep) root.classList.remove('is-genie');
-        panel.style.clipPath = '';
-        [...panel.children].forEach((el) => { el.style.opacity = ''; });
+        panel.style.transformOrigin = '';
+        if (!keep) root.classList.remove('is-springing');
     }
 
-    /** The outline at time t (0 = the button, 1 = the whole chat), in the panel's own pixels. */
-    function outline(t, box) {
-        const { W, H, bx0, by0, bx1, by1 } = box;
-        const bw = bx1 - bx0;
-        const bcx = (bx0 + bx1) / 2;
-        const cap0 = Math.min(bw, by1 - by0) / 2;
-        const rise = outCubic(clamp01(t / 0.62));        // the stream climbs
-        const spread = inOutCubic(clamp01((t - 0.38) / 0.62)); // then fills the chat
-        const cap = cap0 * (1 - spread);
-        const yTop = lerp(by0 + cap0, 0, rise);
-        const yBot = lerp(by1 - cap0, H, spread);
-        const topW = lerp(bw, W * 0.92, rise ** 1.3);
-        const ROWS = 26;
-        const left = [];
-        const right = [];
-        for (let i = 0; i <= ROWS; i++) {
-            const y = lerp(yTop, yBot, i / ROWS);
-            const s = clamp01((by1 - cap0 - y) / Math.max(1, by1 - cap0 - yTop)); // 0 at the button, 1 at the top
-            const w = lerp(bw, topW, s ** 1.7);
-            // A soft sway, like cloth being pulled, that settles as it spreads.
-            const sway = Math.sin(s * Math.PI * 1.6 - t * 7) * 16 * s * (1 - s) * 4 * (1 - spread);
-            const cx = lerp(bcx, W / 2, s * s * (3 - 2 * s)) + sway;
-            left.push([lerp(cx - w / 2, 0, spread), y]);
-            right.push([lerp(cx + w / 2, W, spread), y]);
-        }
-        const arc = (cx, cy, rx, ry, from, to) => {
-            const pts = [];
-            for (let k = 0; k <= 8; k++) {
-                const a = lerp(from, to, k / 8);
-                pts.push([cx + Math.cos(a) * rx, cy + Math.sin(a) * ry]);
-            }
-            return pts;
-        };
-        const tl = left[0];
-        const tr = right[0];
-        const bl = left[ROWS];
-        const br = right[ROWS];
-        const top = arc((tl[0] + tr[0]) / 2, yTop, (tr[0] - tl[0]) / 2, Math.min(cap, yTop), Math.PI, 2 * Math.PI);
-        const bottom = arc((bl[0] + br[0]) / 2, yBot, (br[0] - bl[0]) / 2, Math.min(cap, H - yBot), 0, Math.PI);
-        const pts = [...top, ...right, ...bottom, ...left.reverse()];
-        return `polygon(${pts.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
-    }
-
-    /** Run the genie between the button and the chat. Resolves true when it ran to the end. */
-    function genie(opening, button) {
-        if (!button) return null;
+    /** Spring the chat out of the button (or back in). Resolves true when it ran to the end. */
+    function pop(opening, button) {
+        if (!button || !panel.animate) return null;
         const b = button.getBoundingClientRect();
         const p = panel.getBoundingClientRect();
         if (!b.width || !p.width) return null;
-        const box = { W: p.width, H: p.height, bx0: b.left - p.left, by0: b.top - p.top, bx1: b.right - p.left, by1: b.bottom - p.top };
-        const blob = document.createElement('span');
-        blob.className = 'helper-genie';
-        blob.setAttribute('aria-hidden', 'true');
-        const words = [...panel.children];
-        panel.append(blob);
+        // Grow from the button's centre.
+        panel.style.transformOrigin = `${b.left + b.width / 2 - p.left}px ${b.top + b.height / 2 - p.top}px`;
+        const small = `scale(${Math.max(0.08, b.width / p.width).toFixed(3)})`;
+        const anim = panel.animate(opening
+            ? [
+                { transform: small, opacity: 0 },
+                { transform: 'scale(1.03)', opacity: 1, offset: 0.55 },
+                { transform: 'scale(0.992)', offset: 0.8 },
+                { transform: 'scale(1)', opacity: 1 },
+            ]
+            : [
+                { transform: 'scale(1)', opacity: 1 },
+                { transform: small, opacity: 0 },
+            ], { duration: opening ? 480 : 220, easing: opening ? 'cubic-bezier(.25,.8,.35,1)' : 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
         const token = {};
-        morph = { token, closing: !opening, blob };
-        // First frame now, so the full chat never flashes before the stream.
-        panel.style.clipPath = outline(opening ? 0 : 1, box);
-        blob.style.opacity = opening ? '1' : '0';
-        words.forEach((el) => { el.style.opacity = opening ? '0' : '1'; });
-        const duration = opening ? 720 : 460;
-        const start = performance.now();
-        let spreadOut = false;
-        return new Promise((resolve) => {
-            const frame = (now) => {
-                if (morph?.token !== token) { resolve(false); return; }
-                const k = clamp01((now - start) / duration);
-                const t = opening ? k : 1 - outCubic(k);
-                panel.style.clipPath = outline(t, box);
-                blob.style.opacity = String(1 - clamp01((t - 0.42) / 0.33));
-                const shown = String(clamp01((t - 0.5) / 0.4));
-                words.forEach((el) => { el.style.opacity = shown; });
-                // The conversation spreads in once the chat has opened up.
-                if (opening && !spreadOut && t > 0.62) { spreadOut = true; spreadConversation(); }
-                if (k < 1) { morph.raf = requestAnimationFrame(frame); return; }
-                resolve(true);
-            };
-            morph.raf = requestAnimationFrame(frame);
+        morph = { anims: [anim], token, closing: !opening };
+        if (opening) setTimeout(() => { if (morph?.token === token) popConversation(); }, 160);
+        return anim.finished.then(() => morph?.token === token, () => false);
+    }
+
+    // The last few messages pop in one after another, each from its own side.
+    function popConversation() {
+        const items = [...log.querySelectorAll(':scope > *')].slice(-6);
+        items.forEach((el, i) => {
+            el.style.transformOrigin = el.classList.contains('from-me') ? '100% 100%' : '0 100%';
+            el.animate(
+                [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }],
+                { duration: 340, delay: i * 60, easing: 'ease-out', fill: 'backwards' },
+            );
         });
     }
 
-    function spreadConversation() {
-        const items = [...log.querySelectorAll(':scope > *')].slice(-6);
-        items.forEach((el, i) => el.animate(
-            [{ opacity: 0, transform: 'translateY(12px) scale(.98)' }, { opacity: 1, transform: 'none' }],
-            { duration: 320, delay: i * 55, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' },
-        ));
+    // The round button pops back once the chat is closed.
+    function popButton() {
+        if (calm() || !fab?.animate) return;
+        fab.animate(
+            [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }],
+            { duration: 360, easing: 'ease-out' },
+        );
     }
 
     function show(from, focus = true) {
@@ -1053,7 +1007,7 @@ function build(root) {
         // Grows out of the button that was tapped (not when the chat reopens on a new page).
         const grow = !!from && !calm() && !(root.classList.contains('is-open') && !morph);
         if (morph) stopMorph(true);
-        if (grow) root.classList.add('is-genie');
+        if (grow) root.classList.add('is-springing');
         root.classList.add('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
         if (!log.querySelector('.helper-msg')) menu(pick(T.hello));
@@ -1061,9 +1015,9 @@ function build(root) {
         save();
         scroll();
         fitKeyboard();
-        // It always pours out of the round chat button, where the chat lives.
-        const growing = grow ? genie(true, fab) : null;
-        if (!growing && grow) root.classList.remove('is-genie');
+        // It always springs out of the round chat button, where the chat lives.
+        const growing = grow ? pop(true, fab) : null;
+        if (!growing && grow) root.classList.remove('is-springing');
         else growing?.then((mine) => { if (mine) stopMorph(true); });
         if (focus && !touch) setTimeout(() => input.focus({ preventScroll: true }), 50);
     }
@@ -1072,20 +1026,21 @@ function build(root) {
         if (!root.classList.contains('is-open') || morph?.closing) return;
         hearing?.abort();
         input.blur();
-        const done = () => {
+        const done = (animated = false) => {
             root.classList.remove('is-open');
             stopMorph();
+            if (animated) popButton();
             save();
             document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
             if (refocus) opener?.focus({ preventScroll: true });
         };
         stopMorph(true);
         if (calm()) { done(); return; }
-        // Pulled back into the round button, which lives where the chat does.
-        root.classList.add('is-genie');
-        const shrinking = genie(false, fab);
+        // Shrinks back into the round button, which lives where the chat does.
+        root.classList.add('is-springing');
+        const shrinking = pop(false, fab);
         if (!shrinking) { done(); return; }
-        shrinking.then((mine) => { if (mine) done(); });
+        shrinking.then((mine) => { if (mine) done(true); });
     }
 
     panel.querySelector('[data-close]').addEventListener('click', () => hide());
