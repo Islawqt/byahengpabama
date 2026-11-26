@@ -1767,7 +1767,7 @@
         .theme-switch, .theme-switch-knob, .theme-switch-knob svg, .theme-switch::before, .theme-switch::after, .theme-switch-bus, .bus-beam, .bus-window { transition: none; }
     }
 
-    /* ---------- Kuya Kondi, the Pabama Helper (chat) ----------
+    /* ---------- Ate Ally, the Pabama Helper (chat) ----------
        Pabama red and neutral greys, no blue. Light: white header with the red
        livery stripe, red bubbles for the passenger. Dark: a solid Pabama-red
        header and coral passenger bubbles with dark text (readable, AA).
@@ -1841,7 +1841,7 @@
         }
     }
 
-    /* Kuya Kondi pointing at a part of the page */
+    /* Ate Ally pointing at a part of the page */
     .kondi-spot { position: relative; z-index: 5; border-radius: 14px; outline: 3px solid var(--brand); outline-offset: 4px; animation: kondi-ring 1.2s ease-out 3; }
     @keyframes kondi-ring { from { box-shadow: 0 0 0 0 rgb(176 0 0 / .45); } to { box-shadow: 0 0 0 18px rgb(176 0 0 / 0); } }
 

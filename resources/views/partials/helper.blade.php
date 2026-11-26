@@ -1,4 +1,4 @@
-{{-- Kuya Kondi, the Pabama Helper: a rule-based chat helper (no AI). The button is
+{{-- Ate Ally, the Pabama Helper: a rule-based chat helper (no AI). The button is
      all that loads with the page; resources/js/helper.js is fetched on the first tap. --}}
 @php
     $helperText = \App\Support\HelperText::make();

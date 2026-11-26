@@ -15,7 +15,7 @@ class Checkpoint extends Model
         'hotlines',
     ];
 
-    /** Local emergency numbers Kuya Kondi can show, in this order. */
+    /** Local emergency numbers Ate Ally can show, in this order. */
     public const HOTLINES = [
         'police' => 'Police station',
         'rescue' => 'Rescue / DRRM office',

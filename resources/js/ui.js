@@ -444,7 +444,7 @@ if (helper) {
         document.addEventListener('pointerdown', tuck, { passive: true });
     }
 
-    // Kuya Kondi sent the passenger here to see something: point at it.
+    // Ate Ally sent the passenger here to see something: point at it.
     try {
         const show = sessionStorage.getItem('bp-kondi-show');
         if (show) {

@@ -12,9 +12,9 @@ beforeEach(function () {
     $this->seed([CorridorSeeder::class, FareScheduleSeeder::class]);
 });
 
-it('shows the Kuya Kondi button on public pages, with its text in the chosen language', function () {
-    $this->get('/')->assertOk()->assertSee('data-helper-open', false)->assertSee("Hi! I'm Kuya Kondi, Pabama's helper. What do you need?", false);
-    $this->withUnencryptedCookie('bp_lang', 'ceb')->get('/fares')->assertSee('Hi! Ako si Kuya Kondi, ang helper sa Pabama. Unsay imong kinahanglan?');
+it('shows the Ate Ally button on public pages, with its text in the chosen language', function () {
+    $this->get('/')->assertOk()->assertSee('data-helper-open', false)->assertSee("Hi! I'm Ate Ally, Pabama's helper. What do you need?", false);
+    $this->withUnencryptedCookie('bp_lang', 'ceb')->get('/fares')->assertSee('Hi! Ako si Ate Ally, ang helper sa Pabama. Unsay imong kinahanglan?');
 });
 
 it('gives the helper the stops, fares and contacts', function () {

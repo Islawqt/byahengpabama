@@ -16,7 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Kuya Kondi, the Pabama Helper: a rule-based chat helper (no AI). These endpoints give it the
+ * Ate Ally, the Pabama Helper: a rule-based chat helper (no AI). These endpoints give it the
  * current bus positions, fares, announcements and contacts, and take complaints.
  */
 class HelperController extends Controller
@@ -96,7 +96,7 @@ class HelperController extends Controller
         return response()->json($ai->sort($data['text'], $stops));
     }
 
-    /** Kuya Kondi's words in the given language (the site's own language is unchanged). */
+    /** Ate Ally's words in the given language (the site's own language is unchanged). */
     public function text(string $locale): JsonResponse
     {
         $was = app()->getLocale();

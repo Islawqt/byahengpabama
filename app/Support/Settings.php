@@ -51,7 +51,7 @@ class Settings
             'hint' => 'Tick once every stop\'s km has been checked against Pabama\'s posted matrix.',
         ],
 
-        // Kuya Kondi, the chat helper.
+        // Ate Ally, the chat helper.
         'helper.ai' => [
             'default' => false,
             'label' => 'Let AI sort questions the chat helper does not understand',
@@ -109,7 +109,7 @@ class Settings
     /** Groups for the settings page. */
     public const GROUPS = [
         'Arrival estimates and reports' => ['eta.', 'reports.', 'routes.'],
-        'Chat helper (Kuya Kondi)' => ['helper.'],
+        'Chat helper (Ate Ally)' => ['helper.'],
         'Pabama Corporation details' => ['company.'],
         'Data privacy' => ['privacy.'],
         'Test version notice (demo only)' => ['notice.'],

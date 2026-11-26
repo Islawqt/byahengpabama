@@ -42,7 +42,7 @@ Route::get('/announcements/{announcement}', [AnnouncementController::class, 'sho
 // Public — passenger tracking view, no login required
 Route::get('/passenger', PassengerController::class)->name('passenger');
 
-// Kuya Kondi, the Pabama Helper: rule-based chat. Questions the rules miss can
+// Ate Ally, the Pabama Helper: rule-based chat. Questions the rules miss can
 // be sorted by AI (Groq) when an admin turns that on in Settings.
 Route::prefix('helper')->name('helper.')->middleware('throttle:60,1')->group(function () {
     Route::get('/info', [HelperController::class, 'info'])->name('info');

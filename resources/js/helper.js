@@ -1,5 +1,5 @@
 /*
- * Kuya Kondi, the Pabama Helper: a rule-based chat helper (no AI). Topic tiles
+ * Ate Ally, the Pabama Helper: a rule-based chat helper (no AI). Topic tiles
  * and chips lead through short flows; typed questions are matched by keywords in
  * English, Tagalog and Bisaya. Answers come from the system itself: the latest
  * checkpoint reports, the fare matrix, announcements and the contacts set by
@@ -21,7 +21,7 @@ const KEYWORDS = [
     ['thanks', ['thank', 'salamat', 'tenkyu', 'thx', ' ty ']],
     ['about', ['who are you', 'what are you', 'sino ka', 'ano ka', 'kinsa ka', 'unsa ka', 'what can you do', 'ano kaya mo', 'ano ang kaya', 'unsa imong mahimo', 'unsay imong mahimo', 'your name', 'pangalan mo', 'imong ngalan', 'robot', 'bot ka', 'tao ka', 'tawo ka', 'real person']],
     ['howareyou', ['how are you', 'kumusta ka', 'kamusta ka', 'musta ka', 'kumusta ikaw', 'kamusta ikaw', 'okay ka lang', 'ok ra ka']],
-    ['hello', ['hello', 'hi ', 'hey', 'kumusta', 'kamusta', 'maayong', 'magandang', 'kuya']],
+    ['hello', ['hello', 'hi ', 'hey', 'kumusta', 'kamusta', 'maayong', 'magandang', 'kuya', 'ate ally']],
 ];
 
 // Questions about the site itself ("where is the bus tracking", "language").
@@ -124,7 +124,7 @@ export function resume(root) {
 }
 
 function build(root) {
-    // Kuya Kondi's words. They switch to the language the passenger writes
+    // Ate Ally's words. They switch to the language the passenger writes
     // in (Tagalog, Bisaya or English), even if the site is in another one.
     let T = JSON.parse(root.querySelector('[data-helper-text]').textContent);
     const SITE = T.lang;

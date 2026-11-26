@@ -28,7 +28,7 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
-    // Groq: used only to sort questions Kuya Kondi's keyword rules miss
+    // Groq: used only to sort questions Ate Ally's keyword rules miss
     // (App\Services\HelperAi). Off unless the admin turns it on in Settings.
     'groq' => [
         'key' => env('GROQ_API_KEY'),

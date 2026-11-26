@@ -3,7 +3,7 @@
 namespace App\Support;
 
 /**
- * Every word Kuya Kondi says, in the current language. The page sends it
+ * Every word Ate Ally says, in the current language. The page sends it
  * with the chat; /helper/text/{locale} sends it in another language when the
  * passenger writes in Tagalog, Bisaya or English (the chat answers in kind).
  */
@@ -13,7 +13,7 @@ class HelperText
     public static function make(): array
     {
         return [
-            'title' => __('Kuya Kondi'),
+            'title' => __('Ate Ally'),
             'bot' => __('A bot helper by Pabama'),
             'lang' => app()->getLocale(),
             'langs' => \App\Http\Middleware\SetLocale::LOCALES,
@@ -26,7 +26,7 @@ class HelperText
             'nowLight' => __('Done, light mode is on.'),
             'nowDark' => __('Done, dark mode is on.'),
             'restricted' => __('That part is only for Pabama staff, so I can\'t guide you there. I can show you around the passenger pages.'),
-            // Places on the site Kuya Kondi can point at: [name, what it is].
+            // Places on the site Ate Ally can point at: [name, what it is].
             'places' => [
                 'track' => [__('Track a bus'), __('Track a bus shows the buses coming to your stop and about when each one arrives. Pick your direction and where you are waiting.')],
                 'route' => [__('Route map'), __('The route map on Track a bus shows where each bus was last reported along the line.')],
@@ -39,7 +39,7 @@ class HelperText
                 'help' => [__('Help tour'), __('The Help button at the top starts a short guided tour of the page you are on.')],
                 'privacy' => [__('Data Privacy'), __('The Data Privacy page explains what this site keeps and why. Its link is at the bottom of every page.')],
             ],
-            'about' => __('I\'m Kuya Kondi, Pabama\'s helper bot, not a real person. I can tell you when the next bus reaches your stop, how much your fare is, and the latest news and contacts. I can also take a complaint and give you a ticket number.'),
+            'about' => __('I\'m Ate Ally, Pabama\'s helper bot, not a real person. I can tell you when the next bus reaches your stop, how much your fare is, and the latest news and contacts. I can also take a complaint and give you a ticket number.'),
             'thanks' => __('You\'re welcome! Ingat sa byahe.'),
             'howAreYou' => __('I\'m good, thanks for asking! How can I help with your trip?'),
             'offTopic' => __('Sorry, I can only help with Pabama buses, fares, news and complaints.'),
@@ -49,12 +49,12 @@ class HelperText
             'speak' => __('Speak your question'),
             'listening' => __('Listening…'),
             'noMic' => __('I could not hear you. Check that the microphone is allowed, then try again.'),
-            'hello' => __('Hi! I\'m Kuya Kondi, Pabama\'s helper. What do you need?'),
+            'hello' => __('Hi! I\'m Ate Ally, Pabama\'s helper. What do you need?'),
             'placeholder' => __('Type a question…'),
             'send' => __('Send'),
             'close' => __('Close'),
             'home' => __('Show all topics'),
-            'typing' => __('Kuya Kondi is typing'),
+            'typing' => __('Ate Ally is typing'),
             'all' => __('All topics'),
             'more' => __('Anything else?'),
             'notGot' => __('Sorry, I did not get that. Pick a topic below.'),
