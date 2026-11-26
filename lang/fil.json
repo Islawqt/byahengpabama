@@ -425,5 +425,7 @@
     "Discounted": "May diskwento",
     "Students, seniors and PWD: show your ID to the conductor.": "Estudyante, senior at PWD: ipakita ang ID sa konduktor.",
     "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.": "Maaaring i-round ng konduktor ang pamasahe, kaya puwedeng bahagyang iba ang babayaran mo sa nakikita rito.",
-    "Seen :ago": "Nakita :ago"
+    "Seen :ago": "Nakita :ago",
+    "Latest": "Pinakabago",
+    "Estimate: from :from to :to": "Tantiya: mula :from hanggang :to"
 }

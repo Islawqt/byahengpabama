@@ -121,6 +121,14 @@
                                         </span>
                                         <x-ui.icon name="chevron-down" class="bus-row-chevron" />
                                     </summary>
+                                    @if ($n === 0 && $position->isMoving() && $position->etaMinutes && $position->checkpoint)
+                                        @php($elapsed = max(0, $position->report->reported_at->diffInMinutes(now())))
+                                        <div class="bus-row-trip" aria-label="{{ __('Estimate: from :from to :to', ['from' => $position->checkpoint->name, 'to' => $from->name]) }}">
+                                            <span>{{ $position->checkpoint->name }}</span>
+                                            <span class="bus-row-trip-bar"><i style="width: {{ round(min(97, max(3, 100 * $elapsed / ($elapsed + $position->etaMinutes)))) }}%"></i></span>
+                                            <span>{{ $from->name }}</span>
+                                        </div>
+                                    @endif
                                     <div class="bus-row-body">
                                         <p>{{ $position->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $position->checkpoint->name]) : __('Last seen at :stop', ['stop' => $position->checkpoint->name]) }}
                                             · {{ $position->report->reported_at->diffForHumans() }}@if ($position->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif</p>

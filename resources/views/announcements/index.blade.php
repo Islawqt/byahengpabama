@@ -22,11 +22,24 @@
             </x-ui.empty>
         </x-ui.card>
     @else
-        <div class="post-grid">
-            @foreach ($posts as $post)
-                <x-announcement-card :post="$post" :featured="$post->is_pinned" :class="$post->is_pinned ? 'post-span-full' : ''" />
-            @endforeach
-        </div>
+        {{-- Pinned posts sit under their own heading at the top; the place does the highlighting. --}}
+        @php([$pinned, $rest] = $posts->getCollection()->partition(fn ($post) => $post->is_pinned))
+        @if ($pinned->isNotEmpty())
+            <h2 class="post-section"><x-ui.icon name="pushpin" />{{ __('Pinned') }}</h2>
+            <div class="post-grid">
+                @foreach ($pinned as $post)
+                    <x-announcement-card :post="$post" :featured="true" class="post-span-full" />
+                @endforeach
+            </div>
+        @endif
+        @if ($rest->isNotEmpty())
+            @if ($pinned->isNotEmpty())<h2 class="post-section">{{ __('Latest') }}</h2>@endif
+            <div class="post-grid">
+                @foreach ($rest as $post)
+                    <x-announcement-card :post="$post" />
+                @endforeach
+            </div>
+        @endif
 
         @if ($posts->hasPages())
             <nav class="pager" aria-label="{{ __('Pages') }}">

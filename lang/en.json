@@ -425,5 +425,7 @@
     "Discounted": "Discounted",
     "Students, seniors and PWD: show your ID to the conductor.": "Students, seniors and PWD: show your ID to the conductor.",
     "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.": "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.",
-    "Seen :ago": "Seen :ago"
+    "Seen :ago": "Seen :ago",
+    "Latest": "Latest",
+    "Estimate: from :from to :to": "Estimate: from :from to :to"
 }

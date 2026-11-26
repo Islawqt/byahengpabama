@@ -1443,7 +1443,10 @@
     }
 
     .post-card { display: flex; flex-direction: column; gap: var(--s-2); }
-    .post-card-featured { border-color: var(--brand); box-shadow: inset 4px 0 0 var(--brand); }
+    /* Pinned posts: their own section at the top, no coloured stripe */
+    .post-section { display: flex; align-items: center; gap: 6px; margin: var(--s-5) 0 var(--s-3); color: var(--ink-2); font-size: var(--fs-sm); font-weight: 700; }
+    .post-section:first-of-type { margin-top: 0; }
+    .post-section svg { width: 16px; height: 16px; }
     .post-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
     .post-date { color: var(--ink-2); font-size: var(--fs-sm); }
     .post-title { font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-tight); }
@@ -1584,9 +1587,17 @@
     .bus-row-body { padding: 0 var(--s-4) var(--s-3); color: var(--ink-2); font-size: var(--fs-sm); }
     .bus-row-problem { padding: 0 var(--s-4) var(--s-3); margin-top: -4px; font-size: var(--fs-sm); }
 
-    /* The next bus stands out a little: red bar on the left, bigger time. */
-    .bus-row.is-next .bus-row-head { box-shadow: inset 4px 0 0 var(--brand); }
-    .bus-row.is-next .bus-row-eta { font-size: var(--fs-2xl); }
+    /* The next bus is a tinted block with a bigger time and a bar from where it
+       was last seen to your stop. No coloured stripe. */
+    .bus-row.is-next { margin: var(--s-2); border-radius: 14px; background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+    .bus-row.is-next + * { border-top: 0; }
+    .bus-row.is-next .bus-row-head { padding-top: var(--s-4); padding-bottom: var(--s-3); }
+    .bus-row.is-next .bus-row-name { font-size: var(--fs-xl); }
+    .bus-row.is-next .bus-row-eta { font-size: var(--fs-2xl); white-space: normal; max-width: 11rem; }
+    .bus-row-trip { display: flex; align-items: center; gap: 8px; padding: 0 var(--s-4) var(--s-3); color: var(--ink-2); font-size: var(--fs-xs); }
+    .bus-row-trip > span:last-child { color: var(--ink); font-weight: 700; }
+    .bus-row-trip-bar { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+    .bus-row-trip-bar i { display: block; height: 100%; border-radius: 3px; background: var(--ok); }
 
     .bus-others { border-top: 1px solid var(--border); }
     .bus-others-toggle {
@@ -1929,7 +1940,7 @@
     .helper-banner button svg { width: 14px; height: 14px; }
 
     /* Bus card: big minutes, a bar from where it was last seen to your stop */
-    .helper-bus.has-block { grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 4px; align-items: center; border-left-width: 0; }
+    .helper-bus.has-block { grid-template-columns: auto 1fr; column-gap: 12px; row-gap: 4px; align-items: center; }
     .helper-bus.has-block .helper-bus-no { display: block; }
     .helper-bus.has-block .helper-bus-no small { margin-left: 6px; }
     .helper-bus.has-block > :not(.helper-eta-block) { grid-column: 2; }
@@ -1962,11 +1973,7 @@
     @media (prefers-color-scheme: dark) { :root:not([data-theme]) .helper-chip.is-urgent { background: #4A1414; color: #FFB3AC; border-color: #6B1F1F; } }
 
     .helper-buses { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-    .helper-bus { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border-radius: 12px; background: var(--k-log); border-left: 4px solid var(--k-line); }
-    .helper-bus.tone-ok { border-left-color: var(--ok); }
-    .helper-bus.tone-warn { border-left-color: var(--warn); }
-    .helper-bus.tone-danger { border-left-color: var(--danger); }
-    .helper-bus.tone-info { border-left-color: var(--info); }
+    .helper-bus { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 10px 12px; border-radius: 12px; background: var(--k-log); }
     .helper-bus-no, .helper-bus-eta { display: grid; font-weight: 800; }
     .helper-bus-eta { text-align: right; font-size: var(--fs-lg); line-height: 1.2; }
     /* Times and fares lead the card, in the heading face with even figures */
