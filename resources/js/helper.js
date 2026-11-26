@@ -24,7 +24,6 @@ const KEYWORDS = [
     ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'abot', 'darating', 'dating', 'unsa oras', 'anong oras', 'what time', 'eta', 'track', 'bus']],
     ['news', ['announcement', 'news', 'balita', 'pahibalo', 'anunsyo', 'advisory', 'abiso', 'schedule']],
     ['contact', ['hotline', 'contact', 'number', 'numero', 'office', 'opisina', 'hours', 'oras', 'email', 'call', 'tawag', 'address']],
-    ['joke', ['joke', 'funny', 'patawa', 'pakatawa', 'kwela', 'komedya', 'biro', 'make me laugh']],
     ['thanks', ['thank', 'salamat', 'tenkyu', 'thx', ' ty ']],
     ['about', ['who are you', 'what are you', 'sino ka', 'ano ka', 'kinsa ka', 'unsa ka', 'what can you do', 'ano kaya mo', 'ano ang kaya', 'unsa imong mahimo', 'unsay imong mahimo', 'your name', 'pangalan mo', 'imong ngalan', 'robot', 'bot ka', 'tao ka', 'tawo ka', 'real person']],
     ['howareyou', ['how are you', 'kumusta ka', 'kamusta ka', 'musta ka', 'kumusta ikaw', 'kamusta ikaw', 'okay ka lang', 'ok ra ka']],
@@ -94,7 +93,7 @@ const ICONS = {
 };
 const svg = (d) => `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${d}</svg>`;
 
-// Small talk has a few versions so Ate Ally does not sound like a recording.
+// A text, or one of a few versions of it.
 const pick = (v) => (Array.isArray(v) ? v[Math.floor(Math.random() * v.length)] : v);
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[c]));
 const money = (n) => `₱${Number(n).toFixed(2)}`;
@@ -364,7 +363,6 @@ function build(root) {
             about: () => { say(esc(pick(T.about))); next(); },
             thanks: () => { say(esc(pick(T.thanks))); next(); },
             howareyou: () => { say(esc(pick(T.howAreYou))); next(); },
-            joke: () => { say(esc(pick(T.joke))); next(); },
             offtopic: () => { say(esc(pick(T.offTopic))); next(); },
             whatIs: () => { say(esc(pick(T.whatIs))); next([[T.places.track[0], () => guide('track')]]); },
             howWorks: () => { say(esc(pick(T.howWorks))); next([[T.places.track[0], () => guide('track')]]); },

@@ -1858,6 +1858,7 @@
     .helper-icon-btn:focus-visible, .helper-send:focus-visible, .helper-chip:focus-visible, .helper-tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 
     /* Conversation */
+    .helper-log > * { flex: none; } /* nothing in the chat may shrink to fit; the log scrolls */
     .helper-log { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 16px 14px 18px; overscroll-behavior: contain; }
     .helper-msg { display: flex; align-items: flex-end; gap: 8px; max-width: 90%; }
     .helper-msg.is-first { margin-top: 8px; }
@@ -1895,7 +1896,8 @@
     .helper-tile-sub { font-size: var(--fs-xs); line-height: 1.35; color: var(--k-steel); }
     .helper-choices { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px 38px; }
     /* After the first screen: one row of next steps that swipes sideways */
-    .helper-choices.is-next { flex-wrap: nowrap; overflow-x: auto; margin-right: -14px; padding: 2px 14px 4px 0; scrollbar-width: none; overscroll-behavior-x: contain; }
+    /* flex: none, or a long chat squeezes this scrolling row to nothing */
+    .helper-choices.is-next { flex: none; flex-wrap: nowrap; overflow-x: auto; margin-right: -14px; padding: 2px 14px 4px 0; scrollbar-width: none; overscroll-behavior-x: contain; }
     .helper-choices.is-next::-webkit-scrollbar { display: none; }
     .helper-choices.is-next .helper-chip { flex: none; white-space: nowrap; }
     .helper-chip {
