@@ -237,6 +237,16 @@
     ::view-transition-group(root) { animation-duration: 180ms; }
 }
 
+/* The phone tab bar and the header are the same on every page: between pages
+   they stay put, with no slide or fade. (On phones the address bar can change
+   the screen height mid-change, which made the tab bar slide away and back.) */
+::view-transition-group(tabbar),
+::view-transition-group(app-header),
+::view-transition-new(tabbar),
+::view-transition-new(app-header) { animation: none; }
+::view-transition-old(tabbar),
+::view-transition-old(app-header) { display: none; }
+
 @layer components {
     /* A bus that is overdue at its next checkpoint. */
     .eta-delayed, .route-bus-delayed, .route-bus-stopped { color: var(--danger); }
