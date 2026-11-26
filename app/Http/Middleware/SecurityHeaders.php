@@ -45,7 +45,8 @@ class SecurityHeaders
                 "default-src 'self'",
                 "script-src 'self' 'nonce-{$nonce}'",
                 "style-src 'self' 'unsafe-inline'",
-                "img-src 'self' data: blob:",
+                // Map tiles for the passenger route map (OpenStreetMap).
+                "img-src 'self' data: blob: https://tile.openstreetmap.org",
                 "font-src 'self' data:",
                 "connect-src 'self'",
                 "worker-src 'self'",

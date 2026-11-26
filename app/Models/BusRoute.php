@@ -9,7 +9,17 @@ class BusRoute extends Model
 {
     protected $fillable = [
         'name',
+        'road_line',
+        'road_line_updated_at',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'road_line' => 'array',
+            'road_line_updated_at' => 'datetime',
+        ];
+    }
 
     /**
      * The route's checkpoints in travel order. Each one carries its

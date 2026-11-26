@@ -65,12 +65,21 @@
 
         @include('partials.helper')
 
-        {{-- Phones: the main pages are one thumb-tap away. --}}
-        <nav class="tabbar" aria-label="{{ __('Main') }}">
-            <a class="tab" href="{{ route('welcome') }}" @if (request()->routeIs('welcome')) aria-current="page" @endif><x-ui.icon name="home" /><span>{{ __('Home') }}</span></a>
-            <a class="tab" href="{{ route('passenger') }}" @if ($active === 'track') aria-current="page" @endif><x-ui.icon name="bus" /><span>{{ __('Track a bus') }}</span></a>
-            <a class="tab" href="{{ route('fares') }}" @if ($active === 'fares') aria-current="page" @endif><x-ui.icon name="calculator" /><span>{{ __('Fares') }}</span></a>
-            <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('News') }}</span></a>
+        {{-- Phones: the main pages are one thumb-tap away. The current tab rises
+             into a red circle that sits in a dip of the bar and glides to the
+             next tab when another is tapped. --}}
+        @php($tabs = [
+            ['href' => route('welcome'), 'icon' => 'home', 'label' => __('Home'), 'on' => request()->routeIs('welcome')],
+            ['href' => route('passenger'), 'icon' => 'bus', 'label' => __('Track a bus'), 'on' => $active === 'track'],
+            ['href' => route('fares'), 'icon' => 'calculator', 'label' => __('Fares'), 'on' => $active === 'fares'],
+            ['href' => route('announcements.index'), 'icon' => 'megaphone', 'label' => __('News'), 'on' => $active === 'announcements'],
+        ])
+        @php($at = collect($tabs)->search(fn ($t) => $t['on']))
+        <nav class="tabbar tabbar-meniscus {{ $at !== false ? 'has-current' : '' }}" aria-label="{{ __('Main') }}" style="--n: {{ count($tabs) }}; --at: {{ $at === false ? 0 : $at }}">
+            <span class="tab-bead" aria-hidden="true" data-tab-bead>@if ($at !== false)<x-ui.icon :name="$tabs[$at]['icon']" />@endif</span>
+            @foreach ($tabs as $tab)
+                <a class="tab" href="{{ $tab['href'] }}" @if ($tab['on']) aria-current="page" @endif><x-ui.icon :name="$tab['icon']" /><span>{{ $tab['label'] }}</span></a>
+            @endforeach
         </nav>
     </div>
 </x-layouts.base>

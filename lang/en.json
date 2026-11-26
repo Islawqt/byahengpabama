@@ -436,5 +436,17 @@
     "Every visit gets a session cookie, which keeps the pages working (and staff signed in), and an XSRF-TOKEN cookie, which blocks forged forms. The session record on our server holds your IP address and browser type, and is deleted after it expires (two hours without activity).": "Every visit gets a session cookie, which keeps the pages working (and staff signed in), and an XSRF-TOKEN cookie, which blocks forged forms. The session record on our server holds your IP address and browser type, and is deleted after it expires (two hours without activity).",
     "The bus_type and bp_lang cookies remember your bus type and language. Staff who tick \"Keep me logged in\" also get a remember-me cookie.": "The bus_type and bp_lang cookies remember your bus type and language. Staff who tick \"Keep me logged in\" also get a remember-me cookie.",
     "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.": "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.",
-    "Sign-in and admin activity records: one year.": "Sign-in and admin activity records: one year."
+    "Sign-in and admin activity records: one year.": "Sign-in and admin activity records: one year.",
+    "Show the route as": "Show the route as",
+    "Line": "Line",
+    "Map": "Map",
+    "Full route": "Full route",
+    ":km km from :stop": ":km km from :stop",
+    "Buses last reported here": "Buses last reported here",
+    "No bus reported here yet.": "No bus reported here yet.",
+    "Show buses coming here": "Show buses coming here",
+    "Tap a stop or a red bus tag to zoom in.": "Tap a stop or a red bus tag to zoom in.",
+    "The map is not ready for this route yet.": "The map is not ready for this route yet.",
+    "The map could not load. Check your connection.": "The map could not load. Check your connection.",
+    "Buses show at the stop where a Line Inspector last reported them. The map uses mobile data.": "Buses show at the stop where a Line Inspector last reported them. The map uses mobile data."
 }

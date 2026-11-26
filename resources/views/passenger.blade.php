@@ -163,9 +163,34 @@
                         <p class="mt-3"><a class="font-semibold" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('See the full fare matrix') }}</a></p>
                     </x-ui.card>
 
-                    <x-ui.card :title="__('Along the route')" data-tour="route">
-                        <x-route-line :route="$route" :positions="$onRoute" :highlight="$picked ? $from->id : null" :to="$to?->id" />
-                        <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
+                    <x-ui.card :title="__('Along the route')" data-tour="route" class="route-card">
+                        {{-- Line (default, no map data used) or Map (loads map pictures, so only when asked). --}}
+                        <div class="segmented route-view-switch" role="radiogroup" aria-label="{{ __('Show the route as') }}">
+                            <label><input class="choice-input" type="radio" name="route_view" value="line" checked data-route-view><span class="segment">{{ __('Line') }}</span></label>
+                            <label><input class="choice-input" type="radio" name="route_view" value="map" data-route-view><span class="segment">{{ __('Map') }}</span></label>
+                        </div>
+                        <div class="route-view-line">
+                            <x-route-line :route="$route" :positions="$onRoute" :highlight="$picked ? $from->id : null" :to="$to?->id" />
+                            <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
+                        </div>
+                        <div class="route-view-map">
+                            <script type="application/json" data-route-map-data>{!! json_encode($map + [
+                                't' => [
+                                    'full' => __('Full route'),
+                                    'km' => __(':km km from :stop'),
+                                    'buses' => __('Buses last reported here'),
+                                    'none' => __('No bus reported here yet.'),
+                                    'show' => __('Show buses coming here'),
+                                    'here' => __('You are here'),
+                                    'tap' => __('Tap a stop or a red bus tag to zoom in.'),
+                                    'nopins' => __('The map is not ready for this route yet.'),
+                                    'failed' => __('The map could not load. Check your connection.'),
+                                ],
+                            ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+                            <div class="route-map-slot" data-route-map></div>
+                            <div class="route-map-info" data-route-map-info aria-live="polite"></div>
+                            <p class="field-hint mt-3">{{ __('Buses show at the stop where a Line Inspector last reported them. The map uses mobile data.') }}</p>
+                        </div>
                     </x-ui.card>
 
                     <x-lost-and-found />

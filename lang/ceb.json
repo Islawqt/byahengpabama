@@ -436,5 +436,17 @@
     "Every visit gets a session cookie, which keeps the pages working (and staff signed in), and an XSRF-TOKEN cookie, which blocks forged forms. The session record on our server holds your IP address and browser type, and is deleted after it expires (two hours without activity).": "Ang matag pagbisita adunay session cookie, nga nagpalihok sa mga panid (ug nagpabilin nga naka-sign in ang staff), ug XSRF-TOKEN cookie, nga nagbabag sa peke nga form. Ang session record sa among server adunay imong IP address ug klase sa browser, ug papason human kini mo-expire (duha ka oras nga walay kalihokan).",
     "The bus_type and bp_lang cookies remember your bus type and language. Staff who tick \"Keep me logged in\" also get a remember-me cookie.": "Ang bus_type ug bp_lang nga cookie nagahinumdom sa imong klase sa bus ug pinulongan. Ang staff nga nag-tsek sa \"Keep me logged in\" adunay remember-me cookie usab.",
     "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.": "Sama sa matag website, ang among web host nga Namecheap nagtipig og access logs (IP address, panid ug oras) sa mubo nga panahon aron padaganon ug panalipdan ang server.",
-    "Sign-in and admin activity records: one year.": "Rekord sa pag-sign in ug kalihokan sa admin: usa ka tuig."
+    "Sign-in and admin activity records: one year.": "Rekord sa pag-sign in ug kalihokan sa admin: usa ka tuig.",
+    "Show the route as": "Ipakita ang ruta isip",
+    "Line": "Linya",
+    "Map": "Mapa",
+    "Full route": "Tibuok ruta",
+    ":km km from :stop": ":km km gikan sa :stop",
+    "Buses last reported here": "Mga bus nga katapusang na-report diri",
+    "No bus reported here yet.": "Wala pay bus nga na-report diri.",
+    "Show buses coming here": "Ipakita ang mga bus nga padulong diri",
+    "Tap a stop or a red bus tag to zoom in.": "I-tap ang hunonganan o ang pula nga tag sa bus aron mo-zoom.",
+    "The map is not ready for this route yet.": "Dili pa andam ang mapa para niining ruta.",
+    "The map could not load. Check your connection.": "Dili ma-load ang mapa. Tan-awa ang imong koneksyon.",
+    "Buses show at the stop where a Line Inspector last reported them. The map uses mobile data.": "Makita ang bus sa hunonganan diin kini katapusang gi-report sa Line Inspector. Mogamit og mobile data ang mapa."
 }

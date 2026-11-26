@@ -10,6 +10,7 @@
 
 import { swapLive } from './live.js';
 import { canLocate, here, placeOnRoute } from './locate.js';
+import './route-map.js';
 
 const REFRESH_MS = 30000;
 

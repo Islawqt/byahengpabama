@@ -291,3 +291,91 @@
     @keyframes splash-speed { 0% { opacity: 0; transform: translateX(14px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(-10px); } }
     @keyframes splash-dot { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
 }
+
+/* ---------- Phone tab bar: the current tab sits in a dip of the bar ---------- */
+/* --at is the current tab's position (0, 1, 2…). Registered as a number so it
+   can glide: the red circle and the dip both follow it. */
+@property --at {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+}
+
+@layer components {
+    .tabbar.tabbar-meniscus {
+        --x: calc((var(--at) + 0.5) / var(--n, 4) * 100%);
+        --dip: 35px;   /* radius of the dip; the circle is 52px across */
+        padding-top: 12px;
+        padding-inline: 0;
+        border-top: 0;
+        background: transparent;
+        isolation: isolate;
+    }
+
+    /* The bar itself, with a round dip cut out under the current tab. */
+    .tabbar-meniscus::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-top: 1px solid var(--border);
+        background: var(--surface);
+    }
+    .tabbar-meniscus.has-current::before {
+        -webkit-mask: radial-gradient(circle var(--dip) at var(--x) 0, transparent calc(var(--dip) - 0.5px), #000 var(--dip));
+        mask: radial-gradient(circle var(--dip) at var(--x) 0, transparent calc(var(--dip) - 0.5px), #000 var(--dip));
+    }
+
+    /* The dip shows the page colour, not whatever scrolls behind the bar. */
+    .tabbar-meniscus.has-current::after {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: var(--x);
+        z-index: -1;
+        width: calc(var(--dip) * 2);
+        height: var(--dip);
+        margin-left: calc(var(--dip) * -1);
+        border-radius: 0 0 var(--dip) var(--dip);
+        background: var(--canvas);
+    }
+
+    .tab-bead {
+        position: absolute;
+        top: -26px;
+        left: var(--x);
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        margin-left: -26px;
+        border-radius: 50%;
+        background: var(--brand);
+        color: var(--brand-ink);
+        box-shadow: 0 3px 8px rgb(0 0 0 / 0.2);
+        pointer-events: none;
+        view-transition-name: tab-active;
+    }
+    .tabbar-meniscus:not(.has-current) .tab-bead { display: none; }
+    .tab-bead svg { width: 24px; height: 24px; }
+
+    /* The current tab's own icon is in the circle; its name stays in line with the others. */
+    .tabbar-meniscus .tab[aria-current="page"]::before { content: none; }
+    .tabbar-meniscus .tab[aria-current="page"] svg { opacity: 0; }
+    .tabbar-meniscus .tab[aria-current="page"] span { color: var(--brand-text); font-weight: 700; }
+
+    .has-tabbar:has(.tabbar-meniscus) { padding-bottom: calc(var(--tap) + 34px + env(safe-area-inset-bottom)); }
+    @media (max-width: 767.98px) {
+        .has-tabbar:has(.tabbar-meniscus) .helper-fab { bottom: calc(var(--tap) + 66px + env(safe-area-inset-bottom)); }
+    }
+    @media (min-width: 768px) {
+        .has-tabbar:has(.tabbar-meniscus) { padding-bottom: 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .tabbar-meniscus { transition: --at 360ms cubic-bezier(0.3, 1.25, 0.5, 1); }
+        .tabbar-meniscus .tab svg { transition: opacity 160ms ease; }
+        .tab-bead svg { animation: bead-icon 240ms ease-out; }
+    }
+    @keyframes bead-icon { from { opacity: 0; transform: scale(0.6); } }
+}

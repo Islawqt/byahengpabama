@@ -151,6 +151,18 @@
                     @endif
                 </div>
             </form>
+            {{-- The road on the passenger map: fetched once from OpenStreetMap, then saved. --}}
+            <form method="POST" action="{{ route('admin.routes.road-line', $route) }}" class="mt-4 flex flex-wrap items-center gap-3">
+                @csrf
+                <x-ui.button type="submit" variant="secondary" size="sm" data-busy-label="Getting the road…">Refresh road line</x-ui.button>
+                <span class="field-hint">
+                    @if ($route->road_line_updated_at)
+                        Map road line saved {{ $route->road_line_updated_at->diffForHumans() }}. Refresh after changing stops or map pins.
+                    @else
+                        No road line yet: the passenger map draws straight lines between stops. Needs every stop's map pin.
+                    @endif
+                </span>
+            </form>
         </x-ui.card>
     @endforeach
 

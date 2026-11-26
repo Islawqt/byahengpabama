@@ -183,6 +183,15 @@ function showSkeleton() {
     main.setAttribute('aria-busy', 'true');
 }
 
+// Phone tab bar: the red circle glides to a tab and takes its icon.
+function placeBead(bar, tab) {
+    const bead = bar.querySelector('[data-tab-bead]');
+    bar.classList.toggle('has-current', Boolean(tab));
+    if (!tab) return;
+    bar.style.setProperty('--at', [...bar.querySelectorAll('a.tab')].indexOf(tab));
+    if (bead) bead.innerHTML = tab.querySelector('svg')?.outerHTML || '';
+}
+
 function endNav() {
     navTimers.forEach(clearTimeout);
     navTimers = [];
@@ -190,6 +199,8 @@ function endNav() {
     if (lit) { // back on this page (Back button): the menu shows this page again
         lit.now.removeAttribute('aria-current');
         lit.before.forEach((item) => item.setAttribute('aria-current', 'page'));
+        const bar = lit.now.closest('.tabbar-meniscus');
+        if (bar) placeBead(bar, lit.before[0]);
         lit = null;
     }
     const main = document.getElementById('main');
@@ -220,6 +231,8 @@ document.addEventListener('click', (event) => {
         lit = { now: link, before: [...menu.querySelectorAll('[aria-current]')] };
         lit.before.forEach((item) => item.removeAttribute('aria-current'));
         link.setAttribute('aria-current', 'page');
+        // Phone tab bar: the red circle glides to the tapped tab and takes its icon.
+        if (menu.classList.contains('tabbar-meniscus')) placeBead(menu, link);
     }
 });
 
@@ -400,7 +413,7 @@ function askNewVisitor() {
 
     // Above the phone tab bar when it shows.
     const tabbar = document.querySelector('.tabbar');
-    if (tabbar && tabbar.offsetHeight) box.style.bottom = `${tabbar.offsetHeight + 12}px`;
+    if (tabbar && tabbar.offsetHeight) box.style.bottom = `${tabbar.offsetHeight + (tabbar.classList.contains('tabbar-meniscus') ? 40 : 12)}px`;
     document.body.append(box);
 }
 
@@ -485,7 +498,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     if (here < 0) return;
 
     const blocked = (el) => {
-        if (el.closest('input, select, textarea, button, [contenteditable], .segmented, .helper, .pick, .tour-pop, .tour-spot, .carousel-track, .matrix-wrap, dialog')) return true;
+        if (el.closest('input, select, textarea, button, [contenteditable], .segmented, .route-map, .helper, .pick, .tour-pop, .tour-spot, .carousel-track, .matrix-wrap, dialog')) return true;
         // Anything that scrolls sideways keeps its own swipe.
         for (let n = el; n && n !== document.body; n = n.parentElement) {
             const o = getComputedStyle(n).overflowX;

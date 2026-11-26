@@ -41,6 +41,7 @@ Route::get('/announcements/{announcement}', [AnnouncementController::class, 'sho
 
 // Public — passenger tracking view, no login required
 Route::get('/passenger', PassengerController::class)->name('passenger');
+Route::get('/passenger/road/{route}', \App\Http\Controllers\RoadLineController::class)->name('passenger.road');
 
 // Ate Ally, the Pabama Helper: rule-based chat. Questions the rules miss can
 // be sorted by AI (Groq) when an admin turns that on in Settings.
@@ -92,6 +93,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/routes', [RouteController::class, 'index'])->name('admin.routes');
     Route::post('/routes', [RouteController::class, 'store'])->name('admin.routes.store');
     Route::put('/routes/{route}/stops', [RouteController::class, 'updateStops'])->name('admin.routes.stops');
+    Route::post('/routes/{route}/road-line', [RouteController::class, 'refreshRoadLine'])->middleware('throttle:10,1')->name('admin.routes.road-line');
     Route::post('/checkpoints', [CheckpointController::class, 'store'])->name('admin.checkpoints.store');
     Route::patch('/checkpoints/{checkpoint}', [CheckpointController::class, 'update'])->name('admin.checkpoints.update');
     Route::post('/fares', [FareScheduleController::class, 'store'])->name('admin.fares.store');
