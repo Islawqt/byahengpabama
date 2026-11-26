@@ -207,7 +207,8 @@ function markSelected() {
 
 /** "Full route" shows whenever part of the route is off screen. */
 function showFull() {
-    if (!map || !holder || !data) return;
+    // Before the first fit the map has no view yet.
+    if (!map || !holder || !data || !map._loaded) return;
     holder.querySelector('[data-route-map-full]').hidden = selected === null && map.getBounds().pad(0.05).contains(bounds());
 }
 
