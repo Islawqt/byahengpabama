@@ -130,6 +130,35 @@ test('the track page has the map data, with each bus at its last reported stop',
         ->and($data['buses'][0]['at'])->toBeGreaterThanOrEqual(3)->toBeLessThan(4); // Valencia is the 4th stop
 });
 
+function mapData(string $html): array
+{
+    preg_match('/<script type="application\/json" data-route-map-data>(.*?)<\/script>/s', $html, $m);
+
+    return json_decode($m[1], true);
+}
+
+test('home shows every bus on the map; track a bus with a stop shows only the next bus to it', function () {
+    pinAll($this->route);
+    $stops = $this->route->checkpoints;
+    $near = Bus::factory()->create(['number' => '41']);
+    $far = Bus::factory()->create(['number' => '42']);
+    foreach ([[$near, 3, 5], [$far, 1, 10]] as [$bus, $at, $ago]) {
+        CheckpointReport::create(['bus_id' => $bus->id, 'bus_route_id' => $this->route->id, 'checkpoint_id' => $stops[$at]->id, 'reported_at' => now()->subMinutes($ago)]);
+    }
+
+    $home = mapData($this->get('/?route='.$this->route->id)->assertOk()->getContent());
+    expect($home['mode'])->toBe('all')
+        ->and(collect($home['buses'])->pluck('number')->sort()->values()->all())->toBe(['41', '42']);
+
+    $track = mapData($this->get('/passenger?route='.$this->route->id.'&from='.$stops[5]->id)->assertOk()->getContent());
+    expect($track['mode'])->toBe('next')
+        ->and($track['here'])->toBe($stops[5]->id)
+        ->and($track['buses'])->toHaveCount(1)
+        ->and($track['buses'][0]['number'])->toBe('41') // the closer one arrives first
+        ->and($track['next']['eta'])->not->toBeEmpty()
+        ->and($track['next']['seen'])->toBe($stops[3]->name);
+});
+
 test('the map uses CARTO\'s clean style when a key is set', function () {
     config(['services.carto.key' => 'test-key']);
     $html = $this->get('/passenger')->getContent();

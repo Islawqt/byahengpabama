@@ -10,6 +10,7 @@ use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareCalculator;
 use App\Support\BusPreference;
+use App\Support\RouteMap;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -81,7 +82,7 @@ class PassengerController extends Controller
             'type' => BusPreference::value($type),
             'buses' => $buses,
             'onRoute' => $onRoute,
-            'map' => $this->mapData($route, $picked ? $from : null, $onRoute, $tracker),
+            'map' => RouteMap::data($route, $onRoute, $tracker, $picked ? $from : null, $picked ? $buses->first() : null),
             // Changes only when the data does, so the page can skip redrawing.
             'version' => md5(json_encode([
                 $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->report->id])->all(),
@@ -91,34 +92,6 @@ class PassengerController extends Controller
                 BusPreference::value($type),
             ])),
         ]);
-    }
-
-    /**
-     * What the route map needs: the stops with a map pin, and each bus with
-     * the checkpoint it was last reported at and where the route line puts it
-     * (`at`: stop index with a fraction, the same estimate as the line view).
-     * The road line itself is a separate, cached file.
-     */
-    private function mapData(BusRoute $route, ?Checkpoint $here, $onRoute, BusTracker $tracker): array
-    {
-        return [
-            'route' => $route->id,
-            'road' => route('passenger.road', ['route' => $route->id, 'v' => $route->road_line_updated_at?->timestamp ?? 0]),
-            'stops' => $route->checkpoints->filter(fn ($c) => $c->latitude !== null && $c->longitude !== null)
-                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => (float) $c->latitude, 'lng' => (float) $c->longitude, 'km' => (float) $c->pivot->km_from_origin])
-                ->values()->all(),
-            'here' => $here?->id,
-            // Map pictures: CARTO's clean style when a key is set, else OpenStreetMap.
-            'tiles' => ['key' => config('services.carto.key')],
-            'buses' => $onRoute->filter(fn (BusPosition $p) => $p->checkpoint && $tracker->progress($p) !== null)->map(fn (BusPosition $p) => [
-                'stop' => $p->checkpoint->id,
-                'at' => round($tracker->progress($p), 3),
-                'number' => (string) $p->bus->number,
-                'label' => $p->bus->label(),
-                'class' => __($p->bus->class->label()),
-                'ago' => $p->report->reported_at->diffForHumans(),
-            ])->values()->all(),
-        ];
     }
 
     /**

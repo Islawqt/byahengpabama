@@ -166,28 +166,10 @@
                     <x-ui.card :title="__('Along the route')" data-tour="route" class="route-card">
                         {{-- A railway-style map; the line diagram below is the fallback when
                              the phone saves data, is offline, or has no JavaScript. --}}
-                        <div class="route-view-line">
+                        <x-route-map :map="$map">
                             <x-route-line :route="$route" :positions="$onRoute" :highlight="$picked ? $from->id : null" :to="$to?->id" />
                             <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
-                        </div>
-                        <div class="route-view-map">
-                            <script type="application/json" data-route-map-data>{!! json_encode($map + [
-                                't' => [
-                                    'full' => __('Full route'),
-                                    'km' => __(':km km from :stop'),
-                                    'buses' => __('Buses last reported here'),
-                                    'none' => __('No bus reported here yet.'),
-                                    'show' => __('Show buses coming here'),
-                                    'here' => __('You are here'),
-                                    'tap' => __('Tap a stop or a red bus tag to zoom in.'),
-                                    'nopins' => __('The map is not ready for this route yet.'),
-                                    'failed' => __('The map could not load. Check your connection.'),
-                                ],
-                            ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
-                            <div class="route-map-slot" data-route-map></div>
-                            <div class="route-map-info" data-route-map-info aria-live="polite"></div>
-                            <p class="field-hint mt-3">{{ __('Bus positions between checkpoints are estimates.') }}</p>
-                        </div>
+                        </x-route-map>
                     </x-ui.card>
 
                     <x-lost-and-found />

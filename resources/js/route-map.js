@@ -7,6 +7,9 @@
  *   without it, straight lines join the stations.
  * - Buses sit where the route line puts them: at the last reported station,
  *   or part of the way to the next one (the same estimate as the line view).
+ * - Home shows every bus on the road. Track a bus, once a stop is picked,
+ *   shows only the next bus to that stop (with its ETA) and the stop as a
+ *   blue dot, like a map app's "you are here".
  * - No names of our own: the map pictures already name the towns, so we only
  *   add small dots and small bus tags centred on the red line, which keep the
  *   map's own place names readable. A station's name shows in the card below
@@ -147,21 +150,27 @@ function drawInfo() {
     if (!box) return;
     const stop = data.stops.find((s) => s.id === selected);
     if (!stop) {
-        box.innerHTML = `<p class="muted text-sm">${esc(data.t.tap)}</p>`;
+        // Track a bus: one card for the next bus to your stop. Home: a short hint.
+        if (data.mode === 'next') {
+            const b = data.next;
+            box.innerHTML = b
+                ? `<div class="route-map-next"><div><p class="route-map-stop">${esc(data.t.next.replace(':bus', b.number))}</p>
+                   <p class="muted text-sm">${esc(b.class)} · ${esc(data.t.seen.replace(':stop', b.seen).replace(':ago', b.ago))}</p></div>
+                   <span class="route-map-eta num">${esc(b.eta)}</span></div>`
+                : `<p class="muted text-sm">${esc(data.t.nobus)}</p>`;
+        } else {
+            box.innerHTML = `<p class="muted text-sm">${esc(data.t.tap)}</p>`;
+        }
         return;
     }
-    const origin = data.stops[0];
-    const km = Math.round(Math.abs(stop.km - origin.km) * 10) / 10;
     const here = data.buses.filter((b) => b.stop === stop.id);
-    const list = here.length
+    const list = data.mode === 'next' ? '' : (here.length
         ? `<ul class="route-map-buses">${here.map((b) => `<li><strong>${esc(b.label)}</strong><span class="muted">${esc(b.class)} · ${esc(b.ago)}</span></li>`).join('')}</ul>`
-        : `<p class="muted text-sm">${esc(data.t.none)}</p>`;
+        : `<p class="muted text-sm mt-1">${esc(data.t.none)}</p>`);
     const from = document.querySelector('[data-tracker-form] #from');
     const canPick = from && stop.id !== data.here && [...from.options].some((o) => o.value === String(stop.id));
     box.innerHTML = `
         <p class="route-map-stop">${esc(stop.name)}${stop.id === data.here ? ` <span class="route-map-here">${esc(data.t.here)}</span>` : ''}</p>
-        <p class="muted text-sm">${esc(data.t.km.replace(':km', km).replace(':stop', origin.name))}</p>
-        <p class="field-label mt-3">${esc(data.t.buses)}</p>
         ${list}
         ${canPick ? `<button type="button" class="btn btn-secondary btn-sm mt-3" data-route-map-pick="${stop.id}">${esc(data.t.show)}</button>` : ''}`;
 }
@@ -213,9 +222,11 @@ function drawBuses() {
         groups.set(key, [...(groups.get(key) || []), b]);
     });
     groups.forEach((group) => {
-        const text = group.length === 1 ? group[0].number : `×${group.length}`;
+        const one = group.length === 1;
+        const text = one ? group[0].number : `×${group.length}`;
+        const eta = one && group[0].eta ? `<em>${esc(group[0].eta)}</em>` : '';
         const stopId = group[0].stop;
-        const icon = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: `<button type="button" class="route-map-chip" aria-label="${esc(group.map((b) => b.label).join(', '))}">${BUS_ICON}<span>${esc(text)}</span></button>` });
+        const icon = L.divIcon({ className: '', iconSize: [0, 0], iconAnchor: [0, 0], html: `<button type="button" class="route-map-chip${data.mode === 'next' ? ' is-next' : ''}" aria-label="${esc(group.map((b) => b.label).join(', '))}">${BUS_ICON}<span>${esc(text)}</span>${eta}</button>` });
         layers.chips.push(L.marker(pointAt(group[0].at), { icon, zIndexOffset: 1000, keyboard: false }).addTo(map).on('click', () => select(stopId)));
     });
 }

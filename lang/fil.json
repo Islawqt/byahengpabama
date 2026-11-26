@@ -438,11 +438,12 @@
     "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.": "Gaya ng bawat website, ang aming web host na Namecheap ay nagtatago ng access logs (IP address, pahina at oras) nang maikling panahon para patakbuhin at protektahan ang server.",
     "Sign-in and admin activity records: one year.": "Tala ng pag-sign in at gawain ng admin: isang taon.",
     "Full route": "Buong ruta",
-    ":km km from :stop": ":km km mula :stop",
     "Buses last reported here": "Mga bus na huling na-report dito",
     "No bus reported here yet.": "Wala pang bus na na-report dito.",
     "Show buses coming here": "Ipakita ang mga bus na papunta rito",
-    "Tap a stop or a red bus tag to zoom in.": "I-tap ang hintuan o ang pulang tag ng bus para lumapit.",
-    "The map is not ready for this route yet.": "Hindi pa handa ang mapa para sa rutang ito.",
-    "The map could not load. Check your connection.": "Hindi ma-load ang mapa. Tingnan ang iyong koneksyon."
+    "Next bus: :bus": "Susunod na bus: :bus",
+    "Last seen at :stop, :ago": "Huling nakita sa :stop, :ago",
+    "No bus is coming to your stop yet.": "Wala pang bus na papunta sa iyong hintuan.",
+    "Tap a stop to zoom in.": "I-tap ang hintuan para mag-zoom.",
+    "Tap a bus or a stop for details.": "I-tap ang bus o hintuan para sa detalye."
 }

@@ -25,7 +25,7 @@
                 ],
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
         </script>
-        @vite('resources/js/fares.js')
+        @vite(['resources/js/fares.js', 'resources/js/route-map.js'])
     </x-slot:head>
 
     @php
@@ -118,7 +118,7 @@
     <div class="road-grid">
         @if ($route)
         <section aria-labelledby="road-h">
-            <div class="card hero-live" id="hero-live" data-live="30" data-version="{{ $version }}">
+            <div class="card hero-live route-card" id="hero-live" data-live="30" data-version="{{ $version }}">
                 <div class="card-header">
                     <div>
                         <p class="eyebrow">{{ __('On the road now') }}</p>
@@ -134,9 +134,11 @@
                     </nav>
                 @endif
                 <div class="mt-4">
-                    <x-route-line class="route-intro" :route="$route" :positions="$positions" />
+                    <x-route-map :map="$map">
+                        <x-route-line class="route-intro" :route="$route" :positions="$positions" />
+                        <p class="field-hint mt-4">{{ __('Bus positions between checkpoints are estimates.') }}</p>
+                    </x-route-map>
                 </div>
-                <p class="field-hint mt-4">{{ __('Bus positions between checkpoints are estimates.') }}</p>
                 <x-ui.button class="mt-4" variant="secondary" block :href="route('passenger', ['route' => $route->id])" icon-after="arrow-right">{{ __('See arrival times') }}</x-ui.button>
             </div>
         </section>

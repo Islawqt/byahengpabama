@@ -438,11 +438,12 @@
     "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.": "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.",
     "Sign-in and admin activity records: one year.": "Sign-in and admin activity records: one year.",
     "Full route": "Full route",
-    ":km km from :stop": ":km km from :stop",
     "Buses last reported here": "Buses last reported here",
     "No bus reported here yet.": "No bus reported here yet.",
     "Show buses coming here": "Show buses coming here",
-    "Tap a stop or a red bus tag to zoom in.": "Tap a stop or a red bus tag to zoom in.",
-    "The map is not ready for this route yet.": "The map is not ready for this route yet.",
-    "The map could not load. Check your connection.": "The map could not load. Check your connection."
+    "Next bus: :bus": "Next bus: :bus",
+    "Last seen at :stop, :ago": "Last seen at :stop, :ago",
+    "No bus is coming to your stop yet.": "No bus is coming to your stop yet.",
+    "Tap a stop to zoom in.": "Tap a stop to zoom in.",
+    "Tap a bus or a stop for details.": "Tap a bus or a stop for details."
 }
