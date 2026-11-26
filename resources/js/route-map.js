@@ -7,8 +7,10 @@
  *   without it, straight lines join the stations.
  * - Buses sit where the route line puts them: at the last reported station,
  *   or part of the way to the next one (the same estimate as the line view).
- * - Bus tags sit to the LEFT, station names to the RIGHT; a name that would
- *   overlap a tag or another name fades out until you zoom in.
+ * - No names of our own: the map pictures already name the towns, so we only
+ *   add small dots and small bus tags centred on the red line, which keep the
+ *   map's own place names readable. A station's name shows in the card below
+ *   when it is tapped.
  * - Falls back to the plain line diagram (no map pictures) when the phone
  *   saves data, is offline, or the map cannot load.
  * - The bus section is replaced every 30 s (tracker.js); the same map moves
@@ -137,8 +139,8 @@ function bounds() {
     return L.latLngBounds(data.stops.map((s) => [s.lat, s.lng]));
 }
 
-// Room for bus tags on the left and station names on the right.
-const FIT = { paddingTopLeft: [44, 24], paddingBottomRight: [118, 24] };
+// Small even margins: tags sit on the line, so nothing sticks out to one side.
+const FIT = { padding: [32, 32] };
 
 function drawInfo() {
     const box = current?.querySelector('[data-route-map-info]');
@@ -166,17 +168,16 @@ function drawInfo() {
 
 function declutter() {
     if (!layers) return;
-    const taken = layers.chips.map((c) => c.getElement()?.firstElementChild?.getBoundingClientRect()).filter(Boolean);
-    const hit = (a, b) => !(a.right + 4 < b.left || b.right + 4 < a.left || a.bottom + 2 < b.top || b.bottom + 2 < a.top);
-    const last = data.stops.length - 1;
-    const rank = (i) => (data.stops[i].id === selected ? 0 : (data.stops[i].id === data.here ? 1 : (i === 0 || i === last ? 2 : 3)));
-    data.stops.map((_, i) => i).sort((a, b) => rank(a) - rank(b) || a - b).forEach((i) => {
-        const el = layers.stops[i].getTooltip()?.getElement();
+    // Bus tags that overlap each other: keep the first, fade the rest until you zoom in.
+    const kept = [];
+    const hit = (a, b) => !(a.right + 2 < b.left || b.right + 2 < a.left || a.bottom + 2 < b.top || b.bottom + 2 < a.top);
+    layers.chips.forEach((c) => {
+        const el = c.getElement()?.firstElementChild;
         if (!el) return;
         el.classList.remove('is-hidden');
         const r = el.getBoundingClientRect();
-        if (taken.some((t) => hit(r, t))) el.classList.add('is-hidden');
-        else taken.push(r);
+        if (kept.some((k) => hit(r, k))) el.classList.add('is-hidden');
+        else kept.push(r);
     });
 }
 
@@ -231,9 +232,8 @@ function drawRoute() {
     const last = data.stops.length - 1;
     const stops = data.stops.map((stop, i) => {
         const end = i === 0 || i === last;
-        const icon = L.divIcon({ className: '', iconSize: [20, 20], iconAnchor: [10, 10], html: `<button type="button" class="route-map-stop-dot${end ? ' is-end' : ''}${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}"></button>` });
-        return L.marker([stop.lat, stop.lng], { icon, keyboard: false }).addTo(map)
-            .bindTooltip(esc(stop.name), { permanent: true, direction: 'right', offset: [12, 0], className: `route-map-name${end ? ' is-end' : ''}`, interactive: false })
+        const icon = L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8], html: `<button type="button" class="route-map-stop-dot${end ? ' is-end' : ''}${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}"></button>` });
+        return L.marker([stop.lat, stop.lng], { icon, keyboard: false, title: stop.name }).addTo(map)
             .on('click', () => select(stop.id));
     });
     layers = { casing, line, stops, chips: [] };
