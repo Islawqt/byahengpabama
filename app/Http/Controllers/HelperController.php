@@ -149,6 +149,10 @@ class HelperController extends Controller
             'contact' => ['nullable', 'string', 'max:120'],
         ]);
 
+        // On the shared demo site, contact details are never kept.
+        if (config('app.demo')) {
+            $data['contact'] = null;
+        }
         $complaint = Complaint::create($data + ['locale' => app()->getLocale(), 'status' => 'new']);
 
         return response()->json(['ticket' => $complaint->ticket], 201);

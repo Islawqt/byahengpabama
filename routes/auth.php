@@ -45,12 +45,12 @@ Route::middleware('auth')->group(function () {
     Route::get('confirm-password', [ConfirmablePasswordController::class, 'show'])
         ->name('password.confirm');
 
-    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store']);
+    Route::post('confirm-password', [ConfirmablePasswordController::class, 'store'])->middleware('throttle:password-check');
 
-    Route::put('password', [PasswordController::class, 'update'])->name('password.update');
+    Route::put('password', [PasswordController::class, 'update'])->middleware('throttle:password-check')->name('password.update');
 
     Route::get('password/change', [ChangePasswordController::class, 'edit'])->name('password.change');
-    Route::put('password/change', [ChangePasswordController::class, 'update'])->name('password.change.update');
+    Route::put('password/change', [ChangePasswordController::class, 'update'])->middleware('throttle:password-check')->name('password.change.update');
 
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');

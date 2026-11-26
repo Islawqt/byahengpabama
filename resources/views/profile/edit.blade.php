@@ -28,23 +28,14 @@
             <form method="POST" action="{{ route('password.update') }}" class="grid gap-4">
                 @csrf @method('PUT')
                 <x-ui.field label="Current password" name="current_password" :id="'pw-current'" revealable required autocomplete="current-password" :error="$pw->first('current_password')" />
-                <x-ui.field label="New password" name="password" :id="'pw-new'" revealable required autocomplete="new-password" hint="At least 8 characters." :error="$pw->first('password')" />
+                <x-ui.field label="New password" name="password" :id="'pw-new'" revealable required autocomplete="new-password" hint="At least 10 characters." :error="$pw->first('password')" />
                 <x-ui.field label="Confirm new password" name="password_confirmation" :id="'pw-confirm'" type="password" required autocomplete="new-password" :error="$pw->first('password_confirmation')" />
                 <div><x-ui.button type="submit" data-busy-label="Saving…">Change password</x-ui.button></div>
             </form>
         </x-ui.card>
 
-        @php($del = $errors->getBag('userDeletion'))
-        <x-ui.card title="Delete your account">
-            <p class="muted text-sm">This removes your login. Reports you filed are kept. You can't undo this.</p>
-            <details class="inline-details mt-4" @if ($del->any()) open @endif>
-                <summary class="btn btn-danger">Delete my account…</summary>
-                <form method="POST" action="{{ route('profile.destroy') }}" class="mt-4 grid max-w-sm gap-4">
-                    @csrf @method('DELETE')
-                    <x-ui.field label="Enter your password to confirm" name="password" :id="'delete-password'" type="password" required autocomplete="current-password" :error="$del->first('password')" />
-                    <div><x-ui.button type="submit" variant="danger">Delete my account</x-ui.button></div>
-                </form>
-            </details>
+        <x-ui.card title="Removing your account">
+            <p class="muted text-sm">Ask an admin to remove your account. Your reports keep your name so the records stay complete.</p>
         </x-ui.card>
     </div>
 </x-dynamic-component>

@@ -19,7 +19,6 @@
     "Arrived": "Arrived",
     "Arriving now": "Arriving now",
     "Ask a ByahengPabama admin to reset it for you. If email is set up, you can also get a reset link below.": "Ask a ByahengPabama admin to reset it for you. If email is set up, you can also get a reset link below.",
-    "At least 8 characters.": "At least 8 characters.",
     "At Terminal": "At Terminal",
     "Back in a few minutes": "Back in a few minutes",
     "Back to log in": "Back to log in",
@@ -427,5 +426,15 @@
     "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.": "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.",
     "Seen :ago": "Seen :ago",
     "Latest": "Latest",
-    "Estimate: from :from to :to": "Estimate: from :from to :to"
+    "Estimate: from :from to :to": "Estimate: from :from to :to",
+    "At least 10 characters.": "At least 10 characters.",
+    "If that email belongs to a staff account, a reset link is on its way.": "If that email belongs to a staff account, a reset link is on its way.",
+    "Not available on the demo site. Passwords, accounts and settings stay as they are for everyone.": "Not available on the demo site. Passwords, accounts and settings stay as they are for everyone.",
+    "Groq is a company in the United States, so that question is processed outside the Philippines.": "Groq is a company in the United States, so that question is processed outside the Philippines.",
+    "Staff sign-ins (also failed ones) and admin changes to accounts and complaints are recorded with the IP address, for security.": "Staff sign-ins (also failed ones) and admin changes to accounts and complaints are recorded with the IP address, for security.",
+    "Cookies and visit records": "Cookies and visit records",
+    "Every visit gets a session cookie, which keeps the pages working (and staff signed in), and an XSRF-TOKEN cookie, which blocks forged forms. The session record on our server holds your IP address and browser type, and is deleted after it expires (two hours without activity).": "Every visit gets a session cookie, which keeps the pages working (and staff signed in), and an XSRF-TOKEN cookie, which blocks forged forms. The session record on our server holds your IP address and browser type, and is deleted after it expires (two hours without activity).",
+    "The bus_type and bp_lang cookies remember your bus type and language. Staff who tick \"Keep me logged in\" also get a remember-me cookie.": "The bus_type and bp_lang cookies remember your bus type and language. Staff who tick \"Keep me logged in\" also get a remember-me cookie.",
+    "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.": "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.",
+    "Sign-in and admin activity records: one year.": "Sign-in and admin activity records: one year."
 }

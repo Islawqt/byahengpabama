@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\AuditLog;
+
 use App\Enums\Role;
 use App\Http\Controllers\Controller;
 use App\Models\User;
@@ -42,6 +44,8 @@ class AccountController extends Controller
             'must_change_password' => true,
         ]);
 
+        AuditLog::record('account.created', $user->email.' ('.$user->role->value.')');
+
         return redirect()->route('admin.accounts.index')
             ->with('status', $user->role->label().' account created for '.$user->name.'. Give them the temporary password; they will choose their own when they first log in.');
     }
@@ -70,6 +74,8 @@ class AccountController extends Controller
             DB::table(config('session.table', 'sessions'))->where('user_id', $user->id)->delete();
         }
 
+        AuditLog::record('account.password_reset', $user->email);
+
         return redirect()->route('admin.accounts.index')
             ->with('status', "Temporary password set for {$user->name}. They must choose their own at next login.");
     }
@@ -87,6 +93,7 @@ class AccountController extends Controller
         // Their reports, posts and fare schedules are kept (the link to the
         // account becomes empty).
         $user->delete();
+        AuditLog::record('account.deleted', $user->email);
 
         return redirect()->route('admin.accounts.index')
             ->with('status', 'Account for '.$user->name.' deleted.');

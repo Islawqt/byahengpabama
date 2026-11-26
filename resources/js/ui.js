@@ -114,7 +114,7 @@ document.addEventListener('click', (event) => {
 // connection can't send the same form twice.
 document.addEventListener('submit', (event) => {
     const button = event.target.querySelector('button[type="submit"][data-busy-label]');
-    if (!button) return;
+    if (!button || event.defaultPrevented) return; // sent by script, which shows its own state
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     button.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${button.dataset.busyLabel}</span>`;

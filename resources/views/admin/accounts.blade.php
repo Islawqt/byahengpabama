@@ -48,7 +48,7 @@
                 <x-ui.field label="Full name" name="name" required />
                 <x-ui.field label="Email" name="email" type="email" required inputmode="email" hint="They log in with this." />
                 <x-ui.select label="Role" name="role" :options="collect($roles)->mapWithKeys(fn ($r) => [$r->value => $r->label()])->all()" selected="inspector" />
-                <x-ui.field label="Temporary password" name="password" revealable required autocomplete="new-password" hint="At least 8 characters. Give it to them in person; they'll change it at first login." />
+                <x-ui.field label="Temporary password" name="password" revealable required autocomplete="new-password" hint="At least 10 characters. Give it to them in person; they'll change it at first login." />
                 <x-ui.field label="Confirm password" name="password_confirmation" type="password" required autocomplete="new-password" />
                 <x-ui.button type="submit" data-busy-label="Creating…">Create account</x-ui.button>
             </form>

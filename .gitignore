@@ -26,3 +26,8 @@ Thumbs.db
 /backups
 .env.backup-*
 .env.demo
+
+# Keys and certificates
+*.pem
+*.key
+*.p12

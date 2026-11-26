@@ -105,6 +105,14 @@ class PassengerController extends Controller
             return;
         }
 
+        // One count per trip per visitor every 30 minutes, so refreshing or a
+        // script cannot inflate the busiest-stop numbers.
+        $key = 'lookup.'.$route->id.'.'.$from->id.'.'.($to?->id ?? 0);
+        if ($request->session()->get($key, 0) > now()->subMinutes(30)->timestamp) {
+            return;
+        }
+        $request->session()->put($key, now()->timestamp);
+
         PassengerLookup::create([
             'bus_route_id' => $route->id,
             'stop_id' => $from->id,

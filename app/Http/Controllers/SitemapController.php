@@ -68,7 +68,7 @@ class SitemapController extends Controller
             '',
             '> ByahengPabama is the bus tracker and fare guide for Pabama Corporation buses between CDO Agora Terminal (Cagayan de Oro) and Kibawe, Bukidnon, Philippines. Passengers see where each bus is, about when it reaches their stop, and the fare. It is free and needs no app or sign-up.',
             '',
-            'Bus positions come from Line Inspectors who report each bus as it passes their checkpoint (CDO Agora Terminal, Manolo Fortich, Malaybalay, Valencia, Maramag, Don Carlos, Kibawe); arrival times are estimates from the last report, not live GPS. Fares follow LTFRB rates for ordinary and aircon buses, with 20% off for students, senior citizens and PWDs. The site is in English and Filipino. "ByahengPabama" is one word, from the Filipino "byahe" (trip).',
+            'Bus positions come from Line Inspectors who report each bus as it passes their checkpoint (CDO Agora Terminal, Manolo Fortich, Malaybalay, Valencia, Maramag, Don Carlos, Kibawe); arrival times are estimates from the last report, not live GPS. Fares follow LTFRB rates for ordinary and aircon buses, with 20% off for students, senior citizens and PWDs. The site is in English, Tagalog (Filipino) and Bisaya (Cebuano). "ByahengPabama" is one word, from the Filipino "byahe" (trip).',
             '',
             '## Pages',
             '',
@@ -102,7 +102,6 @@ class SitemapController extends Controller
             'Disallow: /reset-password',
             'Disallow: /profile',
             'Disallow: /lang/',
-            'Disallow: /styleguide',
             '',
             'Sitemap: '.url('/sitemap.xml'),
         ];

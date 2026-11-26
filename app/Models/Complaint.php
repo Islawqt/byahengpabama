@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Support\Str;
+
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -35,13 +37,13 @@ class Complaint extends Model
 
     protected static function booted(): void
     {
-        // BP-1127-0042: month and day it was filed, then a running number.
-        static::created(function (Complaint $complaint) {
-            $complaint->ticket = sprintf('BP-%s-%04d', $complaint->created_at->format('md'), $complaint->id % 10000);
-            $complaint->saveQuietly();
-        });
+        // BP-1127-7KQ9X2: month and day it was filed, then 6 random letters and
+        // numbers, so nobody can count through other people's tickets.
         static::creating(function (Complaint $complaint) {
-            $complaint->ticket ??= 'PENDING-'.bin2hex(random_bytes(4));
+            do {
+                $ticket = 'BP-'.now()->format('md').'-'.Str::upper(Str::random(6));
+            } while (static::where('ticket', $ticket)->exists());
+            $complaint->ticket ??= $ticket;
         });
     }
 

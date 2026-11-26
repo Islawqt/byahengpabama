@@ -71,6 +71,7 @@ test('the problem clears by itself when the bus is reported at a checkpoint agai
         'bus_id' => $bus->id,
         'bus_route_id' => $this->route->id,
         'checkpoint_id' => Checkpoint::where('code', 'VLC')->value('id'),
+        'confirmed' => 1, // it got here quickly; the inspector says it is right
     ]);
 
     expect(BusProblem::sole()->resolved_by)->toBe('report')
@@ -116,7 +117,7 @@ test('an admin sees the problem on the dashboard and can put the bus back on the
 test('the inspector remote opens with the scanned bus picked, and installs as its own app', function () {
     $bus = seenAt($this->route, '14', 'MLY', 6);
 
-    $html = $this->actingAs($this->inspector)->get('/inspector?bus=14')->assertOk()
+    $html = $this->actingAs($this->inspector)->get('/inspector?bus=14&post='.Checkpoint::where('code', 'VLC')->value('id'))->assertOk()
         ->assertSee('Scan the bus QR')
         ->assertSee('inspector.webmanifest', false)
         ->getContent();

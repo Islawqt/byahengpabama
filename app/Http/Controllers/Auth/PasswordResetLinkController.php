@@ -50,6 +50,12 @@ class PasswordResetLinkController extends Controller
                 ->withErrors(['email' => __('The reset email could not be sent right now. Ask a ByahengPabama admin to reset your password.')]);
         }
 
+        // The same answer whether or not the email belongs to a staff account,
+        // so nobody can use this form to find out who works here.
+        if ($status !== Password::RESET_THROTTLED) {
+            return back()->with('status', __('If that email belongs to a staff account, a reset link is on its way.'));
+        }
+
         return $status == Password::RESET_LINK_SENT
                     ? back()->with('status', __($status))
                     : back()->withInput($request->only('email'))

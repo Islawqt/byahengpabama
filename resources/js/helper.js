@@ -687,7 +687,7 @@ function build(root) {
     }
 
     async function checkTicket(text) {
-        const ticket = (text.match(/bp-\d{4}-\d{1,4}/i)?.[0] ?? text).trim().toUpperCase();
+        const ticket = (text.match(/bp-\d{4}-[a-z0-9]{1,6}/i)?.[0] ?? text).trim().toUpperCase();
         try {
             const r = await fetch(`${ep.ticket}/${encodeURIComponent(ticket)}`, { headers: { Accept: 'application/json' } });
             if (r.status === 404) { say(esc(T.noTicket)); next([[T.topics.ticket, askTicket]]); return; }
@@ -774,7 +774,7 @@ function build(root) {
 
     function match(text) {
         const t = ` ${text.toLowerCase()} `;
-        if (/bp-\d{4}-\d{1,4}/i.test(text)) return 'ticket';
+        if (/bp-\d{4}-[a-z0-9]{1,6}/i.test(text)) return 'ticket';
         return KEYWORDS.find(([, words]) => words.some((w) => t.includes(w)))?.[0] ?? null;
     }
 
@@ -813,7 +813,7 @@ function build(root) {
             if (place === 'restricted') { topic('restricted'); return; }
             if (place) { guide(place); return; }
         }
-        if (key === 'ticket' && /bp-\d{4}-\d{1,4}/i.test(text)) { checkTicket(text); return; }
+        if (key === 'ticket' && /bp-\d{4}-[a-z0-9]{1,6}/i.test(text)) { checkTicket(text); return; }
         // Emergencies and short questions: the rules answer at once. A full
         // sentence goes to the AI first when it is on (rules can misread long
         // Bisaya or Taglish), and the rules are the fallback.

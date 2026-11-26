@@ -44,14 +44,14 @@ Route::get('/passenger', PassengerController::class)->name('passenger');
 
 // Ate Ally, the Pabama Helper: rule-based chat. Questions the rules miss can
 // be sorted by AI (Groq) when an admin turns that on in Settings.
-Route::prefix('helper')->name('helper.')->middleware('throttle:60,1')->group(function () {
+Route::prefix('helper')->name('helper.')->middleware('throttle:helper')->group(function () {
     Route::get('/info', [HelperController::class, 'info'])->name('info');
     Route::get('/buses', [HelperController::class, 'buses'])->name('buses');
     Route::get('/complaints/{ticket}', [HelperController::class, 'complaint'])->name('complaints.show');
     // The chat's words in another language, when the passenger writes in it.
     Route::get('/text/{locale}', [HelperController::class, 'text'])->whereIn('locale', ['en', 'fil', 'ceb'])->name('text');
-    Route::post('/understand', [HelperController::class, 'understand'])->middleware('throttle:20,1')->name('understand');
-    Route::post('/complaints', [HelperController::class, 'storeComplaint'])->middleware('throttle:5,10')->name('complaints.store');
+    Route::post('/understand', [HelperController::class, 'understand'])->middleware('throttle:understand')->name('understand');
+    Route::post('/complaints', [HelperController::class, 'storeComplaint'])->middleware('throttle:complaints')->name('complaints.store');
 });
 
 // EN | TL | BIS switch, remembered per device.
@@ -68,8 +68,9 @@ Route::get('/dashboard', function (Request $request) {
 // Protected — Line Inspector checkpoint reporting (admins may report too)
 Route::middleware(['auth', 'role:inspector,admin'])->group(function () {
     Route::get('/inspector', [InspectorController::class, 'create'])->name('inspector');
-    Route::post('/inspector/reports', [InspectorController::class, 'store'])->name('inspector.reports.store');
-    Route::post('/inspector/problems', [InspectorController::class, 'problem'])->name('inspector.problems.store');
+    Route::post('/inspector/reports', [InspectorController::class, 'store'])->middleware('throttle:inspector')->name('inspector.reports.store');
+    Route::delete('/inspector/reports/{report}', [InspectorController::class, 'undo'])->middleware('throttle:inspector')->name('inspector.reports.undo');
+    Route::post('/inspector/problems', [InspectorController::class, 'problem'])->middleware('throttle:inspector')->name('inspector.problems.store');
 });
 
 // Protected — Admin
@@ -84,6 +85,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/buses', [BusController::class, 'store'])->name('admin.buses.store');
     Route::patch('/buses/{bus}', [BusController::class, 'update'])->name('admin.buses.update');
     Route::get('/buses/qr', [BusController::class, 'qr'])->name('admin.buses.qr');
+    Route::patch('/reports/{report}/keep', [\App\Http\Controllers\Admin\ReportCheckController::class, 'keep'])->name('admin.reports.keep');
+    Route::delete('/reports/{report}', [\App\Http\Controllers\Admin\ReportCheckController::class, 'void'])->name('admin.reports.void');
     Route::patch('/problems/{problem}/resolve', [BusProblemController::class, 'resolve'])->name('admin.problems.resolve');
 
     Route::get('/routes', [RouteController::class, 'index'])->name('admin.routes');
@@ -112,6 +115,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::patch('/bulletins/{announcement}/unpublish', [AdminAnnouncementController::class, 'unpublish'])->name('admin.announcements.unpublish');
     Route::delete('/bulletins/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('admin.announcements.destroy');
 
+    Route::get('/activity', \App\Http\Controllers\Admin\ActivityController::class)->name('admin.activity');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('admin.settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
 });
@@ -119,7 +123,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    // No self-deletion: an admin removes accounts on the Accounts page, so a
+    // report never loses the name of who sent it.
 });
 
 require __DIR__.'/auth.php';

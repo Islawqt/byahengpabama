@@ -16,7 +16,9 @@ class LanguageController extends Controller
         abort_unless(isset(SetLocale::LOCALES[$locale]), 404);
 
         $back = url()->previous();
-        $target = str_starts_with($back, url('/')) && ! str_contains($back, '/lang/') ? $back : route('welcome');
+        // Only back to a page on this same site (same host, not a look-alike).
+        $sameSite = parse_url($back, PHP_URL_HOST) === parse_url(url('/'), PHP_URL_HOST);
+        $target = $sameSite && ! str_contains($back, '/lang/') ? $back : route('welcome');
 
         return redirect($target)->withCookie(cookie()->forever(SetLocale::COOKIE, $locale, httpOnly: false));
     }

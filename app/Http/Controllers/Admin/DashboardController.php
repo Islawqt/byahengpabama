@@ -21,6 +21,8 @@ class DashboardController extends Controller
         return view('admin.dashboard', [
             'positions' => $positions,
             'newComplaints' => Complaint::where('status', 'new')->count(),
+            // Reports sent after the inspector was asked "Is this the right bus?".
+            'flagged' => CheckpointReport::with(['bus', 'checkpoint', 'inspector'])->whereNotNull('flag')->where('reported_at', '>=', now()->subDays(3))->latest('reported_at')->get(),
             'stats' => [
                 'active_buses' => Bus::active()->count(),
                 'on_the_road' => $positions->filter->isOnRoad()->count(),

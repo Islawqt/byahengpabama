@@ -11,13 +11,20 @@
         <p>{{ __('If you file a complaint through Pabama Helper, we keep what you write and the contact number or email you choose to give, so Pabama can look into it and reply. Only Pabama admins can see complaints.') }}</p>
         @php($ai = app(\App\Services\HelperAi::class)->enabled())
         @if ($ai)
-            <p>{{ __('If you type a question the chat helper does not understand, it sends only that question to Groq, an AI service, to work out what you are asking. No name, number or location goes with it, and complaint details and contact numbers are never sent.') }}</p>
+            <p>{{ __('If you type a question the chat helper does not understand, it sends only that question to Groq, an AI service, to work out what you are asking. No name, number or location goes with it, and complaint details and contact numbers are never sent.') }} {{ __('Groq is a company in the United States, so that question is processed outside the Philippines.') }}</p>
         @endif
         <p>{{ __('The chat conversation is saved on your own phone for one day, so it is still there when you come back. What you type for a complaint is not saved there.') }}</p>
         <p>{{ __('If you use the chat\'s microphone, your phone\'s browser turns your voice into text. Some browsers do this through their maker, such as Google or Apple.') }}</p>
 
         <h2>{{ __('Staff') }}</h2>
         <p>{{ __('For admins and Line Inspectors we keep the name, email and password (scrambled, never readable) needed to log in, and each bus report with who filed it and when. These are used only to run the bus tracking and are kept while the account is active.') }}</p>
+
+        <p>{{ __('Staff sign-ins (also failed ones) and admin changes to accounts and complaints are recorded with the IP address, for security.') }}</p>
+
+        <h2>{{ __('Cookies and visit records') }}</h2>
+        <p>{{ __('Every visit gets a session cookie, which keeps the pages working (and staff signed in), and an XSRF-TOKEN cookie, which blocks forged forms. The session record on our server holds your IP address and browser type, and is deleted after it expires (two hours without activity).') }}</p>
+        <p>{{ __('The bus_type and bp_lang cookies remember your bus type and language. Staff who tick "Keep me logged in" also get a remember-me cookie.') }}</p>
+        <p>{{ __('Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.') }}</p>
 
         <h2>{{ __('Who sees the data') }}</h2>
         <p>{{ __('Only Pabama Corporation\'s admins can see complaints, staff accounts and reports. We never sell data, and the site uses no ads or tracking from other companies.') }}</p>
@@ -36,6 +43,7 @@
             <li>{{ __('Trip counts: kept only as totals with no personal details.') }}</li>
             <li>{{ __('Chat questions sorted by AI: the answer is remembered on our server for one day.') }}</li>
             <li>{{ __('Staff accounts and their bus reports: while the account is active.') }}</li>
+            <li>{{ __('Sign-in and admin activity records: one year.') }}</li>
         </ul>
 
         <h2>{{ __('Your rights') }}</h2>

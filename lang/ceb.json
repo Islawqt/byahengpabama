@@ -19,7 +19,6 @@
     "Arrived": "Niabot na",
     "Arriving now": "Moabot na karon",
     "Ask a ByahengPabama admin to reset it for you. If email is set up, you can also get a reset link below.": "Pangayo og tabang sa admin sa ByahengPabama aron i-reset kini. Kung naka-set up ang email, pwede pud ka mokuha og reset link sa ubos.",
-    "At least 8 characters.": "Labing menos 8 ka character.",
     "At Terminal": "Naa sa Terminal",
     "Back in a few minutes": "Mobalik dayon",
     "Back to log in": "Balik sa log in",
@@ -427,5 +426,15 @@
     "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.": "Mahimong i-round sa konduktor ang plete, busa mahimong gamay nga lahi ang imong bayran sa gipakita diri.",
     "Seen :ago": "Nakita :ago",
     "Latest": "Pinakabag-o",
-    "Estimate: from :from to :to": "Banabana: gikan :from hangtod :to"
+    "Estimate: from :from to :to": "Banabana: gikan :from hangtod :to",
+    "At least 10 characters.": "Dili mubu sa 10 ka character.",
+    "If that email belongs to a staff account, a reset link is on its way.": "Kung iya sa usa ka staff account kanang email, padulong na ang reset link.",
+    "Not available on the demo site. Passwords, accounts and settings stay as they are for everyone.": "Dili available sa demo site. Dili mausab ang mga password, account ug setting para sa tanan.",
+    "Groq is a company in the United States, so that question is processed outside the Philippines.": "Ang Groq usa ka kompanya sa Estados Unidos, busa ang maong pangutana giproseso sa gawas sa Pilipinas.",
+    "Staff sign-ins (also failed ones) and admin changes to accounts and complaints are recorded with the IP address, for security.": "Girekord uban ang IP address ang pag-sign in sa staff (apil ang mga napakyas) ug ang mga kausaban sa admin sa mga account ug reklamo, para sa seguridad.",
+    "Cookies and visit records": "Cookies ug rekord sa pagbisita",
+    "Every visit gets a session cookie, which keeps the pages working (and staff signed in), and an XSRF-TOKEN cookie, which blocks forged forms. The session record on our server holds your IP address and browser type, and is deleted after it expires (two hours without activity).": "Ang matag pagbisita adunay session cookie, nga nagpalihok sa mga panid (ug nagpabilin nga naka-sign in ang staff), ug XSRF-TOKEN cookie, nga nagbabag sa peke nga form. Ang session record sa among server adunay imong IP address ug klase sa browser, ug papason human kini mo-expire (duha ka oras nga walay kalihokan).",
+    "The bus_type and bp_lang cookies remember your bus type and language. Staff who tick \"Keep me logged in\" also get a remember-me cookie.": "Ang bus_type ug bp_lang nga cookie nagahinumdom sa imong klase sa bus ug pinulongan. Ang staff nga nag-tsek sa \"Keep me logged in\" adunay remember-me cookie usab.",
+    "Like every website, our web host, Namecheap, keeps access logs (IP address, page and time) for a short time to run and protect the server.": "Sama sa matag website, ang among web host nga Namecheap nagtipig og access logs (IP address, panid ug oras) sa mubo nga panahon aron padaganon ug panalipdan ang server.",
+    "Sign-in and admin activity records: one year.": "Rekord sa pag-sign in ug kalihokan sa admin: usa ka tuig."
 }

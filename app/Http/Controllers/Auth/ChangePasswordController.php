@@ -2,6 +2,9 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Models\AuditLog;
+use App\Support\SignOutOtherDevices;
+
 use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,7 +43,8 @@ class ChangePasswordController extends Controller
         ])->save();
 
         // Sign out other devices that used the temporary password.
-        Auth::logoutOtherDevices($validated['password']);
+        SignOutOtherDevices::run($user, $request);
+        AuditLog::record('password.changed');
 
         return redirect()->route('dashboard')->with('status', __('Your new password is saved.'));
     }

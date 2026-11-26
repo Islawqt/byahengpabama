@@ -62,10 +62,16 @@ class AnalyticsController extends Controller
             fwrite($out, "\u{FEFF}"); // so Excel reads names like "Kibawe–CDO" correctly
             fputcsv($out, array_values($columns));
             foreach ($rows as $row) {
-                fputcsv($out, array_map(fn (string $key) => $row[$key] ?? '', array_keys($columns)));
+                // A name starting with = + - @ would run as a formula in Excel: quote it.
+                fputcsv($out, array_map(fn (string $key) => self::safeCell($row[$key] ?? ''), array_keys($columns)));
             }
             fclose($out);
         }, "byahengpabama-{$table}-{$from->toDateString()}-to-{$to->toDateString()}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+    }
+
+    private static function safeCell(mixed $value): mixed
+    {
+        return is_string($value) && preg_match('/^[=+\-@\t\r]/', $value) ? "'".$value : $value;
     }
 
     /**

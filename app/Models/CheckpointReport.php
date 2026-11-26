@@ -14,6 +14,7 @@ class CheckpointReport extends Model
         'checkpoint_id',
         'user_id',
         'reported_at',
+        'flag',
     ];
 
     /**

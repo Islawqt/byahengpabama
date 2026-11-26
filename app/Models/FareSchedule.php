@@ -61,6 +61,8 @@ class FareSchedule extends Model
         return static::query()
             ->where('bus_class', $class)
             ->whereDate('effective_date', '<=', $on ?? today())
+            // A schedule past its last day is no longer used.
+            ->where(fn ($q) => $q->whereNull('valid_until')->orWhereDate('valid_until', '>=', $on ?? today()))
             ->latest('effective_date')
             ->first();
     }

@@ -40,6 +40,7 @@ function fillUri(string $uri): string
         'fareSchedule' => FareSchedule::first()->id,
         'announcement' => Announcement::create(['title' => 't', 'body' => 'b', 'category' => 'Advisory'])->id,
         'complaint' => Complaint::create(['category' => 'other', 'details' => 'Test complaint'])->id,
+        'report' => \App\Models\CheckpointReport::create(['bus_id' => Bus::factory()->create()->id, 'bus_route_id' => BusRoute::first()->id, 'checkpoint_id' => Checkpoint::first()->id, 'reported_at' => now()])->id,
     }, $uri);
 }
 
@@ -93,7 +94,7 @@ test('the only admin cannot delete their own account from the profile', function
 
     $this->actingAs($admin)
         ->delete('/profile', ['password' => 'password'])
-        ->assertSessionHasErrorsIn('userDeletion', 'password');
+        ->assertStatus(405);
 
     expect($admin->fresh())->not->toBeNull();
 });

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Models\AuditLog;
+
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
 use Illuminate\Http\RedirectResponse;
@@ -30,6 +32,7 @@ class ComplaintController extends Controller
             'admin_note' => ['nullable', 'string', 'max:1000'],
         ]);
         $complaint->update($data);
+        AuditLog::record('complaint.updated', $complaint->ticket.' → '.$data['status']);
 
         return back()->with('status', "Ticket {$complaint->ticket} updated.");
     }

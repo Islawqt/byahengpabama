@@ -8,6 +8,7 @@
         'bulletins' => ['admin.announcements.index', 'Bulletins', 'info'],
         'complaints' => ['admin.complaints.index', 'Complaints', 'mail'],
         'accounts' => ['admin.accounts.index', 'Accounts', 'check-circle'],
+        'activity' => ['admin.activity', 'Activity', 'refresh'],
         'settings' => ['admin.settings', 'Settings', 'clock'],
     ];
 @endphp

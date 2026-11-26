@@ -39,7 +39,7 @@ it('files a complaint, gives a ticket, and shows only its status to the public',
         'details' => 'The conductor charged more than the fare matrix.', 'contact' => '0917 000 0000',
     ])->assertCreated()->json('ticket');
 
-    expect($ticket)->toMatch('/^BP-\d{4}-\d{4}$/');
+    expect($ticket)->toMatch('/^BP-\d{4}-[A-Z0-9]{6}$/');
     $this->assertDatabaseHas('complaints', ['ticket' => $ticket, 'category' => 'overcharging', 'status' => 'new']);
 
     $this->getJson('/helper/complaints/'.strtolower($ticket))->assertOk()

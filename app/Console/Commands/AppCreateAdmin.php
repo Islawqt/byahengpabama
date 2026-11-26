@@ -13,7 +13,7 @@ class AppCreateAdmin extends Command
     protected $signature = 'app:create-admin
         {--name= : Full name}
         {--email= : Email used to log in}
-        {--password= : At least 8 characters (you will be asked if left out)}';
+        {--password= : At least 10 characters (you will be asked if left out)}';
 
     protected $description = 'Create an admin account';
 

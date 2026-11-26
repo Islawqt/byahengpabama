@@ -18,6 +18,25 @@
         <x-ui.stat class="span-3" label="Inspectors reporting today" :value="$stats['inspectors_today']" />
     </div>
 
+    @if ($flagged->isNotEmpty())
+        <x-ui.card title="Reports to check" subtitle="Sent after the inspector was asked whether it was the right bus. Keep it, or void it if it was wrong." class="mb-6">
+            <ul class="grid gap-3">
+                @foreach ($flagged as $report)
+                    <li class="flex flex-wrap items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-semibold">{{ $report->bus->label() }} at {{ $report->checkpoint->name }} · {{ $report->reported_at->format('M j, g:i A') }}</p>
+                            <p class="muted text-sm">{{ $report->flag }} By {{ $report->inspector?->name ?? 'Deleted account' }}.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <form method="POST" action="{{ route('admin.reports.keep', $report) }}">@csrf @method('PATCH')<x-ui.button type="submit" variant="secondary" size="sm">Keep</x-ui.button></form>
+                            <form method="POST" action="{{ route('admin.reports.void', $report) }}">@csrf @method('DELETE')<x-ui.button type="submit" variant="danger" size="sm">Void</x-ui.button></form>
+                        </div>
+                    </li>
+                @endforeach
+            </ul>
+        </x-ui.card>
+    @endif
+
     <x-ui.card flush title="Buses" data-tour="buses">
         @if ($positions->isEmpty())
             <x-ui.empty title="No buses yet" icon="bus">
