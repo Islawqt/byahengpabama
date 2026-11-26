@@ -564,3 +564,10 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     // Coming back with the browser's Back button: put the page straight.
     window.addEventListener('pageshow', () => { main.style.transform = ''; });
 })();
+
+// PulsoIcon motion for the tab bar, Home's big buttons and the chat button.
+// Only loaded where such an icon is on the page, and not when the phone asks
+// for reduced motion.
+if (document.querySelector('svg[data-icon-play]') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    import('./icon-motion.js').catch(() => {});
+}

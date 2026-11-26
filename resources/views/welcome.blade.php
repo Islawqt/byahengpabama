@@ -98,17 +98,17 @@
     {{-- The three things people come for --}}
     <nav class="quick" aria-label="{{ __('Main') }}">
         <a class="quick-tile" href="{{ route('passenger') }}">
-            <span class="quick-icon"><x-ui.icon name="bus" /></span>
+            <span class="quick-icon"><x-ui.icon name="bus" animate /></span>
             <span class="quick-title">{{ __('Track a bus') }}</span>
             <span class="quick-sub">{{ __('See the buses coming to your stop') }}</span>
         </a>
         <a class="quick-tile" href="{{ route('fares') }}">
-            <span class="quick-icon"><x-ui.icon name="calculator" /></span>
+            <span class="quick-icon"><x-ui.icon name="calculator" animate /></span>
             <span class="quick-title">{{ __('Check the fare') }}</span>
             <span class="quick-sub">{{ __('Regular and discounted') }}</span>
         </a>
         <a class="quick-tile" href="{{ route('announcements.index') }}">
-            <span class="quick-icon"><x-ui.icon name="megaphone" /></span>
+            <span class="quick-icon"><x-ui.icon name="megaphone" animate /></span>
             <span class="quick-title">{{ __('News') }}</span>
             <span class="quick-sub">{{ __('Advisories and schedule changes') }}</span>
         </a>

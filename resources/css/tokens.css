@@ -50,6 +50,9 @@
     --danger-bg: #FDE7E7;
 
     --shadow-1: 0 1px 2px rgb(0 0 0 / 0.06);
+    /* Soft press: raised at rest, sunk in while pressed (lit from the top left). */
+    --soft-up: -3px -3px 8px rgb(255 255 255 / 0.9), 4px 5px 12px rgb(0 0 0 / 0.09);
+    --soft-down: inset 3px 3px 7px rgb(0 0 0 / 0.1), inset -3px -3px 7px rgb(255 255 255 / 0.85);
 
     /* Not colours: identical in both themes */
     --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
@@ -126,6 +129,8 @@
     --danger-bg: #3A1212;
 
     --shadow-1: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --soft-up: -3px -3px 9px rgb(255 255 255 / 0.045), 5px 6px 12px rgb(0 0 0 / 0.6);
+    --soft-down: inset 4px 4px 9px rgb(0 0 0 / 0.6), inset -3px -3px 8px rgb(255 255 255 / 0.05);
 }
 
 /* No JavaScript: follow the phone/OS setting. Same values as above. */
@@ -166,5 +171,7 @@
         --danger-bg: #3A1212;
 
         --shadow-1: 0 0 0 1px rgb(255 255 255 / 0.04);
+    --soft-up: -3px -3px 9px rgb(255 255 255 / 0.045), 5px 6px 12px rgb(0 0 0 / 0.6);
+    --soft-down: inset 4px 4px 9px rgb(0 0 0 / 0.6), inset -3px -3px 8px rgb(255 255 255 / 0.05);
     }
 }
