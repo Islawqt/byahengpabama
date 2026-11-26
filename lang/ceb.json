@@ -412,5 +412,18 @@
     "Sorry, I can only help with Pabama buses, fares, news and complaints.": "Pasensya, bus, plete, balita ug reklamo sa Pabama ra ang akong matabangan.",
     "Line Inspectors at the checkpoints report each bus as it passes. From the latest report and the usual travel time between stops, the system estimates when the bus reaches your stop. It's an estimate, not GPS, so traffic or a long stop can make it a few minutes off.": "Gi-report sa mga Line Inspector sa mga checkpoint ang matag bus nga moagi. Gikan sa pinakabag-ong report ug sa naandang oras sa byahe tali sa mga hunonganan, gibanabana sa sistema kanus-a moabot ang bus sa imong hunonganan. Banabana kini, dili GPS, busa mahimong malangan og pila ka minuto tungod sa traffic o dugay nga hunong.",
     "I was made by 4th-year BSIS students of STI College Valencia as their capstone project, with Pabama Corporation.": "Gihimo ko sa mga 4th-year BSIS student sa STI College Valencia isip ilang capstone project, uban sa Pabama Corporation.",
-    "Yes, it's free. No account and no app needed: just open the website on any phone. You can also add it to your home screen.": "Oo, libre kini. Walay account ug walay app nga kinahanglan: ablihi lang ang website sa bisan unsang phone. Mahimo pud nimo kining idugang sa home screen."
+    "Yes, it's free. No account and no app needed: just open the website on any phone. You can also add it to your home screen.": "Oo, libre kini. Walay account ug walay app nga kinahanglan: ablihi lang ang website sa bisan unsang phone. Mahimo pud nimo kining idugang sa home screen.",
+    "On the road": "Sa dalan",
+    "bus": "bus",
+    "buses": "bus",
+    ":n new": ":n bag-o",
+    "None new": "Walay bag-o",
+    "Hide for today": "Itago karong adlawa",
+    "min": "min",
+    "estimate": "banabana",
+    "Regular": "Regular",
+    "Discounted": "Naay diskwento",
+    "Students, seniors and PWD: show your ID to the conductor.": "Estudyante, senior ug PWD: ipakita ang ID sa konduktor.",
+    "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.": "Mahimong i-round sa konduktor ang plete, busa mahimong gamay nga lahi ang imong bayran sa gipakita diri.",
+    "Seen :ago": "Nakita :ago"
 }

@@ -178,7 +178,9 @@ function build(root) {
             <button type="button" class="helper-icon-btn" data-close aria-label="${esc(T.close)}" title="${esc(T.close)}">
                 ${svg('<path d="M6 6l12 12M18 6 6 18"/>')}
             </button>
+            <dl class="helper-stats" hidden></dl>
         </header>
+        <div class="helper-banner" hidden></div>
         <div class="helper-log" aria-live="polite"></div>
         <form class="helper-input">
             <input type="text" maxlength="1000" autocomplete="off" enterkeyhint="send" placeholder="${esc(T.placeholder)}" aria-label="${esc(T.placeholder)}">
@@ -192,6 +194,45 @@ function build(root) {
     root.append(panel);
 
     const log = panel.querySelector('.helper-log');
+    const stats = panel.querySelector('.helper-stats');
+    const banner = panel.querySelector('.helper-banner');
+    const STOP = 'bp-ally-stop';
+    const HIDE = 'bp-ally-banner';
+    const today = () => new Date().toISOString().slice(0, 10);
+    let myStop = (() => { try { return sessionStorage.getItem(STOP) || ''; } catch (e) { return ''; } })();
+
+    // Header numbers (buses on the road, your stop once chosen, new news) and
+    // the newest news as a banner the passenger can hide for the day.
+    function paintHeader(data = info) {
+        if (!data) return;
+        const n = data.onRoad ?? 0;
+        const box = (label, value, cls = '') => `<div class="helper-stat ${cls}"><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`;
+        stats.innerHTML = box(T.onRoad, `${n} ${n === 1 ? T.busOne : T.busMany}`)
+            + (myStop ? box(T.yourStop, myStop) : '')
+            + box(T.newsLabel, data.newNews ? fill(T.newCount, { n: data.newNews }) : T.noneNew, data.newNews ? 'is-new' : '');
+        stats.hidden = false;
+        let hidden = '';
+        try { hidden = localStorage.getItem(HIDE) || ''; } catch (e) { /* private mode */ }
+        const b = data.banner;
+        if (b && hidden !== `${b.id}:${today()}`) {
+            banner.innerHTML = `${svg('<path d="M12 4 2.8 19.5h18.4Z"/><path d="M12 10v4M12 17h.01"/>')}
+                <a href="${esc(b.url)}"><strong>${esc(b.title)}</strong> ${esc(b.text)}</a>
+                <button type="button" data-hide-banner aria-label="${esc(T.hideToday)}" title="${esc(T.hideToday)}">${svg('<path d="M6 6l12 12M18 6 6 18"/>')}</button>`;
+            banner.hidden = false;
+            banner.querySelector('[data-hide-banner]').addEventListener('click', () => {
+                try { localStorage.setItem(HIDE, `${b.id}:${today()}`); } catch (e) { /* private mode */ }
+                banner.hidden = true;
+            });
+        } else {
+            banner.hidden = true;
+        }
+    }
+
+    function setStop(name) {
+        myStop = name;
+        try { sessionStorage.setItem(STOP, name); } catch (e) { /* private mode */ }
+        paintHeader();
+    }
     const form = panel.querySelector('.helper-input');
     const input = form.querySelector('input');
     let opener = null;
@@ -330,7 +371,8 @@ function build(root) {
     // After an answer: a few next steps instead of the whole menu again.
     function next(items = []) {
         pending = null;
-        choices([...items, [T.all, () => menu()]], 'is-next');
+        // Emergency stays one tap away at the end of every row.
+        choices([...items, [T.all, () => menu()], [T.topics.urgent, () => topic('urgent'), 'urgent']], 'is-next');
     }
 
     async function load() {
@@ -425,6 +467,7 @@ function build(root) {
     }
 
     async function showBuses(route, stop, along = 0) {
+        setStop(stop.name);
         // Typing dots while the reports load, instead of a leftover "Checking..." bubble.
         await queue;
         const dots = typing();
@@ -435,12 +478,19 @@ function build(root) {
             if (!data.buses.length) {
                 say(`${esc(fill(T.noBuses, { stop: data.stop }))}<a class="helper-link" href="${esc(data.link)}">${esc(T.track)}</a>`);
             } else {
+                // A big minutes block when the bus is coming, a bar from where it
+                // was last seen to this stop, and the plain status otherwise.
+                const block = (b) => (b.minutes !== null && b.minutes > 0 && b.minutes < 100 && b.progress !== null
+                    ? `<span class="helper-eta-block"><strong>${b.minutes}</strong><small>${esc(T.minShort)}</small></span>`
+                    : '');
                 say(`<p class="helper-card-title">${esc(along ? T.busesToYou : fill(T.busesTo, { stop: data.stop }))}</p>
                     <ul class="helper-buses">${data.buses.map((b) => `
-                    <li class="helper-bus tone-${esc(b.tone)}">
+                    <li class="helper-bus tone-${esc(b.tone)}${block(b) ? ' has-block' : ''}">
+                        ${block(b)}
                         <span class="helper-bus-no">${esc(b.bus)}<small>${esc(b.class)}</small></span>
-                        <span class="helper-bus-eta">${esc(b.eta ?? b.status)}${b.eta && b.eta !== b.status ? `<small>${esc(b.status)}</small>` : ''}</span>
-                        ${b.seen ? `<span class="helper-bus-seen">${esc(b.seen)}</span>` : ''}
+                        ${block(b) ? '' : `<span class="helper-bus-eta">${esc(b.eta ?? b.status)}${b.eta && b.eta !== b.status ? `<small>${esc(b.status)}</small>` : ''}</span>`}
+                        ${b.progress !== null && b.from ? `<span class="helper-progress"><span>${esc(b.from)}</span><span class="helper-progress-bar"><i style="width:${Math.round(b.progress * 100)}%"></i></span><span>${esc(data.stop)}</span></span>` : ''}
+                        ${block(b) ? `<span class="helper-bus-seen">${esc(fill(T.seenAgo, { ago: b.ago }))} · ${esc(T.estimate)}</span>` : (b.seen ? `<span class="helper-bus-seen">${esc(b.seen)}</span>` : '')}
                         ${b.problem ? `<span class="helper-bus-problem">${esc(b.problem)}</span>` : ''}
                     </li>`).join('')}</ul>
                     <a class="helper-link" href="${esc(data.link)}">${esc(T.track)}</a>`, 'bot', 'is-card');
@@ -482,12 +532,17 @@ function build(root) {
         });
         const row = m?.fares[`${from.id}-${to.id}`];
         if (!row) { say(esc(T.same)); next([[T.anotherTrip, askFare]]); return; }
-        const lines = Object.entries(T.classes).filter(([c]) => row[c]).map(([c, label]) => `
-            <div class="helper-fare-row"><span>${esc(label)}</span><strong>${money(row[c][0])}</strong></div>
-            <div class="helper-fare-row is-disc"><span>${esc(T.discountLabel)}</span><span>${money(row[c][1])}</span></div>`).join('');
-        say(`<div class="helper-ticket-card">
-                <p class="helper-ticket-head">${esc(fill(T.fareFor, { from: from.name, to: to.name }))}</p>
-                <div class="helper-ticket-body">${lines}</div>
+        setStop(from.name);
+        // Aircon first, as on the bus; regular and discounted side by side.
+        const rows = ['aircon', 'ordinary'].filter((c) => row[c]).map((c) => `
+            <tr><th scope="row">${esc(T.classShort[c])}</th><td>${money(row[c][0])}</td><td class="is-disc">${money(row[c][1])}</td></tr>`).join('');
+        say(`<div class="helper-fare-card">
+                <p class="helper-fare-head"><strong>${esc(fill(T.fareFor, { from: from.name, to: to.name }))}</strong>${row.km ? `<small>${esc(fill(T.aboutKm, { km: Math.round(row.km) }))}</small>` : ''}</p>
+                <table class="helper-fare-table">
+                    <thead><tr><td></td><th scope="col">${esc(T.regular)}</th><th scope="col">${esc(T.discounted)}</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <p class="helper-fare-note">${esc(T.discountNote)} ${esc(T.roundNote)}</p>
             </div>
             <a class="helper-link" href="${esc(ep.fares)}">${esc(T.fullMatrix)}</a>`, 'bot', 'is-card');
         next([[T.anotherTrip, askFare], [T.tiles.bus[0], askBus]]);
@@ -852,7 +907,7 @@ function build(root) {
         root.classList.add('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
         if (!log.querySelector('.helper-msg')) menu(pick(T.hello));
-        load().catch(() => {});
+        load().then(paintHeader).catch(() => {});
         save();
         scroll();
         fitKeyboard();

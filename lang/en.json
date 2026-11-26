@@ -412,5 +412,18 @@
     "Sorry, I can only help with Pabama buses, fares, news and complaints.": "Sorry, I can only help with Pabama buses, fares, news and complaints.",
     "Line Inspectors at the checkpoints report each bus as it passes. From the latest report and the usual travel time between stops, the system estimates when the bus reaches your stop. It's an estimate, not GPS, so traffic or a long stop can make it a few minutes off.": "Line Inspectors at the checkpoints report each bus as it passes. From the latest report and the usual travel time between stops, the system estimates when the bus reaches your stop. It's an estimate, not GPS, so traffic or a long stop can make it a few minutes off.",
     "I was made by 4th-year BSIS students of STI College Valencia as their capstone project, with Pabama Corporation.": "I was made by 4th-year BSIS students of STI College Valencia as their capstone project, with Pabama Corporation.",
-    "Yes, it's free. No account and no app needed: just open the website on any phone. You can also add it to your home screen.": "Yes, it's free. No account and no app needed: just open the website on any phone. You can also add it to your home screen."
+    "Yes, it's free. No account and no app needed: just open the website on any phone. You can also add it to your home screen.": "Yes, it's free. No account and no app needed: just open the website on any phone. You can also add it to your home screen.",
+    "On the road": "On the road",
+    "bus": "bus",
+    "buses": "buses",
+    ":n new": ":n new",
+    "None new": "None new",
+    "Hide for today": "Hide for today",
+    "min": "min",
+    "estimate": "estimate",
+    "Regular": "Regular",
+    "Discounted": "Discounted",
+    "Students, seniors and PWD: show your ID to the conductor.": "Students, seniors and PWD: show your ID to the conductor.",
+    "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.": "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.",
+    "Seen :ago": "Seen :ago"
 }

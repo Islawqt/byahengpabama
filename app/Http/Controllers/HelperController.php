@@ -14,6 +14,7 @@ use App\Support\Duration;
 use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Ate Ally, the Pabama Helper: a rule-based chat helper (no AI). These endpoints give it the
@@ -22,12 +23,24 @@ use Illuminate\Http\Request;
 class HelperController extends Controller
 {
     /** Stops, directions, fares, contacts and the latest posts, fetched when the chat opens. */
-    public function info(FareMatrix $matrix, Settings $settings, HelperAi $ai): JsonResponse
+    public function info(FareMatrix $matrix, Settings $settings, HelperAi $ai, BusTracker $tracker): JsonResponse
     {
         $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
+        // News from the last 3 days counts as new; the newest one is shown as a banner.
+        $fresh = Announcement::query()->live()->where('published_at', '>=', now()->subDays(3))->latest('published_at')->get();
+        $banner = $fresh->first();
 
         return response()->json([
             'ai' => $ai->enabled(),
+            // Header numbers: buses on the road now and news posted in the last 3 days.
+            'onRoad' => $tracker->positions()->filter(fn (BusPosition $p) => in_array($p->status, BusPosition::ON_ROAD, true))->count(),
+            'newNews' => $fresh->count(),
+            'banner' => $banner ? [
+                'id' => $banner->id,
+                'title' => $banner->localizedTitle(),
+                'text' => Str::limit(strip_tags($banner->localizedBody()), 90),
+                'url' => route('announcements.show', $banner),
+            ] : null,
             'routes' => $routes->map(fn (BusRoute $r) => [
                 'id' => $r->id,
                 'to' => $r->destination()?->name,
@@ -71,6 +84,11 @@ class HelperController extends Controller
             },
             'seen' => $p->checkpoint ? ($p->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $p->checkpoint->name]) : __('Last seen at :stop', ['stop' => $p->checkpoint->name])).' · '.$p->report->reported_at->diffForHumans() : null,
             'problem' => $p->problem ? __($p->problem->label()) : null,
+            'ago' => $p->report?->reported_at->diffForHumans(),
+            'minutes' => $p->isMoving() || $p->status === BusPosition::AT_TERMINAL ? $p->etaMinutes : null,
+            // How far the bus is between where it was last seen and this stop (an estimate).
+            'from' => $p->isMoving() ? $p->checkpoint?->name : null,
+            'progress' => $this->progress($p),
         ]);
 
         return response()->json([
@@ -78,6 +96,18 @@ class HelperController extends Controller
             'buses' => $buses,
             'link' => route('passenger', array_filter(['route' => $route->id, 'from' => $stop->id, 'at' => $along ?: null])),
         ]);
+    }
+
+    /** Share of the drive done, from the last report to the passenger's stop: elapsed / (elapsed + ETA). */
+    private function progress(BusPosition $p): ?float
+    {
+        if (! $p->isMoving() || $p->etaMinutes === null || ! $p->report) {
+            return null;
+        }
+        $elapsed = max(0, $p->report->reported_at->diffInMinutes(now()));
+        $total = $elapsed + $p->etaMinutes;
+
+        return $total > 0 ? round(min(0.97, max(0.03, $elapsed / $total)), 2) : null;
     }
 
     /**

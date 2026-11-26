@@ -412,5 +412,18 @@
     "Sorry, I can only help with Pabama buses, fares, news and complaints.": "Pasensya, bus, pamasahe, balita at reklamo ng Pabama lang ang matutulungan ko.",
     "Line Inspectors at the checkpoints report each bus as it passes. From the latest report and the usual travel time between stops, the system estimates when the bus reaches your stop. It's an estimate, not GPS, so traffic or a long stop can make it a few minutes off.": "Nire-report ng mga Line Inspector sa mga checkpoint ang bawat bus na dumaraan. Mula sa pinakabagong report at sa karaniwang oras ng byahe sa pagitan ng mga hintuan, tinatantiya ng sistema kung kailan darating ang bus sa hintuan mo. Tantiya ito, hindi GPS, kaya puwedeng maiba nang ilang minuto dahil sa traffic o mahabang hinto.",
     "I was made by 4th-year BSIS students of STI College Valencia as their capstone project, with Pabama Corporation.": "Ginawa ako ng mga 4th-year BSIS student ng STI College Valencia bilang capstone project nila, kasama ang Pabama Corporation.",
-    "Yes, it's free. No account and no app needed: just open the website on any phone. You can also add it to your home screen.": "Oo, libre ito. Walang account at walang app na kailangan: buksan lang ang website sa kahit anong phone. Puwede mo rin itong idagdag sa home screen."
+    "Yes, it's free. No account and no app needed: just open the website on any phone. You can also add it to your home screen.": "Oo, libre ito. Walang account at walang app na kailangan: buksan lang ang website sa kahit anong phone. Puwede mo rin itong idagdag sa home screen.",
+    "On the road": "Nasa daan",
+    "bus": "bus",
+    "buses": "bus",
+    ":n new": ":n bago",
+    "None new": "Walang bago",
+    "Hide for today": "Itago ngayong araw",
+    "min": "min",
+    "estimate": "tantiya",
+    "Regular": "Regular",
+    "Discounted": "May diskwento",
+    "Students, seniors and PWD: show your ID to the conductor.": "Estudyante, senior at PWD: ipakita ang ID sa konduktor.",
+    "The conductor may round the fare, so the amount you pay can be slightly different from the one shown here.": "Maaaring i-round ng konduktor ang pamasahe, kaya puwedeng bahagyang iba ang babayaran mo sa nakikita rito.",
+    "Seen :ago": "Nakita :ago"
 }
