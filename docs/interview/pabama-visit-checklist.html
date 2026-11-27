@@ -134,6 +134,15 @@ const SECTIONS = [
     { id: 'lf-keep', t: 'How long are unclaimed items kept, and what happens after?', b: 'Unsa kadugay ginatipigan ang wala na-claim nga gamit, ug unsa ang mahitabo human?' },
     { id: 'lf-who', t: 'Who handles claims, and how do they check the owner (ID, describing the item)?', b: 'Kinsa ang nag-asikaso sa pag-claim, ug giunsa nila pag-check nga sila gyud ang tag-iya?' },
   ]},
+  { title: 'Making it Pabama\u2019s own site', why: 'So the site can look and read like Pabama\u2019s official website, with their permission.', qs: [
+    { id: 'pb-permit', t: 'May we present the site as Pabama\u2019s website and use their name and logo? Can we have that in writing (a short letter or message)?', b: 'Pwede ba namo ipresentar ang website isip website sa Pabama ug gamiton ang ilang pangalan ug logo? Pwede ba namo kini makuha nga sulat?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'pb-photos', t: 'May we take and use photos of the terminal and buses? Do they have official photos we can use?', b: 'Pwede ba mi mokuha ug mogamit og mga litrato sa terminal ug sa mga bus? Naa ba moy official nga litrato nga among magamit?', choices: ['Yes', 'No', 'Need to ask'], photo: true },
+    { id: 'pb-about', t: 'A short company history and facts for an About page: founded when, routes, number of buses.', b: 'Pwede ba mi makahibalo sa mubo nga kasaysayan sa Pabama: kanus-a nagsugod, unsang mga ruta, pila ka bus?' },
+    { id: 'pb-contact', t: 'Official hotline, email, office hours and terminal addresses to show on the site.', b: 'Unsa ang official hotline, email, oras sa opisina, ug address sa mga terminal nga pwede namo ibutang sa site?' },
+    { id: 'pb-trips', t: 'First and last trips from each terminal, and how often buses leave.', b: 'Unsa ang una ug katapusang biyahe gikan sa matag terminal, ug kada pila ka minuto mobiya ang bus?' },
+    { id: 'pb-policy', t: 'Policies passengers ask about: reservations, baggage, pets, refunds.', b: 'Unsa ang inyong polisiya sa reservation, bagahe, hayop, ug refund?' },
+    { id: 'pb-social', t: 'Their official Facebook page or other accounts to link to.', b: 'Unsa ang inyong official Facebook page o uban pang account nga among i-link?' },
+  ]},
   { title: 'Scope check', why: 'Changes to tell Sir Portal about.', qs: [
     { id: 'sc-inspector', t: 'If the devices can track the buses, is it OK to drop the inspector role, with admin able to set a bus’s status by hand as a fallback?', b: 'Kung kaya sa device mo-track sa bus, okay ra ba nga wala na ang inspector, ug ang admin na lang ang mo-update kung naay problema?', choices: ['Yes', 'No', 'Need to ask'] },
     { id: 'sc-screens', t: 'Optional, for later: do the terminals have TVs or screens that could show a departure board?', b: 'Naa bay TV o screen sa mga terminal nga pwede butangan og departure board?', choices: ['Yes', 'No', 'Not sure'] },
