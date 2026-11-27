@@ -7,4 +7,6 @@ flutter_launcher_icons:
   image_path: assets/app_icon/icon_live.png
   adaptive_icon_background: "#FFFFFF"
   adaptive_icon_foreground: assets/app_icon/foreground_live.png
+  # The pictures already have the right margin: no extra shrinking.
+  adaptive_icon_foreground_inset: 0
   min_sdk_android: 21
