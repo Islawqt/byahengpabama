@@ -43,11 +43,3 @@ document.addEventListener('pointerdown', (event) => {
     const trigger = event.target.closest('a, button');
     trigger?.querySelectorAll('svg[data-icon-play]').forEach(play);
 });
-
-// The tab bar's red circle takes the tapped tab's icon: play it as it arrives.
-document.querySelectorAll('[data-tab-bead]').forEach((bead) => {
-    new MutationObserver(() => {
-        const svg = bead.querySelector('svg[data-icon-play]');
-        if (svg) play(svg);
-    }).observe(bead, { childList: true });
-});

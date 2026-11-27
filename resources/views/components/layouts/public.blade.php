@@ -66,20 +66,17 @@
 
         @include('partials.helper')
 
-        {{-- Phones: the main pages are one thumb-tap away. The current tab rises
-             into a red circle that sits in a dip of the bar and glides to the
-             next tab when another is tapped. --}}
+        {{-- Phones: the main pages are one thumb-tap away. The current tab is
+             tinted, and the tapped tab lights up at once (ui.js). --}}
         @php($tabs = [
             ['href' => route('welcome'), 'icon' => 'home', 'label' => __('Home'), 'on' => request()->routeIs('welcome')],
             ['href' => route('passenger'), 'icon' => 'bus', 'label' => __('Track a bus'), 'on' => $active === 'track'],
             ['href' => route('fares'), 'icon' => 'calculator', 'label' => __('Fares'), 'on' => $active === 'fares'],
             ['href' => route('announcements.index'), 'icon' => 'megaphone', 'label' => __('News'), 'on' => $active === 'announcements'],
         ])
-        @php($at = collect($tabs)->search(fn ($t) => $t['on']))
-        <nav class="tabbar tabbar-meniscus {{ $at !== false ? 'has-current' : '' }}" aria-label="{{ __('Main') }}" style="--n: {{ count($tabs) }}; --at: {{ $at === false ? 0 : $at }}">
-            <span class="tab-bead" aria-hidden="true" data-tab-bead>@if ($at !== false)<x-ui.icon :name="$tabs[$at]['icon']" animate />@endif</span>
+        <nav class="tabbar" aria-label="{{ __('Main') }}">
             @foreach ($tabs as $tab)
-                <a class="tab" href="{{ $tab['href'] }}" @if ($tab['on']) aria-current="page" @endif><x-ui.icon :name="$tab['icon']" animate /><span>{{ $tab['label'] }}</span></a>
+                <a class="tab" href="{{ $tab['href'] }}" @if ($tab['on']) aria-current="page" @endif><x-ui.icon :name="$tab['icon']" /><span>{{ $tab['label'] }}</span></a>
             @endforeach
         </nav>
     </div>
