@@ -216,14 +216,14 @@
     .tab span { position: relative; }
     .tab[aria-current="page"] { color: var(--brand-text); }
 
-    /* The highlight slides from the old tab to the new one between pages. */
+    /* The current tab: a soft tint, set the moment it is tapped. No sliding
+       between pages, so nothing can jump or flicker while the next page loads. */
     .tab[aria-current="page"]::before {
         content: "";
         position: absolute;
         inset: 0 12%;
         border-radius: var(--r-md);
         background: var(--brand-tint);
-        view-transition-name: tab-active;
     }
 
     /* Their own layers during a transition, so a gliding bus passes under them. */

@@ -1,9 +1,9 @@
 /*
  * "Along the route" as a railway-style map (Track a bus page).
  * - A thick red line on a Google-style map, a dot for each station, and a
- *   red tag for each bus. The map moves and zooms like a map app (two fingers
- *   on a phone, so one finger still scrolls the page); tapping a station or a
- *   bus tag glides in; "Full route" glides back out.
+ *   red tag for each bus. The map itself stays still (no dragging or
+ *   zooming by hand); tapping a station or a bus tag glides in; "Full route"
+ *   glides back out.
  * - The red line follows the saved road (fetched once by the admin);
  *   without it, straight lines join the stations.
  * - Buses sit where the route line puts them: at the last reported station,
@@ -221,23 +221,6 @@ function showFull() {
     // Before the first fit the map has no view yet.
     if (!map || !holder || !data || !map._loaded) return;
     holder.querySelector('[data-route-map-full]').hidden = selected === null && map.getBounds().pad(0.05).contains(bounds());
-}
-
-/** Phones: one finger on the map scrolls the page, so say how to move the map. */
-function twoFingers(box) {
-    const hint = document.createElement('div');
-    hint.className = 'route-map-hint';
-    hint.textContent = data.t.fingers;
-    box.append(hint);
-    let timer = null;
-    box.addEventListener('touchmove', (event) => {
-        if (event.touches.length !== 1) { hint.classList.remove('is-shown'); return; }
-        hint.classList.add('is-shown');
-        clearTimeout(timer);
-        timer = setTimeout(() => hint.classList.remove('is-shown'), 1200);
-    }, { passive: true });
-    box.addEventListener('touchstart', (event) => { if (event.touches.length > 1) map.dragging.enable(); }, { passive: true });
-    box.addEventListener('touchend', (event) => { if (event.touches.length === 0) map.dragging.disable(); }, { passive: true });
 }
 
 /* ---------- Motion: the red line draws itself ---------- */
@@ -498,15 +481,13 @@ async function show(card) {
         holder.className = 'route-map';
         holder.innerHTML = `<div class="route-map-canvas"></div><button type="button" class="route-map-full" data-route-map-full hidden>← ${esc(data.t.full)}</button>`;
         slot.append(holder);
-        // Move and zoom like a map app. On a phone, one finger still scrolls
-        // the page; two fingers move and pinch the map (a hint says so).
-        const touch = matchMedia('(pointer: coarse)').matches;
+        // A still picture: no dragging, pinching or zoom buttons, so it never
+        // gets in the way of scrolling the page. Tapping a stop or a bus tag
+        // still glides in, and "Full route" glides back out.
         map = L.map(holder.firstElementChild, {
-            dragging: !touch, touchZoom: true, scrollWheelZoom: false, doubleClickZoom: true,
-            boxZoom: false, keyboard: true, zoomControl: true, zoomSnap: 0.25, minZoom: 6, maxZoom: 17,
+            dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false,
+            boxZoom: false, keyboard: false, zoomControl: false, zoomSnap: 0.25, minZoom: 6, maxZoom: 17,
         });
-        map.zoomControl.setPosition('bottomright');
-        if (touch) twoFingers(holder);
         map.attributionControl.setPrefix(false);
         setTiles();
         // While the map glides or a pinch zooms, Leaflet only stretches the

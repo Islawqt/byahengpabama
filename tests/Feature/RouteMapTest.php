@@ -177,10 +177,8 @@ test('the map pictures are allowed by the security policy', function () {
         ->toContain('img-src \'self\' data: blob: https://basemaps.cartocdn.com https://tile.openstreetmap.org');
 });
 
-test('the phone tab bar marks the current tab for the red circle', function () {
-    $this->get('/passenger')->assertOk()
-        ->assertSee('tabbar-meniscus has-current', false)
-        ->assertSee('--at: 1', false);
-
-    $this->get('/fares')->assertSee('--at: 2', false);
+test('the phone tab bar marks the current tab', function () {
+    $this->get('/passenger')->assertOk()->assertSee('<nav class="tabbar"', false)
+        ->assertSeeInOrder(['class="tab" href="'.route('passenger').'"', 'aria-current="page"'], false);
+    $this->get('/fares')->assertSeeInOrder(['class="tab" href="'.route('fares').'"', 'aria-current="page"'], false);
 });

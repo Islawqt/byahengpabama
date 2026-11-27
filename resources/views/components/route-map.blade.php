@@ -14,7 +14,6 @@
             'next' => __('Next bus: :bus'),
             'seen' => __('Last seen at :stop, :ago'),
             'nobus' => __('No bus is coming to your stop yet.'),
-            'fingers' => __('Use two fingers to move the map.'),
         ],
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <div class="route-map-slot" data-route-map></div>
