@@ -23,7 +23,7 @@ Needs Flutter 3.27 or newer and Android Studio.
    flutter pub get
    ```
 
-1. **Internet permission (important).** Open `android/app/src/main/AndroidManifest.xml`
+2. **Internet permission (important).** Open `android/app/src/main/AndroidManifest.xml`
    and add this line just above `<application`:
 
    ```xml
@@ -33,7 +33,7 @@ Needs Flutter 3.27 or newer and Android Studio.
    Without it the app works when run from Android Studio but shows
    "Can't load this right now" in the release APK.
 
-2. **App icon.** Run once (the demo icon has a small "demo" tag):
+3. **App icon.** Run once (the demo icon has a small "demo" tag):
 
    ```
    dart run flutter_launcher_icons
@@ -41,14 +41,14 @@ Needs Flutter 3.27 or newer and Android Studio.
 
    For the live app: `dart run flutter_launcher_icons -f flutter_launcher_icons_live.yaml`.
 
-3. **App name.** In the same file, set `android:label="ByahengPabama"`.
+4. **App name.** In the same file, set `android:label="ByahengPabama"`.
 
-4. **Same app as the current APK.** In `android/app/build.gradle.kts`, set
+5. **Same app as the current APK.** In `android/app/build.gradle.kts`, set
    `applicationId = "site.byahengpabama.app"` (leave `namespace` as it is).
    With the same signing key, this app installs over the web-wrapper APK
    (version 1) as an update.
 
-5. **Signing with the existing key** (`byahengpabama-release.jks`, never in git):
+6. **Signing with the existing key** (`byahengpabama-release.jks`, never in git):
    make `android/key.properties` (it is git-ignored):
 
    ```
