@@ -38,10 +38,12 @@ class _NewsScreenState extends State<NewsScreen> {
     if (kept != null) setState(() => _news = kept);
     try {
       final fresh = await app.api.get('/news', query);
-      if (mounted && query['category'] == _category) setState(() {
-        _news = fresh;
-        _failed = false;
-      });
+      if (mounted && query['category'] == _category) {
+        setState(() {
+          _news = fresh;
+          _failed = false;
+        });
+      }
     } on ApiException {
       if (mounted && _news == null) setState(() => _failed = true);
     }

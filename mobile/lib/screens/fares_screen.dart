@@ -40,10 +40,12 @@ class _FaresScreenState extends State<FaresScreen> {
     if (kept != null && _matrix == null) setState(() => _matrix = kept);
     try {
       final fresh = await app.api.get('/fares/matrix');
-      if (mounted) setState(() {
-        _matrix = fresh;
-        _failed = false;
-      });
+      if (mounted) {
+        setState(() {
+          _matrix = fresh;
+          _failed = false;
+        });
+      }
     } on ApiException {
       if (mounted && _matrix == null) setState(() => _failed = true);
     }
