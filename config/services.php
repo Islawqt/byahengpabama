@@ -58,6 +58,9 @@ return [
         'package' => env('ANDROID_PACKAGE', 'site.byahengpabama.app'),
         'sha256' => array_values(array_filter(array_map('trim', explode(',', (string) env('ANDROID_SHA256', ''))))),
         'apk' => 'downloads/ByahengPabama.apk',
+        // The native app (mobile/) asks /api/v1/app for this: an app whose
+        // versionCode is lower is told to update.
+        'min_version' => (int) env('ANDROID_MIN_VERSION', 1),
     ],
 
 ];

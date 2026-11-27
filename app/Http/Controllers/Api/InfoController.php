@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\BusRoute;
+use App\Support\Settings;
+use Illuminate\Http\JsonResponse;
+
+/**
+ * What the app needs once at start: the minimum app version, contacts, and
+ * the routes with their stops (these change rarely, so the app keeps a copy).
+ */
+class InfoController extends Controller
+{
+    public function app(Settings $settings): JsonResponse
+    {
+        return response()->json([
+            // Raise this in .env to tell older apps to update.
+            'minVersion' => (int) config('services.android.min_version', 1),
+            'demo' => (bool) config('app.demo'),
+            'serverTime' => now()->toIso8601String(),
+            'contacts' => [
+                'hotline' => $settings->real('company.hotline'),
+                'email' => $settings->real('company.email'),
+                'hours' => $settings->real('company.hours'),
+                'address' => $settings->real('company.address'),
+            ],
+        ]);
+    }
+
+    public function routes(): JsonResponse
+    {
+        $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
+
+        return response()->json([
+            'routes' => $routes->map(fn (BusRoute $r) => [
+                'id' => $r->id,
+                'name' => $r->origin()?->name.' → '.$r->destination()?->name,
+                'from' => $r->origin()?->name,
+                'to' => $r->destination()?->name,
+                'stops' => $r->checkpoints->map(fn ($c) => [
+                    'id' => $c->id,
+                    'code' => $c->code,
+                    'name' => $c->name,
+                    'sequence' => (int) $c->pivot->sequence,
+                    'km' => round((float) $c->pivot->km_from_origin, 1),
+                    'lat' => $c->latitude,
+                    'lng' => $c->longitude,
+                ])->values(),
+            ])->values(),
+        ])->header('Cache-Control', 'public, max-age=300');
+    }
+}

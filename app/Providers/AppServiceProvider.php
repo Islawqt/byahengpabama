@@ -52,6 +52,9 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(20)->by('understand|'.$r->ip()),
             Limit::perDay(2000)->by('understand-all'), // cap on AI calls for the whole site
         ]);
+        // The mobile app (routes/api.php): generous for refreshing bus times,
+        // but a script still can't hammer the server.
+        RateLimiter::for('api', fn (Request $r) => Limit::perMinute(120)->by('api|'.$r->ip()));
         RateLimiter::for('complaints', fn (Request $r) => Limit::perMinutes(10, 5)->by('complaints|'.$r->ip()));
         RateLimiter::for('inspector', fn (Request $r) => Limit::perMinute(30)->by('inspector|'.($r->user()?->id ?: $r->ip())));
         RateLimiter::for('password-check', fn (Request $r) => Limit::perMinute(6)->by('pw|'.($r->user()?->id ?: $r->ip())));
