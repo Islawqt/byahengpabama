@@ -558,7 +558,19 @@ function setUp(card) {
         card.classList.add('is-fallback');
         return;
     }
-    show(card);
+    // The map (Leaflet and its pictures) loads only when it is about to come
+    // on screen, so the top of the page is ready sooner. Once loaded, fresh
+    // sections get it at once.
+    if (L || !('IntersectionObserver' in window)) {
+        show(card);
+        return;
+    }
+    const near = new IntersectionObserver((entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        near.disconnect();
+        show(card);
+    }, { rootMargin: '400px 0px' });
+    near.observe(card);
 }
 
 document.addEventListener('click', (event) => {

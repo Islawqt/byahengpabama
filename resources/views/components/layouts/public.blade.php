@@ -77,9 +77,9 @@
         ])
         @php($at = collect($tabs)->search(fn ($t) => $t['on']))
         <nav class="tabbar tabbar-meniscus {{ $at !== false ? 'has-current' : '' }}" aria-label="{{ __('Main') }}" style="--n: {{ count($tabs) }}; --at: {{ $at === false ? 0 : $at }}">
-            <span class="tab-bead" aria-hidden="true" data-tab-bead>@if ($at !== false)<x-ui.icon :name="$tabs[$at]['icon']" animate />@endif</span>
+            <span class="tab-bead" aria-hidden="true" data-tab-bead>@if ($at !== false)<x-ui.icon :name="$tabs[$at]['icon']" />@endif</span>
             @foreach ($tabs as $tab)
-                <a class="tab" href="{{ $tab['href'] }}" @if ($tab['on']) aria-current="page" @endif><x-ui.icon :name="$tab['icon']" animate /><span>{{ $tab['label'] }}</span></a>
+                <a class="tab" href="{{ $tab['href'] }}" @if ($tab['on']) aria-current="page" @endif><x-ui.icon :name="$tab['icon']" /><span>{{ $tab['label'] }}</span></a>
             @endforeach
         </nav>
     </div>

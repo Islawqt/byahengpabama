@@ -598,9 +598,13 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('pageshow', () => { main.style.transform = ''; });
 })();
 
-// PulsoIcon motion for the tab bar, Home's big buttons and the chat button.
-// Only loaded where such an icon is on the page, and not when the phone asks
-// for reduced motion.
+// PulsoIcon motion for Home's big buttons and the chat button. Only loaded
+// where such an icon is on the page, not under reduced motion, and only once
+// the page has finished loading and the phone is idle, so it never slows
+// the page down.
 if (document.querySelector('svg[data-icon-play]') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    import('./icon-motion.js').catch(() => {});
+    const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
+    const start = () => later(() => import('./icon-motion.js').catch(() => {}), { timeout: 2500 });
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
 }
