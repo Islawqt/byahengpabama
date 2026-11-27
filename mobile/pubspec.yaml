@@ -1,0 +1,24 @@
+name: byahengpabama
+description: ByahengPabama passenger app for Pabama buses (CDO - Kibawe).
+publish_to: 'none'
+
+# versionName+versionCode. The web-wrapper APK was 1.0+1, so this starts at
+# 2.0.0+2 and installs over it (same package name and signing key).
+version: 2.0.0+2
+
+environment:
+  sdk: '>=3.6.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

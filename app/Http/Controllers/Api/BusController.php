@@ -50,7 +50,7 @@ class BusController extends Controller
                 'id' => $p->bus->id,
                 'number' => $p->bus->number,
                 'status' => $p->status,
-                'position' => $tracker->progress($p),
+                'position' => ($at = $tracker->progress($p)) === null ? null : round($at, 2),
             ])->all(),
         ])->header('Cache-Control', 'no-store');
     }
