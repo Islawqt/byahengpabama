@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../app_state.dart';
 import '../design.dart';
+import '../route_map.dart';
 import '../strings.dart';
 import '../widgets.dart';
 
@@ -187,7 +188,20 @@ class _TrackScreenState extends State<TrackScreen> with WidgetsBindingObserver {
             ),
           if (_buses != null) ...[
             const SizedBox(height: S.s4),
-            _RouteLine(stops: _stops, onRoute: ((_buses!.data['onRoute'] as List?) ?? []).cast<Map<String, dynamic>>(), hereId: _stop?['id'] as int?),
+            RouteMapCard(
+              title: app.t('Along the route'),
+              routeId: _route!['id'] as int,
+              stops: _stops,
+              onRoute: ((_buses!.data['onRoute'] as List?) ?? []).cast<Map<String, dynamic>>(),
+              offline: _buses!.isSaved,
+              hereId: _stop?['id'] as int?,
+              next: stopName != null && buses.isNotEmpty ? buses.first : null,
+              fallback: RouteLineDiagram(
+                stops: _stops,
+                onRoute: ((_buses!.data['onRoute'] as List?) ?? []).cast<Map<String, dynamic>>(),
+                hereId: _stop?['id'] as int?,
+              ),
+            ),
           ],
           const SizedBox(height: S.s3),
           Center(child: Text(app.t('Pull down to refresh'), style: TextStyle(fontSize: Fs.xs, color: c.ink2))),
@@ -312,117 +326,6 @@ class _BusCard extends StatelessWidget {
       margin: const EdgeInsets.all(S.s2),
       decoration: BoxDecoration(color: c.nextTint, borderRadius: BorderRadius.circular(14)),
       child: body,
-    );
-  }
-}
-
-/// Every stop with the buses near it, drawn like a metro line in Pabama red
-/// (the site's route line). Buses that already passed the passenger's stop
-/// are greyed, so they are not mistaken for coming ones.
-class _RouteLine extends StatelessWidget {
-  const _RouteLine({required this.stops, required this.onRoute, required this.hereId});
-
-  final List<Map<String, dynamic>> stops;
-  final List<Map<String, dynamic>> onRoute;
-  final int? hereId;
-
-  @override
-  Widget build(BuildContext context) {
-    final app = AppScope.of(context);
-    final hereIndex = stops.indexWhere((s) => s['id'] == hereId);
-
-    return BpCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CardTitle(app.t('Along the route')),
-        for (var i = 0; i < stops.length; i++) _row(context, i, hereIndex, app),
-      ]),
-    );
-  }
-
-  Widget _row(BuildContext context, int i, int hereIndex, AppState app) {
-    final c = Bp.of(context);
-    final here = i == hereIndex;
-    final end = i == 0 || i == stops.length - 1;
-    final near = onRoute.where((b) {
-      final p = (b['position'] as num?)?.toDouble();
-      return p != null && p.floor() == i;
-    }).toList();
-
-    return IntrinsicHeight(
-      child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(
-          width: 24,
-          child: Stack(alignment: Alignment.topCenter, children: [
-            // The line: one thick red stroke through every stop.
-            Positioned(
-              top: i == 0 ? 10 : 0,
-              bottom: i == stops.length - 1 ? null : 0,
-              height: i == stops.length - 1 ? 10 : null,
-              child: Container(width: 6, color: c.brand),
-            ),
-            Container(
-              width: here ? 18 : (end ? 16 : 14),
-              height: here ? 18 : (end ? 16 : 14),
-              margin: EdgeInsets.only(top: here ? 1 : (end ? 2 : 3)),
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: here ? c.brand : c.surface,
-                border: Border.all(color: here ? c.surface : c.ink, width: end ? 3 : 2.5),
-                boxShadow: here ? [BoxShadow(color: c.brand, spreadRadius: 2)] : null,
-              ),
-            ),
-          ]),
-        ),
-        const SizedBox(width: S.s3),
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: S.s4),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Flexible(
-                  child: Text(stops[i]['name'] as String,
-                      style: TextStyle(fontWeight: here || end ? FontWeight.w700 : FontWeight.w500, color: c.ink, height: 1.35)),
-                ),
-                if (here) ...[
-                  const SizedBox(width: S.s2),
-                  BpBadge(label: app.t('You are here'), tone: 'brand'),
-                ],
-              ]),
-              if (near.isNotEmpty) ...[
-                const SizedBox(height: 6),
-                Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final b in near)
-                    Opacity(
-                      opacity: hereIndex >= 0 && ((b['position'] as num).toDouble() > hereIndex) ? 0.4 : 1,
-                      child: _BusTag(number: '${b['number']}'),
-                    ),
-                ]),
-              ],
-            ]),
-          ),
-        ),
-      ]),
-    );
-  }
-}
-
-/// The small red bus tag from the site's route map.
-class _BusTag extends StatelessWidget {
-  const _BusTag({required this.number});
-
-  final String number;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = Bp.of(context);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(6, 3, 9, 3),
-      decoration: BoxDecoration(color: c.brand, borderRadius: BorderRadius.circular(S.rPill)),
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        BpIcon('bus', size: 13, color: c.brandInk),
-        const SizedBox(width: 3),
-        Text(number, style: h(Fs.xs, color: c.brandInk, height: 1.2)),
-      ]),
     );
   }
 }

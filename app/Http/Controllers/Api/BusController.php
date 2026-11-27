@@ -51,6 +51,9 @@ class BusController extends Controller
                 'number' => $p->bus->number,
                 'status' => $p->status,
                 'position' => ($at = $tracker->progress($p)) === null ? null : round($at, 2),
+                // For the map's bus details when a bus tag is tapped.
+                'classLabel' => __($p->bus->class->label()),
+                'lastSeen' => $p->checkpoint ? ['stop' => $p->checkpoint->name, 'ago' => $p->report->reported_at->diffForHumans()] : null,
             ])->all(),
         ])->header('Cache-Control', 'no-store');
     }

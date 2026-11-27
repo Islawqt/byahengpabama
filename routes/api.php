@@ -15,6 +15,7 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->name('api.')->middleware(['throttle:api', ApiLocale::class])->group(function () {
     Route::get('/app', [InfoController::class, 'app'])->name('app');
     Route::get('/routes', [InfoController::class, 'routes'])->name('routes');
+    Route::get('/routes/{route}/road', [InfoController::class, 'road'])->whereNumber('route')->name('routes.road');
     Route::get('/buses', [BusController::class, 'index'])->name('buses');
     Route::get('/fares', [FareController::class, 'show'])->name('fares');
     Route::get('/fares/matrix', [FareController::class, 'matrix'])->name('fares.matrix');

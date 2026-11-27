@@ -16,8 +16,9 @@ Everything is JSON. Bus times and fares come from the same code as the website
 
 | Method | Path | Gives |
 |---|---|---|
-| GET | `/app` | `minVersion` (tell older apps to update), `demo`, `serverTime`, `contacts` |
+| GET | `/app` | `minVersion` (tell older apps to update), `demo`, `serverTime`, `contacts`, `mapKey` (CARTO map pictures; null = OpenStreetMap) |
 | GET | `/routes` | Routes with stops in order: `id`, `code`, `name`, `sequence`, `km`, `lat`, `lng` |
+| GET | `/routes/{id}/road` | The saved road line as `[lat, lng]` points for the map (empty until an admin fetches it; then join the stops with straight lines) |
 | GET | `/buses?route=1&from=4&at=0.3&type=all` | `stop`, `updatedAt`, `buses` (coming to the stop, soonest first), `onRoute` (every bus on the route with `position`) |
 | GET | `/fares?route=1&from=1&to=7&type=all` | `km` and per bus type `regular` and `discounted` (student, senior, PWD) |
 | GET | `/fares/matrix` | Every fare on every route, for offline use |

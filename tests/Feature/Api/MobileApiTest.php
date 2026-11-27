@@ -20,6 +20,8 @@ it('gives the app its settings and the routes with stops in order', function () 
     $stops = $this->getJson('/api/v1/routes')->assertOk()
         ->assertJsonStructure(['routes' => [['id', 'name', 'from', 'to', 'stops' => [['id', 'code', 'name', 'sequence', 'km', 'lat', 'lng']]]]])
         ->json('routes.0.stops');
+    $this->getJson("/api/v1/routes/{$this->route->id}/road")->assertOk()->assertJsonStructure(['points', 'updatedAt']);
+    $this->getJson('/api/v1/routes/999999/road')->assertNotFound();
     expect(collect($stops)->pluck('sequence')->all())->toBe(collect($stops)->pluck('sequence')->sort()->values()->all());
 });
 

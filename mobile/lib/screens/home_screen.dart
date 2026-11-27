@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../api.dart';
 import '../app_state.dart';
 import '../design.dart';
+import '../route_map.dart';
 import '../strings.dart';
 import '../widgets.dart';
 
@@ -33,6 +34,8 @@ class _HomeScreenState extends State<HomeScreen> {
   ApiResult? _next;
   ApiResult? _news;
   ApiResult? _app;
+  ApiResult? _routes;
+  ApiResult? _all; // every bus on the route, for the map
   String? _key;
   final int _line = Random().nextInt(_lines.length);
 
@@ -65,19 +68,46 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _news ??= api.saved('/news');
       _app ??= api.saved('/app');
+      _routes ??= api.saved('/routes');
       if (app.fromId != null) _next = api.saved('/buses', trip);
     });
     final results = await Future.wait([
       safe(api.get('/news')),
       safe(api.get('/app')),
+      safe(api.get('/routes')),
       if (app.fromId != null && app.routeId != null) safe(api.get('/buses', trip)),
     ]);
     if (!mounted) return;
     setState(() {
       _news = results[0] ?? _news;
       _app = results[1] ?? _app;
-      if (results.length > 2) _next = results[2] ?? _next;
+      _routes = results[2] ?? _routes;
+      if (results.length > 3) _next = results[3] ?? _next;
     });
+    await _loadMap();
+  }
+
+  /// The route on the map: the passenger's direction, else the first route.
+  Map<String, dynamic>? get _route {
+    final routes = ((_routes?.data['routes'] as List?) ?? []).cast<Map<String, dynamic>>();
+    for (final r in routes) {
+      if (r['id'] == app.routeId) return r;
+    }
+    return routes.isEmpty ? null : routes.first;
+  }
+
+  Future<void> _loadMap() async {
+    final route = _route;
+    if (route == null || !mounted) return;
+    final query = {'route': '${route['id']}', 'type': 'all'};
+    final kept = app.api.saved('/buses', query);
+    if (kept != null && _all == null) setState(() => _all = kept);
+    try {
+      final fresh = await app.api.get('/buses', query);
+      if (mounted) setState(() => _all = fresh);
+    } on ApiException {
+      // Keep the saved copy.
+    }
   }
 
   String get _greeting {
@@ -142,6 +172,21 @@ class _HomeScreenState extends State<HomeScreen> {
           ]),
           const SizedBox(height: S.s4),
           _YourStop(next: _next),
+          if (_route != null && _all != null) ...[
+            const SizedBox(height: S.s6),
+            RouteMapCard(
+              title: '${_route!['from']} → ${_route!['to']}',
+              routeId: _route!['id'] as int,
+              stops: ((_route!['stops'] as List?) ?? []).cast<Map<String, dynamic>>(),
+              onRoute: ((_all!.data['onRoute'] as List?) ?? []).cast<Map<String, dynamic>>(),
+              offline: _all!.isSaved,
+              fallback: RouteLineDiagram(
+                stops: ((_route!['stops'] as List?) ?? []).cast<Map<String, dynamic>>(),
+                onRoute: ((_all!.data['onRoute'] as List?) ?? []).cast<Map<String, dynamic>>(),
+                hereId: null,
+              ),
+            ),
+          ],
           if (posts.isNotEmpty) ...[
             const SizedBox(height: S.s6),
             Text(state.t('Latest'), style: h(Fs.xl, color: c.ink)),

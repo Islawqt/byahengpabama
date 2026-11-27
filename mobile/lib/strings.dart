@@ -45,6 +45,14 @@ const Map<String, Map<String, String>> _words = {
     'fil': 'Alamin ang pamasahe bago sumakay. May 20% discount ang mga estudyante, senior citizen, at PWD.',
     'ceb': 'Kuwentaha ang imong plete una ka musakay. Ang estudyante, senior citizen ug PWD naay 20% nga discount.',
   },
+  // From the website's route map (lang/*.json).
+  'Full route': {'fil': 'Buong ruta', 'ceb': 'Tibuok ruta'},
+  'No bus reported here yet.': {'fil': 'Wala pang bus na na-report dito.', 'ceb': 'Wala pay bus nga na-report diri.'},
+  'Tap a bus or a stop for details.': {'fil': 'I-tap ang bus o hintuan para sa detalye.', 'ceb': 'I-tap ang bus o hunonganan para sa detalye.'},
+  'Next bus: :bus': {'fil': 'Susunod na bus: :bus', 'ceb': 'Sunod nga bus: :bus'},
+  'Last seen at :stop, :ago': {'fil': 'Huling nakita sa :stop, :ago', 'ceb': 'Katapusang nakita sa :stop, :ago'},
+  'No bus is coming to your stop yet.': {'fil': 'Wala pang bus na papunta sa iyong hintuan.', 'ceb': 'Wala pay bus nga padulong sa imong hunonganan.'},
+  'Bus positions between checkpoints are estimates.': {'fil': 'Tantiya lang ang puwesto ng bus sa pagitan ng mga checkpoint.', 'ceb': 'Banabana lang ang posisyon sa bus taliwala sa mga checkpoint.'},
   // new: written for the app, please check
   'Try again': {'fil': 'Subukan ulit', 'ceb': 'Sulayi pag-usab'},
   'No connection. Showing what was saved at :time.': {

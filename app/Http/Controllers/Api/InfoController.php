@@ -27,6 +27,9 @@ class InfoController extends Controller
             'onTheRoad' => $positions->filter(fn (BusPosition $p) => $p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL)->count(),
             'latestReport' => $latest ? ['bus' => $latest->bus->label(), 'stop' => $latest->checkpoint->name] : null,
             'fareFrom' => $matrix->lowest(),
+            // The map pictures' key (CARTO), the same one every web page
+            // already carries; null = the app uses OpenStreetMap.
+            'mapKey' => config('services.carto.key') ?: null,
             // Raise this in .env to tell older apps to update.
             'minVersion' => (int) config('services.android.min_version', 1),
             'demo' => (bool) config('app.demo'),
@@ -61,5 +64,14 @@ class InfoController extends Controller
                 ])->values(),
             ])->values(),
         ])->header('Cache-Control', 'public, max-age=300');
+    }
+
+    /** A route's saved road line, [lat, lng] pairs, for the map. Cached by the app. */
+    public function road(BusRoute $route): JsonResponse
+    {
+        return response()->json([
+            'points' => $route->road_line ?? [],
+            'updatedAt' => $route->road_line_updated_at?->toIso8601String(),
+        ])->header('Cache-Control', 'public, max-age=3600');
     }
 }
