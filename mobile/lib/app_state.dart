@@ -4,13 +4,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'api.dart';
 import 'strings.dart';
 
-/// The passenger's choices, kept on the phone: language, theme, and the trip
+/// The passenger's choices, kept on the phone: language and the trip
 /// they last looked at (so Track a bus opens straight to their stop).
 class AppState extends ChangeNotifier {
   AppState(this._prefs) : api = Api(_prefs) {
     lang = _prefs.getString('lang') ?? 'en';
     api.lang = lang;
-    theme = ThemeMode.values.byName(_prefs.getString('theme') ?? 'system');
+    // Like the website: each time the app opens it follows the phone's light
+    // or dark mode; the header switch changes it until the app is closed.
+    theme = ThemeMode.system;
     routeId = _prefs.getInt('route');
     fromId = _prefs.getInt('from');
     toId = _prefs.getInt('to');
@@ -46,7 +48,6 @@ class AppState extends ChangeNotifier {
 
   void setTheme(ThemeMode value) {
     theme = value;
-    _prefs.setString('theme', value.name);
     notifyListeners();
   }
 

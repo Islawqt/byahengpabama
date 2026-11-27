@@ -4,10 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app_state.dart';
 import 'design.dart';
+import 'header.dart';
 import 'screens/fares_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/news_screen.dart';
-import 'screens/settings_sheet.dart';
 import 'screens/track_screen.dart';
 
 Future<void> main() async {
@@ -40,8 +40,8 @@ class ByahengPabamaApp extends StatelessWidget {
   }
 }
 
-/// The four tabs stay alive side by side (IndexedStack): switching tabs never
-/// reloads a screen, and the bottom bar never moves.
+/// The four tabs stay alive side by side (FadeIndexedStack): switching tabs
+/// never reloads a screen, and the bottom bar never moves.
 class Shell extends StatelessWidget {
   const Shell({super.key});
 
@@ -63,32 +63,20 @@ class Shell extends StatelessWidget {
           toolbarHeight: 56,
           titleSpacing: S.s4,
           centerTitle: false,
-          // The site's header: the Pabama logo and "Byaheng" + red "Pabama".
-          title: Row(mainAxisSize: MainAxisSize.min, children: [
-            Image.asset(
-              c.dark ? 'assets/images/pabama-logo-small-dark.png' : 'assets/images/pabama-logo-small.png',
-              height: 30,
-              semanticLabel: 'Pabama',
-            ),
-            const SizedBox(width: S.s2),
-            Text.rich(
-              TextSpan(children: [
-                const TextSpan(text: 'Byaheng'),
-                TextSpan(text: 'Pabama', style: TextStyle(color: c.brandText)),
-              ]),
-              style: TextStyle(fontSize: Fs.lg, fontWeight: FontWeight.w700, letterSpacing: -0.2, color: c.ink),
-            ),
-          ]),
-          actions: [
-            IconButton(
-              tooltip: app.t('Settings'),
-              icon: BpIcon('theme', color: c.ink),
-              onPressed: () => showSettings(context),
-            ),
-            const SizedBox(width: S.s1),
+          // The site's phone header: the Pabama logo, then language and light/dark.
+          title: Image.asset(
+            c.dark ? 'assets/images/pabama-logo-small-dark.png' : 'assets/images/pabama-logo-small.png',
+            height: 30,
+            semanticLabel: 'ByahengPabama',
+          ),
+          actions: const [
+            LanguagePill(),
+            SizedBox(width: 6),
+            ThemeSwitch(),
+            SizedBox(width: S.gutter),
           ],
         ),
-        body: IndexedStack(
+        body: FadeIndexedStack(
           index: app.tab,
           children: const [HomeScreen(), TrackScreen(), FaresScreen(), NewsScreen()],
         ),

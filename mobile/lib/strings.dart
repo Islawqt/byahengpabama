@@ -102,6 +102,7 @@ const Map<String, Map<String, String>> _words = {
   // new: written for the app, please check
   'No sign-up needed': {'fil': 'Walang sign-up', 'ceb': 'Walay sign-up'},
   'Bus :number': {'fil': 'Bus :number', 'ceb': 'Bus :number'},
+  'Dark theme': {'fil': 'Dark na tema', 'ceb': 'Dark nga theme'},
   'Buses on this route': {'fil': 'Mga bus sa rutang ito', 'ceb': 'Mga bus niining rutaha'},
 };
 

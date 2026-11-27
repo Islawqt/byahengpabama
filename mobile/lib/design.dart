@@ -219,6 +219,11 @@ ThemeData bpTheme(Brightness brightness) {
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: c.brand),
+    // Opening a news post and going back: a quick fade and rise, not the slow zoom.
+    pageTransitionsTheme: const PageTransitionsTheme(builders: {
+      TargetPlatform.android: QuickPageTransitions(),
+      TargetPlatform.iOS: QuickPageTransitions(),
+    }),
     dropdownMenuTheme: DropdownMenuThemeData(textStyle: TextStyle(color: c.ink, fontSize: Fs.md)),
   );
 }
@@ -452,4 +457,76 @@ class FieldLabel extends StatelessWidget {
         padding: const EdgeInsets.only(bottom: 6),
         child: Text(text, style: TextStyle(color: Bp.of(context).ink, fontSize: Fs.sm, fontWeight: FontWeight.w600)),
       );
+}
+
+
+/// Pages open with a short fade and a small rise (about 0.2 s), and close the
+/// same way backwards. Android's back swipe still works.
+class QuickPageTransitions extends PageTransitionsBuilder {
+  const QuickPageTransitions();
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 220);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 180);
+
+  @override
+  Widget buildTransitions<T>(PageRoute<T> route, BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    return FadeTransition(
+      opacity: curved,
+      child: SlideTransition(position: Tween(begin: const Offset(0, 0.03), end: Offset.zero).animate(curved), child: child),
+    );
+  }
+}
+
+/// The tabs, all kept alive (nothing reloads, scroll places stay). The tab
+/// that opens fades in and rises a little, quickly (about 0.2 s).
+class FadeIndexedStack extends StatefulWidget {
+  const FadeIndexedStack({super.key, required this.index, required this.children});
+
+  final int index;
+  final List<Widget> children;
+
+  @override
+  State<FadeIndexedStack> createState() => _FadeIndexedStackState();
+}
+
+class _FadeIndexedStackState extends State<FadeIndexedStack> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 200), value: 1);
+  late final Animation<double> _a = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+
+  @override
+  void didUpdateWidget(FadeIndexedStack old) {
+    super.didUpdateWidget(old);
+    if (old.index != widget.index) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(fit: StackFit.expand, children: [
+      for (var i = 0; i < widget.children.length; i++)
+        Offstage(
+          offstage: i != widget.index,
+          child: TickerMode(
+            enabled: i == widget.index,
+            // The same wrappers on every tab, so no tab's state is ever rebuilt.
+            child: FadeTransition(
+              opacity: i == widget.index ? _a : kAlwaysCompleteAnimation,
+              child: SlideTransition(
+                position: Tween(begin: const Offset(0, 0.015), end: Offset.zero).animate(i == widget.index ? _a : kAlwaysCompleteAnimation),
+                child: widget.children[i],
+              ),
+            ),
+          ),
+        ),
+    ]);
+  }
 }
