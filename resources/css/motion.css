@@ -411,3 +411,9 @@
     }
 }
 
+/* Like an app: the page scrolls up and down only. No pinch or double-tap
+   zoom, no dragging sideways (Chrome, Safari; with the viewport tag in
+   base.blade.php). Strips that scroll sideways on purpose keep that. */
+html { touch-action: pan-y; }
+body { overflow-x: clip; }
+.carousel-track, .matrix-wrap, .helper-choices { touch-action: pan-x pan-y; }
