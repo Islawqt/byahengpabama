@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pabama Visit Checklist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field notebook for one interview, calm and quick to use standing up.
+   IDEA: the conductor's ticket pad: numbered questions you tick off one by one.
+   PICTURE: the checklist itself, with a progress strip like a ticket stub.
+   COLOUR and TYPE: ByahengPabama cream, Pabama red, ink; Overpass headings, system body.
+   LAYOUT: one column, sticky progress strip, sections with tickable cards, export at the end. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#F4F3EF,#121212);--card:light-dark(#fff,#1C1C1C);--ink:light-dark(#111,#F4F3EF);
+  --ink2:light-dark(#4A4A45,#C4C2BB);--line:light-dark(#D6D4CE,#33322F);--brand:light-dark(#B00000,#FF7A7A);
+  --brandInk:light-dark(#fff,#1A0000);--tint:light-dark(#FDE7E7,#3A1212);--ok:light-dark(#0E6B3F,#7EDCA8);--okBg:light-dark(#E3F3EA,#10291C)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:Overpass,system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 120px}
+header h1{font-size:clamp(28px,6vw,40px);line-height:1.05;margin:4px 0 8px;text-wrap:balance}
+header p{margin:0;color:var(--ink2)}
+.eyebrow{color:var(--brand);font-weight:700;font-size:14px}
+.strip{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin-top:16px;border-bottom:2px dashed var(--line)}
+.strip .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;width:0;background:var(--brand);transition:width .25s}
+@media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+section{margin-top:28px}
+h2{font-size:22px;line-height:1.15;margin:0 0 4px}
+.why{margin:0 0 12px;color:var(--ink2);font-size:15px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.q.done{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.qhead{display:flex;gap:12px;align-items:flex-start}
+.num{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--brand);font-weight:800}
+.q.done .num{background:var(--okBg);color:var(--ok)}
+.qt{font-weight:650;margin:4px 0 2px}
+.ask{margin:0;color:var(--ink2);font-size:14px;font-style:italic}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0 46px}
+.chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brandInk);font-weight:700}
+textarea,input[type=text],input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:64px;resize:vertical;margin:10px 0 0;display:block}
+.q textarea{margin-left:46px;width:calc(100% - 46px)}
+.tick{display:flex;align-items:center;gap:10px;margin:10px 0 0 46px;min-height:44px;font-weight:600;cursor:pointer}
+.tick input{width:22px;height:22px;accent-color:var(--ok)}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fields label{font-size:14px;font-weight:600;color:var(--ink2)}
+@media(max-width:600px){.fields{grid-template-columns:minmax(0,1fr)}.chips,.tick{margin-left:0}.q textarea{margin-left:0;width:100%}}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--brand);color:var(--brandInk);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px;max-height:320px;overflow:auto}
+.note{font-size:13px;color:var(--ink2);margin-top:10px}
+.confirm{display:none;margin-top:10px;padding:12px;border-radius:12px;background:var(--tint)}
+.confirm.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">ByahengPabama · capstone interview</div>
+    <h1>Pabama visit checklist</h1>
+    <p>Tick each question as you ask it and type the answer. Everything saves on this phone as you go. At the end, tap <b>Copy answers</b> and paste them to Claude.</p>
+  </header>
+
+  <div class="strip" aria-live="polite">
+    <div class="row"><span id="count">0 of 0 asked</span><span id="saved" class="note" style="margin:0"></span></div>
+    <div class="bar"><i id="bar"></i></div>
+  </div>
+
+  <section>
+    <h2>Interview details</h2>
+    <div class="q">
+      <div class="fields">
+        <div><label for="f-date">Date</label><input type="date" id="f-date" data-field="date"></div>
+        <div><label for="f-place">Place (terminal or office)</label><input type="text" id="f-place" data-field="place"></div>
+        <div><label for="f-name">Person interviewed</label><input type="text" id="f-name" data-field="name"></div>
+        <div><label for="f-role">Their position</label><input type="text" id="f-role" data-field="role"></div>
+      </div>
+      <label class="tick" style="margin-left:0"><input type="checkbox" data-field="consent"> They agreed to the interview and to the answers being used for the capstone</label>
+    </div>
+  </section>
+
+  <div id="sections"></div>
+
+  <section>
+    <h2>Send it to Claude</h2>
+    <p class="why">Copies everything above as plain text, ready to paste into the chat.</p>
+    <div class="actions">
+      <button class="btn" id="copy" type="button">Copy answers</button>
+      <button class="btn ghost" id="show" type="button">Show text</button>
+      <button class="btn ghost" id="reset" type="button">Start over</button>
+    </div>
+    <div class="confirm" id="confirm" role="alertdialog" aria-label="Clear all answers?">
+      <p style="margin:0 0 10px"><b>Clear all answers?</b> This can't be undone.</p>
+      <div class="actions" style="margin:0"><button class="btn" id="yes" type="button">Yes, clear</button><button class="btn ghost" id="no" type="button">Keep them</button></div>
+    </div>
+    <pre id="out" hidden></pre>
+    <p class="note">Answers are kept only in this browser on this phone. Open the page once with signal before the visit; if the page reloads, your answers are still there. The Bisaya lines are suggestions for how to ask: change them to your own words.</p>
+  </section>
+</div>
+
+<script>
+{
+const SECTIONS = [
+  { title: 'The ticketing device (GPS)', why: 'Decides whether the conductors’ ticketing devices can track the buses instead of inspectors.', qs: [
+    { id: 'dev-model', t: 'What brand and model is the ticketing device? Take a photo of its label.', b: 'Unsa ang brand ug model sa ticketing device? Pwede ko magkuha og picture sa label?', photo: true },
+    { id: 'dev-gps', t: 'Does it have GPS?', b: 'Naa ba kini’y GPS?', choices: ['Yes', 'No', 'Not sure'] },
+    { id: 'dev-sim', t: 'Does it have a SIM or mobile data? Does it already send data somewhere?', b: 'Naa ba kini’y SIM o mobile data? Nagpadala na ba kini og data bisan asa?', choices: ['Yes', 'No', 'Not sure'] },
+    { id: 'dev-offline', t: 'With no signal, does it save the data and send it later?', b: 'Kung walay signal, i-save ba niya ang data ug ipadala ra unya?', choices: ['Yes', 'No', 'Not sure'] },
+    { id: 'dev-owner', t: 'Who runs the system: Pabama or a supplier? Name and contact of the supplier.', b: 'Kinsa ang nagpadagan sa system, ang Pabama o usa ka supplier? Unsa ang pangalan ug contact sa supplier?', choices: ['Pabama', 'Supplier', 'Not sure'] },
+    { id: 'dev-share', t: 'Can the location data be shared with our system (an API or a regular export)?', b: 'Pwede ba ma-share ang location data sa among system?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'dev-permit', t: 'Will management allow us to use this data for the capstone?', b: 'Motugot ba ang management nga gamiton namo kini nga data para sa among capstone?', choices: ['Yes', 'No', 'Need to ask'] },
+  ]},
+  { title: 'Buses and conductors', why: 'A GPS point is only useful if we know which bus it comes from.', qs: [
+    { id: 'bus-device', t: 'Does each device stay with one bus, or go with the conductor?', b: 'Ang device ba magpabilin sa usa ka bus, o modala ang conductor bisan asang bus siya?', choices: ['Stays with the bus', 'Goes with the conductor', 'Not sure'] },
+    { id: 'bus-switch', t: 'Do conductors switch buses? How often?', b: 'Nagbalhin-balhin ba og bus ang mga conductor? Kapila?', choices: ['Yes, often', 'Sometimes', 'No'] },
+    { id: 'bus-assign', t: 'Who assigns conductors to buses, and is it written down?', b: 'Kinsa ang nag-assign sa conductor sa bus, ug gisulat ba kini?' },
+    { id: 'bus-staff', t: 'Which terminals have staff or an officer who could record who is on which bus?', b: 'Asang mga terminal naay staff o officer nga makarekord kung kinsa ang naa sa asang bus?' },
+  ]},
+  { title: 'Fares', why: 'Our calculator must show exactly what is printed on the ticket.', qs: [
+    { id: 'fare-round', t: 'How are fares rounded? For example, is ₱341.10 charged as ₱341, ₱340 or ₱345?', b: 'Giunsa pag-round sa plete? Pananglitan, ang ₱341.10 kay ₱341, ₱340, o ₱345?', choices: ['Nearest peso', 'Nearest ₱5', 'Always up', 'Other'] },
+    { id: 'fare-disc', t: 'Is the 20% student, senior or PWD discount taken before or after rounding?', b: 'Ang 20% discount ba sa estudyante, senior, ug PWD gikuha una o human sa pag-round?', choices: ['Before', 'After', 'Not sure'] },
+    { id: 'fare-matrix', t: 'Can we get a copy or photo of the current fare matrix (ordinary and aircon)?', b: 'Pwede ba mi makakuha og kopya o picture sa fare matrix karon, ordinary ug aircon?', photo: true },
+  ]},
+  { title: 'Lost and found', why: 'For the safer claim process: vague public posts, details checked by staff.', qs: [
+    { id: 'lf-now', t: 'What happens now when something is left on a bus?', b: 'Unsa ang ginabuhat karon kung naay nabilin sa bus?' },
+    { id: 'lf-keep', t: 'How long are unclaimed items kept, and what happens after?', b: 'Unsa kadugay ginatipigan ang wala na-claim nga gamit, ug unsa ang mahitabo human?' },
+    { id: 'lf-who', t: 'Who handles claims, and how do they check the owner (ID, describing the item)?', b: 'Kinsa ang nag-asikaso sa pag-claim, ug giunsa nila pag-check nga sila gyud ang tag-iya?' },
+  ]},
+  { title: 'Scope check', why: 'Changes to tell Sir Portal about.', qs: [
+    { id: 'sc-inspector', t: 'If the devices can track the buses, is it OK to drop the inspector role, with admin able to set a bus’s status by hand as a fallback?', b: 'Kung kaya sa device mo-track sa bus, okay ra ba nga wala na ang inspector, ug ang admin na lang ang mo-update kung naay problema?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'sc-screens', t: 'Optional, for later: do the terminals have TVs or screens that could show a departure board?', b: 'Naa bay TV o screen sa mga terminal nga pwede butangan og departure board?', choices: ['Yes', 'No', 'Not sure'] },
+  ]},
+];
+
+const KEY = 'bp-visit-checklist-v1';
+let data = {};
+try { data = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { data = {}; }
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const all = SECTIONS.flatMap((s) => s.qs);
+let n = 0;
+
+document.getElementById('sections').innerHTML = SECTIONS.map((s) => `
+  <section><h2>${esc(s.title)}</h2><p class="why">${esc(s.why)}</p>
+  ${s.qs.map((q) => { n++; return `
+    <div class="q" id="q-${q.id}">
+      <div class="qhead"><span class="num">${n}</span><div>
+        <p class="qt">${esc(q.t)}</p><p class="ask" lang="ceb">${esc(q.b)}</p></div></div>
+      ${q.choices ? `<div class="chips" role="group" aria-label="Answer">${q.choices.map((c) => `<button type="button" class="chip" data-q="${q.id}" data-c="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>` : ''}
+      <textarea data-field="${q.id}-note" aria-label="Answer and notes for question ${n}" placeholder="Answer and notes"></textarea>
+      ${q.photo ? `<label class="tick"><input type="checkbox" data-field="${q.id}-photo"> Photo taken</label>` : ''}
+      <label class="tick"><input type="checkbox" data-field="${q.id}-asked"> Asked</label>
+    </div>`; }).join('')}
+  </section>`).join('');
+
+const savedEl = document.getElementById('saved');
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(data)); savedEl.textContent = 'Saved on this phone'; }
+  catch (e) { savedEl.textContent = 'Not saved: copy your answers before leaving'; }
+}
+function progress() {
+  const asked = all.filter((q) => data[q.id + '-asked']).length;
+  document.getElementById('count').textContent = `${asked} of ${all.length} asked`;
+  document.getElementById('bar').style.width = `${(asked / all.length) * 100}%`;
+  all.forEach((q) => document.getElementById('q-' + q.id).classList.toggle('done', !!data[q.id + '-asked']));
+}
+function paint() {
+  document.querySelectorAll('[data-field]').forEach((el) => {
+    const v = data[el.dataset.field];
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v || '';
+  });
+  document.querySelectorAll('.chip').forEach((b) => b.setAttribute('aria-pressed', String(data[b.dataset.q] === b.dataset.c)));
+  progress();
+}
+
+document.addEventListener('input', (e) => {
+  const f = e.target.dataset && e.target.dataset.field;
+  if (!f) return;
+  data[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  save(); progress();
+});
+document.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (!chip) return;
+  const q = chip.dataset.q;
+  data[q] = data[q] === chip.dataset.c ? '' : chip.dataset.c;
+  if (data[q] && !data[q + '-asked']) data[q + '-asked'] = true;
+  save(); paint();
+});
+
+function asText() {
+  const lines = ['PABAMA VISIT CHECKLIST',
+    `Date: ${data.date || '-'} | Place: ${data.place || '-'}`,
+    `Interviewed: ${data.name || '-'} (${data.role || '-'}) | Consent: ${data.consent ? 'yes' : 'not ticked'}`, ''];
+  let i = 0;
+  SECTIONS.forEach((s) => {
+    lines.push('== ' + s.title.toUpperCase());
+    s.qs.forEach((q) => {
+      i++;
+      const parts = [];
+      if (data[q.id]) parts.push(data[q.id]);
+      if ((data[q.id + '-note'] || '').trim()) parts.push(data[q.id + '-note'].trim());
+      if (q.photo) parts.push(data[q.id + '-photo'] ? 'photo taken' : 'no photo');
+      lines.push(`${i}. ${q.t}`);
+      lines.push(`   -> ${data[q.id + '-asked'] ? (parts.join(' | ') || 'asked, no answer written') : 'NOT ASKED'}`);
+    });
+    lines.push('');
+  });
+  return lines.join('\n');
+}
+const out = document.getElementById('out');
+document.getElementById('show').addEventListener('click', () => { out.textContent = asText(); out.hidden = !out.hidden; });
+document.getElementById('copy').addEventListener('click', async (e) => {
+  const btn = e.currentTarget;
+  out.textContent = asText();
+  try { await navigator.clipboard.writeText(out.textContent); btn.textContent = 'Copied'; }
+  catch (err) { out.hidden = false; btn.textContent = 'Select the text below and copy it'; }
+  setTimeout(() => { btn.textContent = 'Copy answers'; }, 2500);
+});
+const confirmBox = document.getElementById('confirm');
+document.getElementById('reset').addEventListener('click', () => confirmBox.classList.add('show'));
+document.getElementById('no').addEventListener('click', () => confirmBox.classList.remove('show'));
+document.getElementById('yes').addEventListener('click', () => { data = {}; save(); paint(); out.hidden = true; confirmBox.classList.remove('show'); });
+
+paint();
+}
+</script>
+</body>
+</html>
