@@ -19,6 +19,37 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  # Makes the app icon (below). Run once after `flutter create`, and again
+  # when switching between the demo and live icons:
+  #   dart run flutter_launcher_icons                                  (demo)
+  #   dart run flutter_launcher_icons -f flutter_launcher_icons_live.yaml   (live)
+  flutter_launcher_icons: ^0.14.1
+
+# The demo app's icon: the Pabama logo with a small "demo" tag (lower left).
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/app_icon/icon_demo.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/app_icon/foreground_demo.png
+  min_sdk_android: 21
 
 flutter:
   uses-material-design: true
+
+  # The website's pictures and icons (public/images, PulsoIcon rendered to PNG).
+  assets:
+    - assets/images/
+    - assets/icons/
+
+  # Overpass, the website's heading font (public/fonts), as TTF for Flutter.
+  # SIL Open Font License: assets/fonts/OFL.txt
+  fonts:
+    - family: Overpass
+      fonts:
+        - asset: assets/fonts/Overpass-600.ttf
+          weight: 600
+        - asset: assets/fonts/Overpass-700.ttf
+          weight: 700
+        - asset: assets/fonts/Overpass-800.ttf
+          weight: 800

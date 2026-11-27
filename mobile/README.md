@@ -23,7 +23,7 @@ Needs Flutter 3.27 or newer and Android Studio.
    flutter pub get
    ```
 
-2. **Internet permission (important).** Open `android/app/src/main/AndroidManifest.xml`
+1. **Internet permission (important).** Open `android/app/src/main/AndroidManifest.xml`
    and add this line just above `<application`:
 
    ```xml
@@ -32,6 +32,14 @@ Needs Flutter 3.27 or newer and Android Studio.
 
    Without it the app works when run from Android Studio but shows
    "Can't load this right now" in the release APK.
+
+2. **App icon.** Run once (the demo icon has a small "demo" tag):
+
+   ```
+   dart run flutter_launcher_icons
+   ```
+
+   For the live app: `dart run flutter_launcher_icons -f flutter_launcher_icons_live.yaml`.
 
 3. **App name.** In the same file, set `android:label="ByahengPabama"`.
 

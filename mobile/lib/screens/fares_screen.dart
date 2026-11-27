@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../app_state.dart';
+import '../design.dart';
 import '../strings.dart';
 import '../widgets.dart';
 
@@ -78,63 +79,86 @@ class _FaresScreenState extends State<FaresScreen> {
         .toList();
     String name(int? id) => stops.firstWhere((s) => s['id'] == id, orElse: () => {'name': ''})['name'] as String;
 
+    final c = Bp.of(context);
     return QuietRefresh(
       onRefresh: _load,
       child: ListView(
         physics: pullable,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: screenPadding,
         children: [
-          Text(app.t('Fares'), style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 6),
-          Text(app.t('Work out your fare before you ride. Students, senior citizens and PWDs get 20% off.'),
-              style: TextStyle(color: Theme.of(context).hintColor)),
-          const SizedBox(height: 16),
-          if (_matrix!.isSaved) ...[SavedNotice(savedAt: _matrix!.savedAt!), const SizedBox(height: 12)],
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                SectionLabel(app.t('Where will you get on?')),
-                StopPicker(value: from, stops: stops, hint: '', onChanged: (id) => setState(() => _from = id)),
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: IconButton.outlined(
-                    tooltip: app.t('Swap stops'),
-                    icon: const Icon(Icons.swap_vert_rounded),
-                    onPressed: () => setState(() {
-                      _from = to;
-                      _to = from;
-                    }),
+          PageHead(
+            title: app.t('Fares'),
+            lede: app.t('Work out your fare before you ride. Students, senior citizens and PWDs get 20% off.'),
+          ),
+          if (_matrix!.isSaved) ...[SavedNotice(savedAt: _matrix!.savedAt!), const SizedBox(height: S.s3)],
+          BpCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              CardTitle(app.t('Fare calculator')),
+              // The two stops with the round swap button between them, as on the site.
+              Stack(clipBehavior: Clip.none, children: [
+                Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SectionLabel(app.t('Where will you get on?')),
+                  StopPicker(value: from, stops: stops, hint: '', onChanged: (id) => setState(() => _from = id)),
+                  const SizedBox(height: S.s3),
+                  SectionLabel(app.t('Where will you get off?')),
+                  StopPicker(value: to, stops: stops, hint: '', onChanged: (id) => setState(() => _to = id)),
+                ]),
+                Positioned(
+                  right: 44,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: Material(
+                      color: c.surface,
+                      shape: CircleBorder(side: BorderSide(color: c.borderStrong, width: 1.5)),
+                      elevation: 2,
+                      shadowColor: const Color(0x33000000),
+                      child: InkWell(
+                        customBorder: const CircleBorder(),
+                        onTap: () => setState(() {
+                          _from = to;
+                          _to = from;
+                        }),
+                        child: Tooltip(
+                          message: app.t('Swap stops'),
+                          child: SizedBox(width: 44, height: 44, child: Icon(Icons.swap_vert_rounded, color: c.brandText)),
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-                SectionLabel(app.t('Where will you get off?')),
-                StopPicker(value: to, stops: stops, hint: '', onChanged: (id) => setState(() => _to = id)),
-                const SizedBox(height: 16),
-                SectionLabel(app.t('Bus type')),
-                Choice<String>(
-                  value: app.type,
-                  options: {'all': app.t('All'), 'aircon': app.t('Aircon'), 'ordinary': app.t('Ordinary')},
-                  onChanged: (t) => app.setTrip(type: t),
-                ),
               ]),
-            ),
+              const SizedBox(height: S.s4),
+              SectionLabel(app.t('Bus type')),
+              Choice<String>(
+                value: app.type,
+                options: {'all': app.t('All'), 'aircon': app.t('Aircon'), 'ordinary': app.t('Ordinary')},
+                onChanged: (t) => app.setTrip(type: t),
+              ),
+              const SizedBox(height: S.s4),
+              if (from == to || row == null)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: S.s4, vertical: S.s3),
+                  decoration: BoxDecoration(color: c.warnBg, borderRadius: BorderRadius.circular(S.rMd)),
+                  child: Text(app.t('Choose a stop further along the route.'), style: TextStyle(color: c.warn, fontWeight: FontWeight.w600)),
+                )
+              else ...[
+                Text('${name(from)} → ${name(to)} · ${app.t('about :km km', {'km': '${row['km']}'})}',
+                    style: TextStyle(color: c.ink2, fontSize: Fs.sm)),
+                const SizedBox(height: S.s3),
+                for (final cl in classes)
+                  if (row[cl] is List) ...[_FareCard(busClass: cl, fares: (row[cl] as List).cast<num>()), const SizedBox(height: S.s3)],
+              ],
+            ]),
           ),
-          const SizedBox(height: 16),
-          if (from == to || row == null)
-            Text(app.t('Choose a stop further along the route.'))
-          else ...[
-            Text('${name(from)} → ${name(to)} · ${app.t('about :km km', {'km': '${row['km']}'})}',
-                style: TextStyle(color: Theme.of(context).hintColor)),
-            const SizedBox(height: 10),
-            for (final c in classes)
-              if (row[c] is List) ...[_FareCard(busClass: c, fares: (row[c] as List).cast<num>()), const SizedBox(height: 10)],
-          ],
         ],
       ),
     );
   }
 }
 
+/// One bus type's fare (the site's .fare-calc-row): the regular fare in red,
+/// then the student, senior or PWD fare under a dashed line.
 class _FareCard extends StatelessWidget {
   const _FareCard({required this.busClass, required this.fares});
 
@@ -144,25 +168,45 @@ class _FareCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(children: [
-          Row(children: [
-            Expanded(
-              child: Text(app.t(busClass == 'aircon' ? 'Aircon bus' : 'Ordinary bus'),
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-            ),
-            Text(peso(fares[0]), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: scheme.primary)),
-          ]),
-          const Divider(height: 24),
-          Row(children: [
-            Expanded(child: Text(app.t('Student, senior or PWD'))),
-            Text(peso(fares[1]), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          ]),
+    final c = Bp.of(context);
+    return Container(
+      padding: const EdgeInsets.all(S.s4),
+      decoration: BoxDecoration(color: c.surface2, borderRadius: BorderRadius.circular(S.rMd)),
+      child: Column(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Expanded(
+            child: Text(app.t(busClass == 'aircon' ? 'Aircon bus' : 'Ordinary bus'),
+                style: TextStyle(fontSize: Fs.lg, fontWeight: FontWeight.w700, color: c.ink)),
+          ),
+          Text(peso(fares[0]), style: h(Fs.x2l, weight: FontWeight.w800, color: c.brandText)),
         ]),
-      ),
+        const SizedBox(height: S.s2),
+        CustomPaint(size: const Size(double.infinity, 1), painter: _Dashed(c.borderStrong)),
+        const SizedBox(height: S.s2),
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Expanded(child: Text(app.t('Student, senior or PWD'), style: TextStyle(color: c.ink))),
+          Text(peso(fares[1]), style: h(Fs.xl, weight: FontWeight.w800, color: c.ink)),
+        ]),
+      ]),
     );
   }
+}
+
+class _Dashed extends CustomPainter {
+  _Dashed(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (double x = 0; x < size.width; x += 6) {
+      canvas.drawLine(Offset(x, 0), Offset(x + 3, 0), p);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_Dashed old) => old.color != color;
 }

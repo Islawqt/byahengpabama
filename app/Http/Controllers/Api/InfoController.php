@@ -4,6 +4,9 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\BusRoute;
+use App\Services\BusTracker;
+use App\Services\FareMatrix;
+use App\Services\BusPosition;
 use App\Support\Settings;
 use Illuminate\Http\JsonResponse;
 
@@ -13,9 +16,17 @@ use Illuminate\Http\JsonResponse;
  */
 class InfoController extends Controller
 {
-    public function app(Settings $settings): JsonResponse
+    public function app(Settings $settings, BusTracker $tracker, FareMatrix $matrix): JsonResponse
     {
+        // The notes beside the bus on Home, worked out as on the website's Home.
+        $positions = $tracker->positions();
+        $latest = $positions->filter(fn (BusPosition $p) => $p->report && $p->checkpoint)
+            ->sortByDesc(fn (BusPosition $p) => $p->report->reported_at)->first();
+
         return response()->json([
+            'onTheRoad' => $positions->filter(fn (BusPosition $p) => $p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL)->count(),
+            'latestReport' => $latest ? ['bus' => $latest->bus->label(), 'stop' => $latest->checkpoint->name] : null,
+            'fareFrom' => $matrix->lowest(),
             // Raise this in .env to tell older apps to update.
             'minVersion' => (int) config('services.android.min_version', 1),
             'demo' => (bool) config('app.demo'),

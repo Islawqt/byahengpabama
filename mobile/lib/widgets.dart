@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import 'app_state.dart';
+import 'design.dart';
 import 'strings.dart';
 
 /// Scrolling that can be pulled past the top, on Android too.
@@ -35,7 +36,15 @@ class _QuietRefreshState extends State<QuietRefresh> {
   Widget build(BuildContext context) => NotificationListener<ScrollNotification>(onNotification: _onScroll, child: widget.child);
 }
 
-/// A thin line when the screen shows the copy saved on the phone.
+/// Room at the bottom of every screen, so the last card can scroll above
+/// the tab bar's red circle and Ally's button.
+const double screenBottom = 104;
+
+/// The padding of every screen's list: the site's 16px gutter.
+const screenPadding = EdgeInsets.fromLTRB(S.gutter, S.s4, S.gutter, screenBottom);
+
+/// A thin line when the screen shows the copy saved on the phone (the site's
+/// "info may be old" banner).
 class SavedNotice extends StatelessWidget {
   const SavedNotice({super.key, required this.savedAt});
 
@@ -44,17 +53,17 @@ class SavedNotice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final c = Bp.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: scheme.secondaryContainer, borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsets.symmetric(horizontal: S.s3, vertical: 10),
+      decoration: BoxDecoration(color: c.warnBg, borderRadius: BorderRadius.circular(S.rMd)),
       child: Row(children: [
-        Icon(Icons.wifi_off_rounded, size: 18, color: scheme.onSecondaryContainer),
-        const SizedBox(width: 8),
+        BpIcon('wifi-off', size: 18, color: c.warn),
+        const SizedBox(width: S.s2),
         Expanded(
           child: Text(
             app.t('No connection. Showing what was saved at :time.', {'time': clock(savedAt)}),
-            style: TextStyle(fontSize: 13, color: scheme.onSecondaryContainer),
+            style: TextStyle(fontSize: Fs.sm, color: c.warn, fontWeight: FontWeight.w600),
           ),
         ),
       ]),
@@ -71,20 +80,21 @@ class LoadError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
+    final c = Bp.of(context);
     return Padding(
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(S.s5),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        const Icon(Icons.signal_wifi_connected_no_internet_4_rounded, size: 40),
-        const SizedBox(height: 12),
-        Text(app.t("Can't load this right now. Check your signal."), textAlign: TextAlign.center),
-        const SizedBox(height: 12),
+        BpIcon('wifi-off', size: 40, color: c.ink2),
+        const SizedBox(height: S.s3),
+        Text(app.t("Can't load this right now. Check your signal."), textAlign: TextAlign.center, style: TextStyle(color: c.ink2)),
+        const SizedBox(height: S.s3),
         FilledButton(onPressed: onRetry, child: Text(app.t('Try again'))),
       ]),
     );
   }
 }
 
-/// A status pill. "Incoming" is good news, so it is green, not a warning.
+/// A status badge. "Incoming" is good news, so it is green, not a warning.
 class StatusPill extends StatelessWidget {
   const StatusPill({super.key, required this.label, required this.status, required this.tone});
 
@@ -93,24 +103,10 @@ class StatusPill extends StatelessWidget {
   final String tone;
 
   @override
-  Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final effective = status == 'incoming' ? 'ok' : tone;
-    final (bg, fg) = switch (effective) {
-      'ok' => dark ? (const Color(0xFF13351F), const Color(0xFF7FD69B)) : (const Color(0xFFE3F4E8), const Color(0xFF1E6B3A)),
-      'danger' => dark ? (const Color(0xFF3D1414), const Color(0xFFFF9B9B)) : (const Color(0xFFFDE3E1), const Color(0xFFA30000)),
-      'info' => dark ? (const Color(0xFF14273D), const Color(0xFF9CC7FF)) : (const Color(0xFFE2EEFC), const Color(0xFF1D4F91)),
-      _ => dark ? (const Color(0xFF2A2A2A), const Color(0xFFCFCFCF)) : (const Color(0xFFEEECE6), const Color(0xFF4A4945)),
-    };
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(99)),
-      child: Text(label, style: TextStyle(color: fg, fontSize: 12.5, fontWeight: FontWeight.w700)),
-    );
-  }
+  Widget build(BuildContext context) => BpBadge(label: label, tone: status == 'incoming' ? 'ok' : tone);
 }
 
-/// A labelled group of choices (direction, bus type).
+/// A labelled group of choices (direction, bus type): the site's switch.
 class Choice<T> extends StatelessWidget {
   const Choice({super.key, required this.value, required this.options, required this.onChanged});
 
@@ -119,18 +115,7 @@ class Choice<T> extends StatelessWidget {
   final ValueChanged<T> onChanged;
 
   @override
-  Widget build(BuildContext context) {
-    return SegmentedButton<T>(
-      showSelectedIcon: false,
-      style: const ButtonStyle(visualDensity: VisualDensity.standard),
-      segments: [
-        for (final entry in options.entries)
-          ButtonSegment<T>(value: entry.key, label: Text(entry.value, textAlign: TextAlign.center)),
-      ],
-      selected: {value},
-      onSelectionChanged: (s) => onChanged(s.first),
-    );
-  }
+  Widget build(BuildContext context) => BpSegmented<T>(value: value, options: options, onChanged: onChanged);
 }
 
 class SectionLabel extends StatelessWidget {
@@ -139,13 +124,10 @@ class SectionLabel extends StatelessWidget {
   final String text;
 
   @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
-      );
+  Widget build(BuildContext context) => FieldLabel(text);
 }
 
-/// A stop dropdown in a rounded box.
+/// A stop list in the site's select box: 1.5px border, 8px corners, 48px tall.
 class StopPicker extends StatelessWidget {
   const StopPicker({super.key, required this.value, required this.stops, required this.hint, required this.onChanged});
 
@@ -156,17 +138,24 @@ class StopPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final c = Bp.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      constraints: const BoxConstraints(minHeight: S.tap),
+      padding: const EdgeInsets.only(left: S.s3, right: S.s2),
       decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
-        borderRadius: BorderRadius.circular(12),
+        color: c.surface,
+        border: Border.all(color: c.borderStrong, width: 1.5),
+        borderRadius: BorderRadius.circular(S.rSm),
       ),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<int>(
           value: stops.any((s) => s['id'] == value) ? value : null,
           isExpanded: true,
-          hint: Text(hint),
+          dropdownColor: c.surface,
+          borderRadius: BorderRadius.circular(S.rMd),
+          icon: BpIcon('chevron-down', size: 20, color: c.ink2),
+          style: TextStyle(color: c.ink, fontSize: Fs.md),
+          hint: Text(hint, style: TextStyle(color: c.ink3, fontSize: Fs.md)),
           items: [for (final s in stops) DropdownMenuItem(value: s['id'] as int, child: Text(s['name'] as String))],
           onChanged: (id) {
             if (id != null) onChanged(id);

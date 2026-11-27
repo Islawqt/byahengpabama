@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../api.dart';
 import '../app_state.dart';
+import '../design.dart';
 import '../strings.dart';
 import '../widgets.dart';
 
@@ -131,6 +132,7 @@ class _TrackScreenState extends State<TrackScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     AppScope.of(context); // rebuild when the trip or language changes
+    final c = Bp.of(context);
     if (_failed) return Center(child: LoadError(onRetry: _loadRoutes));
     if (_route == null) return const Center(child: CircularProgressIndicator());
 
@@ -142,34 +144,53 @@ class _TrackScreenState extends State<TrackScreen> with WidgetsBindingObserver {
       onRefresh: _loadBuses,
       child: ListView(
         physics: pullable,
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+        padding: screenPadding,
         children: [
+          if (stopName == null) PageHead(title: app.t('Track a bus')),
           if (stopName == null || _editing) _form() else _tripBar(stopName),
-          const SizedBox(height: 16),
-          if (_buses?.isSaved == true) ...[SavedNotice(savedAt: _buses!.savedAt!), const SizedBox(height: 12)],
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Expanded(
-              child: Text(
-                stopName == null ? app.t('Pick your stop to see the next buses.') : app.t('Buses coming to :stop', {'stop': stopName}),
-                style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+          const SizedBox(height: S.s5),
+          if (_buses?.isSaved == true) ...[SavedNotice(savedAt: _buses!.savedAt!), const SizedBox(height: S.s3)],
+          // "Buses coming to Valencia" and when the times were worked out.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.end,
+            spacing: S.s3,
+            runSpacing: S.s1,
+            children: [
+              Text(
+                stopName == null ? app.t('Buses on this route') : app.t('Buses coming to :stop', {'stop': stopName}),
+                style: h(Fs.lg, height: 1.2, color: c.ink),
               ),
-            ),
-            if (updated != null)
-              Text(app.t('Updated :time', {'time': clock(updated)}), style: TextStyle(fontSize: 12.5, color: Theme.of(context).hintColor)),
-          ]),
-          const SizedBox(height: 10),
+              if (updated != null)
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(width: 8, height: 8, decoration: BoxDecoration(color: c.ok, shape: BoxShape.circle)),
+                  const SizedBox(width: 6),
+                  Text(app.t('Updated :time', {'time': clock(updated)}), style: h(Fs.sm, weight: FontWeight.w600, color: c.ink2)),
+                ]),
+            ],
+          ),
+          const SizedBox(height: S.s3),
           if (_buses == null)
-            const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator()))
+            const Padding(padding: EdgeInsets.all(S.s5), child: Center(child: CircularProgressIndicator()))
           else if (buses.isEmpty)
-            Card(child: Padding(padding: const EdgeInsets.all(18), child: Text(app.t('No buses on their way yet'))))
+            BpCard(child: Text(app.t('No buses on their way yet'), style: TextStyle(color: c.ink2)))
           else
-            for (var i = 0; i < buses.length; i++) ...[_BusCard(bus: buses[i], next: i == 0 && stopName != null), const SizedBox(height: 10)],
+            // One card with a row per bus; the next bus is a tinted block.
+            BpCard(
+              padding: EdgeInsets.zero,
+              child: Column(children: [
+                for (var i = 0; i < buses.length; i++) ...[
+                  if (i > 0 && !(i == 1 && stopName != null)) Divider(height: 1, thickness: 1, color: c.border),
+                  _BusCard(bus: buses[i], next: i == 0 && stopName != null),
+                ],
+              ]),
+            ),
           if (_buses != null) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: S.s4),
             _RouteLine(stops: _stops, onRoute: ((_buses!.data['onRoute'] as List?) ?? []).cast<Map<String, dynamic>>(), hereId: _stop?['id'] as int?),
           ],
-          const SizedBox(height: 12),
-          Center(child: Text(app.t('Pull down to refresh'), style: TextStyle(fontSize: 12, color: Theme.of(context).hintColor))),
+          const SizedBox(height: S.s3),
+          Center(child: Text(app.t('Pull down to refresh'), style: TextStyle(fontSize: Fs.xs, color: c.ink2))),
         ],
       ),
     );
@@ -177,49 +198,64 @@ class _TrackScreenState extends State<TrackScreen> with WidgetsBindingObserver {
 
   /// Once a stop is picked, the form folds into one line so the buses come first.
   Widget _tripBar(String stopName) {
+    final c = Bp.of(context);
     final typeLabel = {'all': app.t('All'), 'aircon': app.t('Aircon'), 'ordinary': app.t('Ordinary')}[app.type]!;
-    return Card(
-      child: ListTile(
-        contentPadding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
-        title: Text(stopName, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('→ ${_route?['to']} · $typeLabel'),
-        trailing: TextButton(onPressed: () => setState(() => _editing = true), child: Text(app.t('Choose your stop'))),
-      ),
+    return BpCard(
+      padding: const EdgeInsets.fromLTRB(S.s4, S.s3, S.s3, S.s3),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('$stopName → ${_route?['to']}', style: TextStyle(fontWeight: FontWeight.w700, color: c.ink, height: 1.3)),
+            Text(typeLabel, style: TextStyle(fontSize: Fs.sm, color: c.ink2, height: 1.3)),
+          ]),
+        ),
+        const SizedBox(width: S.s3),
+        OutlinedButton(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, 44),
+            shape: const StadiumBorder(),
+            side: BorderSide(color: c.border),
+            foregroundColor: c.brandText,
+            textStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: Fs.md),
+          ),
+          onPressed: () => setState(() => _editing = true),
+          child: Text(app.t('Change')),
+        ),
+      ]),
     );
   }
 
   Widget _form() {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SectionLabel(app.t('Direction')),
-          Choice<int>(
-            value: _route!['id'] as int,
-            options: {for (final r in _routes) r['id'] as int: '${r['from']} → ${r['to']}'},
-            onChanged: (id) => _change(route: id),
-          ),
-          const SizedBox(height: 16),
-          SectionLabel(app.t("I'm waiting at")),
-          StopPicker(
-            value: _stop?['id'] as int?,
-            stops: _stops,
-            hint: app.t('Choose your stop'),
-            onChanged: (id) => _change(from: id),
-          ),
-          const SizedBox(height: 16),
-          SectionLabel(app.t('Bus type')),
-          Choice<String>(
-            value: app.type,
-            options: {'all': app.t('All'), 'aircon': app.t('Aircon'), 'ordinary': app.t('Ordinary')},
-            onChanged: (t) => _change(type: t),
-          ),
-        ]),
-      ),
+    return BpCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SectionLabel(app.t('Direction')),
+        Choice<int>(
+          value: _route!['id'] as int,
+          options: {for (final r in _routes) r['id'] as int: '${r['from']} → ${r['to']}'},
+          onChanged: (id) => _change(route: id),
+        ),
+        const SizedBox(height: S.s4),
+        SectionLabel(app.t("I'm waiting at")),
+        StopPicker(
+          value: _stop?['id'] as int?,
+          stops: _stops,
+          hint: app.t('Choose your stop'),
+          onChanged: (id) => _change(from: id),
+        ),
+        const SizedBox(height: S.s4),
+        SectionLabel(app.t('Bus type')),
+        Choice<String>(
+          value: app.type,
+          options: {'all': app.t('All'), 'aircon': app.t('Aircon'), 'ordinary': app.t('Ordinary')},
+          onChanged: (t) => _change(type: t),
+        ),
+      ]),
     );
   }
 }
 
+/// A row in the bus list (the site's .bus-row): bus number and status on the
+/// left, the time on the right in red. The next bus is a tinted block.
 class _BusCard extends StatelessWidget {
   const _BusCard({required this.bus, required this.next});
 
@@ -229,47 +265,60 @@ class _BusCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final scheme = Theme.of(context).colorScheme;
+    final c = Bp.of(context);
     final seen = bus['lastSeen'] as Map<String, dynamic>?;
     final problem = bus['problem'] as String?;
+    final eta = bus['etaLabel'] as String?;
 
-    return Card(
-      color: next ? scheme.primary.withValues(alpha: 0.10) : null,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (next) Text(app.t('Next bus'), style: TextStyle(color: scheme.primary, fontWeight: FontWeight.w800, fontSize: 12.5)),
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Bus ${bus['number']}', style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 6),
-                Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  StatusPill(label: bus['statusLabel'] as String? ?? '', status: bus['status'] as String? ?? '', tone: bus['tone'] as String? ?? ''),
-                  Text(bus['classLabel'] as String? ?? '', style: TextStyle(color: Theme.of(context).hintColor)),
-                ]),
+    final body = Padding(
+      padding: EdgeInsets.fromLTRB(S.s4, next ? S.s4 : S.s3, S.s4, S.s3),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (next) Text(app.t('Next bus'), style: TextStyle(color: c.brandText, fontWeight: FontWeight.w700, fontSize: Fs.xs, letterSpacing: 0.26)),
+              Text(app.t('Bus :number', {'number': '${bus['number']}'}), style: h(next ? Fs.xl : Fs.lg, height: 1.15, color: c.ink)),
+              const SizedBox(height: S.s1),
+              Wrap(spacing: S.s2, runSpacing: S.s1, crossAxisAlignment: WrapCrossAlignment.center, children: [
+                StatusPill(label: bus['statusLabel'] as String? ?? '', status: bus['status'] as String? ?? '', tone: bus['tone'] as String? ?? ''),
+                Text(bus['classLabel'] as String? ?? '', style: TextStyle(color: c.ink2, fontSize: Fs.sm)),
               ]),
+            ]),
+          ),
+          if (eta != null) ...[
+            const SizedBox(width: S.s3),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 176),
+              child: Text(eta,
+                  textAlign: TextAlign.right,
+                  style: h(next ? Fs.x2l : Fs.xl, weight: FontWeight.w800, height: 1.1, color: c.brandText)),
             ),
-            if (bus['etaLabel'] != null)
-              Text(bus['etaLabel'] as String, style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: scheme.primary)),
-          ]),
-          if (seen != null) ...[
-            const SizedBox(height: 10),
-            Text('${app.t('Last seen at :stop', {'stop': seen['stop'] as String})} · ${seen['ago']}',
-                style: TextStyle(fontSize: 13, color: Theme.of(context).hintColor)),
-          ],
-          if (problem != null) ...[
-            const SizedBox(height: 6),
-            Text(problem, style: TextStyle(fontSize: 13, color: scheme.error, fontWeight: FontWeight.w600)),
           ],
         ]),
-      ),
+        if (seen != null) ...[
+          const SizedBox(height: S.s2),
+          Text('${app.t('Last seen at :stop', {'stop': seen['stop'] as String})} · ${seen['ago']}',
+              style: TextStyle(fontSize: Fs.sm, color: c.ink2)),
+        ],
+        if (problem != null) ...[
+          const SizedBox(height: S.s1),
+          Text(problem, style: TextStyle(fontSize: Fs.sm, color: c.danger, fontWeight: FontWeight.w600)),
+        ],
+      ]),
+    );
+
+    if (!next) return body;
+    return Container(
+      margin: const EdgeInsets.all(S.s2),
+      decoration: BoxDecoration(color: c.nextTint, borderRadius: BorderRadius.circular(14)),
+      child: body,
     );
   }
 }
 
-/// Every stop with the buses near it. Buses that already passed the
-/// passenger's stop are greyed, so they are not mistaken for coming ones.
+/// Every stop with the buses near it, drawn like a metro line in Pabama red
+/// (the site's route line). Buses that already passed the passenger's stop
+/// are greyed, so they are not mistaken for coming ones.
 class _RouteLine extends StatelessWidget {
   const _RouteLine({required this.stops, required this.onRoute, required this.hereId});
 
@@ -280,24 +329,20 @@ class _RouteLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final scheme = Theme.of(context).colorScheme;
     final hereIndex = stops.indexWhere((s) => s['id'] == hereId);
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(app.t('Along the route'), style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 12),
-          for (var i = 0; i < stops.length; i++)
-            _row(context, i, hereIndex, scheme, app),
-        ]),
-      ),
+    return BpCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        CardTitle(app.t('Along the route')),
+        for (var i = 0; i < stops.length; i++) _row(context, i, hereIndex, app),
+      ]),
     );
   }
 
-  Widget _row(BuildContext context, int i, int hereIndex, ColorScheme scheme, AppState app) {
+  Widget _row(BuildContext context, int i, int hereIndex, AppState app) {
+    final c = Bp.of(context);
     final here = i == hereIndex;
+    final end = i == 0 || i == stops.length - 1;
     final near = onRoute.where((b) {
       final p = (b['position'] as num?)?.toDouble();
       return p != null && p.floor() == i;
@@ -307,49 +352,76 @@ class _RouteLine extends StatelessWidget {
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(
           width: 24,
-          child: Column(children: [
+          child: Stack(alignment: Alignment.topCenter, children: [
+            // The line: one thick red stroke through every stop.
+            Positioned(
+              top: i == 0 ? 10 : 0,
+              bottom: i == stops.length - 1 ? null : 0,
+              height: i == stops.length - 1 ? 10 : null,
+              child: Container(width: 6, color: c.brand),
+            ),
             Container(
-              width: 14,
-              height: 14,
-              margin: const EdgeInsets.only(top: 3),
+              width: here ? 18 : (end ? 16 : 14),
+              height: here ? 18 : (end ? 16 : 14),
+              margin: EdgeInsets.only(top: here ? 1 : (end ? 2 : 3)),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: here ? scheme.primary : scheme.surface,
-                border: Border.all(color: scheme.primary, width: 3),
+                color: here ? c.brand : c.surface,
+                border: Border.all(color: here ? c.surface : c.ink, width: end ? 3 : 2.5),
+                boxShadow: here ? [BoxShadow(color: c.brand, spreadRadius: 2)] : null,
               ),
             ),
-            if (i < stops.length - 1) Expanded(child: Container(width: 3, color: scheme.primary.withValues(alpha: 0.5))),
           ]),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(width: S.s3),
         Expanded(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.only(bottom: S.s4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Flexible(child: Text(stops[i]['name'] as String, style: TextStyle(fontWeight: here ? FontWeight.w800 : FontWeight.w500))),
+                Flexible(
+                  child: Text(stops[i]['name'] as String,
+                      style: TextStyle(fontWeight: here || end ? FontWeight.w700 : FontWeight.w500, color: c.ink, height: 1.35)),
+                ),
                 if (here) ...[
-                  const SizedBox(width: 8),
-                  Text(app.t('You are here'), style: TextStyle(color: scheme.primary, fontSize: 12, fontWeight: FontWeight.w700)),
+                  const SizedBox(width: S.s2),
+                  BpBadge(label: app.t('You are here'), tone: 'brand'),
                 ],
               ]),
               if (near.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Wrap(spacing: 6, children: [
+                const SizedBox(height: 6),
+                Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final b in near)
                     Opacity(
                       opacity: hereIndex >= 0 && ((b['position'] as num).toDouble() > hereIndex) ? 0.4 : 1,
-                      child: Chip(
-                        visualDensity: VisualDensity.compact,
-                        avatar: const Icon(Icons.directions_bus_rounded, size: 16),
-                        label: Text('${b['number']}'),
-                      ),
+                      child: _BusTag(number: '${b['number']}'),
                     ),
                 ]),
               ],
             ]),
           ),
         ),
+      ]),
+    );
+  }
+}
+
+/// The small red bus tag from the site's route map.
+class _BusTag extends StatelessWidget {
+  const _BusTag({required this.number});
+
+  final String number;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = Bp.of(context);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(6, 3, 9, 3),
+      decoration: BoxDecoration(color: c.brand, borderRadius: BorderRadius.circular(S.rPill)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        BpIcon('bus', size: 13, color: c.brandInk),
+        const SizedBox(width: 3),
+        Text(number, style: h(Fs.xs, color: c.brandInk, height: 1.2)),
       ]),
     );
   }

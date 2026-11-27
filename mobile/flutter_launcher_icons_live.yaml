@@ -1,0 +1,10 @@
+# The live app's icon (no "demo" tag). Use when building for
+# https://byahengpabama.site:
+#   dart run flutter_launcher_icons -f flutter_launcher_icons_live.yaml
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: assets/app_icon/icon_live.png
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: assets/app_icon/foreground_live.png
+  min_sdk_android: 21

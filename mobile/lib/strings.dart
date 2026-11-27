@@ -76,6 +76,33 @@ const Map<String, Map<String, String>> _words = {
     'fil': 'Demo data: halimbawa lang ang oras ng bus.',
     'ceb': 'Demo data: pananglitan lang ang oras sa bus.',
   },
+  // From the website's Home (lang/fil.json, lang/ceb.json).
+  "Where's the bus? Now you'll know.": {'fil': "Nasaan na ang bus? Malalaman mo na.", 'ceb': "Asa na ang bus? Mahibal-an na nimo karon."},
+  "See where each Pabama bus was last seen, and about when it reaches your stop.": {'fil': "Tingnan kung saan huling nakita ang bawat bus ng Pabama, at mga anong oras ito darating sa hintuan mo.", 'ceb': "Tan-awa kung asa kataposang nakita ang matag bus sa Pabama, ug mga unsang orasa kini moabot sa imong hunonganan."},
+  "Don't rush. Your bus is still two towns away.": {'fil': "Huwag magmadali. Dalawang bayan pa ang layo ng bus mo.", 'ceb': "Ayaw pagdali. Duha pa ka lungsod ang layo sa imong bus."},
+  "Check before you leave the house, so you wait at home and not by the road.": {'fil': "Tingnan muna bago umalis ng bahay, para sa bahay ka maghintay at hindi sa tabi ng daan.", 'ceb': "I-check una ka mogawas sa balay, aron sa balay ka maghulat ug dili sa daplin sa dalan."},
+  "Less waiting by the road. More time at home.": {'fil': "Bawas hintay sa daan. Dagdag oras sa bahay.", 'ceb': "Gamay ra nga hulat sa dalan. Dugay sa balay."},
+  "Pick your stop and see which buses are coming, rain or shine.": {'fil': "Piliin ang hintuan mo at tingnan kung aling mga bus ang parating, umulan man o umaraw.", 'ceb': "Pilia ang imong hunonganan ug tan-awa kung unsang mga bus ang padulong, init man o ulan."},
+  "Late for class? Check the bus first.": {'fil': "Late na sa klase? Tingnan muna ang bus.", 'ceb': "Late na sa klase? I-check una ang bus."},
+  "Arrival times and the student fare, in one look.": {'fil': "Oras ng dating at pamasahe ng estudyante, sa isang tingin.", 'ceb': "Oras sa pag-abot ug plete sa estudyante, makita dayon."},
+  "Going home this weekend? Know your ride and your fare.": {'fil': "Uuwi ngayong weekend? Alamin ang masasakyan at pamasahe mo.", 'ceb': "Mouli ka karong weekend? Hibaloi ang imong sakyan ug plete."},
+  "Regular, student, senior and PWD fares, worked out from LTFRB rates.": {'fil': "Pamasahe para sa regular, estudyante, senior at PWD, kinuwenta mula sa singil ng LTFRB.", 'ceb': "Plete sa regular, estudyante, senior ug PWD, gikuwenta gikan sa rate sa LTFRB."},
+  "Tell them what time to pick you up.": {'fil': "Sabihin sa susundo kung anong oras ka darating.", 'ceb': "Sultihi sila kung unsang orasa ka sugaton."},
+  "See about when your bus reaches your stop, then message whoever is fetching you.": {'fil': "Tingnan kung mga anong oras darating ang bus sa hintuan mo, tapos i-message ang susundo sa iyo.", 'ceb': "Tan-awa kung mga unsang orasa moabot ang bus sa imong hunonganan, dayon i-message ang mosugat nimo."},
+  "On the road now": {'fil': "Nasa daan ngayon", 'ceb': "Nagbiyahe karon"},
+  "Latest report": {'fil': "Pinakabagong ulat", 'ceb': "Pinakabag-ong report"},
+  "Fares from": {'fil': "Pamasahe mula", 'ceb': "Plete sugod sa"},
+  "Free to use": {'fil': "Libre gamitin", 'ceb': "Libre gamiton"},
+  "Or tap the bus.": {'fil': "O i-tap ang bus.", 'ceb': "O i-tap ang bus."},
+  "A Pabama double-decker bus": {'fil': "Double-decker na bus ng Pabama", 'ceb': "Usa ka double-decker nga bus sa Pabama"},
+  "Check the fare": {'fil': "Alamin ang pamasahe", 'ceb': "Tan-awa ang plete"},
+  "Change": {'fil': "Palitan", 'ceb': "Ilisan"},
+  ':count buses': {'fil': ':count bus', 'ceb': ':count ka bus'},
+  ':count bus': {'fil': ':count bus', 'ceb': ':count ka bus'},
+  // new: written for the app, please check
+  'No sign-up needed': {'fil': 'Walang sign-up', 'ceb': 'Walay sign-up'},
+  'Bus :number': {'fil': 'Bus :number', 'ceb': 'Bus :number'},
+  'Buses on this route': {'fil': 'Mga bus sa rutang ito', 'ceb': 'Mga bus niining rutaha'},
 };
 
 const languages = {'en': 'English', 'fil': 'Tagalog', 'ceb': 'Bisaya'};
