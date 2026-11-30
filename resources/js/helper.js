@@ -73,10 +73,11 @@ export function spotlight(key) {
 const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Words that give away the language of a typed message. Words Tagalog and
-// Bisaya share (salamat, gusto, mga, sa, ko, mo, wala) are left out.
+// Bisaya share (salamat, gusto, mga, sa, ko, mo, wala, pila, lagi, nako, nag)
+// are left out, so a Tagalog question is never answered in Bisaya.
 const LANG_WORDS = {
-    ceb: ['unsa', 'unsay', 'asa', 'pila', 'tagpila', 'nako', 'nimo', 'imong', 'akong', 'karon', 'gikan', 'padung', 'padulong', 'naa', 'kanus-a', 'unsaon', 'ganina', 'ugma', 'diri', 'didto', 'plete', 'pliti', 'nganong', 'ngano', 'dili', 'mosakay', 'manaog', 'moabot', 'kaayo', 'ug', 'hangtod', 'nabilin', 'kinsa', 'sab', 'pud', 'bitaw', 'nag', 'unta', 'lagi'],
-    fil: ['ano', 'saan', 'nasaan', 'magkano', 'ako', 'ikaw', 'ngayon', 'galing', 'papunta', 'mayroon', 'meron', 'kailan', 'ng', 'po', 'pamasahe', 'dito', 'doon', 'bukas', 'kanina', 'paano', 'hindi', 'sasakay', 'bababa', 'darating', 'naman', 'ba', 'hanggang', 'naiwan', 'sino', 'yung', 'nang', 'kasi', 'talaga', 'opo'],
+    ceb: ['unsa', 'unsay', 'asa', 'tagpila', 'pilay', 'nimo', 'imong', 'akong', 'karon', 'gikan', 'padung', 'padulong', 'naa', 'kanus-a', 'unsaon', 'ganina', 'ugma', 'diri', 'didto', 'plete', 'pliti', 'nganong', 'ngano', 'dili', 'mosakay', 'manaog', 'moabot', 'kaayo', 'ug', 'hangtod', 'nabilin', 'kinsa', 'sab', 'pud', 'bitaw', 'unta', 'kini', 'kana', 'adto', 'muabot', 'mohawa', 'molarga', 'mao', 'gyud', 'jud', 'atong'],
+    fil: ['ano', 'anong', 'saan', 'saang', 'nasaan', 'nasa', 'magkano', 'ikaw', 'ngayon', 'galing', 'papunta', 'pupunta', 'mayroon', 'meron', 'kailan', 'ng', 'po', 'opo', 'pamasahe', 'dito', 'doon', 'diyan', 'dyan', 'bukas', 'kanina', 'paano', 'hindi', 'sasakay', 'bababa', 'darating', 'dadaan', 'aalis', 'naman', 'ba', 'hanggang', 'naiwan', 'sino', 'yung', 'iyong', 'nang', 'kasi', 'talaga', 'ito', 'iyan', 'yan', 'kayo', 'natin', 'namin', 'gaano', 'ilan', 'alin', 'muna', 'sana', 'nawala', 'nakita', 'bang', 'papuntang', 'pauwi', 'nandito', 'nandiyan'],
     en: ['the', 'what', 'where', 'how', 'much', 'when', 'is', 'are', 'from', 'please', 'next', 'my', 'can', 'i', 'does', 'will', 'thanks', 'which', 'going', 'left', 'there', 'you', 'your', 'who'],
 };
 
@@ -152,6 +153,7 @@ function build(root) {
     let info = null;
     let pending = null; // what the next typed message answers (a step of a flow)
     let queue = Promise.resolve(); // bot replies come out one at a time
+    let lastBot = 0;
 
     // A complaint or ticket question in progress is remembered for this tab.
     const DRAFT = 'bp-kondi-draft';
@@ -300,8 +302,11 @@ function build(root) {
             return Promise.resolve();
         }
         queue = queue.then(async () => {
+            // A short "typing" moment so replies don't snap in; the first
+            // message of a reply waits a little, the ones after it barely.
             const dots = typing();
-            await pause(Math.min(900, 350 + html.length * 2));
+            await pause(lastBot && Date.now() - lastBot < 1500 ? 160 : Math.min(520, 220 + html.length));
+            lastBot = Date.now();
             dots.remove();
             log.append(bubble(html, 'bot', extra));
             scroll();
@@ -389,6 +394,11 @@ function build(root) {
         const r = await fetch(ep.info, { headers: { Accept: 'application/json' } });
         if (!r.ok) throw new Error('info');
         info = await r.json();
+        // Fetch Ally's words in the other languages now, so a passenger who
+        // writes in another language gets the reply without a wait.
+        for (const code of ['en', 'fil', 'ceb']) {
+            if (!texts[code]) fetch(`${ep.text}/${code}`, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).then((t) => { if (t) texts[code] ??= t; }).catch(() => {});
+        }
         return info;
     }
 

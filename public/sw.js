@@ -14,7 +14,7 @@
  * - Offline with nothing saved: a short "No connection" page.
  * Map pictures (CARTO/OpenStreetMap) and live data are never kept here.
  */
-const VERSION = 'v2';
+const VERSION = 'v3'; // v3: road lines refresh (an old empty line was kept forever)
 const PAGES = `bp-pages-${VERSION}`;
 const FILES = `bp-files-${VERSION}`;
 const MAX_PAGES = 40;
@@ -117,8 +117,16 @@ self.addEventListener('fetch', (event) => {
     }
 
     if (request.method !== 'GET') return;
-    if (path.startsWith('/build/') || path.startsWith('/passenger/road/')) {
+    if (path.startsWith('/build/')) {
         event.respondWith(savedFile(request));
+    } else if (path.startsWith('/passenger/road/')) {
+        event.respondWith(fetch(request).then((response) => {
+            if (keepable(response)) {
+                const copy = response.clone();
+                caches.open(FILES).then((cache) => cache.put(request, copy));
+            }
+            return response;
+        }).catch(async () => (await (await caches.open(FILES)).match(request)) || offline()));
     } else if (/^\/(fonts|images)\//.test(path) || /\.(png|svg|ico|webp|woff2?)$/.test(path)) {
         event.respondWith(refreshedFile(event));
     }
