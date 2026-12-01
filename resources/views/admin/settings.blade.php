@@ -1,7 +1,7 @@
 <x-layouts.admin title="Settings" active="settings" heading="Settings" intro="Values used for arrival estimates and reports, and Pabama's details shown to passengers. Changes apply right away.">
-    <x-ui.card title="Your profile" subtitle="Your name, email and password." class="max-w-3xl mb-5">
+    <x-ui.card title="Your profile" subtitle="Your picture, name, email and password." class="max-w-3xl mb-5">
         <div class="flex flex-wrap items-center gap-4">
-            <span class="admin-avatar" style="width:56px;height:56px;font-size:1.25rem" aria-hidden="true">{{ collect(preg_split('/\s+/', trim(auth()->user()->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') }}</span>
+            <span class="admin-avatar" style="width:56px;height:56px;font-size:1.25rem;overflow:hidden" aria-hidden="true">@if (auth()->user()->avatarUrl())<img src="{{ auth()->user()->avatarUrl() }}" alt="" width="56" height="56" style="width:100%;height:100%;object-fit:cover">@else{{ auth()->user()->initials() }}@endif</span>
             <div class="min-w-0 flex-1"><p class="font-semibold">{{ auth()->user()->name }}</p><p class="muted text-sm">{{ auth()->user()->email }}</p></div>
             <x-ui.button variant="secondary" :href="route('profile.edit')">Edit profile</x-ui.button>
         </div>

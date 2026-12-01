@@ -15,7 +15,7 @@
     ];
     $newComplaints = \App\Models\Complaint::where('status', 'new')->count();
     $user = auth()->user();
-    $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+    $initials = $user->initials();
 @endphp
 <x-layouts.base :title="$title">
     @isset($head)
@@ -27,7 +27,9 @@
             <div class="admin-top">
                 {{-- You: your initials, name and role. Tap to open your profile. --}}
                 <a class="admin-brand" href="{{ route('profile.edit') }}" @if ($active === 'profile') aria-current="page" @endif aria-label="Your profile: {{ $user->name }}">
-                    <span class="admin-disc admin-initials" aria-hidden="true">{{ $initials }}</span>
+                    <span class="admin-disc admin-initials" aria-hidden="true">
+                        @if ($user->avatarUrl())<img class="admin-photo" src="{{ $user->avatarUrl() }}" alt="" width="80" height="80">@else{{ $initials }}@endif
+                    </span>
                     <span class="admin-brand-text">
                         <b>{{ $user->name }}</b>
                         <small>Admin @if (config('app.demo'))<x-ui.badge tone="warn" title="Demo database: sample data, reset every night">Demo</x-ui.badge>@endif</small>
@@ -47,14 +49,14 @@
                             @if ($key === 'complaints' && $newComplaints)<span class="admin-count" title="New complaints">{{ $newComplaints }}</span>@endif
                         </a>
                     @endforeach
-                    <span class="admin-nav-divider" aria-hidden="true"></span>
+                    {{-- Temporary: jump to the other views while testing. To be removed. --}}
+                    <p class="admin-nav-label">Testing shortcuts · to be removed</p>
                     <a href="{{ route('inspector') }}"><x-ui.icon name="check" /><span>Inspector view</span></a>
                     <a href="{{ route('passenger') }}"><x-ui.icon name="arrow-right" /><span>Passenger view</span></a>
                 </nav>
                 {{-- Bottom: Help, the theme switch and Log out. Profile is the circle at the top. --}}
                 <div class="admin-user">
                     <x-ui.help-button />
-                    <x-ui.theme-toggle />
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
                         <x-ui.button type="submit" variant="quiet" size="sm" icon="arrow-right">Log out</x-ui.button>
@@ -65,6 +67,8 @@
         <div class="admin-scrim" data-admin-menu hidden></div>
 
         <main id="main" class="admin-main">
+            {{-- Day and night, top right (desktop; phones have it in the top bar). --}}
+            <div class="admin-corner"><x-ui.theme-toggle /></div>
             <x-ui.toast />
             @if ($heading)
                 <div class="section-header admin-head">

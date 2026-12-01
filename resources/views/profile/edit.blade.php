@@ -9,13 +9,36 @@
 
     <div class="grid max-w-2xl gap-6">
         @if ($admin)
-            @php($initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode(''))
             <section class="profile-hero">
-                <span class="profile-hero-disc" aria-hidden="true">{{ $initials }}</span>
+                <span class="profile-hero-disc" aria-hidden="true">
+                    @if ($user->avatarUrl())<img src="{{ $user->avatarUrl() }}" alt="" width="96" height="96">@else{{ $user->initials() }}@endif
+                </span>
                 <div class="min-w-0">
                     <p class="profile-hero-name">{{ $user->name }}</p>
                     <p class="profile-hero-meta">{{ __($user->role->label()) }} · {{ $user->email }}</p>
                     <p class="profile-hero-meta">Account since {{ $user->created_at?->format('F Y') ?? '—' }}</p>
+                    {{-- Profile picture: pick a file and it uploads; cropped to a circle. --}}
+                    <div class="profile-photo-actions">
+                        <form method="POST" action="{{ route('profile.avatar') }}" enctype="multipart/form-data" data-avatar-form>
+                            @csrf
+                            <label class="btn btn-secondary btn-sm btn-primary" for="avatar-file">
+                                <span>{{ $user->avatar_path ? 'Change picture' : 'Add profile picture' }}</span>
+                            </label>
+                            <input id="avatar-file" class="sr-only" type="file" name="avatar" accept="image/jpeg,image/png,image/webp" data-auto-submit>
+                            <noscript><x-ui.button type="submit" size="sm">Upload</x-ui.button></noscript>
+                        </form>
+                        @if ($user->avatar_path)
+                            <form method="POST" action="{{ route('profile.avatar.destroy') }}">
+                                @csrf @method('DELETE')
+                                <x-ui.button type="submit" variant="secondary" size="sm">Remove</x-ui.button>
+                            </form>
+                        @endif
+                    </div>
+                    @error('avatar')<p class="profile-hero-meta" style="color:#FF9494" role="alert">{{ $message }}</p>@enderror
+                    @if (in_array(session('status'), ['avatar-updated', 'avatar-removed'], true))
+                        <p class="profile-hero-meta" role="status">{{ session('status') === 'avatar-updated' ? 'Picture saved.' : 'Picture removed.' }}</p>
+                    @endif
+                    <p class="profile-hero-meta" style="font-size:12px">JPG, PNG or WebP, up to 4 MB. Only staff see it.</p>
                 </div>
             </section>
         @endif

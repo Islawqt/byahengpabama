@@ -369,3 +369,33 @@ html[data-text="xl"] { font-size: 125%; }
     .profile-hero-meta { color: #C4C2BB; font-size: var(--fs-sm); overflow-wrap: anywhere; }
     @media (max-width: 479.98px) { .profile-hero { flex-direction: column; text-align: center; } }
 }
+
+@layer components {
+    .admin-photo { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; }
+    .admin-disc:has(.admin-photo) { background: #FFFFFF; }
+    /* The "Testing shortcuts" label sits on the divider line above Inspector view. */
+    .admin-nav-label {
+        display: flex; align-items: center; gap: var(--s-2); margin: var(--s-3) var(--s-2) 2px;
+        color: var(--side-ink-2); font-size: 11px; font-weight: 700; letter-spacing: .02em; white-space: nowrap;
+    }
+    .admin-nav-label::after { content: ""; flex: 1; height: 1px; background: var(--side-line); }
+    .admin-main { position: relative; }
+    .admin-corner { display: none; }
+    @media (min-width: 1024px) {
+        .admin-corner { display: block; position: absolute; top: var(--s-5); right: var(--s-6); z-index: 2; }
+        .admin-head { padding-right: 110px; }
+        .admin-nav-divider { display: none; }
+    }
+    @media (max-width: 1023.98px) {
+        .admin-nav-label { grid-column: 1 / -1; color: var(--ink-3); margin: var(--s-2) 0 0; }
+        .admin-nav-label::after { background: var(--border); }
+    }
+    /* Profile picture on the profile page. */
+    .profile-hero-disc { overflow: hidden; }
+    .profile-hero-disc img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
+    .profile-photo-actions form { margin: 0; }
+    .profile-photo-actions .btn { border-color: #5A5955; color: #FFFFFF; background: transparent; }
+    .profile-photo-actions .btn:hover { background: #262624; }
+    .profile-photo-actions .btn-primary { background: #B00000; border-color: #B00000; }
+}

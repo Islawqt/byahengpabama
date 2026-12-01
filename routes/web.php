@@ -128,6 +128,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::post('/profile/avatar', [\App\Http\Controllers\AvatarController::class, 'store'])->middleware('throttle:10,1')->name('profile.avatar');
+    Route::delete('/profile/avatar', [\App\Http\Controllers\AvatarController::class, 'destroy'])->name('profile.avatar.destroy');
+    Route::get('/avatar/{user}', [\App\Http\Controllers\AvatarController::class, 'show'])->name('avatar');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     // No self-deletion: an admin removes accounts on the Accounts page, so a
     // report never loses the name of who sent it.

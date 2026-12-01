@@ -74,6 +74,11 @@ document.querySelectorAll('[data-close-dialog]').forEach((b) => b.addEventListen
 // A download starts the file and closes the dialog (the page stays).
 document.querySelectorAll('dialog form[method="GET"]').forEach((f) => f.addEventListener('submit', () => setTimeout(() => f.closest('dialog')?.close(), 150)));
 
+// Picking a file uploads it at once (profile picture).
+document.querySelectorAll('input[type="file"][data-auto-submit]').forEach((input) => input.addEventListener('change', () => {
+    if (input.files?.length) input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit();
+}));
+
 // Forms with data-remember keep the last choice of their radio buttons on this device.
 document.querySelectorAll('form[data-remember]').forEach((form) => {
     const key = form.dataset.remember;
