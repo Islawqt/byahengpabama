@@ -102,8 +102,10 @@ class ThemeSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final app = AppScope.of(context);
-    final c = Bp.of(context);
-    final dark = c.dark;
+    // The switch moves the moment it is tapped, in the new theme's colours
+    // straight away, as on the website.
+    final dark = app.isDark(context);
+    final c = dark ? Bp.night : Bp.light;
 
     return Semantics(
       toggled: dark,
@@ -114,8 +116,7 @@ class ThemeSwitch extends StatelessWidget {
           HapticFeedback.lightImpact();
           app.setTheme(dark ? ThemeMode.light : ThemeMode.dark);
         },
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 500),
+        child: Container(
           width: 76,
           height: 36,
           decoration: BoxDecoration(
@@ -137,8 +138,8 @@ class ThemeSwitch extends StatelessWidget {
               // Two small clouds by day; they drift off at night.
               AnimatedPositioned(
                 duration: const Duration(milliseconds: 500),
-                top: 5,
-                right: dark ? 0 : 8,
+                top: 3,
+                right: dark ? 0 : 6,
                 child: AnimatedOpacity(
                   opacity: dark ? 0 : 0.95,
                   duration: const Duration(milliseconds: 400),
@@ -221,10 +222,11 @@ class _Cloud extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    // The site's cloud: an 11×5 pill with two smaller bumps on top.
     final p = Paint()..color = Colors.white;
-    canvas.drawRRect(RRect.fromLTRBR(5, 2, 16, 7, const Radius.circular(3)), p);
-    canvas.drawCircle(const Offset(7.5, 2.5), 2.4, p);
-    canvas.drawCircle(const Offset(12.5, 2), 2, p);
+    canvas.drawRRect(RRect.fromLTRBR(6, 3, 17, 8, const Radius.circular(2.5)), p);
+    canvas.drawRRect(RRect.fromLTRBR(2, 2, 11, 5, const Radius.circular(1.5)), p);
+    canvas.drawRRect(RRect.fromLTRBR(10.5, 2.5, 18.5, 4.5, const Radius.circular(1)), p);
   }
 
   @override

@@ -104,6 +104,17 @@ const Map<String, Map<String, String>> _words = {
   'Bus :number': {'fil': 'Bus :number', 'ceb': 'Bus :number'},
   'Dark theme': {'fil': 'Dark na tema', 'ceb': 'Dark nga theme'},
   'Buses on this route': {'fil': 'Mga bus sa rutang ito', 'ceb': 'Mga bus niining rutaha'},
+  // The route map (website's lang files).
+  "Full route": {'fil': "Buong ruta", 'ceb': "Tibuok ruta"},
+  "Tap a bus or a stop for details.": {'fil': "I-tap ang bus o hintuan para sa detalye.", 'ceb': "I-tap ang bus o hunonganan para sa detalye."},
+  "Tap a stop to zoom in.": {'fil': "I-tap ang hintuan para mag-zoom.", 'ceb': "I-tap ang hunonganan aron mo-zoom."},
+  "Show buses coming here": {'fil': "Ipakita ang mga bus na papunta rito", 'ceb': "Ipakita ang mga bus nga padulong diri"},
+  "Buses last reported here": {'fil': "Mga bus na huling na-report dito", 'ceb': "Mga bus nga katapusang na-report diri"},
+  "No bus reported here yet.": {'fil': "Wala pang bus na na-report dito.", 'ceb': "Wala pay bus nga na-report diri."},
+  "Bus positions between checkpoints are estimates.": {'fil': "Tantiya lang ang puwesto ng bus sa pagitan ng mga checkpoint.", 'ceb': "Banabana lang ang posisyon sa bus taliwala sa mga checkpoint."},
+  "Next bus: :bus": {'fil': "Susunod na bus: :bus", 'ceb': "Sunod nga bus: :bus"},
+  "Last seen at :stop, :ago": {'fil': "Huling nakita sa :stop, :ago", 'ceb': "Katapusang nakita sa :stop, :ago"},
+  "No bus is coming to your stop yet.": {'fil': "Wala pang bus na papunta sa iyong hintuan.", 'ceb': "Wala pay bus nga padulong sa imong hunonganan."},
 };
 
 const languages = {'en': 'English', 'fil': 'Tagalog', 'ceb': 'Bisaya'};

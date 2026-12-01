@@ -27,6 +27,9 @@ class InfoController extends Controller
             'onTheRoad' => $positions->filter(fn (BusPosition $p) => $p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL)->count(),
             'latestReport' => $latest ? ['bus' => $latest->bus->label(), 'stop' => $latest->checkpoint->name] : null,
             'fareFrom' => $matrix->lowest(),
+            // The map pictures' key (CARTO), the same one the website's map
+            // sends to every visitor; null = the app uses OpenStreetMap.
+            'mapKey' => config('services.carto.key') ?: null,
             // Raise this in .env to tell older apps to update.
             'minVersion' => (int) config('services.android.min_version', 1),
             'demo' => (bool) config('app.demo'),

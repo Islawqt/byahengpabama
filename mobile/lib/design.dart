@@ -112,7 +112,36 @@ class Bp extends ThemeExtension<Bp> {
   Bp copyWith() => this;
 
   @override
-  Bp lerp(covariant Bp? other, double t) => other == null || t < 0.5 ? this : other;
+  Bp lerp(covariant Bp? other, double t) {
+    if (other == null) return this;
+    Color l(Color a, Color b) => Color.lerp(a, b, t)!;
+    return Bp(
+      canvas: l(canvas, other.canvas),
+      surface: l(surface, other.surface),
+      surface2: l(surface2, other.surface2),
+      ink: l(ink, other.ink),
+      ink2: l(ink2, other.ink2),
+      ink3: l(ink3, other.ink3),
+      border: l(border, other.border),
+      borderStrong: l(borderStrong, other.borderStrong),
+      brand: l(brand, other.brand),
+      brandInk: l(brandInk, other.brandInk),
+      brandText: l(brandText, other.brandText),
+      brandTint: l(brandTint, other.brandTint),
+      focus: l(focus, other.focus),
+      ok: l(ok, other.ok),
+      okBg: l(okBg, other.okBg),
+      warn: l(warn, other.warn),
+      warnBg: l(warnBg, other.warnBg),
+      info: l(info, other.info),
+      infoBg: l(infoBg, other.infoBg),
+      neutral: l(neutral, other.neutral),
+      neutralBg: l(neutralBg, other.neutralBg),
+      danger: l(danger, other.danger),
+      dangerBg: l(dangerBg, other.dangerBg),
+      dark: t < 0.5 ? dark : other.dark,
+    );
+  }
 }
 
 /// Spacing (--s-1 … --s-7), corners (--r-*) and touch sizes, in logical pixels.
@@ -169,7 +198,7 @@ ThemeData bpTheme(Brightness brightness) {
     canvasColor: c.canvas,
     dividerColor: c.border,
     hintColor: c.ink2,
-    textTheme: base.textTheme.apply(bodyColor: c.ink, displayColor: c.ink).copyWith(
+    textTheme: base.textTheme.apply(fontFamily: 'Roboto', bodyColor: c.ink, displayColor: c.ink).copyWith(
           bodyMedium: base.textTheme.bodyMedium?.copyWith(fontSize: Fs.md, height: 1.5, color: c.ink),
         ),
     appBarTheme: AppBarTheme(

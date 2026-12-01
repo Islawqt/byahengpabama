@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'api.dart';
@@ -7,7 +8,7 @@ import 'strings.dart';
 /// The passenger's choices, kept on the phone: language and the trip
 /// they last looked at (so Track a bus opens straight to their stop).
 class AppState extends ChangeNotifier {
-  AppState(this._prefs) : api = Api(_prefs) {
+  AppState(this._prefs, {http.Client? client}) : api = Api(_prefs, client: client) {
     lang = _prefs.getString('lang') ?? 'en';
     api.lang = lang;
     // Like the website: each time the app opens it follows the phone's light
@@ -45,6 +46,10 @@ class AppState extends ChangeNotifier {
     _prefs.setString('lang', value);
     notifyListeners();
   }
+
+  /// Dark now: chosen with the switch, or the phone is in dark mode.
+  bool isDark(BuildContext context) =>
+      theme == ThemeMode.dark || (theme == ThemeMode.system && MediaQuery.platformBrightnessOf(context) == Brightness.dark);
 
   void setTheme(ThemeMode value) {
     theme = value;

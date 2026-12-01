@@ -15,7 +15,7 @@ beforeEach(function () {
 });
 
 it('gives the app its settings and the routes with stops in order', function () {
-    $this->getJson('/api/v1/app')->assertOk()->assertJsonStructure(['minVersion', 'demo', 'serverTime', 'contacts', 'onTheRoad', 'latestReport', 'fareFrom']);
+    $this->getJson('/api/v1/app')->assertOk()->assertJsonStructure(['minVersion', 'demo', 'serverTime', 'contacts', 'onTheRoad', 'latestReport', 'fareFrom', 'mapKey']);
 
     $stops = $this->getJson('/api/v1/routes')->assertOk()
         ->assertJsonStructure(['routes' => [['id', 'name', 'from', 'to', 'stops' => [['id', 'code', 'name', 'sequence', 'km', 'lat', 'lng']]]]])

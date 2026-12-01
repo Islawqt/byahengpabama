@@ -31,6 +31,8 @@ class ByahengPabamaApp extends StatelessWidget {
           title: 'ByahengPabama',
           debugShowCheckedModeBanner: false,
           themeMode: state.theme,
+          // Light and dark swap at once, as on the website (no slow blend).
+          themeAnimationDuration: Duration.zero,
           theme: bpTheme(Brightness.light),
           darkTheme: bpTheme(Brightness.dark),
           home: const Shell(),
@@ -114,8 +116,9 @@ class TabBarMeniscus extends StatelessWidget {
 
     return TweenAnimationBuilder<double>(
       tween: Tween(end: index.toDouble()),
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeOutCubic,
+      // The site's glide: 360 ms with a slight settle at the end.
+      duration: const Duration(milliseconds: 360),
+      curve: const Cubic(0.3, 1.25, 0.5, 1),
       builder: (context, at, _) {
         return LayoutBuilder(builder: (context, box) {
           final slot = box.maxWidth / items.length;
