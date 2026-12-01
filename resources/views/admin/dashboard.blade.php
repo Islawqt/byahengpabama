@@ -53,6 +53,7 @@
             </section>
         @endif
 
+        <div class="dash-side">
         <div class="dash-tiles">
             <x-admin.spark-tile dark :i="1" label="On the road now" icon="bus" :value="$stats['on_the_road']" :of="$stats['active_buses']" :values="$week['buses']" color="#FF8A80"
                 :hint="collect([$stats['stopped'] ? $stats['stopped'].' stopped' : null, $stats['delayed'] ? $stats['delayed'].' delayed' : null])->filter()->implode(' · ') ?: 'Buses reported each day'" />
@@ -62,10 +63,52 @@
                 :hint="$newComplaints ? ($newComplaints === 1 ? '1 new complaint' : $newComplaints.' new complaints').' to read' : 'All caught up'" />
             <x-admin.spark-tile :i="4" label="Passenger lookups" icon="search" :value="$stats['lookups_today']" :values="$week['lookups']" color="var(--ok)" />
         </div>
+            <x-ui.card title="Needs your check" subtitle="Reports to check, bus problems and new complaints, in one place." class="rise dash-check" style="--i: 5">
+                @php($problems = $positions->filter(fn ($x) => $x->problem))
+                @if ($flagged->isEmpty() && $problems->isEmpty() && $openComplaints->isEmpty())
+                        <x-ui.empty title="Nothing to check" icon="check-circle">Flagged reports, bus problems and new complaints show up here.</x-ui.empty>
+                @else
+                        <ul>
+                            @foreach ($flagged as $report)
+                                    <li class="check-row">
+                                        <x-ui.badge tone="warn">Report</x-ui.badge>
+                                        <div class="check-text">
+                                                <b>{{ $report->bus->label() }} at {{ $report->checkpoint->name }}</b>
+                                                <small>{{ $report->flag }} By {{ $report->inspector?->name ?? 'Deleted account' }} · {{ $report->reported_at->format('M j, g:i A') }}</small>
+                                        </div>
+                                        <div class="check-actions">
+                                                <form method="POST" action="{{ route('admin.reports.keep', $report) }}">@csrf @method('PATCH')<x-ui.button type="submit" variant="secondary" size="sm">Keep</x-ui.button></form>
+                                                <form method="POST" action="{{ route('admin.reports.void', $report) }}">@csrf @method('DELETE')<x-ui.button type="submit" variant="danger" size="sm">Void</x-ui.button></form>
+                                        </div>
+                                    </li>
+                            @endforeach
+                            @foreach ($problems as $position)
+                                    <li class="check-row">
+                                        <x-ui.badge tone="danger">Problem</x-ui.badge>
+                                        <div class="check-text">
+                                                <b>{{ $position->bus->label() }} · {{ $position->problem->label() }}</b>
+                                                <small>{{ $position->checkpoint?->name ?? '—' }} · {{ $position->problem->reported_at->diffForHumans(short: true) }}</small>
+                                        </div>
+                                    </li>
+                            @endforeach
+                            @foreach ($openComplaints as $complaint)
+                                    <li class="check-row">
+                                        <x-ui.badge tone="ok">Complaint</x-ui.badge>
+                                        <div class="check-text">
+                                                <b>{{ $complaint->ticket }} · {{ \App\Models\Complaint::CATEGORIES[$complaint->category] ?? $complaint->category }}</b>
+                                                <small>{{ \App\Models\Complaint::STATUSES[$complaint->status] ?? $complaint->status }} · {{ $complaint->created_at->diffForHumans(short: true) }}</small>
+                                        </div>
+                                        <x-ui.button size="sm" variant="secondary" :href="route('admin.complaints.index', ['status' => $complaint->status])">Open</x-ui.button>
+                                    </li>
+                            @endforeach
+                        </ul>
+                @endif
+            </x-ui.card>
+        </div>
     </div>
 
     <div class="dash-row">
-        <x-ui.card title="Buses" subtitle="Where each bus was last reported. Updates by itself." data-tour="buses" class="rise" style="--i: 5">
+        <x-ui.card title="Buses" subtitle="Where each bus was last reported. Updates by itself." data-tour="buses" class="rise" style="--i: 6">
             @if ($positions->isEmpty())
                 <x-ui.empty title="No buses yet" icon="bus">
                     Add your buses first; inspectors can then report them at checkpoints.
@@ -104,47 +147,6 @@
             @endif
         </x-ui.card>
 
-        <x-ui.card title="Needs your check" subtitle="Reports to check, bus problems and new complaints, in one place." class="rise" style="--i: 6">
-            @php($problems = $positions->filter(fn ($x) => $x->problem))
-            @if ($flagged->isEmpty() && $problems->isEmpty() && $openComplaints->isEmpty())
-                <x-ui.empty title="Nothing to check" icon="check-circle">Flagged reports, bus problems and new complaints show up here.</x-ui.empty>
-            @else
-                <ul>
-                    @foreach ($flagged as $report)
-                        <li class="check-row">
-                            <x-ui.badge tone="warn">Report</x-ui.badge>
-                            <div class="check-text">
-                                <b>{{ $report->bus->label() }} at {{ $report->checkpoint->name }}</b>
-                                <small>{{ $report->flag }} By {{ $report->inspector?->name ?? 'Deleted account' }} · {{ $report->reported_at->format('M j, g:i A') }}</small>
-                            </div>
-                            <div class="check-actions">
-                                <form method="POST" action="{{ route('admin.reports.keep', $report) }}">@csrf @method('PATCH')<x-ui.button type="submit" variant="secondary" size="sm">Keep</x-ui.button></form>
-                                <form method="POST" action="{{ route('admin.reports.void', $report) }}">@csrf @method('DELETE')<x-ui.button type="submit" variant="danger" size="sm">Void</x-ui.button></form>
-                            </div>
-                        </li>
-                    @endforeach
-                    @foreach ($problems as $position)
-                        <li class="check-row">
-                            <x-ui.badge tone="danger">Problem</x-ui.badge>
-                            <div class="check-text">
-                                <b>{{ $position->bus->label() }} · {{ $position->problem->label() }}</b>
-                                <small>{{ $position->checkpoint?->name ?? '—' }} · {{ $position->problem->reported_at->diffForHumans(short: true) }}</small>
-                            </div>
-                        </li>
-                    @endforeach
-                    @foreach ($openComplaints as $complaint)
-                        <li class="check-row">
-                            <x-ui.badge tone="ok">Complaint</x-ui.badge>
-                            <div class="check-text">
-                                <b>{{ $complaint->ticket }} · {{ \App\Models\Complaint::CATEGORIES[$complaint->category] ?? $complaint->category }}</b>
-                                <small>{{ \App\Models\Complaint::STATUSES[$complaint->status] ?? $complaint->status }} · {{ $complaint->created_at->diffForHumans(short: true) }}</small>
-                            </div>
-                            <x-ui.button size="sm" variant="secondary" :href="route('admin.complaints.index', ['status' => $complaint->status])">Open</x-ui.button>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </x-ui.card>
     </div>
 
     <x-ui.card flush title="Latest checkpoint reports" subtitle="The ten most recent reports from all inspectors" class="mt-4 rise" style="--i: 7">

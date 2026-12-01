@@ -138,6 +138,7 @@
         .admin-top-actions, .admin-tabbar, .admin-scrim { display: none !important; }
         .admin-panel { display: contents; }
         .admin-shell { grid-template-columns: 248px minmax(0, 1fr); }
+        .admin-side > *, .admin-panel > * { flex-shrink: 0; }
         .admin-side {
             position: sticky; top: 0; height: 100dvh; overflow-y: auto;
             gap: 4px; padding: var(--s-5) var(--s-3) var(--s-4);
@@ -163,12 +164,12 @@
     /* ---------- Dashboard ---------- */
     .dash-grid { display: grid; gap: var(--s-4); grid-template-columns: minmax(0, 1fr); }
     .dash-tiles { display: grid; gap: var(--s-3); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dash-side { display: grid; gap: var(--s-4); align-content: start; }
     @media (min-width: 1200px) {
-        .dash-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: stretch; }
-        .dash-tiles { grid-auto-rows: 1fr; }
+        .dash-grid { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
     }
     .dash-row { display: grid; gap: var(--s-4); margin-top: var(--s-4); grid-template-columns: minmax(0, 1fr); }
-    @media (min-width: 1200px) { .dash-row { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; } }
+
 
     .hero-trip {
         display: flex; flex-direction: column;
@@ -207,7 +208,7 @@
 
     .spark-tile {
         position: relative; display: flex; flex-direction: column; overflow: hidden;
-        min-height: 150px; padding: var(--s-4) var(--s-4) 0;
+        min-height: 168px; padding: var(--s-4) var(--s-4) 0;
         border: 1px solid var(--border); border-radius: 22px; background: var(--surface);
     }
     .spark-tile.is-dark { background: #262624; border-color: #262624; color: #FFFFFF; }
