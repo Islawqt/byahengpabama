@@ -70,31 +70,31 @@
                 @else
                         <ul>
                             @foreach ($flagged as $report)
-                                    <li class="check-row">
+                                    <li class="dash-check-row">
                                         <x-ui.badge tone="warn">Report</x-ui.badge>
-                                        <div class="check-text">
+                                        <div class="dash-check-text">
                                                 <b>{{ $report->bus->label() }} at {{ $report->checkpoint->name }}</b>
                                                 <small>{{ $report->flag }} By {{ $report->inspector?->name ?? 'Deleted account' }} · {{ $report->reported_at->format('M j, g:i A') }}</small>
                                         </div>
-                                        <div class="check-actions">
+                                        <div class="dash-check-actions">
                                                 <form method="POST" action="{{ route('admin.reports.keep', $report) }}">@csrf @method('PATCH')<x-ui.button type="submit" variant="secondary" size="sm">Keep</x-ui.button></form>
                                                 <form method="POST" action="{{ route('admin.reports.void', $report) }}">@csrf @method('DELETE')<x-ui.button type="submit" variant="danger" size="sm">Void</x-ui.button></form>
                                         </div>
                                     </li>
                             @endforeach
                             @foreach ($problems as $position)
-                                    <li class="check-row">
+                                    <li class="dash-check-row">
                                         <x-ui.badge tone="danger">Problem</x-ui.badge>
-                                        <div class="check-text">
+                                        <div class="dash-check-text">
                                                 <b>{{ $position->bus->label() }} · {{ $position->problem->label() }}</b>
                                                 <small>{{ $position->checkpoint?->name ?? '—' }} · {{ $position->problem->reported_at->diffForHumans(short: true) }}</small>
                                         </div>
                                     </li>
                             @endforeach
                             @foreach ($openComplaints as $complaint)
-                                    <li class="check-row">
+                                    <li class="dash-check-row">
                                         <x-ui.badge tone="ok">Complaint</x-ui.badge>
-                                        <div class="check-text">
+                                        <div class="dash-check-text">
                                                 <b>{{ $complaint->ticket }} · {{ \App\Models\Complaint::CATEGORIES[$complaint->category] ?? $complaint->category }}</b>
                                                 <small>{{ \App\Models\Complaint::STATUSES[$complaint->status] ?? $complaint->status }} · {{ $complaint->created_at->diffForHumans(short: true) }}</small>
                                         </div>
@@ -115,11 +115,11 @@
                     <x-slot:actions><x-ui.button size="sm" :href="route('admin.buses.index')">Add a bus</x-ui.button></x-slot:actions>
                 </x-ui.empty>
             @else
-                <ul class="bus-rows">
+                <ul class="dash-buses">
                     @foreach ($positions as $position)
-                        <li class="bus-row" style="view-transition-name: dash-bus-{{ $position->bus->id }}">
-                            <p class="bus-no">{{ $position->bus->number }}<small>{{ __($position->bus->class->label()) }}</small></p>
-                            <div class="bus-at min-w-0">
+                        <li class="dash-bus" style="view-transition-name: dash-bus-{{ $position->bus->id }}">
+                            <p class="dash-bus-no">{{ $position->bus->number }}<small>{{ __($position->bus->class->label()) }}</small></p>
+                            <div class="dash-bus-at min-w-0">
                                 <small>{{ $position->route?->name ?? 'No route yet' }}</small>
                                 @if ($position->report)
                                     <b data-watch="at-{{ $position->bus->id }}">{{ $position->report->checkpoint->name }}</b>
@@ -132,7 +132,7 @@
                                         <span class="muted">· {{ $position->problem->reported_at->diffForHumans(short: true) }}{{ $position->problem->reporter ? ' · '.$position->problem->reporter->name : '' }}</span></p>
                                 @endif
                             </div>
-                            <div class="bus-side">
+                            <div class="dash-bus-side">
                                 <x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" />
                                 @if ($position->problem)
                                     <form method="POST" action="{{ route('admin.problems.resolve', $position->problem) }}">
