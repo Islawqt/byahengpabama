@@ -499,6 +499,12 @@ function askNewVisitor() {
     document.body.append(box);
 }
 
+// Survey guide: only for a tab opened from the evaluation survey's link
+// (survey-guide.js). While it runs, the Help welcome and tours stay quiet.
+let surveyGuide = false;
+try { surveyGuide = /[?&]guide=passenger\b/.test(location.search) || !!sessionStorage.getItem('bp-guide'); } catch (e) { /* storage blocked */ }
+if (surveyGuide) import('./survey-guide.js').then((m) => m.boot()).catch(() => {});
+
 if (tourSteps) {
     document.querySelectorAll('[data-tour-start]').forEach((button) => {
         button.hidden = false;
@@ -506,7 +512,7 @@ if (tourSteps) {
     });
 
     const page = tourSteps.dataset.page;
-    const firstTimeHere = page && !seenPages().includes(page);
+    const firstTimeHere = page && !seenPages().includes(page) && !surveyGuide;
     if (store('local', HELP.guided) && firstTimeHere) {
         // A new visitor who said yes: show each page's tour the first time they open it.
         setTimeout(() => startTour(helpButton), 600);
