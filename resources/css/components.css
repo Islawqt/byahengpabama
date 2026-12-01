@@ -2177,6 +2177,11 @@
     .sg-done-card { background: var(--surface); color: var(--ink); border-radius: 18px; padding: 24px; max-width: 340px; text-align: center; box-shadow: 0 12px 36px rgb(0 0 0 / .3); }
     .sg-done-card svg { color: #1E8E3E; margin: 0 auto 8px; display: block; }
     .sg-done-card h2 { font-size: var(--fs-lg); }
+    .sg-code { margin: -6px 0 16px; padding: 10px; border: 1px dashed var(--border-strong); border-radius: 12px; display: grid; gap: 2px; }
+    .sg-code[hidden] { display: none; }
+    .sg-code span { font-size: var(--fs-xs); color: var(--ink-2); font-weight: 600; }
+    .sg-code strong { font-family: var(--font-code); font-size: 1.5rem; letter-spacing: .08em; }
+    .sg-code small { font-size: var(--fs-xs); color: var(--ink-2); }
     .sg-done-card p { margin: 6px 0 16px; color: var(--ink-2); }
     @media (prefers-reduced-motion: reduce) { .sg-hole { animation: none; transition: none; } .sg-card.is-new { animation: none; } }
 }

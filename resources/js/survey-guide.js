@@ -10,6 +10,10 @@
  */
 
 const KEY = 'bp-guide';
+// The survey page that opened this tab; progress is sent to it only.
+const SURVEY_ORIGIN = 'https://islawqt.github.io';
+// How each task went, as saved in the survey: 1 done, 2 skipped, 3 not on this phone.
+const RESULT = { done: 1, skipped: 2, na: 3 };
 
 const TEXT = {
     en: {
@@ -23,6 +27,7 @@ const TEXT = {
         s4: ['Open the News', 'Tap News to see notices from Pabama.'],
         away: ['Back to Track a bus', 'Tap Track a bus to go on with the guide.'],
         done: ['All done!', 'Go back to the survey tab and answer the questions.'], close: 'Close guide',
+        code: 'Survey code', codeHint: 'Type this in the survey only if it is still locked.',
     },
     fil: {
         count: 'Hakbang :n sa :total', optional: 'Hindi kailangan', skip: 'Laktawan ito', waiting: 'Hinihintay ka…', ok: 'Sige',
@@ -35,6 +40,7 @@ const TEXT = {
         s4: ['Buksan ang Balita', 'I-tap ang Balita para makita ang mga abiso ng Pabama.'],
         away: ['Bumalik sa I-track ang bus', 'I-tap ang I-track ang bus para ituloy ang gabay.'],
         done: ['Tapos na!', 'Bumalik sa tab ng survey at sagutan ang mga tanong.'], close: 'Isara ang gabay',
+        code: 'Code para sa survey', codeHint: 'I-type lang ito sa survey kung naka-lock pa ito.',
     },
     ceb: {
         count: 'Lakang :n sa :total', optional: 'Dili kinahanglan', skip: 'Laktawi ni', waiting: 'Gihulat ka…', ok: 'Sige',
@@ -47,6 +53,7 @@ const TEXT = {
         s4: ['Ablihi ang Balita', 'I-tap ang Balita aron makita ang mga pahibalo sa Pabama.'],
         away: ['Balik sa I-track ang bus', 'I-tap ang I-track ang bus aron ipadayon ang giya.'],
         done: ['Human na!', 'Balik sa tab sa survey ug tubaga ang mga pangutana.'], close: 'Sirad-i ang giya',
+        code: 'Code para sa survey', codeHint: 'I-type lang kini sa survey kung naka-lock pa kini.',
     },
 };
 
@@ -101,6 +108,7 @@ function current() {
         }
         if (find(['.fare-list'])) {
             state.sub = 'look';
+            mark(RESULT.done);
             write(state);
             return current();
         }
@@ -116,17 +124,51 @@ function current() {
         const change = find(['[data-trip-edit]']);
         if (change) return { key: 's3b', copy: t.s3b, target: change, optional: true };
         // This phone or browser can't find its location: nothing to try here.
-        return next();
+        return next(RESULT.na);
     }
-    if (onNews()) return next();
+    if (onNews()) return next(RESULT.done);
     return { key: 's4', copy: t.s4, target: newsLink() };
 }
 
-function next() {
+/** Saves how the current task went (the first result counts) and tells the survey. */
+function mark(result) {
+    state.res = state.res || [0, 0, 0, 0];
+    if (state.step < TOTAL && !state.res[state.step]) state.res[state.step] = result;
+    write(state);
+    report();
+}
+
+function next(result = RESULT.skipped) {
+    mark(result);
     state.step += 1;
     state.sub = null;
     write(state);
+    report();
     return current();
+}
+
+/*
+ * The code shown at the end, for when the survey tab can't hear this tab (some
+ * in-app browsers open links without a link back). Four digits, one per task,
+ * then two letters worked out from them and the survey's own random key, so a
+ * code from another person's survey doesn't fit.
+ */
+export function code(res, key) {
+    const digits = res.map((r) => r || RESULT.skipped).join('');
+    let h = 5381;
+    for (const ch of `${key}:${digits}`) h = ((h * 33) ^ ch.charCodeAt(0)) >>> 0;
+    const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    return `${digits}-${A[h % A.length]}${A[Math.floor(h / A.length) % A.length]}`;
+}
+
+/** Tells the survey tab that opened this one how far the person got. */
+function report() {
+    if (!state?.key || !window.opener) return;
+    try {
+        window.opener.postMessage({
+            type: 'bp-guide', key: state.key, res: state.res || [0, 0, 0, 0], finished: state.step >= TOTAL,
+        }, SURVEY_ORIGIN);
+    } catch (e) { /* the survey tab was closed: the code still works */ }
 }
 
 function build() {
@@ -151,6 +193,7 @@ function build() {
                 <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="currentColor"/><path d="M7 12.5l3.2 3.2L17 9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 <h2 id="sg-done-title"></h2>
                 <p></p>
+                <div class="sg-code" hidden><span></span><strong></strong><small></small></div>
                 <button type="button" class="btn btn-primary" data-sg="close"></button>
             </div>
         </div>`;
@@ -160,6 +203,7 @@ function build() {
         layer, hole: q('.sg-hole'), card: q('.sg-card'), count: q('.sg-count'), dots: [...layer.querySelectorAll('.sg-dots i')],
         title: q('.sg-title'), text: q('.sg-text'), skip: q('[data-sg="skip"]'), wait: q('.sg-wait'), ok: q('[data-sg="ok"]'),
         pill: q('.sg-pill'), done: q('.sg-done'), doneTitle: q('.sg-done h2'), doneText: q('.sg-done p'), close: q('[data-sg="close"]'),
+        code: q('.sg-code'),
     };
 }
 
@@ -217,6 +261,12 @@ function render() {
             ui.doneTitle.textContent = t.done[0];
             ui.doneText.textContent = t.done[1];
             ui.close.textContent = t.close;
+            if (state.key) {
+                ui.code.hidden = false;
+                ui.code.children[0].textContent = t.code;
+                ui.code.children[1].textContent = code(state.res || [], state.key);
+                ui.code.children[2].textContent = t.codeHint;
+            }
             ui.close.focus({ preventScroll: true });
         }
     } else if (key === 'pill') {
@@ -243,9 +293,9 @@ function render() {
     shownKey = key;
 }
 
-function skip() {
+function skip(result) {
     if (!state) return;
-    next();
+    next(typeof result === 'number' ? result : RESULT.skipped);
     shownKey = '';
     render();
 }
@@ -267,19 +317,20 @@ export function start() {
     t = TEXT[state.lang] || TEXT.en;
     ui = build();
 
-    ui.skip.addEventListener('click', skip);
-    ui.ok.addEventListener('click', skip);
+    ui.skip.addEventListener('click', () => skip(RESULT.skipped));
+    // "Got it" after the bus and fare showed: that task is already marked done.
+    ui.ok.addEventListener('click', () => skip(RESULT.done));
     ui.close.addEventListener('click', stop);
 
     // Ally: sending a question (typed or a quick choice) finishes step 2.
     document.addEventListener('submit', (e) => {
-        if (state?.step === 1 && e.target.closest('[data-helper]')) skip();
+        if (state?.step === 1 && e.target.closest('[data-helper]')) skip(RESULT.done);
     }, true);
     document.addEventListener('click', (e) => {
         if (!state) return;
-        if (state.step === 1 && e.target.closest('[data-helper] .helper-choices button, [data-helper] .helper-tile')) skip();
+        if (state.step === 1 && e.target.closest('[data-helper] .helper-choices button, [data-helper] .helper-tile')) skip(RESULT.done);
         // Tapping Use my location counts, whether the phone finds it or not.
-        else if (state.step === 2 && e.target.closest('[data-locate]')) setTimeout(skip, 400);
+        else if (state.step === 2 && e.target.closest('[data-locate]')) setTimeout(() => skip(RESULT.done), 400);
     }, true);
 
     const follow = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(render); };
@@ -287,7 +338,10 @@ export function start() {
     window.addEventListener('resize', follow);
     // Pages swap parts in place (live updates, the trip form), so check again now and then.
     timer = setInterval(render, 400);
+    // Leaving the page: stop moving things, so the page-change animation isn't cut short.
+    window.addEventListener('pageswap', () => { clearInterval(timer); cancelAnimationFrame(frame); });
     render();
+    report();
 }
 
 /*
@@ -298,9 +352,11 @@ export function boot() {
     const url = new URL(location.href);
     if (url.searchParams.get('guide') === 'passenger') {
         const lang = TEXT[url.searchParams.get('lang')] ? url.searchParams.get('lang') : 'en';
-        write({ step: 0, sub: null, lang });
+        const key = /^[A-Za-z0-9]{6,32}$/.test(url.searchParams.get('k') || '') ? url.searchParams.get('k') : null;
+        write({ step: 0, sub: null, lang, key, res: [0, 0, 0, 0] });
         url.searchParams.delete('guide');
         url.searchParams.delete('lang');
+        url.searchParams.delete('k');
         history.replaceState(history.state, '', url.pathname + url.search + url.hash);
         // The site in the survey's language too.
         const htmlLang = document.documentElement.lang || 'en';
