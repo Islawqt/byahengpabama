@@ -2,7 +2,6 @@
 <x-layouts.admin title="Dashboard" active="tracking" :heading="($hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening')).', '.\Illuminate\Support\Str::before(auth()->user()->name, ' ')" :intro="now()->format('l, M j').' · live from Line Inspector checkpoint reports.'">
     {{-- Without JavaScript, reload now and then; with it, ui.js updates this section in place. --}}
     <x-slot:head><noscript><meta http-equiv="refresh" content="30"></noscript>@vite('resources/js/route-map.js')</x-slot:head>
-    <x-slot:actions><x-ui.button :href="route('admin.buses.index')" icon="bus">Add a bus</x-ui.button></x-slot:actions>
 
     <div id="dashboard-live" data-live="30" data-version="{{ $version }}">
     <p class="muted text-sm mb-3"><span class="live-dot" aria-hidden="true"></span><span data-updated>Updated {{ now()->format('g:i A') }}</span></p>
@@ -175,7 +174,6 @@
         ['[data-tour=map]', 'On the road', 'Each direction on the map, with the bus furthest along it and where it is among the stops.'],
         ['.dash-tiles', 'Today at a glance', 'Buses on the road, reports, new complaints and passenger lookups, each with the last 7 days.'],
         ['[data-tour=buses]', 'Buses', 'Where each bus was last reported, by whom, and when. It updates by itself.'],
-        ['.section-header .btn', 'Add a bus', 'Register a new bus and its route.'],
         ['.help-btn', 'Help', 'Tap Help on this page to see this guide again.'],
     ]" />
 </x-layouts.admin>

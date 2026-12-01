@@ -1,5 +1,4 @@
 @php
-    $csv = fn (string $table) => route('admin.analytics.export', ['table' => $table] + $query);
     $min = fn (?int $minutes) => $minutes === null ? '—' : $minutes.' min';
     $maxDay = max(1, collect($data['days'])->max('reports'));
     $maxHour = max(1, collect($data['hours'])->max('lookups'));
@@ -7,6 +6,50 @@
 @endphp
 <x-layouts.admin title="Analytics" active="analytics" heading="Analytics"
     intro="Worked out from checkpoint reports, passenger lookups and announcement views. Lookups are anonymous: only the trip and the time are kept.">
+    <x-slot:actions>
+        <x-ui.button type="button" icon="download" data-open-dialog="report-dialog">Download report</x-ui.button>
+    </x-slot:actions>
+
+    {{-- Download: what to include and which format. The last choice is remembered on this device. --}}
+    <dialog id="report-dialog" class="report-dialog" aria-labelledby="report-h">
+        <form method="GET" action="{{ route('admin.analytics.download') }}" data-remember="bp-report">
+            <div class="report-dialog-head">
+                <div>
+                    <h2 id="report-h">Download report</h2>
+                    <p class="muted text-sm">{{ $from->isSameDay($to) ? $from->format('F j, Y') : $from->format('M j').' to '.$to->format('M j, Y') }} · {{ $route?->name ?? 'Both directions' }}</p>
+                </div>
+                <button type="button" class="report-dialog-x" data-close-dialog aria-label="Close"><x-ui.icon name="x" /></button>
+            </div>
+            <input type="hidden" name="from" value="{{ $from->toDateString() }}">
+            <input type="hidden" name="to" value="{{ $to->toDateString() }}">
+            @if ($route)<input type="hidden" name="route" value="{{ $route->id }}">@endif
+
+            <x-ui.choice-grid label="What to include" name="content" :cols="2" selected="summary" :options="[
+                'summary' => ['label' => 'Summary', 'sub' => 'Key numbers, highlights, reports per day and the top 5 lists. 1–2 pages.'],
+                'full' => ['label' => 'Full report', 'sub' => 'Every section of this page, every row.'],
+            ]" />
+
+            <fieldset class="fieldset mt-4">
+                <legend class="field-label">Format</legend>
+                <div class="report-formats">
+                    @foreach ($formats as $key => [$label, $use])
+                        <label>
+                            <input class="choice-input" type="radio" name="format" value="{{ $key }}" @checked($key === 'pdf')>
+                            <span class="report-format">
+                                <span class="report-format-badge is-{{ $key }}">{{ strtoupper($key === 'xlsx' ? 'xls' : ($key === 'docx' ? 'doc' : $key)) }}</span>
+                                <span><b>{{ $label }}</b><small>{{ $use }}</small></span>
+                            </span>
+                        </label>
+                    @endforeach
+                </div>
+            </fieldset>
+
+            <div class="report-dialog-foot">
+                <x-ui.button type="button" variant="secondary" data-close-dialog>Cancel</x-ui.button>
+                <x-ui.button type="submit" icon="download">Download</x-ui.button>
+            </div>
+        </form>
+    </dialog>
 
     {{-- Period and route --}}
     <form method="GET" action="{{ route('admin.analytics') }}" class="card analytics-filters">
@@ -38,7 +81,6 @@
     <div class="bento">
         {{-- Reports per day --}}
         <x-ui.card class="span-8" title="Reports per day">
-            <x-slot:actions><x-ui.button variant="quiet" size="sm" :href="$csv('days')" icon="download" download>CSV</x-ui.button></x-slot:actions>
             @if ($data['summary']['reports'] === 0)
                 <x-ui.empty title="No reports in this period" icon="clock">Pick a longer period, or wait for inspectors to report.</x-ui.empty>
             @else
@@ -56,7 +98,6 @@
 
         {{-- Reports per inspector --}}
         <x-ui.card class="span-4" flush title="Reports per Line Inspector">
-            <x-slot:actions><x-ui.button variant="quiet" size="sm" :href="$csv('inspectors')" icon="download" download>CSV</x-ui.button></x-slot:actions>
             @if (empty($data['inspectors']))
                 <x-ui.empty title="No reports in this period" icon="clock" />
             @else
@@ -74,7 +115,6 @@
         {{-- Travel times --}}
         <x-ui.card class="span-8" flush title="Travel times between checkpoints"
             subtitle="Measured from the reports of the same bus on the same trip. If a segment is often slower, update its minutes in Routes & fares.">
-            <x-slot:actions><x-ui.button variant="quiet" size="sm" :href="$csv('segments')" icon="download" download>CSV</x-ui.button></x-slot:actions>
             <table class="data-table" data-stack="md">
                 <thead><tr><th>Segment</th><th class="num">Trips</th><th class="num">Average</th><th class="num">Shortest</th><th class="num">Longest</th><th class="num">Estimate uses</th><th></th></tr></thead>
                 <tbody>
@@ -98,7 +138,6 @@
 
         {{-- Reports per checkpoint --}}
         <x-ui.card class="span-4" flush title="Reports per checkpoint">
-            <x-slot:actions><x-ui.button variant="quiet" size="sm" :href="$csv('checkpoints')" icon="download" download>CSV</x-ui.button></x-slot:actions>
             <table class="data-table">
                 <thead><tr><th>Checkpoint</th><th class="num">Reports</th></tr></thead>
                 <tbody>
@@ -114,7 +153,6 @@
 
         {{-- Lookups per hour --}}
         <x-ui.card class="span-8" title="Passenger lookups by hour of the day" subtitle="When passengers check for buses.">
-            <x-slot:actions><x-ui.button variant="quiet" size="sm" :href="$csv('hours')" icon="download" download>CSV</x-ui.button></x-slot:actions>
             @if ($data['summary']['lookups'] === 0)
                 <x-ui.empty title="No lookups in this period" icon="info">Lookups are counted when a passenger picks a stop on Track a bus.</x-ui.empty>
             @else
@@ -132,7 +170,6 @@
 
         {{-- Lookups per stop --}}
         <x-ui.card class="span-4" flush title="Most-checked waiting stops">
-            <x-slot:actions><x-ui.button variant="quiet" size="sm" :href="$csv('stops')" icon="download" download>CSV</x-ui.button></x-slot:actions>
             @if (empty($data['stops']))
                 <x-ui.empty title="No lookups in this period" icon="pin" />
             @else
@@ -149,7 +186,6 @@
 
         {{-- Fare pairs --}}
         <x-ui.card class="span-6" flush title="Fares checked most often">
-            <x-slot:actions><x-ui.button variant="quiet" size="sm" :href="$csv('pairs')" icon="download" download>CSV</x-ui.button></x-slot:actions>
             @if (empty($data['pairs']))
                 <x-ui.empty title="No fares checked in this period" icon="info" />
             @else
@@ -166,7 +202,6 @@
 
         {{-- Announcement reach --}}
         <x-ui.card class="span-6" flush title="Announcement views" subtitle="Times each post was opened since it was published.">
-            <x-slot:actions><x-ui.button variant="quiet" size="sm" :href="$csv('announcements')" icon="download" download>CSV</x-ui.button></x-slot:actions>
             @if (empty($data['announcements']))
                 <x-ui.empty title="No announcements published yet" icon="info" />
             @else

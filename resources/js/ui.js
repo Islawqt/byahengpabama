@@ -63,6 +63,34 @@ document.querySelectorAll('[data-pref-text]').forEach((b) => b.addEventListener(
 }));
 markPrefs();
 
+// Dialogs opened by a button (admin: Download report). Tap outside to close.
+document.querySelectorAll('[data-open-dialog]').forEach((button) => button.addEventListener('click', () => {
+    const dialog = document.getElementById(button.dataset.openDialog);
+    if (!dialog?.showModal) return;
+    dialog.showModal();
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }, { once: true });
+}));
+document.querySelectorAll('[data-close-dialog]').forEach((b) => b.addEventListener('click', () => b.closest('dialog')?.close()));
+// A download starts the file and closes the dialog (the page stays).
+document.querySelectorAll('dialog form[method="GET"]').forEach((f) => f.addEventListener('submit', () => setTimeout(() => f.closest('dialog')?.close(), 150)));
+
+// Forms with data-remember keep the last choice of their radio buttons on this device.
+document.querySelectorAll('form[data-remember]').forEach((form) => {
+    const key = form.dataset.remember;
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || '{}');
+        Object.entries(saved).forEach(([name, value]) => {
+            const input = form.querySelector(`input[type="radio"][name="${CSS.escape(name)}"][value="${CSS.escape(String(value))}"]`);
+            if (input) input.checked = true;
+        });
+    } catch (e) { /* nothing saved */ }
+    form.addEventListener('change', () => {
+        const values = {};
+        form.querySelectorAll('input[type="radio"]:checked').forEach((r) => { values[r.name] = r.value; });
+        try { localStorage.setItem(key, JSON.stringify(values)); } catch (e) { /* this page only */ }
+    });
+});
+
 // Language menu: one open at a time; tap outside or press Esc to close.
 const picks = [...document.querySelectorAll('details[data-pick]')];
 picks.forEach((pick) => pick.addEventListener('toggle', () => {

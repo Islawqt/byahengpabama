@@ -85,7 +85,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('admin.analytics');
     Route::get('/complaints', [ComplaintController::class, 'index'])->name('admin.complaints.index');
     Route::patch('/complaints/{complaint}', [ComplaintController::class, 'update'])->name('admin.complaints.update');
-    Route::get('/analytics/export/{table}', [AnalyticsController::class, 'export'])->name('admin.analytics.export');
+    Route::get('/analytics/report', [AnalyticsController::class, 'download'])->middleware('throttle:20,1')->name('admin.analytics.download');
     Route::get('/buses', [BusController::class, 'index'])->name('admin.buses.index');
     Route::post('/buses', [BusController::class, 'store'])->name('admin.buses.store');
     Route::patch('/buses/{bus}', [BusController::class, 'update'])->name('admin.buses.update');

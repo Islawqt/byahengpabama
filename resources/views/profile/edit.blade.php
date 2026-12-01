@@ -1,5 +1,5 @@
 @php($admin = auth()->user()->isAdmin())
-<x-dynamic-component :component="$admin ? 'layouts.admin' : 'layouts.staff'" title="Profile" heading="{{ $admin ? 'Your profile' : '' }}">
+<x-dynamic-component :component="$admin ? 'layouts.admin' : 'layouts.staff'" title="Profile" active="profile" heading="{{ $admin ? 'Your profile' : '' }}">
     @unless ($admin)
         <h1 class="mb-5 text-2xl">Your profile</h1>
         @if (session('status') && ! in_array(session('status'), ['profile-updated', 'password-updated']))
@@ -8,6 +8,17 @@
     @endunless
 
     <div class="grid max-w-2xl gap-6">
+        @if ($admin)
+            @php($initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode(''))
+            <section class="profile-hero">
+                <span class="profile-hero-disc" aria-hidden="true">{{ $initials }}</span>
+                <div class="min-w-0">
+                    <p class="profile-hero-name">{{ $user->name }}</p>
+                    <p class="profile-hero-meta">{{ __($user->role->label()) }} · {{ $user->email }}</p>
+                    <p class="profile-hero-meta">Account since {{ $user->created_at?->format('F Y') ?? '—' }}</p>
+                </div>
+            </section>
+        @endif
         <x-ui.card title="Name and email">
             @if (session('status') === 'profile-updated')
                 <x-ui.alert tone="ok" class="mb-4" role="status">Saved.</x-ui.alert>

@@ -73,7 +73,7 @@
 </script>
 @vite(['resources/css/app.css', 'resources/js/ui.js'])
 {{-- Start fetching a page as soon as a link is pressed or hovered, so it opens faster. --}}
-<script type="speculationrules" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/lang/*","/logout","/admin/analytics/export*"]}}]},"eagerness":"moderate"}]}</script>
+<script type="speculationrules" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/lang/*","/logout","/admin/analytics/report*"]}}]},"eagerness":"moderate"}]}</script>
 {{ $head ?? '' }}
 </head>
 <body {{ $attributes }}>

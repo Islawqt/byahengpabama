@@ -25,11 +25,12 @@
     <div class="admin-shell">
         <aside class="admin-side" data-admin-side>
             <div class="admin-top">
-                <a class="admin-brand" href="{{ route('admin') }}" aria-label="ByahengPabama admin">
-                    <span class="admin-disc"><img src="{{ asset('images/pabama-logo-small.svg') }}" alt="" width="40" height="40"></span>
+                {{-- You: your initials, name and role. Tap to open your profile. --}}
+                <a class="admin-brand" href="{{ route('profile.edit') }}" @if ($active === 'profile') aria-current="page" @endif aria-label="Your profile: {{ $user->name }}">
+                    <span class="admin-disc admin-initials" aria-hidden="true">{{ $initials }}</span>
                     <span class="admin-brand-text">
-                        <b>Pabama Admin</b>
-                        <small>ByahengPabama @if (config('app.demo'))<x-ui.badge tone="warn" title="Demo database: sample data, reset every night">Demo</x-ui.badge>@endif</small>
+                        <b>{{ $user->name }}</b>
+                        <small>Admin @if (config('app.demo'))<x-ui.badge tone="warn" title="Demo database: sample data, reset every night">Demo</x-ui.badge>@endif</small>
                     </span>
                 </a>
                 {{-- Phones and tablets: Help and the theme stay at the top. --}}
@@ -50,21 +51,14 @@
                     <a href="{{ route('inspector') }}"><x-ui.icon name="check" /><span>Inspector view</span></a>
                     <a href="{{ route('passenger') }}"><x-ui.icon name="arrow-right" /><span>Passenger view</span></a>
                 </nav>
+                {{-- Bottom: Help, the theme switch and Log out. Profile is the circle at the top. --}}
                 <div class="admin-user">
-                    <span class="admin-avatar" aria-hidden="true">{{ $initials }}</span>
-                    <div class="min-w-0">
-                        <p class="admin-user-name">{{ $user->name }}</p>
-                        <p class="admin-user-email">{{ $user->email }}</p>
-                    </div>
-                    <div class="admin-user-actions">
-                        <x-ui.help-button />
-                        <x-ui.button variant="quiet" size="sm" :href="route('profile.edit')">Profile</x-ui.button>
-                        <x-ui.theme-toggle />
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
-                            <x-ui.button type="submit" variant="quiet" size="sm">Log out</x-ui.button>
-                        </form>
-                    </div>
+                    <x-ui.help-button />
+                    <x-ui.theme-toggle />
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <x-ui.button type="submit" variant="quiet" size="sm" icon="arrow-right">Log out</x-ui.button>
+                    </form>
                 </div>
             </div>
         </aside>

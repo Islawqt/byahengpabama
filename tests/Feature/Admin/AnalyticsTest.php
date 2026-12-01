@@ -122,17 +122,40 @@ it('counts how many times a bulletin was opened', function () {
         ->and($post->fresh()->updated_at->eq($post->updated_at))->toBeTrue();
 });
 
-it('downloads each table as CSV', function () {
+it('downloads the report as Excel, Word and CSV, in summary or full', function () {
     reportTrip([0 => 0, 1 => 40]);
+    $base = '/admin/analytics/report?from='.today()->toDateString().'&to='.today()->toDateString();
 
-    $response = $this->actingAs($this->admin)->get('/admin/analytics/export/segments?period=today');
-    $response->assertOk()->assertHeader('content-type', 'text/csv; charset=UTF-8');
-    $csv = $response->streamedContent();
+    $xlsx = $this->actingAs($this->admin)->get($base.'&format=xlsx&content=full');
+    $xlsx->assertOk()->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    $zip = new ZipArchive;
+    $zip->open($xlsx->baseResponse->getFile()->getPathname());
+    expect($zip->getFromName('xl/workbook.xml'))->toContain('Summary')->toContain('Travel times')
+        ->and($zip->getFromName('xl/worksheets/sheet2.xml'))->toContain('Average (min)')->toContain($this->stops[0]->name);
+    $zip->close();
 
-    expect($csv)->toContain('Average (min)')->toContain($this->stops[0]->name)->toContain(',40,');
+    $docx = $this->actingAs($this->admin)->get($base.'&format=docx&content=summary');
+    $docx->assertOk();
+    $zip->open($docx->baseResponse->getFile()->getPathname());
+    expect($zip->getFromName('word/document.xml'))->toContain('Analytics summary')->toContain('Key numbers')->not->toContain('Travel times between checkpoints');
+    $zip->close();
 
-    $this->actingAs($this->admin)->get('/admin/analytics/export/passwords')->assertNotFound();
-    $this->actingAs(User::factory()->create())->get('/admin/analytics/export/days')->assertForbidden();
+    $csv = $this->actingAs($this->admin)->get($base.'&format=csv&content=full');
+    $csv->assertOk()->assertHeader('content-type', 'application/zip');
+    $zip->open($csv->baseResponse->getFile()->getPathname());
+    expect($zip->getFromName('01-segments.csv'))->toContain('Average (min)')->toContain(',40,');
+    $zip->close();
+
+    $this->actingAs($this->admin)->get($base.'&format=exe&content=full')->assertSessionHasErrors('format');
+    $this->actingAs(User::factory()->create())->get($base.'&format=csv&content=full')->assertForbidden();
+});
+
+it('makes the PDF report when dompdf is installed', function () {
+    if (! class_exists(Dompdf\Dompdf::class)) {
+        $this->markTestSkipped('dompdf is not installed here.');
+    }
+    $this->actingAs($this->admin)->get('/admin/analytics/report?period=today&format=pdf&content=summary')
+        ->assertOk()->assertHeader('content-type', 'application/pdf');
 });
 
 it('accepts custom dates and rejects a range that ends before it starts', function () {
