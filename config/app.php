@@ -53,6 +53,10 @@ return [
 
     'demo' => (bool) env('APP_DEMO', false),
 
+    // A small "Test links" note for admins on the passenger and inspector
+    // pages, to jump between views while testing. Turn off before release.
+    'test_links' => (bool) env('TEST_LINKS', false),
+
     /*
     |--------------------------------------------------------------------------
     | Application URL

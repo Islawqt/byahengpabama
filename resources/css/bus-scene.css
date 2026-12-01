@@ -1,0 +1,86 @@
+/* The little Pabama bus on the error pages (components/bus-scene.blade.php)
+   and, copied by hand, on the offline page in public/sw.js. */
+@layer components {
+    .error-hero { text-align: center; }
+    .error-code { font-family: var(--font-heading); font-weight: 800; font-size: clamp(3.5rem, 12vw, 5rem); line-height: 1; letter-spacing: .02em; color: var(--ink); }
+    .bus-scene { display: block; width: 100%; max-width: 480px; height: auto; margin: var(--s-2) auto 0; overflow: visible; }
+    .bus-scene .bs-ground { stroke: var(--border); stroke-width: 2; }
+    .bus-scene .bs-grass { fill: #7CB342; }
+    .bus-scene .bs-name { font-family: var(--font-heading); font-weight: 800; font-size: 13px; fill: #FFFFFF; letter-spacing: 2px; text-anchor: middle; }
+    .bus-scene .bs-lamp { fill: #FFE08A; }
+    .bus-scene .bs-pole { fill: var(--ink-3); }
+    .bus-scene .bs-jack rect:first-child { fill: var(--ink-3); }
+    .bus-scene .bs-jack rect + rect { fill: var(--border-strong); }
+    .bus-scene .bs-cone path, .bus-scene .bs-cone rect:last-child { fill: #F57C00; }
+    .bus-scene .bs-gauge path { stroke: var(--border); }
+    .bus-scene .bs-gauge text { font-family: var(--font-heading); font-weight: 800; font-size: 12px; }
+    .bus-scene .bs-gauge line, .bus-scene .bs-gauge circle { stroke: var(--ink); fill: var(--ink); }
+    .bus-scene .bs-sign line { stroke: var(--ink-3); }
+    .bus-scene .bs-sign rect { fill: var(--warn-bg); stroke: var(--warn); }
+    .bus-scene .bs-sign text { font-family: var(--font-heading); font-weight: 800; font-size: 12px; fill: var(--warn); text-anchor: middle; }
+    .bus-scene .bs-hiss { stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; opacity: 0; }
+    .bus-scene .bs-puff { fill: var(--ink-3); opacity: 0; }
+    .bus-scene .bs-red { fill: #FF3B30; }
+    .bus-scene .bs-green { fill: #3A3A3A; }
+    .bus-scene .bs-spare { transform: translate(560px, 167px); }
+
+    /* Pieces that turn on their own centre or edge. */
+    .bus-scene .bs-wheel, .bus-scene .bs-spare, .bus-scene .bs-puff { transform-box: fill-box; transform-origin: center; }
+    .bus-scene .bs-hood { transform-box: fill-box; transform-origin: right top; }
+    .bus-scene .bs-needle { transform-box: fill-box; transform-origin: center bottom; transform: rotate(-80deg); }
+    .bus-scene .bs-arm { transform-box: fill-box; transform-origin: right center; }
+    .bus-scene .bs-sign { transform-box: fill-box; transform-origin: center top; }
+    .bus-scene .bs-bus { transform-box: fill-box; transform-origin: left bottom; }
+    .bs-404 .bs-w2 { transform-origin: center bottom; }
+
+    @media (prefers-reduced-motion: no-preference) {
+        /* 404: flat tire. Hiss, the bus leans, a spare rolls in, it's back up. */
+        .bs-404 .bs-bus { animation: bs-sag 4s infinite; }
+        .bs-404 .bs-w2 { animation: bs-flat 4s infinite; }
+        .bs-404 .bs-hiss { transform: translate(336px, 156px); animation: bs-hiss 4s infinite; }
+        .bs-404 .bs-spare { animation: bs-roll 4s infinite; }
+        /* 500: engine trouble. The hood pops, steam rises, a warning blinks. */
+        .bs-500 .bs-hood { animation: bs-hood 4s infinite; }
+        .bs-500 .bs-s1 { animation: bs-steam 2s infinite; }
+        .bs-500 .bs-s2 { animation: bs-steam 2s .6s infinite; }
+        .bs-500 .bs-s3 { animation: bs-steam 2s 1.2s infinite; }
+        .bs-500 .bs-warn, .bs-offline .bs-x { animation: bs-blink 1s steps(2) infinite; }
+        /* 503: at the garage. The Back soon sign swings. */
+        .bs-503 .bs-sign { animation: bs-swing 2.4s ease-in-out infinite; }
+        /* 419: out of fuel. The needle drops, the bus coasts to a stop. */
+        .bs-419 .bs-needle { animation: bs-fuel 4s infinite; }
+        .bs-419 .bs-bus { animation: bs-coast 4s infinite; }
+        .bs-419 .bs-wheel { animation: bs-spin 4s infinite; }
+        /* 429: red light, then green, and off it goes. */
+        .bs-429 .bs-red { animation: bs-red 4s infinite; }
+        .bs-429 .bs-green { animation: bs-green 4s infinite; }
+        .bs-429 .bs-bus { animation: bs-go 4s infinite; }
+        /* 403: road closed. The bus rolls up to the barrier and stops. */
+        .bs-403 .bs-bus { animation: bs-stop 4s infinite; }
+        .bs-403 .bs-arm { animation: bs-wig 4s infinite; }
+        .bs-403 .bs-wheel { animation: bs-spin2 4s infinite; }
+    }
+    @keyframes bs-sag { 0%, 15% { transform: rotate(0); } 22%, 62% { transform: rotate(2deg); } 72%, 100% { transform: rotate(0); } }
+    @keyframes bs-flat { 0%, 15% { transform: scaleY(1); } 22%, 62% { transform: scaleY(.7); } 72%, 100% { transform: scaleY(1); } }
+    @keyframes bs-hiss { 0%, 12% { opacity: 0; } 15%, 25% { opacity: 1; } 30%, 100% { opacity: 0; } }
+    @keyframes bs-roll { 0%, 32% { transform: translate(520px, 167px) rotate(0); } 58% { transform: translate(392px, 167px) rotate(-480deg); } 62% { transform: translate(388px, 160px) rotate(-500deg); } 66%, 72% { transform: translate(392px, 167px) rotate(-520deg); } 100% { transform: translate(560px, 167px) rotate(-200deg); } }
+    @keyframes bs-hood { 0%, 8% { transform: rotate(0); } 16%, 100% { transform: rotate(-55deg); } }
+    @keyframes bs-steam { 0% { opacity: 0; transform: translate(0, 0) scale(.4); } 20% { opacity: .8; } 100% { opacity: 0; transform: translate(-6px, -70px) scale(2.2); } }
+    @keyframes bs-blink { 50% { opacity: 0; } }
+    @keyframes bs-swing { 0%, 100% { transform: rotate(8deg); } 50% { transform: rotate(-8deg); } }
+    @keyframes bs-fuel { 0% { transform: rotate(80deg); } 60%, 100% { transform: rotate(-80deg); } }
+    @keyframes bs-coast { 0% { transform: translateX(-160px); } 60%, 100% { transform: translateX(0); } }
+    @keyframes bs-spin { 0% { transform: rotate(0); } 60%, 100% { transform: rotate(540deg); } }
+    @keyframes bs-red { 0%, 62% { fill: #FF3B30; } 64%, 100% { fill: #3A3A3A; } }
+    @keyframes bs-green { 0%, 62% { fill: #3A3A3A; } 64%, 100% { fill: #34C759; } }
+    @keyframes bs-go { 0%, 64% { transform: translateX(0); } 100% { transform: translateX(440px); } }
+    @keyframes bs-stop { 0% { transform: translateX(-260px); } 45%, 100% { transform: translateX(-90px); } }
+    @keyframes bs-spin2 { 0% { transform: rotate(0); } 45%, 100% { transform: rotate(720deg); } }
+    @keyframes bs-wig { 0%, 45% { transform: rotate(0); } 50% { transform: rotate(-6deg); } 55% { transform: rotate(2deg); } 60%, 100% { transform: rotate(0); } }
+    /* Still picture: the bus already in its spot. */
+    @media (prefers-reduced-motion: reduce) {
+        .bs-403 .bs-bus { transform: translateX(-90px); }
+        .bs-500 .bs-hood { transform: rotate(-55deg); }
+        .bs-404 .bs-bus { transform: rotate(2deg); }
+    }
+}

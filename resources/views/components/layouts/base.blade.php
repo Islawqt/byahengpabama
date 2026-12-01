@@ -65,6 +65,8 @@
     r.setAttribute('data-theme', t);
     r.style.colorScheme = t;
     r.className += ' js';
+    // Text size chosen on this device (admin Settings): kept until changed.
+    try { var z = localStorage.getItem('bp-text'); if (z === 's' || z === 'l' || z === 'xl') r.setAttribute('data-text', z); } catch (e) {}
     m = d.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', t === 'dark' ? '#121212' : '#F4F3EF');
 })(document);
@@ -79,5 +81,6 @@
 <a class="skip-link" href="#main">Skip to content</a>
 @include('partials.test-notice')
 {{ $slot }}
+    <x-test-links />
 </body>
 </html>

@@ -44,6 +44,25 @@ document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
     });
 });
 
+// Settings › This device: theme (for this visit, like the switch) and text
+// size (kept on this device). The buttons show which one is in use.
+function markPrefs() {
+    document.querySelectorAll('[data-pref-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.prefTheme === (root.dataset.themePref || 'system'))));
+    document.querySelectorAll('[data-pref-text]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.prefText === (root.dataset.text || 'm'))));
+}
+document.querySelectorAll('[data-pref-theme]').forEach((b) => b.addEventListener('click', () => {
+    save(b.dataset.prefTheme);
+    applyTheme(b.dataset.prefTheme);
+    markPrefs();
+}));
+document.querySelectorAll('[data-pref-text]').forEach((b) => b.addEventListener('click', () => {
+    const size = b.dataset.prefText;
+    if (size === 'm') delete root.dataset.text; else root.dataset.text = size;
+    try { if (size === 'm') localStorage.removeItem('bp-text'); else localStorage.setItem('bp-text', size); } catch (e) { /* this page only */ }
+    markPrefs();
+}));
+markPrefs();
+
 // Language menu: one open at a time; tap outside or press Esc to close.
 const picks = [...document.querySelectorAll('details[data-pick]')];
 picks.forEach((pick) => pick.addEventListener('toggle', () => {
