@@ -50,7 +50,7 @@ test('a .env without an APP_KEY line gets one, so key:generate can fill it', fun
 
     configureEnv($this->dir);
 
-    expect(file_get_contents($this->dir.'/.env'))->toMatch('/^APP_KEY=$/m');
+    expect(file_get_contents($this->dir.'/.env'))->toMatch('/^APP_KEY=\r?$/m');
 });
 
 test('running it again changes nothing', function () {
