@@ -124,12 +124,19 @@ async function boot(data) {
         L = road.getTotalLength();
         done.style.strokeDasharray = L;
 
+        // One table, made once: where the bus is and which way it faces at
+        // every 3 px of road. Scrolling then only looks things up.
         samples = [];
         let maxY = -Infinity;
-        for (let len = 0; len <= L; len += 4) {
-            const p = road.getPointAtLength(len);
+        let prev = road.getPointAtLength(0);
+        for (let len = 0; len <= L + 3; len += 3) {
+            const at = Math.min(len, L);
+            const p = road.getPointAtLength(at);
+            const q = road.getPointAtLength(Math.min(L, at + 3));
+            const dx = q.x - p.x || p.x - prev.x; const dy = q.y - p.y || p.y - prev.y;
             maxY = Math.max(maxY, p.y);
-            samples.push({ y: maxY, len });
+            samples.push({ y: maxY, len: at, x: p.x, py: p.y, a: Math.atan2(dy, dx) * 180 / Math.PI + 90 });
+            prev = p;
         }
 
         // Stops: by km along the road, names toward the middle of the screen.
@@ -146,7 +153,7 @@ async function boot(data) {
             const t = el('text', { x: p.x + side * 16, y: p.y + 4, 'text-anchor': side > 0 ? 'start' : 'end' }, g);
             t.textContent = s.name;
             el('circle', { class: 'sr-glow', cx: p.x + side * 22, cy: p.y - 12, r: i === 0 || i === data.stops.length - 1 ? 34 : 26 }, glows);
-            return { len, g };
+            return { len, g, on: null };
         });
 
         // A little roadside life: trees and houses, the same every visit.
@@ -173,50 +180,64 @@ async function boot(data) {
         }
         scenery.innerHTML = out;
 
-        // Cards that go cloudy, in page coordinates.
+        // Cards that go cloudy, in the road's coordinates.
+        const mainLeft = main.getBoundingClientRect().left;
         clouds = [...main.querySelectorAll('.card, .quick-tile, .news-card')].map((c) => {
             const r = c.getBoundingClientRect();
-            return { c, x: r.left, y: r.top + scrollY - mainTop, w: r.width, h: r.height };
+            return { c, x: r.left - mainLeft, y: r.top + scrollY - mainTop, w: r.width, h: r.height, on: false };
         });
-        move();
+        offset = mainTop;
+        shown = -1;
+        move(true);
     }
 
-    let mainTopCache = 0;
-    function move() {
-        if (!L) return;
-        mainTopCache = main.getBoundingClientRect().top + scrollY;
-        const target = scrollY + innerHeight * 0.6 - mainTopCache;
-        let len;
-        if (target <= samples[0].y) len = 0;
-        else if (target >= samples[samples.length - 1].y) len = L;
-        else {
-            let lo = 0; let hi = samples.length - 1;
-            while (lo < hi) { const mid = (lo + hi) >> 1; if (samples[mid].y < target) lo = mid + 1; else hi = mid; }
-            len = samples[lo].len;
-        }
-        done.style.strokeDashoffset = L - len;
-        stops.forEach((s) => s.g.classList.toggle('is-passed', s.len <= len + 1));
+    let offset = 0;   // where the road starts on the page (set in build)
+    let shown = -1;   // the sample the bus is drawn at now
+    let goal = 0;     // the sample the scroll asks for
+    let running = false;
+
+    function sampleFor(target) {
+        if (target <= samples[0].y) return 0;
+        if (target >= samples[samples.length - 1].y) return samples.length - 1;
+        let lo = 0; let hi = samples.length - 1;
+        while (lo < hi) { const mid = (lo + hi) >> 1; if (samples[mid].y < target) lo = mid + 1; else hi = mid; }
+        return lo;
+    }
+
+    function draw(i) {
+        const s = samples[i];
+        done.style.strokeDashoffset = L - s.len;
+        stops.forEach((st) => {
+            const on = st.len <= s.len + 1;
+            if (on !== st.on) { st.on = on; st.g.classList.toggle('is-passed', on); }
+        });
         if (calm) return;
-
-        const p = road.getPointAtLength(len);
-        const q = road.getPointAtLength(Math.min(L, len + 1));
-        const angle = len >= L ? 180 : Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 90;
-        bus.setAttribute('transform', `translate(${p.x},${p.y}) rotate(${angle})`);
-
-        const left = main.getBoundingClientRect().left;
-        const bx = p.x + left - 20; const by = p.y - 40;
+        bus.style.transform = `translate(${s.x}px, ${s.py}px) rotate(${s.a}deg)`;
+        const bx = s.x - 20; const by = s.py - 40;
         clouds.forEach((k) => {
             const hit = bx < k.x + k.w && bx + 40 > k.x && by < k.y + k.h && by + 80 > k.y;
-            k.c.classList.toggle('is-cloud', hit);
+            if (hit !== k.on) { k.on = hit; k.c.classList.toggle('is-cloud', hit); }
         });
     }
 
-    let queued = false;
-    addEventListener('scroll', () => {
-        if (queued) return;
-        queued = true;
-        requestAnimationFrame(() => { queued = false; move(); });
-    }, { passive: true });
+    // The bus eases toward where the scroll says, so a quick flick or a
+    // jumpy phone scroll still looks like driving, not teleporting.
+    function step() {
+        const gap = goal - shown;
+        if (Math.abs(gap) < 1) { shown = goal; draw(shown); running = false; return; }
+        shown += Math.sign(gap) * Math.max(1, Math.round(Math.abs(gap) * 0.22));
+        draw(shown);
+        requestAnimationFrame(step);
+    }
+
+    function move(now = false) {
+        if (!L || !samples.length) return;
+        goal = sampleFor(scrollY + innerHeight * 0.6 - offset);
+        if (now || calm || shown < 0) { shown = goal; draw(shown); return; }
+        if (!running) { running = true; requestAnimationFrame(step); }
+    }
+
+    addEventListener('scroll', () => move(), { passive: true });
 
     let timer = 0;
     const rebuild = () => { clearTimeout(timer); timer = setTimeout(build, 150); };

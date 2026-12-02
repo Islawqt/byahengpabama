@@ -14,6 +14,7 @@
  * - Offline with nothing saved: a short "No connection" page.
  * Map pictures (CARTO/OpenStreetMap) and live data are never kept here.
  */
+// sw v4.1: a built file that can't load falls back to the last saved copy.
 const VERSION = 'v4'; // v4: animated offline page. v3: road lines refresh
 const PAGES = `bp-pages-${VERSION}`;
 const FILES = `bp-files-${VERSION}`;
@@ -145,9 +146,27 @@ async function savedFile(request) {
     const cache = await caches.open(FILES);
     const saved = await cache.match(request);
     if (saved) return saved;
-    const response = await fetch(request);
-    if (keepable(response)) cache.put(request, response.clone());
-    return response;
+    let response = null;
+    try { response = await fetch(request); } catch (e) { response = null; }
+    if (keepable(response)) {
+        cache.put(request, response.clone());
+        return response;
+    }
+    // Weak signal or a file from an older update: use the last saved copy of
+    // the same file (app-*.css, ui-*.js), so the page never shows unstyled.
+    return (await olderCopy(cache, request)) || response || Response.error();
+}
+
+/** The newest saved file with the same name before its version code. */
+async function olderCopy(cache, request) {
+    const base = new URL(request.url).pathname.match(/^(\/build\/assets\/[^/]+)-[\w-]{8}\.(css|js)$/);
+    if (!base) return null;
+    const keys = await cache.keys();
+    for (let i = keys.length - 1; i >= 0; i--) {
+        const path = new URL(keys[i].url).pathname;
+        if (path.startsWith(base[1] + '-') && path.endsWith('.' + base[2])) return cache.match(keys[i]);
+    }
+    return null;
 }
 
 /** Fonts and pictures: saved copy now, refreshed in the background. */

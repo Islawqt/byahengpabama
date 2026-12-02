@@ -1154,8 +1154,18 @@
         background: var(--surface-2);
     }
 
+    /* A light sweeps across the placeholder (skeleton loading). */
     @media (prefers-reduced-motion: no-preference) {
-        .skeleton { animation: skeleton-pulse 1.2s ease-in-out infinite; }
+        .skeleton, html.js .stage-photo:not(.is-loaded)::before, .route-map-slot:not(.is-ready) {
+            background-image: linear-gradient(100deg, transparent 20%, color-mix(in srgb, var(--surface) 70%, transparent) 50%, transparent 80%);
+            background-size: 200% 100%;
+            background-repeat: no-repeat;
+            animation: skeleton-sweep 1.3s ease-in-out infinite;
+        }
+    }
+    @keyframes skeleton-sweep {
+        from { background-position: 150% 0; }
+        to { background-position: -50% 0; }
     }
 
     @keyframes skeleton-pulse {
@@ -2134,6 +2144,9 @@
 .route-map .route-map-accuracy { transition: opacity 600ms ease; }
 .route-map .route-map-accuracy.is-waiting { opacity: 0; }
 .route-map .leaflet-container { font: inherit; background: var(--surface-2); }
+/* The map box shows a skeleton until its first map picture arrives. */
+.route-map-slot:not(.is-ready) { background-color: var(--surface-2); border-radius: var(--r-md, 16px); }
+.route-map-slot:not(.is-ready) .leaflet-container { background: transparent; }
 .route-map .leaflet-control-attribution { font-size: 11px; }
 .route-map .leaflet-control-zoom a { width: 36px; height: 36px; line-height: 36px; color: #1A1A1A; }
 

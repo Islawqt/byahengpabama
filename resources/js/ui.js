@@ -666,3 +666,13 @@ if (document.querySelector('svg[data-icon-play]') && !matchMedia('(prefers-reduc
     if (document.readyState === 'complete') start();
     else window.addEventListener('load', start, { once: true });
 }
+
+// ---------- Pictures: fade in over their skeleton once loaded ----------
+document.querySelectorAll('.stage-photo').forEach((box) => {
+    const img = box.querySelector('.stage-bus-photo') || box.querySelector('img');
+    const done = () => box.classList.add('is-loaded');
+    if (!img || (img.complete && img.naturalWidth)) { done(); return; }
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+    setTimeout(done, 4000); // never hide a picture for long on a slow phone
+});

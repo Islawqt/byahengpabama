@@ -411,12 +411,24 @@
     .has-road .section-header, .has-road #how-h { text-shadow: 0 0 6px var(--canvas), 0 0 12px var(--canvas); }
 
     /* The card the bus is under turns see-through, like a cloud. */
+    /* No blur: blurring while scrolling is heavy on phones. A soft see-through is enough. */
     .has-road .is-cloud {
-        background: color-mix(in srgb, var(--surface) 62%, transparent);
-        -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+        background: color-mix(in srgb, var(--surface) 58%, transparent);
         transition: background-color .35s;
     }
+    .sr-bus { will-change: transform; }
     .has-road :is(.card, .quick-tile, .news-card) { transition: background-color .35s; }
 
     @media print { .scroll-road { display: none; } }
+}
+
+/* ---------- Pictures: a shimmering placeholder until they arrive ---------- */
+@layer components {
+    html.js .stage-photo:not(.is-loaded) { border-radius: 24px; }
+    html.js .stage-photo:not(.is-loaded) img { opacity: 0; }
+    html.js .stage-photo:not(.is-loaded)::before {
+        content: ""; position: absolute; inset: 8% 14%; border-radius: 24px;
+        background: var(--surface-2);
+    }
+    .stage-photo img { transition: opacity .35s ease; }
 }

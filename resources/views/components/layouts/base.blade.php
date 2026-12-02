@@ -72,6 +72,20 @@
 })(document);
 </script>
 @vite(['resources/css/app.css', 'resources/js/ui.js'])
+{{-- Safety net: if the styles failed to load (weak signal, an old saved page
+     after an update), drop the saved pages and reload once. --}}
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+addEventListener('load', function () {
+    var ok = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() !== '';
+    try {
+        if (ok) { sessionStorage.removeItem('bp-css-retry'); return; }
+        if (sessionStorage.getItem('bp-css-retry')) return;
+        sessionStorage.setItem('bp-css-retry', '1');
+    } catch (e) { return; }
+    var go = function () { location.reload(); };
+    if (window.caches) caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf('bp-pages-') === 0; }).map(function (n) { return caches.delete(n); })); }).then(go, go); else go();
+});
+</script>
 {{-- Start fetching a page as soon as a link is pressed or hovered, so it opens faster. --}}
 <script type="speculationrules" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/lang/*","/logout","/admin/analytics/report*"]}}]},"eagerness":"moderate"}]}</script>
 {{ $head ?? '' }}

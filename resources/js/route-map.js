@@ -107,7 +107,7 @@ function setTiles() {
     }
     tiles.forEach((t) => {
         t.addTo(map);
-        t.on('tileload', () => { tileState.loaded++; });
+        t.on('tileload', () => { tileState.loaded++; map.getContainer().closest('.route-map-slot')?.classList.add('is-ready'); });
         t.on('tileerror', () => {
             tileState.errors++;
             if (tileState.loaded || tileState.errors < 6) return;
@@ -559,7 +559,7 @@ function setUp(card) {
         if (!entries.some((e) => e.isIntersecting)) return;
         near.disconnect();
         show(card);
-    }, { rootMargin: '400px 0px' });
+    }, { rootMargin: '1200px 0px' }); // starts early, so it's ready by the time you scroll to it
     near.observe(card);
 }
 
