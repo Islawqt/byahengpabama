@@ -12,6 +12,7 @@
 const KEY = 'bp-guide';
 // The survey page that opened this tab; progress is sent to it only.
 const SURVEY_ORIGIN = 'https://islawqt.github.io';
+const SURVEY_URL = `${SURVEY_ORIGIN}/byahengpabama-demo/survey/`;
 // How each task went, as saved in the survey: 1 done, 2 skipped, 3 not on this phone.
 const RESULT = { done: 1, skipped: 2, na: 3 };
 
@@ -26,7 +27,7 @@ const TEXT = {
         s3b: ['Use my location', 'Tap Change first, then Use my location. You can skip this.'],
         s4: ['Open the News', 'Tap News to see notices from Pabama.'],
         away: ['Back to Track a bus', 'Tap Track a bus to go on with the guide.'],
-        done: ['All done!', 'Go back to the survey tab and answer the questions.'], close: 'Close guide',
+        done: ['All done!', 'Go back to the survey and answer the questions.'], close: 'Back to the survey',
         code: 'Survey code', codeHint: 'Type this in the survey only if it is still locked.',
     },
     fil: {
@@ -39,21 +40,21 @@ const TEXT = {
         s3b: ['Gamitin ang lokasyon ko', 'I-tap muna ang Palitan, saka ang Gamitin ang lokasyon ko. Puwede mo itong laktawan.'],
         s4: ['Buksan ang Balita', 'I-tap ang Balita para makita ang mga abiso ng Pabama.'],
         away: ['Bumalik sa I-track ang bus', 'I-tap ang I-track ang bus para ituloy ang gabay.'],
-        done: ['Tapos na!', 'Bumalik sa tab ng survey at sagutan ang mga tanong.'], close: 'Isara ang gabay',
+        done: ['Tapos na!', 'Bumalik sa survey at sagutan ang mga tanong.'], close: 'Bumalik sa survey',
         code: 'Code para sa survey', codeHint: 'I-type lang ito sa survey kung naka-lock pa ito.',
     },
     ceb: {
-        count: 'Lakang :n sa :total', optional: 'Dili kinahanglan', skip: 'Laktawi ni', waiting: 'Gihulat ka…', ok: 'Sige',
-        s1: ['Pangitaa ang bus ug plete', 'Pilia asa ka naghulat ug asa ka padulong.'],
-        s1b: ['Mao ni sila', 'Ang sunod nga bus anaa sa ibabaw sa lista. Kauban niini ang plete.'],
-        s2: ['Pangutana kang Ally', 'I-tap ang Pangutana kang Ally ug pangutana, sama sa "Kanus-a ang sunod nga bus?"'],
-        pill: 'Giya: padad-i si Ally og pangutana',
-        s3: ['Gamita akong lokasyon', 'I-tap kini aron kusang makit-an ang imong hulatanan. Pwede nimo ni laktawan.'],
-        s3b: ['Gamita akong lokasyon', 'I-tap una ang Ilisan, dayon ang Gamita akong lokasyon. Pwede nimo ni laktawan.'],
-        s4: ['Ablihi ang Balita', 'I-tap ang Balita aron makita ang mga pahibalo sa Pabama.'],
-        away: ['Balik sa I-track ang bus', 'I-tap ang I-track ang bus aron ipadayon ang giya.'],
-        done: ['Human na!', 'Balik sa tab sa survey ug tubaga ang mga pangutana.'], close: 'Sirad-i ang giya',
-        code: 'Code para sa survey', codeHint: 'I-type lang kini sa survey kung naka-lock pa kini.',
+        count: 'Step :n sa :total', optional: 'Optional', skip: 'I-skip ni', waiting: 'Gihulat ka…', ok: 'Sige',
+        s1: ['Pangita-a ang bus ug plete', 'Pili-a asa ka naghulat ug asa ka padulong.'],
+        s1b: ['Mao ni sila', 'Naa sa taas sa lista ang sunod nga bus. Kauban niya ang plete.'],
+        s2: ['Pangutana kay Ally', 'I-tap ang Ask Ally ug pangutana, pananglitan "Kanus-a ang sunod nga bus?"'],
+        pill: 'Guide: pangutana kay Ally',
+        s3: ['Use my location', 'I-tap ni para makita dayon imong stop. Pwede ra ni i-skip.'],
+        s3b: ['Use my location', 'I-tap sa ang Change, dayon ang Use my location. Pwede ra ni i-skip.'],
+        s4: ['Ablihi ang News', 'I-tap ang News para makita ang mga update gikan sa Pabama.'],
+        away: ['Balik sa Track a bus', 'I-tap ang Track a bus para ipadayon ang guide.'],
+        done: ['Human na!', 'Balik sa survey ug tubaga ang mga pangutana.'], close: 'Balik sa survey',
+        code: 'Code para sa survey', codeHint: 'I-type ra ni sa survey kung naka-lock pa.',
     },
 };
 
@@ -308,6 +309,24 @@ function stop() {
     document.documentElement.classList.remove('sg-ally');
 }
 
+/*
+ * "Back to the survey": closes this tab when the browser allows it (the survey
+ * tab is still open behind it and already has the progress). Most phones don't
+ * let a page close a tab it didn't open itself, so then this tab opens the
+ * survey again, which picks up the saved answers and the guide's result.
+ */
+function backToSurvey() {
+    const s = state;
+    if (!s) return;
+    report();
+    const back = s.key
+        ? `${SURVEY_URL}?role=passenger&k=${encodeURIComponent(s.key)}&code=${encodeURIComponent(code(s.res || [], s.key))}`
+        : SURVEY_URL;
+    stop();
+    try { window.close(); } catch (e) { /* not allowed */ }
+    setTimeout(() => { if (!window.closed) location.href = back; }, 300);
+}
+
 let timer = 0;
 let frame = 0;
 
@@ -320,7 +339,7 @@ export function start() {
     ui.skip.addEventListener('click', () => skip(RESULT.skipped));
     // "Got it" after the bus and fare showed: that task is already marked done.
     ui.ok.addEventListener('click', () => skip(RESULT.done));
-    ui.close.addEventListener('click', stop);
+    ui.close.addEventListener('click', backToSurvey);
 
     // Ally: sending a question (typed or a quick choice) finishes step 2.
     document.addEventListener('submit', (e) => {
