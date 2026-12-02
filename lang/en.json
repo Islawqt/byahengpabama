@@ -477,5 +477,6 @@
     "Tap :add.": "Tap :add.",
     "Checking buses often?": "Checking buses often?",
     "Tap the download button above.": "Tap the download button above.",
-    "BACK SOON": "BACK SOON"
+    "BACK SOON": "BACK SOON",
+    ":place is near :stop, so I used that stop.": ":place is near :stop, so I used that stop."
 }
