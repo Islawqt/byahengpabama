@@ -477,5 +477,6 @@
     "Tap :add.": "I-tap ang :add.",
     "Checking buses often?": "Kanunay ka bang mag-check sa bus?",
     "Tap the download button above.": "I-tap ang download button sa ibabaw.",
-    "BACK SOON": "MOBALIK RA"
+    "BACK SOON": "MOBALIK RA",
+    ":place is near :stop, so I used that stop.": "Duol ang :place sa :stop, so mao na akong gigamit nga stop."
 }

@@ -63,6 +63,7 @@ class HelperText
             'all' => __('All topics'),
             'more' => __('Here\'s everything I can help with.'),
             'notGot' => __('Sorry, I did not get that. Pick a topic below.'),
+            'nearest' => __(':place is near :stop, so I used that stop.'),
             // The four big tiles: [title, what it does]
             'tiles' => [
                 'bus' => [__('Next bus'), __('When it reaches my stop')],

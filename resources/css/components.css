@@ -1846,6 +1846,8 @@
     .helper-fare-table td { padding: 9px 10px; text-align: right; font-family: var(--font-heading); }
     .helper-fare-table tbody tr + tr > * { border-top: 1px solid var(--k-line); }
     .helper-fare-table td.is-disc { color: var(--k-accent); font-size: var(--fs-lg); font-weight: 800; }
+    /* The class or discount the passenger asked about. */
+    .helper-fare-table .is-asked-cell { background: color-mix(in srgb, var(--brand) 12%, transparent); border-radius: 8px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--brand) 45%, transparent); }
     .helper-fare-note { margin-top: 8px; font-size: var(--fs-xs); color: var(--k-steel); }
 
     /* Emergency chip stands out: solid red in light mode, tinted in dark */

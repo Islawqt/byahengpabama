@@ -106,6 +106,36 @@ it('lets the AI pick only a known topic and known stops', function () {
     Http::assertSent(fn ($r) => $r->hasHeader('Authorization', 'Bearer test-key') && $r['messages'][1]['content'] === 'magkano gikan didto padung dinhi');
 });
 
+it('sends the chat so far to the AI and keeps only known extras', function () {
+    app(Settings::class)->set('helper.ai', true);
+    config(['services.groq.key' => 'test-key']);
+    $route = BusRoute::with('checkpoints')->first();
+    [$a, $b] = [$route->checkpoints->first(), $route->checkpoints->last()];
+
+    Http::fake(['api.groq.com/*' => Http::sequence()
+        ->push(['choices' => [['message' => ['content' => json_encode(['topic' => 'bus', 'also' => 'fare', 'from' => $a->id, 'to' => $b->id, 'cls' => 'aircon', 'disc' => true, 'near' => 'sumilao'])]]]])
+        ->push(['choices' => [['message' => ['content' => json_encode(['topic' => 'fare', 'also' => 'hack', 'cls' => 'business', 'disc' => 'yes', 'near' => 'Atlantis'])]]]])]);
+
+    $this->postJson('/helper/understand', [
+        'text' => 'next bus and how much from sumilao',
+        'context' => ['topic' => 'fare', 'from' => $a->id, 'to' => $b->id, 'recent' => ['pila plete', 'aircon?', 'a third one']],
+    ])->assertStatus(422);
+
+    $this->postJson('/helper/understand', [
+        'text' => 'next bus and how much from sumilao',
+        'context' => ['topic' => 'fare', 'from' => $a->id, 'to' => 999999, 'recent' => ['pila plete', 'aircon?']],
+    ])->assertJson(['topic' => 'bus', 'also' => 'fare', 'cls' => 'aircon', 'disc' => true, 'near' => 'Sumilao']);
+
+    // Only the earlier messages and the last answer go along; an unknown stop is dropped.
+    Http::assertSent(fn ($r) => str_contains($r['messages'][1]['content'], "Earlier in this chat:\n- passenger: pila plete\n- passenger: aircon?\n- last answer: topic fare, from {$a->id}")
+        && ! str_contains($r['messages'][1]['content'], '999999')
+        && str_ends_with($r['messages'][1]['content'], 'New message: next bus and how much from sumilao'));
+
+    $this->postJson('/helper/understand', ['text' => 'anything else'])
+        ->assertJson(['topic' => 'fare', 'also' => null, 'cls' => null, 'disc' => false, 'near' => null]);
+    expect($this->getJson('/helper/info')->json('near.Sumilao'))->toBe('Manolo Fortich');
+});
+
 it('lets the AI point only at passenger places', function () {
     app(Settings::class)->set('helper.ai', true);
     config(['services.groq.key' => 'test-key']);

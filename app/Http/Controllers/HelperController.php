@@ -32,6 +32,8 @@ class HelperController extends Controller
 
         return response()->json([
             'ai' => $ai->enabled(),
+            // Towns and landmarks near each stop, for the chat's own rules.
+            'near' => HelperAi::NEAR,
             // Header numbers: buses on the road now and news posted in the last 3 days.
             'onRoad' => $tracker->positions()->filter(fn (BusPosition $p) => in_array($p->status, BusPosition::ON_ROAD, true))->count(),
             'newNews' => $fresh->count(),
@@ -116,14 +118,22 @@ class HelperController extends Controller
      */
     public function understand(Request $request, HelperAi $ai): JsonResponse
     {
-        $data = $request->validate(['text' => ['required', 'string', 'max:300']]);
+        $data = $request->validate([
+            'text' => ['required', 'string', 'max:300'],
+            'context' => ['nullable', 'array'],
+            'context.topic' => ['nullable', 'string', 'max:20'],
+            'context.from' => ['nullable', 'integer'],
+            'context.to' => ['nullable', 'integer'],
+            'context.recent' => ['nullable', 'array', 'max:2'],
+            'context.recent.*' => ['nullable', 'string', 'max:300'],
+        ]);
 
         $stops = BusRoute::with('checkpoints')->get()
             ->flatMap(fn (BusRoute $r) => $r->checkpoints)
             ->mapWithKeys(fn ($c) => [$c->id => $c->name])
             ->all();
 
-        return response()->json($ai->sort($data['text'], $stops));
+        return response()->json($ai->sort($data['text'], $stops, $data['context'] ?? []));
     }
 
     /**

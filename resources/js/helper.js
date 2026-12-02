@@ -151,6 +151,10 @@ function build(root) {
     }
     const ep = root.dataset;
     let info = null;
+    // What the chat last answered, so a follow-up ("how about Valencia?",
+    // "aircon?") is understood. Kept only while the chat is open.
+    let ctx = { topic: null, from: null, to: null, cls: null, disc: false };
+    const said = []; // the passenger's last messages (sent to the AI as context)
     let pending = null; // what the next typed message answers (a step of a flow)
     let queue = Promise.resolve(); // bot replies come out one at a time
     let lastBot = 0;
@@ -414,6 +418,7 @@ function build(root) {
     // ------------------------------------------------------------ topics
 
     function topic(key) {
+        if (key) ctx.topic = key;
         ({
             bus: askBus, fare: askFare, news: showNews, lost: showLost, contact: showContacts,
             discount: showDiscount, complaint: startComplaint, ticket: askTicket, urgent: showUrgent,
@@ -497,13 +502,14 @@ function build(root) {
         const index = (r, id) => r.stops.findIndex((x) => x.id === id);
         const ways = data.routes.filter((r) => index(r, stop.id) > -1 && index(r, stop.id) < r.stops.length - 1);
         const toward = to && ways.find((r) => index(r, to.id) > index(r, stop.id));
-        if (toward) return showBuses(toward, stop);
+        if (toward) { ctx.to = to.id; return showBuses(toward, stop); }
         if (ways.length === 1) return showBuses(ways[0], stop);
         say(esc(T.direction));
         choices(ways.map((r) => [fill(T.goingTo, { stop: r.to }), () => showBuses(r, stop)]));
     }
 
     async function showBuses(route, stop, along = 0) {
+        ctx = { ...ctx, topic: 'bus', from: stop.id, to: route.stops.find((s) => s.id === ctx.to && s.id !== stop.id) ? ctx.to : null };
         setStop(stop.name);
         // Typing dots while the reports load, instead of a leftover "Checking..." bubble.
         await queue;
@@ -562,7 +568,8 @@ function build(root) {
     }
 
     // The answer looks like a bus ticket: route on top, a tear line, then the prices.
-    function showFare(data, from, to) {
+    function showFare(data, from, to, opts = {}) {
+        ctx = { topic: 'fare', from: from.id, to: to.id, cls: opts.cls ?? null, disc: !!opts.disc };
         const m = data.fares.find((f) => {
             const ids = f.stops.map((s) => s.id);
             return ids.indexOf(from.id) > -1 && ids.indexOf(from.id) < ids.indexOf(to.id);
@@ -571,8 +578,9 @@ function build(root) {
         if (!row) { say(esc(T.same)); next([[T.anotherTrip, askFare]]); return; }
         setStop(from.name);
         // Aircon first, as on the bus; regular and discounted side by side.
+        // A class or discount named in the question is marked on the card.
         const rows = ['aircon', 'ordinary'].filter((c) => row[c]).map((c) => `
-            <tr><th scope="row">${esc(T.classShort[c])}</th><td>${money(row[c][0])}</td><td class="is-disc">${money(row[c][1])}</td></tr>`).join('');
+            <tr class="${opts.cls === c ? 'is-asked' : ''}"><th scope="row">${esc(T.classShort[c])}</th><td class="${opts.disc ? '' : (opts.cls === c ? 'is-asked-cell' : '')}">${money(row[c][0])}</td><td class="is-disc${opts.disc && (!opts.cls || opts.cls === c) ? ' is-asked-cell' : ''}">${money(row[c][1])}</td></tr>`).join('');
         say(`<div class="helper-fare-card">
                 <p class="helper-fare-head"><strong>${esc(fill(T.fareFor, { from: from.name, to: to.name }))}</strong>${row.km ? `<small>${esc(fill(T.aboutKm, { km: Math.round(row.km) }))}</small>` : ''}</p>
                 <table class="helper-fare-table">
@@ -858,6 +866,9 @@ function build(root) {
         // Answer in the passenger's language (the site's stays as it is).
         await useLang(detectLang(text));
         if (pending) { pending(text); return; }
+        const earlier = said.slice(-2);
+        said.push(text);
+        if (said.length > 4) said.shift();
         const key = match(text);
         if (key !== 'urgent') {
             const place = guideOrRestricted(text);
@@ -868,10 +879,11 @@ function build(root) {
         // Emergencies and short questions: the rules answer at once. A full
         // sentence goes to the AI first when it is on (rules can misread long
         // Bisaya or Taglish), and the rules are the fallback.
-        if (key !== 'urgent' && info?.ai && norm(text).trim().split(' ').length >= 5) { understand(text, key); return; }
+        if ((key === null || key === 'discount') && followUp(text)) return;
+        if (key !== 'urgent' && info?.ai && norm(text).trim().split(' ').length >= 5) { understand(text, key, earlier); return; }
         if ((key === 'fare' || key === 'bus') && withStops(key, text)) return;
         if (key) topic(key);
-        else understand(text);
+        else understand(text, null, earlier);
     });
 
     // Rules first: stop names in the question ("pila plete valencia to kibawe")
@@ -889,6 +901,13 @@ function build(root) {
             const at = Math.min(...keys.map((k) => t.indexOf(k)).filter((i) => i > -1));
             if (Number.isFinite(at)) found.push([at, s]);
         });
+        // Towns and landmarks near a stop ("Sumilao" = Manolo Fortich): used when
+        // that stop is not named itself, and remembered so Ally can say so.
+        Object.entries(data.near ?? {}).forEach(([town, stopName]) => {
+            const at = t.indexOf(norm(town));
+            const s = all.find((x) => x.name === stopName);
+            if (at > -1 && s && !found.some(([, f]) => f.id === s.id)) found.push([at, { ...s, via: town }]);
+        });
         return found.sort((a, b) => a[0] - b[0]).map(([, s]) => s);
     }
 
@@ -902,21 +921,55 @@ function build(root) {
         return FROM_WORDS.some((w) => before.includes(w));
     }
 
+    // "aircon", "ordinary" and the student, senior or PWD fare, when named.
+    const CLASS_WORDS = { aircon: ['aircon', 'air con', 'aircondition', 'de aircon', 'ac bus', 'naay aircon'], ordinary: ['ordinary', 'ordinaryo', 'non aircon', 'non-aircon', 'walay aircon', 'walang aircon', 'regular bus'] };
+    const DISC_WORDS = ['student', 'estudyante', 'senior', 'pwd', 'tigulang', 'discount', 'diskwento', 'discounted'];
+    function farePick(text) {
+        const t = ` ${text.toLowerCase()} `;
+        const cls = Object.keys(CLASS_WORDS).find((c) => CLASS_WORDS[c].some((w) => t.includes(w))) ?? null;
+        return { cls, disc: DISC_WORDS.some((w) => t.includes(w)) };
+    }
+    const stopById = (data, id) => data.routes.flatMap((r) => r.stops).find((s) => s.id === id) ?? null;
+    // "Sumilao is near Manolo Fortich, so I used that stop."
+    function nearNote(...stops) {
+        stops.filter((s) => s?.via).forEach((s) => say(esc(fill(T.nearest, { place: s.via, stop: s.name }))));
+    }
+
     function withStops(key, text) {
         if (!info) return false; // stop names are known once the chat has loaded them
         const [from, to] = stopsIn(text, info);
         if (!from) return false;
-        if (key === 'fare' && to) showFare(info, from, to);
-        else if (key === 'fare') { if (startsHere(text, from)) askFare(null, from); else askFare(from); }
+        nearNote(from, to);
+        const pick = farePick(text);
+        // One stop in a fare question right after a fare: keep the other end.
+        const before = ctx.topic === 'fare' ? { from: stopById(info, ctx.from), to: stopById(info, ctx.to) } : {};
+        if (key === 'fare' && to) showFare(info, from, to, pick);
+        else if (key === 'fare' && startsHere(text, from)) { if (before.to && before.to.id !== from.id) showFare(info, from, before.to, pick); else askFare(null, from); }
+        else if (key === 'fare') { if (before.from && before.from.id !== from.id) showFare(info, before.from, from, pick); else askFare(from); }
         else if (key === 'bus') busFrom(info, from, to);
         else return false;
         return true;
     }
 
+    // A short follow-up after a fare or bus answer: "how about Valencia?",
+    // "aircon?", "sa student?", "ug sa Maramag?". Answered from the last answer.
+    function followUp(text) {
+        if (!info || !['fare', 'bus'].includes(ctx.topic)) return false;
+        if (norm(text).trim().split(' ').length > 7) return false;
+        const pick = farePick(text);
+        const named = stopsIn(text, info);
+        if (ctx.topic === 'fare') {
+            if (named.length || pick.cls || pick.disc) return withStops('fare', text) || (ctx.from && ctx.to && (showFare(info, stopById(info, ctx.from), stopById(info, ctx.to), { cls: pick.cls ?? ctx.cls, disc: pick.disc || ctx.disc }), true));
+            return false;
+        }
+        if (named.length) { nearNote(named[0]); busFrom(info, named[0], named[1] ?? null); return true; }
+        return false;
+    }
+
     // AI sorting (when an admin turned it on): it picks the topic and stops;
     // the answer still comes from this system's own data. If it cannot tell,
     // the rules' guess (fallback) or the menu is used.
-    async function understand(text, fallback = null) {
+    async function understand(text, fallback = null, earlier = []) {
         let data = null;
         try { data = await load(); } catch (e) { /* offline: show the menu */ }
         if (!data?.ai) { if (fallback) topic(fallback); else menu(T.notGot); return; }
@@ -924,7 +977,7 @@ function build(root) {
         const dots = typing();
         let sorted = {};
         try {
-            const r = await postJson(ep.understand, { text });
+            const r = await postJson(ep.understand, { text, context: { topic: ctx.topic, from: ctx.from, to: ctx.to, recent: earlier } });
             if (r.ok) sorted = await r.json();
         } catch (e) { /* treated as not understood */ }
         dots.remove();
@@ -934,8 +987,25 @@ function build(root) {
         const stop = (id) => data.routes.flatMap((r) => r.stops).find((s) => s.id === id) ?? null;
         const from = stop(sorted.from);
         const to = stop(sorted.to);
+        const pick = { cls: sorted.cls ?? null, disc: !!sorted.disc };
+        // A town or landmark that is not a stop: say which stop was used.
+        if (sorted.near) {
+            const used = [from, to].find((s) => s && data.near?.[sorted.near] === s.name);
+            if (used) say(esc(fill(T.nearest, { place: sorted.near, stop: used.name })));
+        }
+        // Two questions in one ("next bus and how much?"): the bus first, then the fare.
+        if (sorted.topic === 'bus' && sorted.also === 'fare' && from && to) {
+            await busFrom(data, from, to);
+            showFare(data, from, to, pick);
+            return;
+        }
+        if (sorted.topic === 'fare' && sorted.also === 'bus' && from && to) {
+            showFare(data, from, to, pick);
+            busFrom(data, from, to);
+            return;
+        }
         if (sorted.topic === 'bus' && from) busFrom(data, from, to);
-        else if (sorted.topic === 'fare' && from && to) showFare(data, from, to);
+        else if (sorted.topic === 'fare' && from && to) showFare(data, from, to, pick);
         else if (sorted.topic === 'fare' && from) askFare(null, from);
         else if (sorted.topic === 'fare' && to) askFare(to);
         else if (sorted.topic === 'guide' && sorted.place) guide(sorted.place);
