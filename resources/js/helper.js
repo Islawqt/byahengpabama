@@ -76,7 +76,7 @@ const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').m
 // Bisaya share (salamat, gusto, mga, sa, ko, mo, wala, pila, lagi, nako, nag)
 // are left out, so a Tagalog question is never answered in Bisaya.
 const LANG_WORDS = {
-    ceb: ['unsa', 'unsay', 'asa', 'tagpila', 'pilay', 'nimo', 'imong', 'akong', 'karon', 'gikan', 'padung', 'padulong', 'naa', 'kanus-a', 'unsaon', 'ganina', 'ugma', 'diri', 'didto', 'plete', 'pliti', 'nganong', 'ngano', 'dili', 'mosakay', 'manaog', 'moabot', 'kaayo', 'ug', 'hangtod', 'nabilin', 'kinsa', 'sab', 'pud', 'bitaw', 'unta', 'kini', 'kana', 'adto', 'muabot', 'mohawa', 'molarga', 'mao', 'gyud', 'jud', 'atong'],
+    ceb: ['tabang', 'tabangi', 'naaksidente', 'nabilin', 'kaayo', 'unsa', 'unsay', 'asa', 'tagpila', 'pilay', 'nimo', 'imong', 'akong', 'karon', 'gikan', 'padung', 'padulong', 'naa', 'kanus-a', 'unsaon', 'ganina', 'ugma', 'diri', 'didto', 'plete', 'pliti', 'nganong', 'ngano', 'dili', 'mosakay', 'manaog', 'moabot', 'kaayo', 'ug', 'hangtod', 'nabilin', 'kinsa', 'sab', 'pud', 'bitaw', 'unta', 'kini', 'kana', 'adto', 'muabot', 'mohawa', 'molarga', 'mao', 'gyud', 'jud', 'atong'],
     fil: ['ano', 'anong', 'saan', 'saang', 'nasaan', 'nasa', 'magkano', 'ikaw', 'ngayon', 'galing', 'papunta', 'pupunta', 'mayroon', 'meron', 'kailan', 'ng', 'po', 'opo', 'pamasahe', 'dito', 'doon', 'diyan', 'dyan', 'bukas', 'kanina', 'paano', 'hindi', 'sasakay', 'bababa', 'darating', 'dadaan', 'aalis', 'naman', 'ba', 'hanggang', 'naiwan', 'sino', 'yung', 'iyong', 'nang', 'kasi', 'talaga', 'ito', 'iyan', 'yan', 'kayo', 'natin', 'namin', 'gaano', 'ilan', 'alin', 'muna', 'sana', 'nawala', 'nakita', 'bang', 'papuntang', 'pauwi', 'nandito', 'nandiyan'],
     en: ['the', 'what', 'where', 'how', 'much', 'when', 'is', 'are', 'from', 'please', 'next', 'my', 'can', 'i', 'does', 'will', 'thanks', 'which', 'going', 'left', 'there', 'you', 'your', 'who'],
 };
@@ -880,6 +880,9 @@ function build(root) {
         // sentence goes to the AI first when it is on (rules can misread long
         // Bisaya or Taglish), and the rules are the fallback.
         if ((key === null || key === 'discount') && followUp(text)) return;
+        // No topic word, but two stops ("pila sumilao malaybalay", "cdo to valencia"):
+        // that is a fare question.
+        if (key === null && info && stopsIn(text, info).length >= 2 && withStops('fare', text)) return;
         if (key !== 'urgent' && info?.ai && norm(text).trim().split(' ').length >= 5) { understand(text, key, earlier); return; }
         if ((key === 'fare' || key === 'bus') && withStops(key, text)) return;
         if (key) topic(key);
