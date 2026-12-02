@@ -376,3 +376,47 @@
         .quick-tile:active, .btn-secondary:active, .helper-fab:active { transform: none; }
     }
 }
+
+/* ---------- The bus that drives the route as you scroll (scroll-road.js) ---------- */
+@layer components {
+    .page-main.has-road { position: relative; }
+    .has-road > .wrap { position: relative; z-index: 1; }
+    .scroll-road {
+        --sr-asphalt: #4A4A47; --sr-verge: #DCE6CF; --sr-tree: #7FA36A; --sr-tree2: #5E8A4E;
+        --sr-house: #C9C3B8; --sr-water: #BFD9E6;
+        position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    }
+    [data-theme="dark"] .scroll-road {
+        --sr-asphalt: #2A2C30; --sr-verge: #1C2A1F; --sr-tree: #2D4A33; --sr-tree2: #22392A;
+        --sr-house: #3A3A40; --sr-water: #1B2E3A;
+    }
+    .sr-svg { display: block; }
+    .sr-verge { fill: none; stroke: var(--sr-verge); stroke-width: 46; stroke-linecap: round; stroke-linejoin: round; }
+    .sr-road { fill: none; stroke: var(--sr-asphalt); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
+    .sr-done { fill: none; stroke: var(--brand); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+    .sr-lane { fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-dasharray: 9 10; opacity: .75; }
+    .sr-tree { fill: var(--sr-tree); } .sr-tree2 { fill: var(--sr-tree2); } .sr-house { fill: var(--sr-house); }
+    .sr-river { fill: none; stroke: var(--sr-water); stroke-width: 10; stroke-linecap: round; }
+    .sr-stop circle { fill: #FFFFFF; stroke: #777777; stroke-width: 3; transition: stroke .25s; }
+    .sr-stop text { font: 700 11px var(--font-body); fill: var(--ink-2); paint-order: stroke; stroke: var(--canvas); stroke-width: 4px; stroke-linejoin: round; transition: fill .25s; }
+    .sr-stop.is-passed circle { stroke: var(--brand); }
+    .sr-stop.is-passed text { fill: var(--brand-text); }
+    .sr-glow { fill: url(#sr-glow); opacity: 0; transition: opacity .4s; }
+    .sr-beam { opacity: 0; transition: opacity .4s; }
+    .sr-tail { fill: #7A0000; }
+    [data-theme="dark"] .sr-glow, [data-theme="dark"] .sr-beam { opacity: 1; }
+    [data-theme="dark"] .sr-tail { fill: #FF3B3B; filter: drop-shadow(0 0 3px #FF3333); }
+
+    /* Text that sits on the page (not in a card) keeps a soft halo over the road. */
+    .has-road .section-header, .has-road #how-h { text-shadow: 0 0 6px var(--canvas), 0 0 12px var(--canvas); }
+
+    /* The card the bus is under turns see-through, like a cloud. */
+    .has-road .is-cloud {
+        background: color-mix(in srgb, var(--surface) 62%, transparent);
+        -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+        transition: background-color .35s;
+    }
+    .has-road :is(.card, .quick-tile, .news-card) { transition: background-color .35s; }
+
+    @media print { .scroll-road { display: none; } }
+}

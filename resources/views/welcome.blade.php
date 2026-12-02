@@ -25,7 +25,7 @@
                 ],
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
         </script>
-        @vite(['resources/js/fares.js', 'resources/js/route-map.js'])
+        @vite(['resources/js/fares.js', 'resources/js/route-map.js', 'resources/js/scroll-road.js'])
     </x-slot:head>
 
     @php
