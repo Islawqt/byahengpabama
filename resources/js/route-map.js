@@ -89,7 +89,8 @@ function setTiles() {
     tiles?.forEach((t) => t.remove());
     tileState.loaded = 0;
     tileState.errors = 0;
-    const key = data.tiles?.key;
+    // After CARTO refuses once, this page keeps to the OpenStreetMap pictures.
+    const key = tileState.osm ? null : data.tiles?.key;
     const credit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     if (key) {
         if (!map.getPane('labels')) {
@@ -109,7 +110,15 @@ function setTiles() {
         t.on('tileload', () => { tileState.loaded++; });
         t.on('tileerror', () => {
             tileState.errors++;
-            if (!tileState.loaded && tileState.errors >= 6) fallBack();
+            if (tileState.loaded || tileState.errors < 6) return;
+            // CARTO refused the pictures (for example a web address its key doesn't
+            // allow): try the OpenStreetMap pictures once before showing the plain line.
+            if (key && !tileState.osm) {
+                tileState.osm = true;
+                setTiles();
+                return;
+            }
+            fallBack();
         });
     });
 }
