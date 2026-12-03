@@ -88,8 +88,8 @@
                 @endif
                 <p class="field-error locate-error" data-locate-error role="status" hidden></p>
                 <fieldset class="fieldset" data-tour="type">
-                    <legend class="field-label">{{ __('Bus type') }}</legend>
-                    <div class="segmented">
+                    <legend class="visually-hidden">{{ __('Bus type') }}</legend>
+                    <div class="segmented type-chips">
                         @foreach (['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')] as $value => $label)
                             <label><input class="choice-input" type="radio" name="type" value="{{ $value }}" @checked($type === $value)><span class="segment">{{ $label }}</span></label>
                         @endforeach
@@ -105,31 +105,6 @@
                     <span class="skeleton" style="height: 72px"></span>
                 </div>
                 <div class="live-content grid gap-4">
-                    <x-ui.card :title="__('Fare')" data-tour="fare">
-                        @if ($fare)
-                            <p class="muted text-sm">{{ $from->name }} → {{ $to->name }} · {{ __('about :km km', ['km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}</p>
-                            <dl class="fare-list mt-3">
-                                @foreach ($fare['classes'] as $row)
-                                    <div>
-                                        <dt>{{ __($row['class']->label().' bus') }}</dt>
-                                        <dd class="num"><strong>₱{{ number_format($row['regular'], 2) }}</strong>
-                                            <span class="fare-disc">{{ __('Student, senior or PWD') }}: <strong>₱{{ number_format($row['discounted'], 2) }}</strong></span></dd>
-                                    </div>
-                                @endforeach
-                            </dl>
-                        @else
-                            <p class="muted">{{ __('Choose where you\'re going to see the fare.') }}</p>
-                        @endif
-                        <p class="mt-3"><a class="font-semibold" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('See the full fare matrix') }}</a></p>
-                    </x-ui.card>
-                    <x-ui.card :title="__('Along the route')" data-tour="route" class="route-card is-hero-map">
-                        {{-- A railway-style map; the line diagram below is the fallback when
-                             the phone saves data, is offline, or has no JavaScript. --}}
-                        <x-route-map :map="$map">
-                            <x-route-line :route="$route" :positions="$onRoute" :highlight="$picked ? $from->id : null" :to="$to?->id" />
-                            <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
-                        </x-route-map>
-                    </x-ui.card>
                     <div class="live-status">
                         <h2 id="live-h" class="text-lg">{{ $next ? __('Buses coming to you') : ($picked ? __('Buses coming to :stop', ['stop' => $from->name]) : __('Buses on this route')) }}</h2>
                         <p class="muted text-sm"><span class="live-dot" aria-hidden="true"></span><span data-updated>{{ __('Updated :time', ['time' => now()->format('g:i A')]) }}</span></p>
@@ -140,11 +115,26 @@
                     </x-ui.alert>
 
                     @if ($buses->isEmpty())
-                        <x-ui.card data-tour="buses">
+                        <section class="card card-flush bus-list" data-tour="buses">
                             <x-ui.empty :title="$type === 'all' ? __('No buses on their way yet') : __('No :type buses on their way yet', ['type' => __(ucfirst($type))])" icon="bus">
                                 {{ __('Buses appear here once a Line Inspector reports them before your stop.') }}
                             </x-ui.empty>
-                        </x-ui.card>
+                    {{-- The fare for this trip, one short row (big price, km, discount). --}}
+                    <div class="fare-row" data-tour="fare">
+                        @if ($fare)
+                            @foreach ($fare['classes'] as $row)
+                                <div class="fare-row-item">
+                                    <strong class="fare-row-price num">₱{{ number_format($row['regular'], 2) }}</strong>
+                                    <span class="fare-row-text">{{ __(':class fare · :km km', ['class' => __($row['class']->label()), 'km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}<br>
+                                        <strong class="num">₱{{ number_format($row['discounted'], 2) }}</strong> {{ __('student, senior, PWD') }}</span>
+                                </div>
+                            @endforeach
+                        @else
+                            <p class="fare-row-text">{{ __('Choose where you\'re going to see the fare.') }}</p>
+                        @endif
+                        <a class="fare-row-link" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('All fares') }} ›</a>
+                    </div>
+                        </section>
                     @else
                         {{-- Compact list: bus, status and arrival time at a glance; tap a bus for
                              where it was last seen. Keeps "Along the route" close on a phone. --}}
@@ -158,7 +148,7 @@
                                 $p->etaMinutes === null => __('No time yet'),
                                 default => $clock($p->arrivesAt()),
                             };
-                            $shown = 3; // more buses fold under "Show more"
+                            $shown = 1; // the next bus; the rest fold under "Show 2 more buses"
                         @endphp
                         <section class="card card-flush bus-list" data-tour="buses" aria-label="{{ __('Buses coming') }}">
                             @foreach ($buses as $n => $position)
@@ -221,8 +211,32 @@
                                     </details>
                                 @endif
                             @endforeach
+                    {{-- The fare for this trip, one short row (big price, km, discount). --}}
+                    <div class="fare-row" data-tour="fare">
+                        @if ($fare)
+                            @foreach ($fare['classes'] as $row)
+                                <div class="fare-row-item">
+                                    <strong class="fare-row-price num">₱{{ number_format($row['regular'], 2) }}</strong>
+                                    <span class="fare-row-text">{{ __(':class fare · :km km', ['class' => __($row['class']->label()), 'km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}<br>
+                                        <strong class="num">₱{{ number_format($row['discounted'], 2) }}</strong> {{ __('student, senior, PWD') }}</span>
+                                </div>
+                            @endforeach
+                        @else
+                            <p class="fare-row-text">{{ __('Choose where you\'re going to see the fare.') }}</p>
+                        @endif
+                        <a class="fare-row-link" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('All fares') }} ›</a>
+                    </div>
                         </section>
                     @endif
+
+                    <x-ui.card :title="__('Along the route')" data-tour="route" class="route-card is-hero-map">
+                        {{-- A railway-style map; the line diagram below is the fallback when
+                             the phone saves data, is offline, or has no JavaScript. --}}
+                        <x-route-map :map="$map">
+                            <x-route-line :route="$route" :positions="$onRoute" :highlight="$picked ? $from->id : null" :to="$to?->id" />
+                            <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
+                        </x-route-map>
+                    </x-ui.card>
 
                     @if ($picked)
                         @include('partials.app-hint')

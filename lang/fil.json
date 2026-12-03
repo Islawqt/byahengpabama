@@ -541,5 +541,8 @@
     "We may change the site or these terms. The date at the bottom shows the last change.": "Puwede naming baguhin ang site o ang mga tuntuning ito. Ang petsa sa ibaba ang huling pagbabago.",
     "For questions about these terms, ask Ally or contact Pabama through the details in the footer. How we handle personal data is in the :link.": "Para sa tanong tungkol sa mga tuntuning ito, magtanong kay Ally o kontakin ang Pabama gamit ang detalye sa ibaba ng pahina. Nasa :link kung paano namin hinahawakan ang personal na data.",
     "Last updated: :date": "Huling binago: :date",
-    "Tap the box again to type a place.": "I-tap ulit ang kahon para mag-type ng lugar."
+    "Tap the box again to type a place.": "I-tap ulit ang kahon para mag-type ng lugar.",
+    ":class fare · :km km": ":class na pamasahe · :km km",
+    "student, senior, PWD": "estudyante, senior, PWD",
+    "All fares": "Lahat ng pamasahe"
 }

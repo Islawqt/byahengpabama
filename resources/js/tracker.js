@@ -274,6 +274,15 @@ if (form && live) {
     showLocate();
     enhanceTrip();
 
+    // A page the phone had saved can show the bus type from before; the
+    // passenger's latest choice is in the bus_type cookie, so follow that.
+    const savedType = (document.cookie.match(/(?:^|; )bus_type=([a-z]+)/) || [])[1];
+    const shownType = form.querySelector('[name="type"]:checked');
+    if (savedType && shownType && shownType.value !== savedType) {
+        const radio = form.querySelector(`[name="type"][value="${savedType}"]`);
+        if (radio) { radio.checked = true; loadTrip(); }
+    }
+
     // The search: suggestions as you type; arrows, Enter and Esc work too.
     form.addEventListener('focusin', (event) => {
         const input = event.target.closest('[data-trip-q]');

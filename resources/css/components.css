@@ -2317,3 +2317,23 @@
     html.lite .has-road :is(.card, .quick-tile, .news-card) { transition: none; }
     html.lite::view-transition-group(*), html.lite::view-transition-old(*), html.lite::view-transition-new(*) { animation: none !important; }
 }
+
+/* ---------- Track a bus: bus type as small chips; fare as one row in the bus panel ---------- */
+@layer components {
+    .segmented.type-chips { display: flex; flex-wrap: wrap; gap: var(--s-2); padding: 0; border: 0; background: none; }
+    .type-chips > label { display: inline-flex; }
+    .type-chips .segment { min-height: 38px; padding: 0 var(--s-4); border-radius: 99px; border: 1px solid var(--border); background: var(--surface); font-size: var(--fs-sm); font-weight: 700; color: var(--ink); }
+    .type-chips .choice-input:checked + .segment { background: var(--ink); color: var(--canvas); border-color: var(--ink); box-shadow: none; }
+
+    /* Phones: the location button shows just its pin, so the stop name fits. */
+    @media (max-width: 419.98px) {
+        .trip-search-locate [data-locate-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    }
+    .fare-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-4); padding: var(--s-3) var(--s-4); border-top: 1px solid var(--border); background: var(--surface-2); }
+    .bus-list > .fare-row:first-child { border-top: 0; }
+    .fare-row-item { display: flex; align-items: center; gap: var(--s-3); }
+    .fare-row-price { font-size: var(--fs-xl); font-weight: 800; color: var(--ink); white-space: nowrap; }
+    .fare-row-text { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.35; }
+    .fare-row-text strong { color: var(--ink); }
+    .fare-row-link { margin-left: auto; font-weight: 700; font-size: var(--fs-sm); color: var(--brand-text); white-space: nowrap; }
+}

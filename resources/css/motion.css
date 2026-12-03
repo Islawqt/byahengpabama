@@ -129,7 +129,7 @@
     /* The selected option of a segmented control is a thumb that slides. */
     @supports selector(:has(a)) {
         /* Two to four options; longer lists keep the plain highlight. */
-        .segmented:is(:has(> label:nth-child(2):last-child), :has(> label:nth-child(3):last-child), :has(> label:nth-child(4):last-child)) {
+        .segmented:not(.type-chips):is(:has(> label:nth-child(2):last-child), :has(> label:nth-child(3):last-child), :has(> label:nth-child(4):last-child)) {
             position: relative;
 
             &::before {

@@ -27,7 +27,8 @@ function arrivals(TestResponse $response): string
     // From the list heading to the end of the page (the map now comes first).
     $start = strpos($html, 'class="live-status"');
 
-    return substr($html, $start, (strpos($html, 'class="card fare-card') ?: strlen($html)) - $start);
+    // …up to the map card, which follows the list.
+    return substr($html, $start, (strpos($html, 'data-tour="route"') ?: strlen($html)) - $start);
 }
 
 function reportAt(BusRoute $route, string $busNumber, string $code, int $minutesAgo): Bus
