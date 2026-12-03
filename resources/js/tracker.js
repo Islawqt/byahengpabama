@@ -179,13 +179,10 @@ function enhanceTrip() {
     form.classList.add('has-card');
     const d = box.dataset;
 
-    // Remember this stop and this trip on the phone (never sent anywhere).
+    // Remember this stop on the phone (never sent anywhere).
     if (d.from) save(LAST, { r: d.route, id: d.from, name: d.fromName });
-    if (d.from && d.to) {
-        const trips = [{ r: d.route, f: d.from, t: d.to, fn: d.fromName, tn: d.toName },
-            ...read(TRIPS, []).filter((x) => !(x.f === d.from && x.t === d.to))].slice(0, 4);
-        save(TRIPS, trips);
-    }
+    // Trips used to be kept for the suggestion list; clear any left from before.
+    try { localStorage.removeItem(TRIPS); } catch { /* blocked */ }
 }
 
 function suggest(input) {
@@ -210,12 +207,7 @@ function suggest(input) {
 
     const rows = [];
     if (input.readOnly) rows.push({ hint: true, html: `<span class="trip-suggest-hint">${esc(t.type)}</span>` });
-    // Empty "Where to?": your trips first (one tap for the ride you take often).
-    if (which === 'to' && !words.length) {
-        read(TRIPS, []).filter((x) => !(x.f === d.from && x.t === d.to)).slice(0, 3).forEach((x) => {
-            rows.push({ trip: x, html: `<span class="trip-suggest-icon is-recent" aria-hidden="true"></span><span><b>${esc(x.fn)} → ${esc(x.tn)}</b><small>${esc(t.recent)}</small></span>` });
-        });
-    }
+    // Only stops here: no saved trips, so a stray tap can't jump to another trip.
     matches.slice(0, words.length ? 8 : matches.length).forEach((s) => { // empty box: every stop
         const meta = [t[s.kind], t.km.replace('__KM__', s.km)].concat(s.next ? [t.next.replace('__T__', s.next)] : []).join(' · ');
         rows.push({ stop: s, html: `<span class="trip-suggest-icon is-${s.kind}" aria-hidden="true"></span><span><b>${esc(s.name)}</b><small>${esc(meta)}</small></span>` });
@@ -228,7 +220,6 @@ function suggest(input) {
         li.setAttribute('role', row.none || row.hint ? 'presentation' : 'option');
         li.innerHTML = row.html;
         if (row.stop) li.dataset.stop = row.stop.id;
-        if (row.trip) Object.assign(li.dataset, { tripF: row.trip.f, tripT: row.trip.t, tripR: row.trip.r });
         return li;
     }));
     list.dataset.for = which;
@@ -250,7 +241,6 @@ function choose(li) {
     closeSuggest();
     // Let go of the box, so the list doesn't open again when the trip loads.
     if (document.activeElement?.matches('[data-trip-q]')) document.activeElement.blur();
-    if (li.dataset.tripF) { setTrip({ route: li.dataset.tripR, from: li.dataset.tripF, to: li.dataset.tripT }); return; }
     if (!li.dataset.stop) return;
     if (which === 'from') setTrip({ from: li.dataset.stop, to: d.to !== li.dataset.stop ? d.to : '' });
     else setTrip({ from: d.from, to: li.dataset.stop });
