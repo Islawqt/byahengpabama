@@ -34,6 +34,9 @@ header p{margin:0;color:var(--ink2)}
 section{margin-top:28px}
 h2{font-size:22px;line-height:1.15;margin:0 0 4px}
 .why{margin:0 0 12px;color:var(--ink2);font-size:15px}
+section.top{border:2px solid #B00000;border-radius:16px;padding:14px}
+section.top h2{color:#B00000}
+.tier{margin:28px 0 8px;padding-top:14px;border-top:2px dashed #ccc;display:flex;flex-direction:column;gap:2px}.tier b{font-size:20px}.tier span{color:var(--ink2)}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .q.done{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
 .qhead{display:flex;gap:12px;align-items:flex-start}
@@ -112,14 +115,27 @@ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);bor
 <script>
 {
 const SECTIONS = [
-  { title: 'The ticketing device (GPS)', why: 'Ask: office or IT staff. Decides whether the conductors’ ticketing devices can track the buses instead of inspectors.', qs: [
+  { tier: 'top', title: 'Important: ask these first', why: 'Ask: management, office or IT staff. These decide the live GPS upgrade and the checkpoint and stop data. Needed by Dec 6.', qs: [
+    { id: 'cp-list', t: 'What are your official checkpoints or inspector posts, in order from CDO to Kibawe? About how many km from CDO is each? Take a photo of any list or logbook.', b: 'Unsa ang inyong mga checkpoint o puwesto sa inspector, sunod-sunod gikan CDO hangtod Kibawe? Pila ka km gikan CDO ang matag usa? Pwede ma-picture-an ang listahan o logbook?', photo: true },
+    { id: 'st-order', t: 'Are these the right stops, in order: CDO Agora Terminal, Manolo Fortich, Malaybalay, Valencia, Maramag, Don Carlos, Kibawe? Any to add or remove?', b: 'Sakto ba kini nga mga hunonganan ug ang pagkasunod-sunod? Naa bay idugang o tangtangon?', choices: ['Correct', 'Needs changes'] },
+    { id: 'stops-sheds', t: 'Data gathering: which waiting sheds or regular pick-up spots do buses stop at between terminals? For each: name, barangay, and about where (landmark). Take photos.', b: 'Para sa datos: unsang mga waiting shed o kasagarang sakayan ang ginahunongan sa bus taliwala sa mga terminal? Matag usa: ngalan, barangay, ug duol sa unsa (landmark). Litratohi.', photo: true },
+    { id: 'cp-report', t: 'How do checkpoints report buses now: radio, text, call, or a logbook? Who receives the reports?', b: 'Giunsa karon pag-report sa checkpoint ang mga bus: radyo, text, tawag, o logbook? Kinsa ang makadawat?', choices: ['Radio', 'Text or call', 'Logbook', 'Other'] },
+    { id: 'st-times', t: 'How long does a trip usually take from CDO to Kibawe, and between big stops? Is there a written schedule?', b: 'Pila ka oras ang biyahe gikan CDO hangtod Kibawe? Naa bay sinulat nga schedule?', photo: true },
     { id: 'dev-model', t: 'What brand and model is the ticketing device? Take a photo of its label.', b: 'Unsa ang brand ug model sa ticketing device? Pwede ko magkuha og picture sa label?', photo: true },
     { id: 'dev-gps', t: 'Does it have GPS?', b: 'Naa ba kini’y GPS?', choices: ['Yes', 'No', 'Not sure'] },
+    { id: 'gps-android', t: 'Is the ticketing device Android? Can a small app be installed on it?', b: 'Android ba ang ticketing device? Pwede ba butangan og gamay nga app?', choices: ['Yes, apps allowed', 'Android, not allowed', 'Not Android', 'Not sure'] },
+    { id: 'gps-vendor', t: 'Does the supplier have a GPS dashboard or API we could get access to? Supplier name and contact.', b: 'Naa ba ang supplier og GPS dashboard o API nga pwede namo ma-access? Pangalan ug contact sa supplier.', choices: ['API', 'Dashboard only', 'None', 'Not sure'] },
+    { id: 'dev-share', t: 'Can the location data be shared with our system (an API or a regular export)?', b: 'Pwede ba ma-share ang location data sa among system?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'gps-phone', t: 'If the device cannot send GPS, may we put an Android phone with our tracker app on the test bus (tracks only during trips)?', b: 'Kung dili kaya sa device, pwede ba mi mobutang og Android phone nga naay among tracker app sa test bus (mo-track ra samtang biyahe)?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'gps-test', t: 'May we test live GPS on 1 or 2 buses next week (before Dec 12)? Which buses and trips?', b: 'Pwede ba mi mo-test og live GPS sa 1 o 2 ka bus sunod semana (sa dili pa Dec 12)? Asang bus ug biyahe?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'gps-privacy', t: 'Is it OK to record bus location only during trips, delete it after 90 days, and tell staff in writing?', b: 'Okay ra ba nga i-record ang lokasyon sa bus samtang biyahe ra, papason human sa 90 ka adlaw, ug pahibaw-on ang staff pinaagi sa sulat?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'dev-permit', t: 'Will management allow us to use this data for the capstone?', b: 'Motugot ba ang management nga gamiton namo kini nga data para sa among capstone?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'sc-inspector', t: 'If the devices can track the buses, is it OK to drop the inspector role, with admin able to set a bus’s status by hand as a fallback?', b: 'Kung kaya sa device mo-track sa bus, okay ra ba nga wala na ang inspector, ug ang admin na lang ang mo-update kung naay problema?', choices: ['Yes', 'No', 'Need to ask'] },
+  ]},
+  { title: 'The ticketing device (GPS)', why: 'Ask: office or IT staff. More detail on the device, if there’s time.', qs: [
     { id: 'dev-sim', t: 'Does it have a SIM or mobile data? Does it already send data somewhere?', b: 'Naa ba kini’y SIM o mobile data? Nagpadala na ba kini og data bisan asa?', choices: ['Yes', 'No', 'Not sure'] },
     { id: 'dev-offline', t: 'With no signal, does it save the data and send it later?', b: 'Kung walay signal, i-save ba niya ang data ug ipadala ra unya?', choices: ['Yes', 'No', 'Not sure'] },
     { id: 'dev-owner', t: 'Who runs the system: Pabama or a supplier? Name and contact of the supplier.', b: 'Kinsa ang nagpadagan sa system, ang Pabama o usa ka supplier? Unsa ang pangalan ug contact sa supplier?', choices: ['Pabama', 'Supplier', 'Not sure'] },
-    { id: 'dev-share', t: 'Can the location data be shared with our system (an API or a regular export)?', b: 'Pwede ba ma-share ang location data sa among system?', choices: ['Yes', 'No', 'Need to ask'] },
-    { id: 'dev-permit', t: 'Will management allow us to use this data for the capstone?', b: 'Motugot ba ang management nga gamiton namo kini nga data para sa among capstone?', choices: ['Yes', 'No', 'Need to ask'] },
   ]},
   { title: 'Buses and conductors', why: 'Ask: office staff or a dispatcher. A GPS point is only useful if we know which bus it comes from.', qs: [
     { id: 'bus-device', t: 'Does each device stay with one bus, or go with the conductor?', b: 'Ang device ba magpabilin sa usa ka bus, o modala ang conductor bisan asang bus siya?', choices: ['Stays with the bus', 'Goes with the conductor', 'Not sure'] },
@@ -161,10 +177,7 @@ const SECTIONS = [
     { id: 'pb-social', opt: true, t: 'Their official Facebook page or other accounts to link to.', b: 'Unsa ang inyong official Facebook page o uban pang account nga among i-link?' },
   ]},
   { title: 'Stops and the map', why: 'Ask: office staff or a dispatcher. The map and arrival times use these stops.', qs: [
-    { id: 'stops-sheds', t: 'Data gathering: which waiting sheds or regular pick-up spots do buses stop at between terminals? For each: name, barangay, and about where (landmark). Take photos.', b: 'Para sa datos: unsang mga waiting shed o kasagarang sakayan ang ginahunongan sa bus taliwala sa mga terminal? Matag usa: ngalan, barangay, ug duol sa unsa (landmark). Litratohi.', photo: true },
-    { id: 'st-order', t: 'Are these the right stops, in order: CDO Agora Terminal, Manolo Fortich, Malaybalay, Valencia, Maramag, Don Carlos, Kibawe? Any to add or remove?', b: 'Sakto ba kini nga mga hunonganan ug ang pagkasunod-sunod? Naa bay idugang o tangtangon?', choices: ['Correct', 'Needs changes'] },
     { id: 'st-pins', t: 'Show the map on the phone: is each stop in the right place? Note any that are off.', b: 'Tan-awa ang mapa: sakto ba ang lugar sa matag hunonganan?', choices: ['All correct', 'Some are off'] },
-    { id: 'st-times', t: 'How long does a trip usually take from CDO to Kibawe, and between big stops? Is there a written schedule?', b: 'Pila ka oras ang biyahe gikan CDO hangtod Kibawe? Naa bay sinulat nga schedule?', photo: true },
   ]},
   { title: 'Testing and evaluation', why: 'Ask: management. Needed for the survey and the accuracy test in the paper.', qs: [
     { id: 'ev-staff', t: 'May we ask admin staff and Line Inspectors to try the system and answer a short survey (about 10 minutes)?', b: 'Pwede ba namo pasulayan ang system sa admin staff ug Line Inspectors, ug pa-answeron og mubo nga survey?', choices: ['Yes', 'No', 'Need to ask'] },
@@ -181,7 +194,6 @@ const SECTIONS = [
     { id: 'em-numbers', t: 'Do they have a list of police, rescue, fire and hospital numbers for the towns on the route? Take a photo if yes.', b: 'Naa ba moy listahan sa numero sa pulis, rescue, bombero, ug ospital sa mga lungsod sa ruta?', photo: true, opt: true },
   ]},
   { title: 'Scope check', why: 'Ask: management. Changes to tell Sir Portal about.', qs: [
-    { id: 'sc-inspector', t: 'If the devices can track the buses, is it OK to drop the inspector role, with admin able to set a bus’s status by hand as a fallback?', b: 'Kung kaya sa device mo-track sa bus, okay ra ba nga wala na ang inspector, ug ang admin na lang ang mo-update kung naay problema?', choices: ['Yes', 'No', 'Need to ask'] },
     { id: 'sc-screens', opt: true, t: 'Optional, for later: do the terminals have TVs or screens that could show a departure board?', b: 'Naa bay TV o screen sa mga terminal nga pwede butangan og departure board?', choices: ['Yes', 'No', 'Not sure'] },
   ]},
 ];
@@ -193,8 +205,8 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const all = SECTIONS.flatMap((s) => s.qs);
 let n = 0;
 
-document.getElementById('sections').innerHTML = SECTIONS.map((s) => `
-  <section><h2>${esc(s.title)}</h2><p class="why">${esc(s.why)}</p>
+document.getElementById('sections').innerHTML = SECTIONS.map((s, i) => `${i > 0 && SECTIONS[i - 1].tier === 'top' && s.tier !== 'top' ? '<div class="tier"><b>Other questions</b><span>Ask if there’s time.</span></div>' : ''}
+  <section${s.tier === 'top' ? ' class="top"' : ''}><h2>${esc(s.title)}</h2><p class="why">${esc(s.why)}</p>
   ${s.qs.map((q) => { n++; return `
     <div class="q" id="q-${q.id}">
       <div class="qhead"><span class="num">${n}</span><div>
