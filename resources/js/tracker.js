@@ -210,7 +210,7 @@ function suggest(input) {
             rows.push({ trip: x, html: `<span class="trip-suggest-icon is-recent" aria-hidden="true"></span><span><b>${esc(x.fn)} → ${esc(x.tn)}</b><small>${esc(t.recent)}</small></span>` });
         });
     }
-    matches.slice(0, 8).forEach((s) => {
+    matches.slice(0, words.length ? 8 : matches.length).forEach((s) => { // empty box: every stop
         const meta = [t[s.kind], t.km.replace('__KM__', s.km)].concat(s.next ? [t.next.replace('__T__', s.next)] : []).join(' · ');
         rows.push({ stop: s, html: `<span class="trip-suggest-icon is-${s.kind}" aria-hidden="true"></span><span><b>${esc(s.name)}</b><small>${esc(meta)}</small></span>` });
     });
@@ -347,6 +347,9 @@ if (form && live) {
     });
 
     form.addEventListener('change', (event) => {
+        // The search boxes fire "change" when they lose focus; they load the
+        // trip themselves when a place is picked, so ignore that.
+        if (event.target.matches('[data-trip-q]')) return;
         // A new direction changes which stops can be picked.
         if (event.target.name === 'route') {
             form.querySelector('[name="to"]').value = '';
