@@ -660,7 +660,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
 // where such an icon is on the page, not under reduced motion, and only once
 // the page has finished loading and the phone is idle, so it never slows
 // the page down.
-if (document.querySelector('svg[data-icon-play]') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (document.querySelector('svg[data-icon-play]') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('lite')) {
     const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
     const start = () => later(() => import('./icon-motion.js').catch(() => {}), { timeout: 2500 });
     if (document.readyState === 'complete') start();
@@ -690,3 +690,33 @@ document.addEventListener('click', (event) => {
     // The Data Privacy page: show only the button that changes the answer.
     document.querySelectorAll('[data-consent-state]').forEach((el) => { el.dataset.consentState = value; });
 });
+
+// ---------- Slow phone check (once): turn off decorative animation if frames lag ----------
+// After the page has loaded and gone quiet, time 45 frames. If they average
+// slower than about 30 per second, this phone gets "lite" from now on (no
+// moving bus, no pulsing buttons, no shimmer). Checked again after 2 weeks.
+(() => {
+    const root = document.documentElement;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('bp-lite-at') || 'null'); } catch (e) { saved = null; }
+    if (root.classList.contains('lite') && !saved) return; // memory or Data Saver already decided
+    if (saved && Date.now() - saved < 14 * 864e5) return;
+    const measure = () => {
+        if (document.hidden) return;
+        let n = 0; let slow = 0; let last = performance.now();
+        const frame = (t) => {
+            if (t - last > 34) slow++;
+            last = t;
+            if (++n < 45) { requestAnimationFrame(frame); return; }
+            const lag = slow > 12;
+            try {
+                localStorage.setItem('bp-lite', lag ? '1' : '0');
+                localStorage.setItem('bp-lite-at', JSON.stringify(Date.now()));
+            } catch (e) { /* private mode */ }
+            if (lag) root.classList.add('lite');
+        };
+        requestAnimationFrame(frame);
+    };
+    const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    addEventListener('load', () => later(measure, { timeout: 4000 }), { once: true });
+})();

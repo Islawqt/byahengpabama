@@ -44,6 +44,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F3EF">
 @include('partials.icons', ['manifest' => $manifest])
+{{-- Light mode for slow phones ("lite"): no decorative animation. Set before
+     the page paints, from the phone's memory, Data Saver, or an earlier check
+     that found this phone slow (ui.js measures it once). --}}
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+    try {
+        var n = navigator, lite = localStorage.getItem('bp-lite');
+        if (lite === '1' || (lite !== '0' && ((n.connection && n.connection.saveData) || (n.deviceMemory && n.deviceMemory <= 3)))) {
+            document.documentElement.classList.add('lite');
+        }
+    } catch (e) {}
+</script>
 {{-- Set the theme before any CSS paints, so there is no flash of the wrong one. --}}
 <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     // Installed app, first open this visit: show the driving-bus opening screen.

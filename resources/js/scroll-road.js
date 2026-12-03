@@ -84,11 +84,12 @@ async function boot(data) {
     bus.querySelector('svg').prepend(defs.cloneNode(true));
     // Phones that ask for less motion, save data, or have little memory: road
     // and stops only, no moving bus.
-    const light = calm || navigator.connection?.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+    const light = calm || document.documentElement.classList.contains('lite');
     if (light) bus.style.display = 'none';
 
     let L = 0;
     let samples = []; // {y, len} along the road, y never going back
+    let pointAt = () => ({ x: 0, y: 0 });
     let top = 0;
     let bottom = 0;
     let stops = [];
@@ -123,25 +124,48 @@ async function boot(data) {
             const last = pts[pts.length - 1];
             if (!last || Math.hypot(p[0] - last[0], p[1] - last[1]) > 14) pts.push(p);
         }
-        // Smooth corners (Catmull-Rom → Bézier), so it reads like a road.
+        // Smooth corners (Catmull-Rom → Bézier), so it reads like a road. The
+        // curves are also flattened here into short straight pieces, so finding
+        // a spot on the road is plain arithmetic: asking the browser to measure
+        // a long SVG path thousands of times froze slow phones for seconds.
         let d = `M ${pts[0][0]} ${pts[0][1]}`;
+        const flat = [pts[0]];
         for (let i = 0; i < pts.length - 1; i++) {
             const p0 = pts[i - 1] || pts[i]; const p1 = pts[i]; const p2 = pts[i + 1]; const p3 = pts[i + 2] || p2;
-            d += ` C ${p1[0] + (p2[0] - p0[0]) / 6} ${p1[1] + (p2[1] - p0[1]) / 6}, ${p2[0] - (p3[0] - p1[0]) / 6} ${p2[1] - (p3[1] - p1[1]) / 6}, ${p2[0]} ${p2[1]}`;
+            const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+            const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+            d += ` C ${c1[0]} ${c1[1]}, ${c2[0]} ${c2[1]}, ${p2[0]} ${p2[1]}`;
+            for (let k = 1; k <= 8; k++) {
+                const t = k / 8; const u = 1 - t;
+                flat.push([
+                    u * u * u * p1[0] + 3 * u * u * t * c1[0] + 3 * u * t * t * c2[0] + t * t * t * p2[0],
+                    u * u * u * p1[1] + 3 * u * u * t * c1[1] + 3 * u * t * t * c2[1] + t * t * t * p2[1],
+                ]);
+            }
         }
+        const cum = [0];
+        for (let i = 1; i < flat.length; i++) cum.push(cum[i - 1] + Math.hypot(flat[i][0] - flat[i - 1][0], flat[i][1] - flat[i - 1][1]));
+        L = cum[cum.length - 1];
+        pointAt = (len) => {
+            const l = Math.max(0, Math.min(L, len));
+            let lo = 0; let hi = cum.length - 1;
+            while (lo < hi - 1) { const mid = (lo + hi) >> 1; if (cum[mid] <= l) lo = mid; else hi = mid; }
+            const f = (l - cum[lo]) / ((cum[hi] - cum[lo]) || 1);
+            return { x: flat[lo][0] + (flat[hi][0] - flat[lo][0]) * f, y: flat[lo][1] + (flat[hi][1] - flat[lo][1]) * f };
+        };
         [verge, road, done, lane].forEach((p) => p.setAttribute('d', d));
-        L = road.getTotalLength();
         done.style.strokeDasharray = L;
+        done.setAttribute('pathLength', L); // so the red part matches our own measure
 
         // One table, made once: where the bus is and which way it faces at
-        // every 3 px of road. Scrolling then only looks things up.
+        // every 4 px of road. Scrolling then only looks things up.
         samples = [];
         let maxY = -Infinity;
-        let prev = road.getPointAtLength(0);
-        for (let len = 0; len <= L + 3; len += 3) {
+        let prev = pointAt(0);
+        for (let len = 0; len <= L + 4; len += 4) {
             const at = Math.min(len, L);
-            const p = road.getPointAtLength(at);
-            const q = road.getPointAtLength(Math.min(L, at + 3));
+            const p = pointAt(at);
+            const q = pointAt(at + 4);
             const dx = q.x - p.x || p.x - prev.x; const dy = q.y - p.y || p.y - prev.y;
             maxY = Math.max(maxY, p.y);
             samples.push({ y: maxY, len: at, x: p.x, py: p.y, a: Math.atan2(dy, dx) * 180 / Math.PI + 90 });
@@ -155,7 +179,7 @@ async function boot(data) {
         glows.replaceChildren();
         stops = data.stops.map((s, i) => {
             const len = (s.km / kmEnd) * L;
-            const p = road.getPointAtLength(len);
+            const p = pointAt(len);
             const side = p.x < W / 2 ? 1 : -1;
             const g = el('g', { class: 'sr-stop' }, stopsG);
             el('circle', { cx: p.x, cy: p.y, r: 7 }, g);
@@ -173,8 +197,8 @@ async function boot(data) {
         const count = Math.round((bottom - top) / 120);
         for (let k = 0; k < count; k++) {
             const at = rnd() * L;
-            const p = road.getPointAtLength(at);
-            const q = road.getPointAtLength(Math.min(L, at + 2));
+            const p = pointAt(at);
+            const q = pointAt(Math.min(L, at + 2));
             const nx = -(q.y - p.y); const ny = q.x - p.x; const n = Math.hypot(nx, ny) || 1;
             const s = rnd() < 0.5 ? -1 : 1; const off = 34 + rnd() * 18;
             const x = p.x + (nx / n) * off * s; const y = p.y + (ny / n) * off * s;
@@ -185,7 +209,7 @@ async function boot(data) {
         // The river between the 3rd and 4th stops from the end (Valencia–Maramag).
         if (stops.length >= 5) {
             const a = stops[stops.length - 4].len; const b = stops[stops.length - 3].len;
-            const rv = road.getPointAtLength((a + b) / 2);
+            const rv = pointAt((a + b) / 2);
             out = `<path class="sr-river" d="M -10 ${rv.y - 40} C ${W * 0.3} ${rv.y - 10}, ${W * 0.6} ${rv.y + 30}, ${W + 10} ${rv.y + 10}"/>` + out;
         }
         scenery.innerHTML = out;
@@ -259,8 +283,18 @@ async function boot(data) {
     addEventListener('scroll', () => move(), { passive: true });
 
     let timer = 0;
-    const rebuild = () => { clearTimeout(timer); timer = setTimeout(build, 150); };
+    // Rebuild only when the page size really changed (pictures and fonts
+    // arriving nudge it a little many times while the page loads).
+    let size = '';
+    const rebuild = () => {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const now = `${main.clientWidth}x${Math.round(main.offsetHeight / 40)}`;
+            if (now !== size) { size = now; build(); }
+        }, 300);
+    };
     new ResizeObserver(rebuild).observe(main);
     addEventListener('resize', rebuild);
-    build();
+    // First draw when the phone is idle, so the page can scroll right away.
+    (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => { size = `${main.clientWidth}x${Math.round(main.offsetHeight / 40)}`; build(); }, { timeout: 1200 });
 }
