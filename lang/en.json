@@ -544,5 +544,7 @@
     "Tap the box again to type a place.": "Tap the box again to type a place.",
     ":class fare · :km km": ":class fare · :km km",
     "student, senior, PWD": "student, senior, PWD",
-    "All fares": "All fares"
+    "All fares": "All fares",
+    "Choose a stop": "Choose a stop",
+    "Choose where you get on and off to see the fare.": "Choose where you get on and off to see the fare."
 }

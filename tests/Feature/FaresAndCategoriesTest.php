@@ -107,3 +107,22 @@ test('a stop pin pasted from Google Maps is saved, and bad ones are refused', fu
     $this->actingAs($admin)->patch(route('admin.checkpoints.update', $stop), ['name' => 'Test stop', 'pin' => 'Valencia'])
         ->assertSessionHasErrorsIn('checkpoint'.$stop->id, 'pin');
 });
+
+test('the fare calculator starts with no stops picked, so no fare shows by default', function () {
+    $html = $this->get('/fares')->assertOk()->getContent();
+    $start = strpos($html, 'data-fare-calc');
+    $calc = substr($html, $start, strpos($html, '</form>', $start) - $start);
+
+    expect(substr_count($calc, 'Choose a stop'))->toBe(2)
+        ->and($calc)->not->toContain('selected');
+});
+
+test('the fare calculator keeps stops picked through the link', function () {
+    $route = \App\Models\BusRoute::first();
+    $stops = $route->checkpoints()->orderBy('sequence')->pluck('checkpoints.id');
+    $html = $this->get('/fares?from='.$stops->first().'&to='.$stops->last())->assertOk()->getContent();
+    $start = strpos($html, 'data-fare-calc');
+    $calc = substr($html, $start, strpos($html, '</form>', $start) - $start);
+
+    expect(substr_count($calc, 'selected'))->toBe(2);
+});

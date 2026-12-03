@@ -544,5 +544,7 @@
     "Tap the box again to type a place.": "I-tap ulit ang kahon para mag-type ng lugar.",
     ":class fare · :km km": ":class na pamasahe · :km km",
     "student, senior, PWD": "estudyante, senior, PWD",
-    "All fares": "Lahat ng pamasahe"
+    "All fares": "Lahat ng pamasahe",
+    "Choose a stop": "Pumili ng hintuan",
+    "Choose where you get on and off to see the fare.": "Piliin kung saan ka sasakay at bababa para makita ang pamasahe."
 }
