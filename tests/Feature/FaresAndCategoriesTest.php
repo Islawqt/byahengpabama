@@ -87,6 +87,7 @@ test('the footer shows only real Pabama details and links to the privacy page', 
     $this->actingAs($admin)->put('/admin/settings', [
         'eta_average_speed_kph' => 40, 'eta_incoming_within_minutes' => 15, 'eta_delayed_after_minutes' => 15,
         'eta_stale_after_minutes' => 240, 'eta_dwell_minutes' => 5, 'reports_duplicate_minutes' => 2,
+        'gps_live_seconds' => 120, 'gps_lost_after_minutes' => 15, 'gps_keep_days' => 90,
         'company_hotline' => '0917-123-4567', 'company_email' => '', 'company_address' => '', 'company_hours' => '',
         'privacy_officer' => 'Julius Edgar V. Siapoc', 'privacy_contact' => '',
     ])->assertRedirect();
@@ -99,7 +100,7 @@ test('the footer shows only real Pabama details and links to the privacy page', 
 
 test('a stop pin pasted from Google Maps is saved, and bad ones are refused', function () {
     $admin = User::factory()->admin()->create();
-    $stop = \App\Models\Checkpoint::firstOrCreate(['code' => 'TST'], ['name' => 'Test stop']);
+    $stop = Checkpoint::firstOrCreate(['code' => 'TST'], ['name' => 'Test stop']);
 
     $this->actingAs($admin)->patch(route('admin.checkpoints.update', $stop), ['name' => 'Test stop', 'pin' => '7.93090, 125.09817'])->assertRedirect();
     expect($stop->fresh()->latitude)->toBe(7.9309)->and($stop->fresh()->longitude)->toBe(125.09817);
@@ -118,7 +119,7 @@ test('the fare calculator starts with no stops picked, so no fare shows by defau
 });
 
 test('the fare calculator keeps stops picked through the link', function () {
-    $route = \App\Models\BusRoute::first();
+    $route = BusRoute::first();
     $stops = $route->checkpoints()->orderBy('sequence')->pluck('checkpoints.id');
     $html = $this->get('/fares?from='.$stops->first().'&to='.$stops->last())->assertOk()->getContent();
     $start = strpos($html, 'data-fare-calc');

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\DemoGuard;
 use App\Http\Middleware\EnsurePasswordIsChanged;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\SecurityHeaders;
@@ -24,7 +25,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             EnsurePasswordIsChanged::class,
-            \App\Http\Middleware\DemoGuard::class,
+            DemoGuard::class,
         ]);
 
         // Global, so error pages for unknown addresses (404) follow the
@@ -32,6 +33,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->append(SetLocale::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->encryptCookies(except: ['bp_lang', 'bus_type', 'bp_consent']);
+        // GPS devices sign in with their own key, not a session.
+        $middleware->validateCsrfTokens(except: ['gps/*']);
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,

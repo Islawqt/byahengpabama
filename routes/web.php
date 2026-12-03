@@ -1,24 +1,32 @@
 <?php
 
 use App\Http\Controllers\Admin\AccountController;
+use App\Http\Controllers\Admin\ActivityController;
 use App\Http\Controllers\Admin\AnalyticsController;
 use App\Http\Controllers\Admin\AnnouncementCategoryController;
 use App\Http\Controllers\Admin\AnnouncementController as AdminAnnouncementController;
+use App\Http\Controllers\Admin\BackupController;
 use App\Http\Controllers\Admin\BusController;
 use App\Http\Controllers\Admin\BusProblemController;
 use App\Http\Controllers\Admin\CheckpointController;
 use App\Http\Controllers\Admin\ComplaintController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DeviceController;
 use App\Http\Controllers\Admin\FareScheduleController;
+use App\Http\Controllers\Admin\ReportCheckController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\AnnouncementController;
+use App\Http\Controllers\Api\GpsController;
+use App\Http\Controllers\AppController;
+use App\Http\Controllers\AvatarController;
 use App\Http\Controllers\FareController;
 use App\Http\Controllers\HelperController;
 use App\Http\Controllers\InspectorController;
 use App\Http\Controllers\LanguageController;
 use App\Http\Controllers\PassengerController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RoadLineController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StyleguideController;
 use App\Http\Controllers\WelcomeController;
@@ -35,16 +43,23 @@ Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
 
 // Public — bulletin board
 Route::get('/fares', FareController::class)->name('fares');
+
+// Live GPS: the tracker page for a bus's phone, and where devices send points.
+Route::view('/tracker', 'tracker')->name('tracker');
+Route::prefix('gps')->middleware('throttle:120,1')->group(function () {
+    Route::get('/me', [GpsController::class, 'me'])->name('gps.me');
+    Route::post('/points', [GpsController::class, 'store'])->name('gps.points');
+});
 Route::view('/privacy', 'privacy')->name('privacy');
 Route::view('/terms', 'terms')->name('terms');
-Route::get('/app', [\App\Http\Controllers\AppController::class, 'show'])->name('app');
-Route::get('/.well-known/assetlinks.json', [\App\Http\Controllers\AppController::class, 'assetLinks'])->name('assetlinks');
+Route::get('/app', [AppController::class, 'show'])->name('app');
+Route::get('/.well-known/assetlinks.json', [AppController::class, 'assetLinks'])->name('assetlinks');
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
 Route::get('/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('announcements.show');
 
 // Public — passenger tracking view, no login required
 Route::get('/passenger', PassengerController::class)->name('passenger');
-Route::get('/passenger/road/{route}', \App\Http\Controllers\RoadLineController::class)->name('passenger.road');
+Route::get('/passenger/road/{route}', RoadLineController::class)->name('passenger.road');
 
 // Ally, the chat helper: rule-based chat. Questions the rules miss can
 // be sorted by AI (Groq) when an admin turns that on in Settings.
@@ -91,8 +106,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::post('/buses', [BusController::class, 'store'])->name('admin.buses.store');
     Route::patch('/buses/{bus}', [BusController::class, 'update'])->name('admin.buses.update');
     Route::get('/buses/qr', [BusController::class, 'qr'])->name('admin.buses.qr');
-    Route::patch('/reports/{report}/keep', [\App\Http\Controllers\Admin\ReportCheckController::class, 'keep'])->name('admin.reports.keep');
-    Route::delete('/reports/{report}', [\App\Http\Controllers\Admin\ReportCheckController::class, 'void'])->name('admin.reports.void');
+    Route::patch('/reports/{report}/keep', [ReportCheckController::class, 'keep'])->name('admin.reports.keep');
+    Route::delete('/reports/{report}', [ReportCheckController::class, 'void'])->name('admin.reports.void');
     Route::patch('/problems/{problem}/resolve', [BusProblemController::class, 'resolve'])->name('admin.problems.resolve');
 
     Route::get('/routes', [RouteController::class, 'index'])->name('admin.routes');
@@ -122,19 +137,24 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::patch('/bulletins/{announcement}/unpublish', [AdminAnnouncementController::class, 'unpublish'])->name('admin.announcements.unpublish');
     Route::delete('/bulletins/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('admin.announcements.destroy');
 
-    Route::get('/activity', \App\Http\Controllers\Admin\ActivityController::class)->name('admin.activity');
-    Route::get('/backups', [\App\Http\Controllers\Admin\BackupController::class, 'index'])->name('admin.backups');
-    Route::post('/backups', [\App\Http\Controllers\Admin\BackupController::class, 'store'])->middleware('throttle:5,10')->name('admin.backups.store');
-    Route::get('/backups/{file}', [\App\Http\Controllers\Admin\BackupController::class, 'download'])->where('file', '[A-Za-z0-9_.-]+')->middleware('throttle:20,10')->name('admin.backups.download');
+    Route::get('/activity', ActivityController::class)->name('admin.activity');
+    Route::get('/devices', [DeviceController::class, 'index'])->name('admin.devices');
+    Route::post('/devices', [DeviceController::class, 'store'])->name('admin.devices.store');
+    Route::patch('/devices/{device}', [DeviceController::class, 'update'])->name('admin.devices.update');
+    Route::post('/devices/{device}/key', [DeviceController::class, 'key'])->name('admin.devices.key');
+    Route::delete('/devices/{device}', [DeviceController::class, 'destroy'])->name('admin.devices.destroy');
+    Route::get('/backups', [BackupController::class, 'index'])->name('admin.backups');
+    Route::post('/backups', [BackupController::class, 'store'])->middleware('throttle:5,10')->name('admin.backups.store');
+    Route::get('/backups/{file}', [BackupController::class, 'download'])->where('file', '[A-Za-z0-9_.-]+')->middleware('throttle:20,10')->name('admin.backups.download');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('admin.settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
 });
 
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::post('/profile/avatar', [\App\Http\Controllers\AvatarController::class, 'store'])->middleware('throttle:10,1')->name('profile.avatar');
-    Route::delete('/profile/avatar', [\App\Http\Controllers\AvatarController::class, 'destroy'])->name('profile.avatar.destroy');
-    Route::get('/avatar/{user}', [\App\Http\Controllers\AvatarController::class, 'show'])->name('avatar');
+    Route::post('/profile/avatar', [AvatarController::class, 'store'])->middleware('throttle:10,1')->name('profile.avatar');
+    Route::delete('/profile/avatar', [AvatarController::class, 'destroy'])->name('profile.avatar.destroy');
+    Route::get('/avatar/{user}', [AvatarController::class, 'show'])->name('avatar');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     // No self-deletion: an admin removes accounts on the Accounts page, so a
     // report never loses the name of who sent it.

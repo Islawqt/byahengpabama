@@ -546,5 +546,10 @@
     "student, senior, PWD": "estudyante, senior, PWD",
     "All fares": "Lahat ng pamasahe",
     "Choose a stop": "Pumili ng hintuan",
-    "Choose where you get on and off to see the fare.": "Piliin kung saan ka sasakay at bababa para makita ang pamasahe."
+    "Choose where you get on and off to see the fare.": "Piliin kung saan ka sasakay at bababa para makita ang pamasahe.",
+    "Live": "Live",
+    "Live GPS: past :stop, :speed km/h": "Live GPS: lampas na sa :stop, :speed km/h",
+    "No GPS signal since :time, near :stop. The time is an estimate.": "Walang GPS signal mula :time, malapit sa :stop. Tantya lang ang oras.",
+    "No signal": "Walang signal",
+    "updated :time": "na-update :time"
 }

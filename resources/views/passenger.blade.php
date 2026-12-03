@@ -163,6 +163,7 @@
                                             <span class="bus-row-name">{{ $position->bus->label() }}</span>
                                             <span class="bus-row-meta">
                                                 <x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" />
+                                                @if ($position->isLive())<span class="bus-live">{{ __('Live') }}</span>@elseif ($position->signalLost)<span class="bus-live is-lost">{{ __('No signal') }}</span>@endif
                                                 <span class="muted">{{ __($position->bus->class->label()) }}</span>
                                             </span>
                                         </span>
@@ -182,7 +183,10 @@
                                         <x-ui.icon name="chevron-down" class="bus-row-chevron" />
                                     </summary>
                                     @if ($n === 0 && $position->isMoving() && $position->etaMinutes && $position->checkpoint)
-                                        @php($elapsed = max(0, $position->report->reported_at->diffInMinutes(now())))
+                                        {{-- Share of the way from the last stop: by km for a GPS bus, by time otherwise. --}}
+                                        @php($elapsed = $position->isGps()
+                                            ? max(0, $position->km - (float) $position->checkpoint->pivot->km_from_origin) / max(1, $position->speedKph) * 60
+                                            : max(0, $position->report->reported_at->diffInMinutes(now())))
                                         <div class="bus-row-trip" aria-label="{{ __('Estimate: from :from to :to', ['from' => $position->checkpoint->name, 'to' => $from->name]) }}">
                                             <span>{{ $position->checkpoint->name }}</span>
                                             <span class="bus-row-trip-bar"><i style="width: {{ round(min(97, max(3, 100 * $elapsed / ($elapsed + $position->etaMinutes)))) }}%"></i></span>
@@ -199,8 +203,14 @@
                                         @if ($position->isStopped())
                                             <p>{{ __('A new time shows as soon as the bus moves again.') }}</p>
                                         @endif
+                                        @if ($position->isLive())
+                                            <p>{{ __('Live GPS: past :stop, :speed km/h', ['stop' => $position->checkpoint->name, 'speed' => (int) round($position->speedKph)]) }} · {{ __('updated :time', ['time' => $position->report->reported_at->diffForHumans()]) }}</p>
+                                        @elseif ($position->signalLost)
+                                            <p>{{ __('No GPS signal since :time, near :stop. The time is an estimate.', ['time' => $position->report->reported_at->diffForHumans(), 'stop' => $position->checkpoint->name]) }}</p>
+                                        @else
                                         <p>{{ $position->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $position->checkpoint->name]) : __('Last seen at :stop', ['stop' => $position->checkpoint->name]) }}
                                             · {{ $position->report->reported_at->diffForHumans() }}@if ($position->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif</p>
+                                        @endif
                                     </div>
                                 </details>
                                 {{-- A problem is important: shown even when the row is closed. --}}

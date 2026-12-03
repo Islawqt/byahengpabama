@@ -3,13 +3,18 @@
 namespace App\Services;
 
 use App\Models\Bus;
+use App\Models\BusLocation;
 use App\Models\BusProblem;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
 use App\Models\CheckpointReport;
+use Illuminate\Support\Carbon;
 
 /**
- * Where a bus is according to its latest checkpoint report.
+ * Where a bus is: from its live GPS fix when it has a fresh one, otherwise
+ * from its latest checkpoint report. A GPS position still names the last stop
+ * it passed ($checkpoint) and carries a report-shaped record of that fix, so
+ * every page that shows "last seen at" works the same either way.
  */
 class BusPosition
 {
@@ -45,10 +50,35 @@ class BusPosition
         public readonly ?BusProblem $problem = null,
         /** How much later than usual the bus now looks (a delayed bus). */
         public readonly int $lateMinutes = 0,
+        /** The GPS fix this position comes from, or null for a checkpoint report. */
+        public readonly ?BusLocation $fix = null,
+        /** km from the route's start (GPS only). */
+        public readonly ?float $km = null,
+        /** Recent speed used for the arrival time (GPS only). */
+        public readonly ?float $speedKph = null,
+        /** GPS stopped arriving a while ago; the spot and time are estimates. */
+        public readonly bool $signalLost = false,
     ) {}
 
+    /** The same position with a new status, arrival time and lateness. */
+    public function with(string $status, ?int $etaMinutes, int $lateMinutes = 0): self
+    {
+        return new self($this->bus, $this->report, $this->route, $this->checkpoint, $status, $etaMinutes, $this->problem, $lateMinutes, $this->fix, $this->km, $this->speedKph, $this->signalLost);
+    }
+
+    public function isGps(): bool
+    {
+        return $this->fix !== null;
+    }
+
+    /** A fresh GPS fix: the bus is shown as Live. */
+    public function isLive(): bool
+    {
+        return $this->fix !== null && ! $this->signalLost;
+    }
+
     /** Clock time the bus should reach the passenger's stop, or null if unknown. */
-    public function arrivesAt(): ?\Illuminate\Support\Carbon
+    public function arrivesAt(): ?Carbon
     {
         return $this->etaMinutes === null ? null : now()->addMinutes($this->etaMinutes);
     }

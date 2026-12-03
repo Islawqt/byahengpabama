@@ -2337,3 +2337,18 @@
     .fare-row-text strong { color: var(--ink); }
     .fare-row-link { margin-left: auto; font-weight: 700; font-size: var(--fs-sm); color: var(--brand-text); white-space: nowrap; }
 }
+
+/* GPS tracker page (live GPS, proposal Plan B) */
+.gps-state { font-weight: 600; }
+.gps-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin: 0; }
+.gps-stats div { background: var(--surface-2, rgb(0 0 0 / 0.04)); border-radius: 12px; padding: 0.6rem 0.75rem; }
+.gps-stats dt { font-size: 0.75rem; color: var(--ink-2, #6b6a66); }
+.gps-stats dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+/* Live GPS pill on a bus row */
+.bus-live { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.75rem; font-weight: 600; color: var(--ok-ink, #16803c); }
+.bus-live::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: #1db954; }
+.bus-live.is-lost { color: var(--warn-ink, #8a5a00); }
+.bus-live.is-lost::before { background: #8a8884; }
+.device-link { display: flex; gap: 0.5rem; align-items: center; }
+.device-link .select-wrap { min-width: 9rem; }

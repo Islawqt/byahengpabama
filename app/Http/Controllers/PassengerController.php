@@ -9,9 +9,11 @@ use App\Models\PassengerLookup;
 use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareCalculator;
+use App\Services\HelperAi;
 use App\Support\BusPreference;
 use App\Support\RouteMap;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class PassengerController extends Controller
@@ -87,7 +89,7 @@ class PassengerController extends Controller
 
         // The stop search ("Your location" / "Where to?"): every stop with the
         // other names people use for the places near it (barangays, landmarks).
-        $near = collect(\App\Services\HelperAi::NEAR)->groupBy(fn ($stop) => $stop, preserveKeys: true)->map->keys();
+        $near = collect(HelperAi::NEAR)->groupBy(fn ($stop) => $stop, preserveKeys: true)->map->keys();
         $search = $route->checkpoints->map(fn ($c) => [
             'id' => $c->id,
             'name' => $c->name,
@@ -120,7 +122,7 @@ class PassengerController extends Controller
             'map' => RouteMap::data($route, $onRoute, $tracker, $picked ? $from : null, $picked ? $buses->first() : null, $to),
             // Changes only when the data does, so the page can skip redrawing.
             'version' => md5(json_encode([
-                $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->lateMinutes, $p->report->id])->all(),
+                $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->lateMinutes, $p->report->id ?? $p->fix?->id, $p->km, $p->signalLost])->all(),
                 now()->format('H:i'), // clock times move with the minute
                 $along,
                 $onRoute->map(fn ($p) => [$p->bus->id, round($tracker->progress($p) ?? 0, 1)])->all(),
@@ -133,7 +135,7 @@ class PassengerController extends Controller
     /**
      * The route (direction) that fits the picked stops, else the one asked for.
      *
-     * @param  \Illuminate\Support\Collection<int, BusRoute>  $routes
+     * @param  Collection<int, BusRoute>  $routes
      */
     private static function directionFor($routes, BusRoute $asked, int $from, int $to): BusRoute
     {

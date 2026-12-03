@@ -51,6 +51,17 @@ class Bus extends Model
         return $this->hasOne(BusProblem::class)->ofMany(['reported_at' => 'max', 'id' => 'max'], fn ($q) => $q->whereNull('resolved_at'));
     }
 
+    public function locations(): HasMany
+    {
+        return $this->hasMany(BusLocation::class);
+    }
+
+    /** The newest GPS fix, if the bus has a GPS device. */
+    public function latestLocation(): HasOne
+    {
+        return $this->hasOne(BusLocation::class)->ofMany(['recorded_at' => 'max', 'id' => 'max']);
+    }
+
     public function scopeActive(Builder $query): void
     {
         $query->where('is_active', true);

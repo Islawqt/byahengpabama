@@ -5,8 +5,10 @@ use App\Models\AnnouncementCategory;
 use App\Models\Bus;
 use App\Models\BusRoute;
 use App\Models\Checkpoint;
+use App\Models\CheckpointReport;
 use App\Models\Complaint;
 use App\Models\FareSchedule;
+use App\Models\GpsDevice;
 use App\Models\User;
 use Database\Seeders\CorridorSeeder;
 use Database\Seeders\FareScheduleSeeder;
@@ -38,9 +40,10 @@ function fillUri(string $uri): string
         'category' => AnnouncementCategory::firstOrCreate(['name' => 'Test category'])->id,
         'problem' => Bus::factory()->create()->problems()->create(['kind' => 'breakdown', 'reported_at' => now()])->id,
         'fareSchedule' => FareSchedule::first()->id,
+        'device' => tap(new GpsDevice(['name' => 'Test phone']), fn ($d) => $d->issueKey() && $d->save())->id,
         'announcement' => Announcement::create(['title' => 't', 'body' => 'b', 'category' => 'Advisory'])->id,
         'complaint' => Complaint::create(['category' => 'other', 'details' => 'Test complaint'])->id,
-        'report' => \App\Models\CheckpointReport::create(['bus_id' => Bus::factory()->create()->id, 'bus_route_id' => BusRoute::first()->id, 'checkpoint_id' => Checkpoint::first()->id, 'reported_at' => now()])->id,
+        'report' => CheckpointReport::create(['bus_id' => Bus::factory()->create()->id, 'bus_route_id' => BusRoute::first()->id, 'checkpoint_id' => Checkpoint::first()->id, 'reported_at' => now()])->id,
         'file' => 'byahengpabama-2026-01-01-0000.sql',
     }, $uri);
 }

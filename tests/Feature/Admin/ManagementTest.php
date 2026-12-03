@@ -38,6 +38,7 @@ test('settings change the ETA speed', function () {
         'eta_dwell_minutes' => 5,
         'reports_duplicate_minutes' => 2,
         'routes_distances_verified' => 1,
+        'gps_live_seconds' => 120, 'gps_lost_after_minutes' => 15, 'gps_keep_days' => 90,
     ])->assertRedirect(route('admin.settings'));
 
     expect(app(Settings::class)->get('eta.average_speed_kph'))->toBe(60)

@@ -23,6 +23,10 @@ class ActivityController extends Controller
         'report.flagged' => 'Sent a report after the check',
         'demo.blocked' => 'Blocked on the demo',
         'backup.created' => 'Made a backup',
+        'device.created' => 'Added a GPS device',
+        'device.linked' => 'Linked a GPS device to a bus',
+        'device.key' => 'Made a new GPS device key',
+        'device.removed' => 'Removed a GPS device',
         'backup.downloaded' => 'Downloaded a backup',
     ];
 

@@ -40,6 +40,21 @@ class Settings
             'label' => 'A bus at your stop has left after',
             'hint' => 'After this long, a bus reported at the passenger\'s own stop is assumed gone.',
         ],
+        'gps.live_seconds' => [
+            'default' => 120, 'min' => 30, 'max' => 900, 'unit' => 'seconds',
+            'label' => 'GPS counts as live for',
+            'hint' => 'A bus whose last GPS fix is newer than this shows as Live.',
+        ],
+        'gps.lost_after_minutes' => [
+            'default' => 15, 'min' => 5, 'max' => 120, 'unit' => 'minutes',
+            'label' => 'Stop using a lost GPS signal after',
+            'hint' => 'Until then the bus shows "Last seen" and an estimate; after this, checkpoint reports take over.',
+        ],
+        'gps.keep_days' => [
+            'default' => 90, 'min' => 7, 'max' => 365, 'unit' => 'days',
+            'label' => 'Keep trip locations for',
+            'hint' => 'Older GPS points are deleted every night.',
+        ],
         'reports.duplicate_minutes' => [
             'default' => 2, 'min' => 1, 'max' => 30, 'unit' => 'minutes',
             'label' => 'Ignore repeat taps within',
@@ -108,7 +123,7 @@ class Settings
 
     /** Groups for the settings page. */
     public const GROUPS = [
-        'Arrival estimates and reports' => ['eta.', 'reports.', 'routes.'],
+        'Arrival estimates and reports' => ['eta.', 'reports.', 'routes.', 'gps.'],
         'Chat helper (Ally)' => ['helper.'],
         'Pabama Corporation details' => ['company.'],
         'Data privacy' => ['privacy.'],
