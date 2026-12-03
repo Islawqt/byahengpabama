@@ -179,10 +179,35 @@ function enhanceTrip() {
     form.classList.add('has-card');
     const d = box.dataset;
 
-    // Remember this stop on the phone (never sent anywhere).
+    // Remember this stop and this trip on the phone (never sent anywhere).
     if (d.from) save(LAST, { r: d.route, id: d.from, name: d.fromName });
-    // Trips used to be kept for the suggestion list; clear any left from before.
-    try { localStorage.removeItem(TRIPS); } catch { /* blocked */ }
+    if (d.from && d.to) {
+        save(TRIPS, [{ r: d.route, f: d.from, t: d.to, fn: d.fromName, tn: d.toName },
+            ...read(TRIPS, []).filter((x) => !(x.f === d.from && x.t === d.to))].slice(0, 4));
+    }
+    showRecent(d);
+}
+
+// Recent trips as chips under the bus type (not in the search list).
+function showRecent(d) {
+    const wrap = form.querySelector('[data-recent-trips]');
+    if (!wrap) return;
+    const trips = read(TRIPS, []).filter((x) => x && x.f && x.t && !(x.f === d.from && x.t === d.to)).slice(0, 3);
+    const chips = wrap.querySelector('.recent-trips-chips');
+    chips.replaceChildren(...trips.map((x) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'recent-trip';
+        b.setAttribute('role', 'listitem');
+        // Short names so two or three chips fit: "CDO Agora → CMU Gate".
+        const short = (n) => String(n || '').replace(/ (Waiting Shed|Terminal)$/i, '');
+        b.textContent = `${short(x.fn)} → ${short(x.tn)}`;
+        b.title = `${x.fn} → ${x.tn}`;
+        b.addEventListener('click', () => setTrip({ route: x.r, from: x.f, to: x.t }));
+        return b;
+    }));
+    chips.setAttribute('aria-label', wrap.dataset.label);
+    wrap.hidden = !trips.length;
 }
 
 function suggest(input) {

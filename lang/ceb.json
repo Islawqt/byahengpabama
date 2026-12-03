@@ -550,5 +550,7 @@
     "Live GPS: past :stop, :speed km/h": "Live GPS: milapas na sa :stop, :speed km/h",
     "No GPS signal since :time, near :stop. The time is an estimate.": "Walay GPS signal sukad :time, duol sa :stop. Banabana ra ang oras.",
     "No signal": "Walay signal",
-    "updated :time": "na-update :time"
+    "updated :time": "na-update :time",
+    "Recent": "Bag-o lang",
+    "Recent trips": "Mga biyahe nga bag-o lang"
 }

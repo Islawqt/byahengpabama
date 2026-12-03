@@ -550,5 +550,7 @@
     "Live GPS: past :stop, :speed km/h": "Live GPS: past :stop, :speed km/h",
     "No GPS signal since :time, near :stop. The time is an estimate.": "No GPS signal since :time, near :stop. The time is an estimate.",
     "No signal": "No signal",
-    "updated :time": "updated :time"
+    "updated :time": "updated :time",
+    "Recent": "Recent",
+    "Recent trips": "Recent trips"
 }

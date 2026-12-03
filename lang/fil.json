@@ -550,5 +550,7 @@
     "Live GPS: past :stop, :speed km/h": "Live GPS: lampas na sa :stop, :speed km/h",
     "No GPS signal since :time, near :stop. The time is an estimate.": "Walang GPS signal mula :time, malapit sa :stop. Tantya lang ang oras.",
     "No signal": "Walang signal",
-    "updated :time": "na-update :time"
+    "updated :time": "na-update :time",
+    "Recent": "Kamakailan",
+    "Recent trips": "Mga kamakailang biyahe"
 }
