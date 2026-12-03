@@ -33,7 +33,7 @@
                             'km' => __(':km km from :start', ['km' => '__KM__', 'start' => $route->origin()?->name]),
                             'next' => __('Next bus :time', ['time' => '__T__']),
                             'none' => __('No stop found'), 'try' => __('Try a town, barangay or landmark.'),
-                            'recent' => __('Your trips'), 'near' => __('Near :stop', ['stop' => '__S__']),
+                            'near' => __('Near :stop', ['stop' => '__S__']),
                             'type' => __('Tap the box again to type a place.'),
                         ],
                     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
