@@ -61,6 +61,12 @@ class PassengerController extends Controller
 
         $this->recordLookup($request, $route, $from, $to);
 
+        // Where the passenger gets off: their "Going to" stop, or the end of
+        // the line. Used for "Reaches Maramag around 3:52 PM" on each bus.
+        $goal = $to ?? ($picked && ! $from->is($route->destination()) ? $route->destination() : null);
+        $goalMinutes = $goal ? max(0, $tracker->minutesBetween($route, $from, $goal)
+            - ($along > 0 && $next ? (int) round($along * $tracker->minutesBetween($route, $from, $next)) : 0)) : null;
+
         $ofType = fn (BusPosition $p) => ! $type || $p->bus->class === $type;
         $buses = $tracker->approaching($route, $from, $along)->filter($ofType)->values();
         $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route) && $ofType($p)
@@ -78,6 +84,8 @@ class PassengerController extends Controller
                 ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => $c->latitude, 'lng' => $c->longitude])
                 ->values()->all()])->all(),
             'to' => $to,
+            'goal' => $goal,
+            'goalMinutes' => $goalMinutes,
             'fare' => $fare,
             'type' => BusPreference::value($type),
             'buses' => $buses,
@@ -85,7 +93,8 @@ class PassengerController extends Controller
             'map' => RouteMap::data($route, $onRoute, $tracker, $picked ? $from : null, $picked ? $buses->first() : null),
             // Changes only when the data does, so the page can skip redrawing.
             'version' => md5(json_encode([
-                $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->report->id])->all(),
+                $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->lateMinutes, $p->report->id])->all(),
+                now()->format('H:i'), // clock times move with the minute
                 $along,
                 $onRoute->map(fn ($p) => [$p->bus->id, round($tracker->progress($p) ?? 0, 1)])->all(),
                 $fare ? $fare['km'] : null,

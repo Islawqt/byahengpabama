@@ -72,14 +72,17 @@ class HelperController extends Controller
         $buses = $tracker->approaching($route, $stop, $along)->take(3)->values()->map(fn (BusPosition $p, int $n) => [
             'bus' => $p->bus->label(),
             'class' => __($p->bus->class->label()),
-            'status' => $p->status === BusPosition::AT_TERMINAL && $p->etaMinutes
-                ? __('about :time after it leaves', ['time' => Duration::minutes($p->etaMinutes)])
-                : __($p->statusLabel()),
+            'status' => match (true) {
+                $p->status === BusPosition::AT_TERMINAL && (bool) $p->etaMinutes => __('If it leaves now: about :time', ['time' => now()->addMinutes($p->etaMinutes)->format('g:i A')]),
+                $p->lateMinutes > 0 => __('Delayed').' · '.__(':time late', ['time' => Duration::minutes($p->lateMinutes)]),
+                $p->etaMinutes > 0 && $p->isMoving() => __('Around :time', ['time' => $p->arrivesAt()->format('g:i A')]),
+                default => __($p->statusLabel()),
+            },
             'tone' => BusPosition::toneFor($p->status),
             'eta' => match (true) {
                 $p->isStopped() => __('Stopped'),
                 $p->status === BusPosition::AT_TERMINAL => __('Not left yet'),
-                $p->status === BusPosition::DELAYED => __('Delayed'),
+                $p->status === BusPosition::DELAYED && $p->etaMinutes !== null => $p->arrivesAt()->format('g:i A'),
                 $p->etaMinutes === 0 => $n === 0 ? __('Arriving now') : __('Now'),
                 $p->etaMinutes === null => null,
                 default => Duration::minutes($p->etaMinutes),

@@ -367,7 +367,6 @@
     "Valid until :date.": "Valid hanggang :date.",
     "Why we use it": "Bakit namin ito ginagamit",
     "You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact our Data Protection Officer:": "Puwede mong itanong kung anong data ang hawak namin tungkol sa iyo, ipaayos o ipabura ito, o tumutol sa paggamit nito. Kontakin ang aming Data Protection Officer:",
-    "about :time after it leaves": "mga :time pagkaalis nito",
     "News": "Balita",
     "All news": "Lahat ng balita",
     "News has Pabama's advisories, schedule changes and lost-and-found posts. Tap a category to filter them.": "Nasa Balita ang mga abiso, pagbabago ng iskedyul at lost-and-found ng Pabama. Pumili ng kategorya para salain ang mga ito.",
@@ -478,5 +477,13 @@
     "Checking buses often?": "Madalas ka bang tumitingin ng bus?",
     "Tap the download button above.": "I-tap ang download button sa itaas.",
     "BACK SOON": "BABALIK AGAD",
-    ":place is near :stop, so I used that stop.": "Malapit ang :place sa :stop, kaya iyon ang ginamit kong hintuan."
+    ":place is near :stop, so I used that stop.": "Malapit ang :place sa :stop, kaya iyon ang ginamit kong hintuan.",
+    "No time yet": "Wala pang oras",
+    "If it leaves now: about :time": "Kung aalis na ngayon: mga :time",
+    ":time late": "huli ng :time",
+    "in :time": "sa loob ng :time",
+    "Reaches :stop around :time": "Darating sa :stop mga :time",
+    "Took longer than usual after :stop, so the time moved later.": "Mas natagalan kaysa karaniwan pagkalampas ng :stop, kaya inusog ang oras.",
+    "A new time shows as soon as the bus moves again.": "Lalabas ang bagong oras kapag umandar na ulit ang bus.",
+    "Around :time": "Mga :time"
 }

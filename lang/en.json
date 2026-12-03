@@ -367,7 +367,6 @@
     "Valid until :date.": "Valid until :date.",
     "Why we use it": "Why we use it",
     "You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact our Data Protection Officer:": "You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact our Data Protection Officer:",
-    "about :time after it leaves": "about :time after it leaves",
     "News": "News",
     "All news": "All news",
     "News has Pabama's advisories, schedule changes and lost-and-found posts. Tap a category to filter them.": "News has Pabama's advisories, schedule changes and lost-and-found posts. Tap a category to filter them.",
@@ -478,5 +477,13 @@
     "Checking buses often?": "Checking buses often?",
     "Tap the download button above.": "Tap the download button above.",
     "BACK SOON": "BACK SOON",
-    ":place is near :stop, so I used that stop.": ":place is near :stop, so I used that stop."
+    ":place is near :stop, so I used that stop.": ":place is near :stop, so I used that stop.",
+    "No time yet": "No time yet",
+    "If it leaves now: about :time": "If it leaves now: about :time",
+    ":time late": ":time late",
+    "in :time": "in :time",
+    "Reaches :stop around :time": "Reaches :stop around :time",
+    "Took longer than usual after :stop, so the time moved later.": "Took longer than usual after :stop, so the time moved later.",
+    "A new time shows as soon as the bus moves again.": "A new time shows as soon as the bus moves again.",
+    "Around :time": "Around :time"
 }

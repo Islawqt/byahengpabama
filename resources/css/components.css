@@ -1475,6 +1475,9 @@
     .bus-row.is-next .bus-row-head { padding-top: var(--s-4); padding-bottom: var(--s-3); }
     .bus-row.is-next .bus-row-name { font-size: var(--fs-xl); }
     .bus-row.is-next .bus-row-eta { font-size: var(--fs-2xl); white-space: normal; max-width: 11rem; }
+    .bus-row-eta .eta-was { color: var(--ink-2); font-size: var(--fs-xs); font-weight: 600; }
+    .bus-row-eta .eta-late { color: var(--warn); font-weight: 700; }
+    .bus-row-goal { color: var(--ink); font-weight: 600; }
     .bus-row-trip { display: flex; align-items: center; gap: 8px; padding: 0 var(--s-4) var(--s-3); color: var(--ink-2); font-size: var(--fs-xs); }
     .bus-row-trip > span:last-child { color: var(--ink); font-weight: 700; }
     .bus-row-trip-bar { flex: 1; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }

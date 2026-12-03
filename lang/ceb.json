@@ -367,7 +367,6 @@
     "Valid until :date.": "Valid hangtod :date.",
     "Why we use it": "Ngano namo kini gigamit",
     "You can ask what data we have about you, ask us to correct or delete it, or object to how it is used. Contact our Data Protection Officer:": "Pwede nimo pangutan-on unsang data ang naa namo bahin nimo, ipa-ayo o ipapapas kini, o mosupak sa paggamit niini. Kontaka ang among Data Protection Officer:",
-    "about :time after it leaves": "mga :time human kini mobiya",
     "News": "Balita",
     "All news": "Tanang balita",
     "News has Pabama's advisories, schedule changes and lost-and-found posts. Tap a category to filter them.": "Naa sa Balita ang mga abiso, kausaban sa iskedyul ug lost-and-found sa Pabama. Pilia ang kategorya aron salaon kini.",
@@ -478,5 +477,13 @@
     "Checking buses often?": "Kanunay ka bang mag-check sa bus?",
     "Tap the download button above.": "I-tap ang download button sa ibabaw.",
     "BACK SOON": "MOBALIK RA",
-    ":place is near :stop, so I used that stop.": "Duol ang :place sa :stop, so mao na akong gigamit nga stop."
+    ":place is near :stop, so I used that stop.": "Duol ang :place sa :stop, so mao na akong gigamit nga stop.",
+    "No time yet": "Wala pay oras",
+    "If it leaves now: about :time": "Kung mobiya karon: mga :time",
+    ":time late": "late og :time",
+    "in :time": "sulod sa :time",
+    "Reaches :stop around :time": "Moabot sa :stop mga :time",
+    "Took longer than usual after :stop, so the time moved later.": "Mas dugay kaysa sa naandan human sa :stop, mao nga giusab ang oras.",
+    "A new time shows as soon as the bus moves again.": "Mogawas ang bag-ong oras inig lakaw na usab sa bus.",
+    "Around :time": "Mga :time"
 }

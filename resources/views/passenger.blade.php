@@ -89,13 +89,14 @@
                         {{-- Compact list: bus, status and arrival time at a glance; tap a bus for
                              where it was last seen. Keeps "Along the route" close on a phone. --}}
                         @php
+                            $clock = fn ($time) => $time->format('g:i A');
                             $etaText = fn ($p, $first = false) => match (true) {
-                                $p->isStopped() => __('Stopped'),
+                                $p->isStopped() => __('No time yet'),
                                 // Still at the terminal: the minutes are the trip time, not a countdown.
                                 $p->status === BusPosition::AT_TERMINAL => __('Not left yet'),
-                                $p->status === BusPosition::DELAYED => __('Delayed'),
                                 $p->etaMinutes === 0 => $first ? __('Arriving now') : __('Now'),
-                                default => Duration::minutes($p->etaMinutes),
+                                $p->etaMinutes === null => __('No time yet'),
+                                default => $clock($p->arrivesAt()),
                             };
                             $shown = 3; // more buses fold under "Show more"
                         @endphp
@@ -116,8 +117,17 @@
                                             </span>
                                         </span>
                                         <span class="bus-row-eta num {{ $position->isStopped() || $position->status === BusPosition::DELAYED ? 'eta-delayed' : '' }}">
+                                            @if ($position->lateMinutes > 0 && $position->arrivesAt())
+                                                <s class="eta-was">{{ $clock($position->arrivesAt()->subMinutes($position->lateMinutes)) }}</s>
+                                            @endif
                                             <span data-watch="eta-{{ $position->bus->id }}">{{ $etaText($position, $n === 0) }}</span>
-                                            @if ($position->status === BusPosition::AT_TERMINAL && $position->etaMinutes)<small>{{ __('about :time after it leaves', ['time' => Duration::minutes($position->etaMinutes)]) }}</small>@endif
+                                            @if ($position->status === BusPosition::AT_TERMINAL && $position->etaMinutes)
+                                                <small>{{ __('If it leaves now: about :time', ['time' => $clock(now()->addMinutes($position->etaMinutes))]) }}</small>
+                                            @elseif ($position->lateMinutes > 0)
+                                                <small class="eta-late">{{ __(':time late', ['time' => Duration::minutes($position->lateMinutes)]) }}</small>
+                                            @elseif ($position->etaMinutes > 0 && ! $position->isStopped())
+                                                <small>{{ __('in :time', ['time' => Duration::minutes($position->etaMinutes)]) }}</small>
+                                            @endif
                                         </span>
                                         <x-ui.icon name="chevron-down" class="bus-row-chevron" />
                                     </summary>
@@ -130,6 +140,15 @@
                                         </div>
                                     @endif
                                     <div class="bus-row-body">
+                                        @if ($goal && $goalMinutes !== null && $position->etaMinutes !== null && $position->status !== BusPosition::AT_TERMINAL)
+                                            <p class="bus-row-goal">{{ __('Reaches :stop around :time', ['stop' => $goal->name, 'time' => $clock($position->arrivesAt()->addMinutes($goalMinutes))]) }}</p>
+                                        @endif
+                                        @if ($position->lateMinutes > 0)
+                                            <p>{{ __('Took longer than usual after :stop, so the time moved later.', ['stop' => $position->checkpoint->name]) }}</p>
+                                        @endif
+                                        @if ($position->isStopped())
+                                            <p>{{ __('A new time shows as soon as the bus moves again.') }}</p>
+                                        @endif
                                         <p>{{ $position->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $position->checkpoint->name]) : __('Last seen at :stop', ['stop' => $position->checkpoint->name]) }}
                                             · {{ $position->report->reported_at->diffForHumans() }}@if ($position->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif</p>
                                     </div>
