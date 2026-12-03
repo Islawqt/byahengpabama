@@ -1470,7 +1470,7 @@
 
     /* The next bus is a tinted block with a bigger time and a bar from where it
        was last seen to your stop. No coloured stripe. */
-    .bus-row.is-next { margin: var(--s-2); border-radius: 14px; background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
+    .bus-row.is-next { margin: 0; border-radius: 0; background: color-mix(in srgb, var(--brand) 9%, var(--surface)); }
     .bus-row.is-next + * { border-top: 0; }
     .bus-row.is-next .bus-row-head { padding-top: var(--s-4); padding-bottom: var(--s-3); }
     .bus-row.is-next .bus-row-name { font-size: var(--fs-xl); }
