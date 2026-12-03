@@ -24,7 +24,10 @@ function arrivals(TestResponse $response): string
 {
     $html = $response->getContent();
 
-    return substr($html, strpos($html, 'id="live"'), strpos($html, 'class="route-line') - strpos($html, 'id="live"'));
+    // From the list heading to the end of the page (the map now comes first).
+    $start = strpos($html, 'class="live-status"');
+
+    return substr($html, $start, (strpos($html, 'class="card fare-card') ?: strlen($html)) - $start);
 }
 
 function reportAt(BusRoute $route, string $busNumber, string $code, int $minutesAgo): Bus
@@ -211,7 +214,7 @@ test('a stopped bus shows no time until it moves again', function () {
     expect(arrivals($this->get('/passenger')))->toContain('No time yet', 'A new time shows as soon as the bus moves again.');
 });
 
-test('the trip card shows From, To and every stop with its next bus time', function () {
+test('the stop search lists every stop with its kind, km and next bus time', function () {
     $this->travelTo(now()->setTime(13, 28));
     reportAt($this->route, '110', 'MFT', 7);
     $valencia = Checkpoint::where('code', 'VLC')->value('id');
@@ -219,8 +222,7 @@ test('the trip card shows From, To and every stop with its next bus time', funct
 
     $html = $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$maramag}")->assertOk()->getContent();
 
-    expect($html)->toContain('data-trip-card', 'Where are you waiting?', 'Where are you going?',
-        'data-trip-stop="'.$valencia.'"', '23 km from your stop', 'Where you are going')
+    expect($html)->toContain('data-trip-search', 'Your location', 'Where to?', '"name":"Valencia"', '"kind":"checkpoint"', '"next":"3:21 PM"', 'Bagontaas')
         // The plain lists stay for phones without JavaScript.
         ->toContain('name="from"', 'name="to"');
 });

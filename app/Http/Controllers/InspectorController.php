@@ -28,7 +28,8 @@ class InspectorController extends Controller
     {
         $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
         $user = $request->user();
-        $checkpoints = $routes->first()?->checkpoints ?? collect();
+        // Waiting sheds have no Line Inspector, so they are never a post.
+        $checkpoints = $routes->first()?->reportingStops() ?? collect();
 
         // Inspectors are usually posted at one checkpoint: the one they last
         // sent a report from (newest saved), or the one they chose.
@@ -90,6 +91,9 @@ class InspectorController extends Controller
         $bus = Bus::findOrFail($validated['bus_id']);
         $route = BusRoute::with('checkpoints')->findOrFail($validated['bus_route_id']);
         $checkpoint = $route->stop((int) $validated['checkpoint_id']);
+        if ($checkpoint?->is_shed) {
+            $checkpoint = null; // reports come from checkpoints only
+        }
         $queued = filled($validated['pressed_at'] ?? null);
         $at = $queued ? CarbonImmutable::parse($validated['pressed_at'])->setTimezone(config('app.timezone'))->min(now()) : now()->toImmutable();
 

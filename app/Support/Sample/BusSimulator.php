@@ -72,8 +72,7 @@ class BusSimulator
             return $return ? [$position, $return, $return->origin()] : null;
         }
 
-        $sequence = $position->checkpoint->pivot->sequence + 1;
-        $next = $position->route->checkpoints->first(fn ($c) => $c->pivot->sequence === $sequence);
+        $next = $position->route->nextReporting($position->checkpoint);
 
         return $next ? [$position, $position->route, $next] : null;
     }

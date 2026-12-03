@@ -50,6 +50,27 @@ class BusRoute extends Model
         return abs($to->pivot->km_from_origin - $from->pivot->km_from_origin);
     }
 
+    /**
+     * The next stop after this one where a Line Inspector reports (skips
+     * waiting sheds), or null at the end of the line.
+     */
+    public function nextReporting(Checkpoint $from): ?Checkpoint
+    {
+        $stop = $this->stop($from->id);
+
+        return $stop ? $this->checkpoints->first(fn (Checkpoint $c) => $c->pivot->sequence > $stop->pivot->sequence && ! $c->is_shed) : null;
+    }
+
+    /**
+     * Stops where Line Inspectors report (no waiting sheds).
+     *
+     * @return \Illuminate\Support\Collection<int, Checkpoint>
+     */
+    public function reportingStops()
+    {
+        return $this->checkpoints->reject(fn (Checkpoint $c) => $c->is_shed)->values();
+    }
+
     public function origin(): ?Checkpoint
     {
         return $this->checkpoints->first();

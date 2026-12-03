@@ -361,11 +361,32 @@ function revealMe() {
 }
 
 /** Track a bus: after the line is drawn, glide in to your stop and the next bus (and you). */
+/* ---------- Your trip: the part of the road you'll ride, with a moving flow ---------- */
+function drawTrip() {
+    if (!layers || !map) return;
+    layers.trip.forEach((l) => l.remove());
+    layers.trip = [];
+    const a = data.stops.findIndex((x) => x.id === data.here);
+    const b = data.stops.findIndex((x) => x.id === data.to);
+    holder?.classList.toggle('has-trip', a >= 0 && b >= 0 && !!road);
+    if (a < 0 || b < 0 || !road) return;
+    const seg = road.points.slice(road.at[Math.min(a, b)], road.at[Math.max(a, b)] + 1);
+    if (seg.length < 2) return;
+    layers.trip = [
+        L.polyline(seg, { renderer, className: 'route-map-trip', weight: 9, interactive: false, lineJoin: 'round' }).addTo(map),
+        L.polyline(seg, { renderer, className: 'route-map-flow', weight: 3, interactive: false, lineJoin: 'round' }).addTo(map),
+    ];
+    // Stops on the trip stay strong; the rest fade back.
+    layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-off-trip', i < Math.min(a, b) || i > Math.max(a, b)));
+}
+
 function focusTrip() {
     if (data.mode !== 'next' || !data.here) return;
     const stop = data.stops.find((s) => s.id === data.here);
     if (!stop) return;
     const spots = [[stop.lat, stop.lng]];
+    const goal = data.stops.find((s) => s.id === data.to);
+    if (goal) spots.push([goal.lat, goal.lng]);
     if (data.buses[0] && road) spots.push(pointAt(data.buses[0].at));
     const reveal = me && !meShown;
     if (me) {
@@ -434,18 +455,19 @@ function drawRoute() {
     layers?.line.remove();
     layers?.stops.forEach((m) => m.remove());
     layers?.chips.forEach((c) => c.remove());
+    layers?.trip?.forEach((l) => l.remove());
     selected = null;
     buildRoad([]);
     const casing = L.polyline(road.points, { renderer, className: 'route-map-casing', weight: 12, opacity: 1, interactive: false }).addTo(map);
-    const line = L.polyline(road.points, { renderer, color: brand(), weight: 7, opacity: 1, interactive: false, lineJoin: 'round' }).addTo(map);
+    const line = L.polyline(road.points, { renderer, className: 'route-map-line', color: brand(), weight: 7, opacity: 1, interactive: false, lineJoin: 'round' }).addTo(map);
     const last = data.stops.length - 1;
     const stops = data.stops.map((stop, i) => {
         const end = i === 0 || i === last;
-        const icon = L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8], html: `<button type="button" class="route-map-stop-dot${end ? ' is-end' : ''}${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}"></button>` });
+        const icon = L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8], html: `<button type="button" class="route-map-stop-dot${end ? ' is-end' : ''}${stop.shed ? ' is-shed' : ''}${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}"></button>` });
         return L.marker([stop.lat, stop.lng], { icon, keyboard: false, title: stop.name }).addTo(map)
             .on('click', () => select(stop.id));
     });
-    layers = { casing, line, stops, chips: [] };
+    layers = { casing, line, stops, chips: [], trip: [] };
     markSelected();
     markMine();
     map.invalidateSize();
@@ -463,6 +485,7 @@ function drawRoute() {
             drawBuses();
             requestAnimationFrame(declutter);
         }
+        drawTrip(); // on the saved road, or on the straight lines between stops
         drawIn(focusTrip);
     });
 }
@@ -524,6 +547,7 @@ async function show(card) {
         layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-here', data.stops[i].id === data.here));
         markMine();
         markSelected();
+        drawTrip();
         map.invalidateSize();
     }
     if (road && road.at.length === data.stops.length) drawBuses();

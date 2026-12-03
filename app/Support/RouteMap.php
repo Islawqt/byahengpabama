@@ -19,7 +19,7 @@ final class RouteMap
     /**
      * @param  Collection<int, BusPosition>  $positions  buses to draw
      */
-    public static function data(BusRoute $route, Collection $positions, BusTracker $tracker, ?Checkpoint $here = null, ?BusPosition $next = null): array
+    public static function data(BusRoute $route, Collection $positions, BusTracker $tracker, ?Checkpoint $here = null, ?BusPosition $next = null, ?Checkpoint $to = null): array
     {
         $bus = fn (BusPosition $p) => [
             'stop' => $p->checkpoint->id,
@@ -39,9 +39,11 @@ final class RouteMap
             'mode' => $here ? 'next' : 'all',
             'road' => route('passenger.road', ['route' => $route->id, 'v' => $route->road_line_updated_at?->timestamp ?? 0]),
             'stops' => $route->checkpoints->filter(fn ($c) => $c->latitude !== null && $c->longitude !== null)
-                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => (float) $c->latitude, 'lng' => (float) $c->longitude, 'km' => (float) $c->pivot->km_from_origin])
+                ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => (float) $c->latitude, 'lng' => (float) $c->longitude, 'km' => (float) $c->pivot->km_from_origin, 'shed' => (bool) $c->is_shed])
                 ->values()->all(),
             'here' => $here?->id,
+            // Where the passenger is going: the part of the road they'll ride is drawn on top.
+            'to' => $to?->id,
             // Map pictures: CARTO Voyager when a key is set, else OpenStreetMap.
             'tiles' => ['key' => config('services.carto.key')],
             'buses' => $here

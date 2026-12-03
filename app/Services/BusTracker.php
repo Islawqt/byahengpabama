@@ -101,7 +101,7 @@ class BusTracker
                     // so it still needs at least the usual time from there.
                     // The arrival moves later on its own while no report comes.
                     if ($p->status === BusPosition::DELAYED) {
-                        $next = $route->checkpoints->firstWhere('pivot.sequence', $p->checkpoint->pivot->sequence + 1);
+                        $next = $route->nextReporting($p->checkpoint);
                         $minutes = max(1, $this->minutesBetween($route, $next, $stop) + $extra);
                         $late = max(0, $elapsed + $minutes - $usual);
                     }
@@ -148,10 +148,32 @@ class BusTracker
             return (float) $index;
         }
 
-        $expected = max(1, $this->minutesBetween($position->route, $stops[$index], $stops[$index + 1]));
+        // Toward the next checkpoint that can report it, passing any waiting
+        // sheds on the way; it stops just short of that checkpoint.
+        $next = $position->route->nextReporting($stops[$index]) ?? $stops[$index + 1];
+        $expected = max(1, $this->minutesBetween($position->route, $stops[$index], $next));
         $elapsed = $position->report->reported_at->diffInMinutes(now());
+        $span = $next->pivot->sequence - 1 - $index;
+        $done = min(0.9, max(0, $elapsed / $expected));
 
-        return $index + min(0.9, max(0, $elapsed / $expected));
+        if ($span <= 1) {
+            return $index + $done;
+        }
+
+        // Turn "share of the time to the checkpoint" into a stop index by the
+        // minutes each stop is from the start.
+        $origin = $stops[0];
+        $mins = fn (Checkpoint $c) => $this->minutesBetween($position->route, $origin, $c);
+        $at = $mins($stops[$index]) + $done * ($mins($next) - $mins($stops[$index]));
+        for ($k = $index; $k < $index + $span; $k++) {
+            $a = $mins($stops[$k]);
+            $b = $mins($stops[$k + 1]);
+            if ($at <= $b || $k === $index + $span - 1) {
+                return $k + ($b > $a ? min(0.999, max(0, ($at - $a) / ($b - $a))) : 0);
+            }
+        }
+
+        return $index + $done;
     }
 
     private function position(Bus $bus): BusPosition
@@ -188,7 +210,8 @@ class BusTracker
      */
     private function isOverdue(BusRoute $route, Checkpoint $checkpoint, CheckpointReport $report): bool
     {
-        $next = $route->checkpoints->firstWhere('pivot.sequence', $checkpoint->pivot->sequence + 1);
+        // The next place a Line Inspector can report it (waiting sheds have none).
+        $next = $route->nextReporting($checkpoint);
 
         if (! $next) {
             return false;

@@ -9,6 +9,7 @@ class Checkpoint extends Model
     protected $fillable = [
         'code',
         'name',
+        'is_shed',
         'location',
         'latitude',
         'longitude',
@@ -25,7 +26,7 @@ class Checkpoint extends Model
 
     protected function casts(): array
     {
-        return ['latitude' => 'float', 'longitude' => 'float', 'hotlines' => 'array'];
+        return ['latitude' => 'float', 'longitude' => 'float', 'hotlines' => 'array', 'is_shed' => 'boolean'];
     }
 
     /** "8.48879, 124.65769", the way Google Maps copies a pin; null if not set. */

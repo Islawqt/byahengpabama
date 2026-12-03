@@ -77,20 +77,29 @@ class PassengerController extends Controller
         $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route) && $ofType($p)
             && ($p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL))->values();
 
-        // For the stop picker: the next bus's clock time at every stop, and the
-        // stop people looked up most today (one tap for most riders).
+        // For the stop search: the next bus's clock time at every stop.
         $nextAt = $route->checkpoints->mapWithKeys(function ($stop) use ($tracker, $route, $ofType) {
             $first = $tracker->approaching($route, $stop)->filter($ofType)
                 ->first(fn (BusPosition $p) => $p->etaMinutes !== null && $p->status !== BusPosition::AT_TERMINAL);
 
             return [$stop->id => $first?->arrivesAt()?->format('g:i A')];
         })->all();
-        $busiest = PassengerLookup::where('bus_route_id', $route->id)->where('created_at', '>=', today())
-            ->selectRaw('stop_id, count(*) as n')->groupBy('stop_id')->orderByDesc('n')->value('stop_id');
+
+        // The stop search ("Your location" / "Where to?"): every stop with the
+        // other names people use for the places near it (barangays, landmarks).
+        $near = collect(\App\Services\HelperAi::NEAR)->groupBy(fn ($stop) => $stop, preserveKeys: true)->map->keys();
+        $search = $route->checkpoints->map(fn ($c) => [
+            'id' => $c->id,
+            'name' => $c->name,
+            'kind' => $c->is_shed ? 'shed' : ($c->is($route->origin()) || $c->is($route->destination()) ? 'terminal' : 'checkpoint'),
+            'km' => (float) $c->pivot->km_from_origin,
+            'also' => trim(($c->location ?? '').' '.$near->get($c->name, collect())->implode(' ')),
+            'next' => $nextAt[$c->id] ?? null,
+        ])->values();
 
         return view('passenger', [
+            'search' => $search,
             'nextAt' => $nextAt,
-            'busiest' => $busiest ? $route->stop($busiest) : null,
             'routes' => $routes,
             'route' => $route,
             'from' => $from,
@@ -108,7 +117,7 @@ class PassengerController extends Controller
             'type' => BusPreference::value($type),
             'buses' => $buses,
             'onRoute' => $onRoute,
-            'map' => RouteMap::data($route, $onRoute, $tracker, $picked ? $from : null, $picked ? $buses->first() : null),
+            'map' => RouteMap::data($route, $onRoute, $tracker, $picked ? $from : null, $picked ? $buses->first() : null, $to),
             // Changes only when the data does, so the page can skip redrawing.
             'version' => md5(json_encode([
                 $buses->map(fn ($p) => [$p->bus->id, $p->status, $p->etaMinutes, $p->lateMinutes, $p->report->id])->all(),
