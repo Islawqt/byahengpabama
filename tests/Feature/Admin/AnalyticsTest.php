@@ -89,11 +89,11 @@ it('flags a checkpoint with no reports and counts reports per day', function () 
         ->and($data['checkpoints'][2]['silent'])->toBeTrue();
 });
 
-it('records a lookup when a passenger picks a trip, with nothing about the person', function () {
+it('records a lookup when a passenger who accepted picks a trip, with nothing about the person', function () {
     $from = $this->stops[1];
     $to = $this->stops[3];
 
-    $this->get("/passenger?route={$this->route->id}&from={$from->id}&to={$to->id}")->assertOk();
+    $this->withUnencryptedCookie('bp_consent', 'yes')->get("/passenger?route={$this->route->id}&from={$from->id}&to={$to->id}")->assertOk();
 
     $lookup = PassengerLookup::sole();
     expect($lookup->stop_id)->toBe($from->id)
@@ -101,7 +101,17 @@ it('records a lookup when a passenger picks a trip, with nothing about the perso
         ->and(array_keys($lookup->getAttributes()))->toEqualCanonicalizing(['id', 'bus_route_id', 'stop_id', 'destination_id', 'created_at']);
 });
 
+it('counts nothing until the passenger accepts, and nothing after they decline', function () {
+    $url = "/passenger?route={$this->route->id}&from={$this->stops[1]->id}";
+
+    $this->get($url)->assertOk()->assertSee('data-consent', false);
+    $this->withUnencryptedCookie('bp_consent', 'no')->get($url)->assertOk()->assertDontSee('data-consent-answer="yes"', false);
+
+    expect(PassengerLookup::count())->toBe(0);
+});
+
 it('does not count the default page, the 30-second refresh or a prefetch as a lookup', function () {
+    $this->withUnencryptedCookie('bp_consent', 'yes');
     $url = "/passenger?route={$this->route->id}&from={$this->stops[1]->id}";
 
     $this->get('/passenger')->assertOk();

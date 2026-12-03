@@ -37,7 +37,7 @@
                         ],
                     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
                     <div class="trip-search-row">
-                        <span class="trip-search-dot is-me" aria-hidden="true"></span>
+                        <span class="trip-search-dot is-me" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.2c-4 0-7.2 3.1-7.2 7.1 0 5.2 6.2 11.6 6.5 11.9.4.4 1 .4 1.4 0 .3-.3 6.5-6.7 6.5-11.9 0-4-3.2-7.1-7.2-7.1z" fill="#EA4335"/><circle cx="12" cy="9.4" r="2.7" fill="#fff"/></svg></span>
                         <label class="visually-hidden" for="trip-from-q">{{ __('Your location') }}</label>
                         <input id="trip-from-q" class="trip-search-input" type="text" autocomplete="off" spellcheck="false"
                             placeholder="{{ __('Your location') }}" value="{{ $picked ? ($next ? __('Near :stop', ['stop' => $from->name]) : $from->name) : '' }}"
@@ -45,7 +45,7 @@
                         <button type="button" class="trip-search-locate" data-locate hidden><x-ui.icon name="pin" /><span data-locate-label>{{ __('My location') }}</span></button>
                     </div>
                     <div class="trip-search-row">
-                        <span class="trip-search-dot is-to" aria-hidden="true"></span>
+                        <span class="trip-search-dot is-to" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.6" transform="rotate(45 12 12)" fill="#1A73E8"/><path d="M9 15.2v-3.4c0-.7.5-1.2 1.2-1.2h4.1" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12.9 8.6 2.1 2-2.1 2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                         <label class="visually-hidden" for="trip-to-q">{{ __('Where to?') }}</label>
                         <input id="trip-to-q" class="trip-search-input" type="text" autocomplete="off" spellcheck="false"
                             placeholder="{{ __('Where to?') }}" value="{{ $to?->name }}"
@@ -104,6 +104,23 @@
                     <span class="skeleton" style="height: 72px"></span>
                 </div>
                 <div class="live-content grid gap-4">
+                    <x-ui.card :title="__('Fare')" data-tour="fare">
+                        @if ($fare)
+                            <p class="muted text-sm">{{ $from->name }} → {{ $to->name }} · {{ __('about :km km', ['km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}</p>
+                            <dl class="fare-list mt-3">
+                                @foreach ($fare['classes'] as $row)
+                                    <div>
+                                        <dt>{{ __($row['class']->label().' bus') }}</dt>
+                                        <dd class="num"><strong>₱{{ number_format($row['regular'], 2) }}</strong>
+                                            <span class="fare-disc">{{ __('Student, senior or PWD') }}: <strong>₱{{ number_format($row['discounted'], 2) }}</strong></span></dd>
+                                    </div>
+                                @endforeach
+                            </dl>
+                        @else
+                            <p class="muted">{{ __('Choose where you\'re going to see the fare.') }}</p>
+                        @endif
+                        <p class="mt-3"><a class="font-semibold" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('See the full fare matrix') }}</a></p>
+                    </x-ui.card>
                     <x-ui.card :title="__('Along the route')" data-tour="route" class="route-card is-hero-map">
                         {{-- A railway-style map; the line diagram below is the fallback when
                              the phone saves data, is offline, or has no JavaScript. --}}
@@ -210,23 +227,6 @@
                         @include('partials.app-hint')
                     @endif
 
-                    <x-ui.card :title="__('Fare')" data-tour="fare">
-                        @if ($fare)
-                            <p class="muted text-sm">{{ $from->name }} → {{ $to->name }} · {{ __('about :km km', ['km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}</p>
-                            <dl class="fare-list mt-3">
-                                @foreach ($fare['classes'] as $row)
-                                    <div>
-                                        <dt>{{ __($row['class']->label().' bus') }}</dt>
-                                        <dd class="num"><strong>₱{{ number_format($row['regular'], 2) }}</strong>
-                                            <span class="fare-disc">{{ __('Student, senior or PWD') }}: <strong>₱{{ number_format($row['discounted'], 2) }}</strong></span></dd>
-                                    </div>
-                                @endforeach
-                            </dl>
-                        @else
-                            <p class="muted">{{ __('Choose where you\'re going to see the fare.') }}</p>
-                        @endif
-                        <p class="mt-3"><a class="font-semibold" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('See the full fare matrix') }}</a></p>
-                    </x-ui.card>
 
 
                     <x-lost-and-found />

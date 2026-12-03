@@ -45,7 +45,8 @@ function reportAt(BusRoute $route, string $busNumber, string $code, int $minutes
 }
 
 test('the passenger page works with no data', function () {
-    $this->get('/passenger')->assertOk()->assertSee('No buses on their way yet');
+    // Ordinary is chosen until the passenger picks another type.
+    $this->get('/passenger')->assertOk()->assertSee('No Ordinary buses on their way yet');
 });
 
 test('passengers see buses that have not passed their stop, with an ETA', function () {
@@ -92,7 +93,7 @@ test('every bus in the list shows its class, not only the next bus', function ()
     reportAt($this->route, '22', 'MFT', 3)->update(['class' => BusClass::Aircon]);
 
     $valencia = Checkpoint::where('code', 'VLC')->first();
-    $html = arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia->id}")->assertOk());
+    $html = arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia->id}&type=all")->assertOk());
     $row = fn (string $bus) => substr($html, strpos($html, $bus), 900);
 
     expect($row('Bus 14'))->toContain('Ordinary')
@@ -240,4 +241,12 @@ test('the direction follows the stops picked, and a stop cannot be both From and
     $this->get("/passenger?route={$this->route->id}&from={$kibawe}")->assertSee('value="'.$back->id.'" checked', false);
     // The same stop twice: no destination.
     $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$valencia}")->assertDontSee('Reaches Valencia');
+});
+
+test('Ordinary is the bus type until the passenger picks another, and their pick is kept', function () {
+    reportAt($this->route, '30', 'MLY', 5)->update(['class' => BusClass::Aircon]);
+    $valencia = Checkpoint::where('code', 'VLC')->value('id');
+
+    expect(arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia}")))->not->toContain('Bus 30');
+    $this->withUnencryptedCookie('bus_type', 'all')->get("/passenger?route={$this->route->id}&from={$valencia}")->assertSee('Bus 30');
 });

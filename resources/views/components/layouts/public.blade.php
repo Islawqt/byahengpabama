@@ -66,6 +66,18 @@
 
         @include('partials.helper')
 
+        {{-- Asks once whether we may count trips (no names, no ads). Until the
+             passenger answers, nothing is counted; "Decline" keeps it that way. --}}
+        @if (! in_array(request()->cookie('bp_consent'), ['yes', 'no'], true))
+            <section class="consent" data-consent role="region" aria-label="{{ __('Privacy choice') }}">
+                <p>{{ __('May we count which stops you look up, without your name, so Pabama can plan trips better? No ads.') }} <a href="{{ route('privacy') }}#trip-counts">{{ __('Privacy') }}</a></p>
+                <div class="consent-actions">
+                    <button type="button" class="btn btn-secondary" data-consent-answer="no">{{ __('Decline') }}</button>
+                    <button type="button" class="btn btn-primary" data-consent-answer="yes">{{ __('Accept') }}</button>
+                </div>
+            </section>
+        @endif
+
         {{-- Phones: the main pages are one thumb-tap away. The current tab is
              tinted, and the tapped tab lights up at once (ui.js). --}}
         @php($tabs = [

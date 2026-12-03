@@ -2211,9 +2211,8 @@
     .trip-search { position: relative; min-width: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 4px 18px rgb(0 0 0 / .08); padding: var(--s-1) var(--s-3); }
     .trip-search-row { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; }
     .trip-search-row + .trip-search-row { border-top: 1px solid var(--border); }
-    .trip-search-dot { flex: none; width: 12px; height: 12px; margin-left: 4px; }
-    .trip-search-dot.is-me { border-radius: 50%; background: #2F6FE4; box-shadow: 0 0 0 4px rgb(47 111 228 / .22); }
-    .trip-search-dot.is-to { background: var(--brand); border-radius: 2px; rotate: 45deg; width: 11px; height: 11px; }
+    .trip-search-dot { flex: none; width: 24px; height: 24px; display: grid; place-items: center; }
+    .trip-search-dot svg { width: 24px; height: 24px; display: block; }
     .trip-search-input { all: unset; flex: 1 1 0; min-width: 0; width: 100%; box-sizing: border-box; font-size: var(--fs-base); font-weight: 600; padding: var(--s-2) 0; color: var(--ink); }
     .trip-search-input::placeholder { color: var(--ink-2); font-weight: 500; opacity: 1; }
     .trip-search-input:focus-visible { box-shadow: 0 2px 0 var(--brand); }
@@ -2250,11 +2249,7 @@
     .route-map-stop-dot.is-off-trip { opacity: .45; }
     .route-map.has-trip .route-map-line { opacity: .35; }
     .route-map-trip { stroke: var(--brand); stroke-linecap: round; }
-    .route-map-flow { stroke: #fff; stroke-linecap: round; stroke-dasharray: 2 12; opacity: .9; }
-    @media (prefers-reduced-motion: no-preference) {
-        .route-map-flow { animation: route-flow 1.1s linear infinite; }
-        @keyframes route-flow { to { stroke-dashoffset: -28; } }
-    }
+
 }
 
 /* ---------- Admin → Backups ---------- */
@@ -2262,4 +2257,37 @@
     .backup-now { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-4); }
     .backup-cmd { display: block; margin-top: var(--s-2); padding: var(--s-2) var(--s-3); border-radius: 8px; background: var(--surface-2); font-size: var(--fs-xs); overflow-wrap: anywhere; user-select: all; }
     .backup-notes { margin: var(--s-2) 0 0 1.2rem; display: grid; gap: var(--s-1); color: var(--ink-2); }
+}
+
+/* ---------- Privacy choice banner (bottom of the page, above the tab bar) ---------- */
+@layer components {
+    .consent {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+        display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3) var(--s-4);
+        padding: var(--s-4) max(var(--s-4), env(safe-area-inset-right)) calc(var(--s-4) + env(safe-area-inset-bottom)) max(var(--s-4), env(safe-area-inset-left));
+        background: var(--surface); color: var(--ink-2); border-top: 1px solid var(--border); box-shadow: 0 -8px 24px rgb(0 0 0 / .12);
+        transition: translate .25s ease, opacity .25s ease;
+    }
+    /* Phones: just above the tab bar. */
+    @media (max-width: 767.98px) { .has-tabbar .consent { bottom: calc(var(--tap) + 12px + env(safe-area-inset-bottom)); padding-bottom: var(--s-4); } }
+    .consent p { flex: 1 1 18rem; max-width: 60ch; font-size: var(--fs-sm); }
+    .consent a { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+    .consent-actions { display: flex; gap: var(--s-2); flex: none; }
+    .consent.is-leaving { translate: 0 100%; opacity: 0; }
+    @media (prefers-reduced-motion: reduce) { .consent { transition: none; } }
+
+    /* Data Privacy page: sections as cards with a contents list on top. */
+    .privacy-toc { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-4); }
+    .privacy-toc a { display: inline-flex; align-items: center; min-height: 36px; padding: 0 .85rem; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); font-weight: 600; font-size: var(--fs-sm); text-decoration: none; }
+    .privacy-toc a:hover { border-color: var(--brand); color: var(--brand-text); }
+    .privacy-short { margin-top: var(--s-5); display: grid; gap: var(--s-2); padding: var(--s-4); border-radius: var(--r-lg); background: color-mix(in srgb, var(--brand) 7%, var(--surface)); border: 1px solid color-mix(in srgb, var(--brand) 20%, var(--border)); }
+    .privacy-short h2 { font-size: var(--fs-lg); }
+    .privacy-short ul { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
+    .privacy-sections { display: grid; gap: var(--s-4); margin-top: var(--s-5); }
+    .privacy-section { scroll-margin-top: 90px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--s-4) var(--s-5); }
+    .privacy-section > h2 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-lg); margin: 0 0 var(--s-2); }
+    .privacy-section > h2 svg { width: 22px; height: 22px; color: var(--brand-text); flex: none; }
+    .privacy-section p + p, .privacy-section ul { margin-top: var(--s-2); }
+    .privacy-section ul { padding-left: 1.2rem; display: grid; gap: 4px; }
+    .privacy-choice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
 }

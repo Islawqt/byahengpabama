@@ -15,7 +15,7 @@ class BusPreference
 {
     public const COOKIE = 'bus_type';
 
-    /** null = all buses */
+    /** null = all buses; Ordinary until the passenger picks another */
     public static function fromRequest(Request $request): ?BusClass
     {
         $asked = $request->query('type');
@@ -26,7 +26,10 @@ class BusPreference
             return BusClass::tryFrom($asked);
         }
 
-        return BusClass::tryFrom((string) $request->cookie(self::COOKIE));
+        // Nothing chosen yet on this phone: Ordinary (most of Pabama's trips).
+        $saved = (string) $request->cookie(self::COOKIE);
+
+        return $saved === 'all' ? null : (BusClass::tryFrom($saved) ?? BusClass::Ordinary);
     }
 
     /** Value for the form: all | ordinary | aircon */

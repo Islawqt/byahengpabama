@@ -361,7 +361,7 @@ function revealMe() {
 }
 
 /** Track a bus: after the line is drawn, glide in to your stop and the next bus (and you). */
-/* ---------- Your trip: the part of the road you'll ride, with a moving flow ---------- */
+/* ---------- Your trip: the part of the road you'll ride, drawn on top ---------- */
 function drawTrip() {
     if (!layers || !map) return;
     layers.trip.forEach((l) => l.remove());
@@ -374,7 +374,6 @@ function drawTrip() {
     if (seg.length < 2) return;
     layers.trip = [
         L.polyline(seg, { renderer, className: 'route-map-trip', weight: 9, interactive: false, lineJoin: 'round' }).addTo(map),
-        L.polyline(seg, { renderer, className: 'route-map-flow', weight: 3, interactive: false, lineJoin: 'round' }).addTo(map),
     ];
     // Stops on the trip stay strong; the rest fade back.
     layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-off-trip', i < Math.min(a, b) || i > Math.max(a, b)));
@@ -386,15 +385,22 @@ function focusTrip() {
     if (!stop) return;
     const spots = [[stop.lat, stop.lng]];
     const goal = data.stops.find((s) => s.id === data.to);
-    if (goal) spots.push([goal.lat, goal.lng]);
-    if (data.buses[0] && road) spots.push(pointAt(data.buses[0].at));
+    if (goal) {
+        // Your whole trip in view: both ends and the road between them.
+        spots.push([goal.lat, goal.lng]);
+        const a = data.stops.indexOf(stop);
+        const b = data.stops.indexOf(goal);
+        if (road) road.points.slice(road.at[Math.min(a, b)], road.at[Math.max(a, b)] + 1).forEach((p) => spots.push(p));
+    } else if (data.buses[0] && road) {
+        spots.push(pointAt(data.buses[0].at));
+    }
     const reveal = me && !meShown;
     if (me) {
         spots.push([me.lat, me.lng]);
         placeMe(reveal);
     }
     // More room at the top: the next-bus tag stands above the line like a pin.
-    const fit = { paddingTopLeft: [48, 84], paddingBottomRight: [48, 48], maxZoom: 13 };
+    const fit = { paddingTopLeft: [40, 84], paddingBottomRight: [40, 40], maxZoom: goal ? 12 : 13 };
     const target = L.latLngBounds(spots);
     if (calm()) {
         map.fitBounds(target, fit);

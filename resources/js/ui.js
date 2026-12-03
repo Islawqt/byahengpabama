@@ -676,3 +676,15 @@ document.querySelectorAll('.stage-photo').forEach((box) => {
     img.addEventListener('error', done, { once: true });
     setTimeout(done, 4000); // never hide a picture for long on a slow phone
 });
+
+// ---------- Privacy choice: count trips or not (asked once, kept a year) ----------
+document.addEventListener('click', (event) => {
+    const answer = event.target.closest('[data-consent-answer]');
+    if (!answer) return;
+    const value = answer.dataset.consentAnswer === 'yes' ? 'yes' : 'no';
+    document.cookie = `bp_consent=${value}; Max-Age=${60 * 60 * 24 * 365}; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    const box = answer.closest('[data-consent]');
+    box?.classList.add('is-leaving');
+    setTimeout(() => box?.remove(), 250);
+    document.querySelectorAll('[data-consent-now]').forEach((el) => { el.textContent = el.dataset[value === 'yes' ? 'yes' : 'no']; });
+});

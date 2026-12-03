@@ -155,13 +155,16 @@ class PassengerController extends Controller
     }
 
     /**
-     * Count this as one lookup for the analytics page, anonymously. Only a
+     * Count this as one lookup for the analytics page, anonymously, and only
+     * if the passenger accepted on the privacy notice. Only a
      * trip the passenger chose counts: not the page's default stop, not the
      * 30-second refresh, and not a page the browser fetched ahead of a tap.
      */
     private function recordLookup(Request $request, BusRoute $route, Checkpoint $from, ?Checkpoint $to): void
     {
         if (! $route->stop($request->integer('from'))
+            // Only when the passenger said yes on the privacy notice.
+            || $request->cookie('bp_consent') !== 'yes'
             || $request->header('X-Requested-With') === 'refresh'
             || str_contains((string) $request->header('Sec-Purpose'), 'prefetch')) {
             return;
