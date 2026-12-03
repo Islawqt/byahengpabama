@@ -122,6 +122,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::delete('/bulletins/{announcement}', [AdminAnnouncementController::class, 'destroy'])->name('admin.announcements.destroy');
 
     Route::get('/activity', \App\Http\Controllers\Admin\ActivityController::class)->name('admin.activity');
+    Route::get('/backups', [\App\Http\Controllers\Admin\BackupController::class, 'index'])->name('admin.backups');
+    Route::post('/backups', [\App\Http\Controllers\Admin\BackupController::class, 'store'])->middleware('throttle:5,10')->name('admin.backups.store');
+    Route::get('/backups/{file}', [\App\Http\Controllers\Admin\BackupController::class, 'download'])->where('file', '[A-Za-z0-9_.-]+')->middleware('throttle:20,10')->name('admin.backups.download');
     Route::get('/settings', [SettingsController::class, 'edit'])->name('admin.settings');
     Route::put('/settings', [SettingsController::class, 'update'])->name('admin.settings.update');
 });

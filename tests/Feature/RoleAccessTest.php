@@ -41,6 +41,7 @@ function fillUri(string $uri): string
         'announcement' => Announcement::create(['title' => 't', 'body' => 'b', 'category' => 'Advisory'])->id,
         'complaint' => Complaint::create(['category' => 'other', 'details' => 'Test complaint'])->id,
         'report' => \App\Models\CheckpointReport::create(['bus_id' => Bus::factory()->create()->id, 'bus_route_id' => BusRoute::first()->id, 'checkpoint_id' => Checkpoint::first()->id, 'reported_at' => now()])->id,
+        'file' => 'byahengpabama-2026-01-01-0000.sql',
     }, $uri);
 }
 

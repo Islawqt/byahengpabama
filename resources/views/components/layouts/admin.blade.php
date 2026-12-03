@@ -11,6 +11,7 @@
         'analytics' => ['admin.analytics', 'Analytics', 'chart'],
         'accounts' => ['admin.accounts.index', 'Accounts', 'check-circle'],
         'activity' => ['admin.activity', 'Activity', 'refresh'],
+        'backups' => ['admin.backups', 'Backups', 'download'],
         'settings' => ['admin.settings', 'Settings', 'clock'],
     ];
     $newComplaints = \App\Models\Complaint::where('status', 'new')->count();
