@@ -2300,23 +2300,25 @@
 @layer components {
     .qa { position: absolute; right: var(--s-3); top: calc(50% + 10px); translate: 0 -50%; width: 88px; display: grid; justify-items: center; z-index: 3; }
     .qa-main {
-        position: relative; z-index: 2; height: 44px; min-width: 84px; padding: 0 14px; border-radius: 99px; border: 0; cursor: pointer;
-        background: var(--surface); color: var(--ink); font: 800 var(--fs-xs) var(--font-body); letter-spacing: .04em; text-transform: uppercase;
-        box-shadow: 0 4px 14px rgb(0 0 0 / .16); display: grid; place-items: center;
-        transition: min-width .28s cubic-bezier(.3, 1.4, .5, 1), width .28s, background-color .2s, color .2s;
+        position: relative; z-index: 2; width: 48px; height: 48px; padding: 0; border-radius: 50%; border: 0; cursor: pointer;
+        background: var(--brand); color: #fff;
+        box-shadow: 0 4px 14px rgb(0 0 0 / .2); display: grid; place-items: center;
+        transition: background-color .2s, color .2s;
     }
-    .qa-main svg { width: 20px; height: 20px; display: none; }
-    .qa.is-open .qa-main, .qa.is-busy .qa-main, .qa.is-done .qa-main { min-width: 44px; width: 44px; padding: 0; }
-    .qa.is-open .qa-main { background: var(--surface-2); }
+    .qa-main svg { width: 22px; height: 22px; display: none; grid-area: 1 / 1; }
+    .qa-main .qa-main-plus { display: block; transition: rotate .3s cubic-bezier(.3, 1.4, .5, 1); }
+    /* Open: the plus turns into an × to close. */
+    .qa.is-open .qa-main { background: var(--surface); color: var(--ink); }
+    .qa.is-open .qa-main-plus { rotate: 135deg; }
+    .qa:is(.is-busy, .is-done) .qa-main-plus { display: none; }
     .qa.is-busy .qa-main { background: var(--brand); color: #fff; }
     .qa.is-done .qa-main { background: var(--success, #1F8A4C); color: #fff; }
-    .qa:is(.is-open, .is-busy, .is-done) .qa-main-text { display: none; }
-    .qa.is-open .qa-main-x, .qa.is-busy .qa-main-spin, .qa.is-done .qa-main-check { display: block; }
+    .qa.is-busy .qa-main-spin, .qa.is-done .qa-main-check { display: block; }
     @media (prefers-reduced-motion: no-preference) { .qa.is-busy .qa-main-spin { animation: qa-spin 1s linear infinite; } }
     @keyframes qa-spin { to { rotate: 360deg; } }
     .qa-label { font-size: 11px; font-weight: 600; color: var(--ink-2); margin-top: 5px; white-space: nowrap; min-height: 15px; text-align: center; }
     .qa-item {
-        position: absolute; left: 50%; top: 22px; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 0; cursor: pointer;
+        position: absolute; left: 50%; top: 24px; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 0; cursor: pointer;
         background: var(--surface); color: var(--ink); box-shadow: 0 4px 14px rgb(0 0 0 / .2); display: grid; place-items: center;
         opacity: 0; scale: .3; translate: 0 0; pointer-events: none;
         transition: translate .34s cubic-bezier(.3, 1.5, .5, 1), scale .34s cubic-bezier(.3, 1.5, .5, 1), opacity .2s;

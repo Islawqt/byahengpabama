@@ -45,8 +45,7 @@
                         <button type="button" class="qa-item is-switch" data-qa-act="switch" @disabled(! ($picked && $to))><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4 3.5 7.5M7 4l3.5 3.5M17 20V4m0 16-3.5-3.5M17 20l3.5-3.5"/></svg><span>{{ __('Switch') }}</span></button>
                         <button type="button" class="qa-item is-reset" data-qa-act="reset" @disabled(! $picked)><x-ui.icon name="refresh" /><span>{{ __('Start over') }}</span></button>
                         <button type="button" class="qa-main" data-qa-main aria-expanded="false" aria-label="{{ __('Quick actions') }}">
-                            <span class="qa-main-text">{{ __('Quick') }}</span>
-                            <x-ui.icon name="x" class="qa-main-x" />
+                            <svg class="qa-main-plus" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
                             <svg class="qa-main-spin" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
                             <x-ui.icon name="check" class="qa-main-check" />
                         </button>
