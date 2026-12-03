@@ -495,5 +495,15 @@
     "Terminal": "Terminal",
     ":km km": ":km km",
     "Where are you going?": "Saan ka pupunta?",
-    ":km km from your stop": ":km km mula sa hintuan mo"
+    ":km km from your stop": ":km km mula sa hintuan mo",
+    "My location": "Lokasyon ko",
+    "Switch": "Palitan",
+    "Start over": "Ulitin",
+    "Quick actions": "Mabilisang gawin",
+    "Quick": "Mabilis",
+    "Pick an action": "Pumili ng gagawin",
+    "Finding you…": "Hinahanap ka…",
+    "Switched": "Napalitan",
+    "Started over": "Inulit na",
+    ":stop found": "Nakita: :stop"
 }

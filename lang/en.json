@@ -495,5 +495,15 @@
     "Terminal": "Terminal",
     ":km km": ":km km",
     "Where are you going?": "Where are you going?",
-    ":km km from your stop": ":km km from your stop"
+    ":km km from your stop": ":km km from your stop",
+    "My location": "My location",
+    "Switch": "Switch",
+    "Start over": "Start over",
+    "Quick actions": "Quick actions",
+    "Quick": "Quick",
+    "Pick an action": "Pick an action",
+    "Finding you…": "Finding you…",
+    "Switched": "Switched",
+    "Started over": "Started over",
+    ":stop found": ":stop found"
 }

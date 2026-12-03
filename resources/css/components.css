@@ -2214,7 +2214,7 @@
     .trip-card[hidden] { display: none; }
     .trip-card-dir { font-size: var(--fs-xs); color: var(--ink-2); font-weight: 700; padding-top: var(--s-2); }
     .trip-card-field {
-        all: unset; box-sizing: border-box; display: grid; gap: 1px; padding: var(--s-3) 0;
+        all: unset; box-sizing: border-box; display: grid; gap: 1px; padding: var(--s-3) 6.5rem var(--s-3) 0;
         cursor: pointer; min-height: 56px;
     }
     .trip-card-field + .trip-card-field { border-top: 1px solid var(--border); }
@@ -2294,4 +2294,48 @@
     .trip-stop.is-from .trip-dot { border-color: var(--brand); }
     .trip-stop:disabled { cursor: default; opacity: .45; }
     .trip-stop.is-from:disabled { opacity: .8; }
+}
+
+/* ---------- Trip card: quick actions (QUICK pill that fans out 3 buttons) ---------- */
+@layer components {
+    .qa { position: absolute; right: var(--s-3); top: calc(50% + 10px); translate: 0 -50%; width: 88px; display: grid; justify-items: center; z-index: 3; }
+    .qa-main {
+        position: relative; z-index: 2; height: 44px; min-width: 84px; padding: 0 14px; border-radius: 99px; border: 0; cursor: pointer;
+        background: var(--surface); color: var(--ink); font: 800 var(--fs-xs) var(--font-body); letter-spacing: .04em; text-transform: uppercase;
+        box-shadow: 0 4px 14px rgb(0 0 0 / .16); display: grid; place-items: center;
+        transition: min-width .28s cubic-bezier(.3, 1.4, .5, 1), width .28s, background-color .2s, color .2s;
+    }
+    .qa-main svg { width: 20px; height: 20px; display: none; }
+    .qa.is-open .qa-main, .qa.is-busy .qa-main, .qa.is-done .qa-main { min-width: 44px; width: 44px; padding: 0; }
+    .qa.is-open .qa-main { background: var(--surface-2); }
+    .qa.is-busy .qa-main { background: var(--brand); color: #fff; }
+    .qa.is-done .qa-main { background: var(--success, #1F8A4C); color: #fff; }
+    .qa:is(.is-open, .is-busy, .is-done) .qa-main-text { display: none; }
+    .qa.is-open .qa-main-x, .qa.is-busy .qa-main-spin, .qa.is-done .qa-main-check { display: block; }
+    @media (prefers-reduced-motion: no-preference) { .qa.is-busy .qa-main-spin { animation: qa-spin 1s linear infinite; } }
+    @keyframes qa-spin { to { rotate: 360deg; } }
+    .qa-label { font-size: 11px; font-weight: 600; color: var(--ink-2); margin-top: 5px; white-space: nowrap; min-height: 15px; text-align: center; }
+    .qa-item {
+        position: absolute; left: 50%; top: 22px; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; border: 0; cursor: pointer;
+        background: var(--surface); color: var(--ink); box-shadow: 0 4px 14px rgb(0 0 0 / .2); display: grid; place-items: center;
+        opacity: 0; scale: .3; translate: 0 0; pointer-events: none;
+        transition: translate .34s cubic-bezier(.3, 1.5, .5, 1), scale .34s cubic-bezier(.3, 1.5, .5, 1), opacity .2s;
+    }
+    .qa-item[hidden] { display: none; }
+    .qa-item svg { width: 20px; height: 20px; }
+    .qa-item span {
+        position: absolute; right: 52px; top: 50%; translate: 0 -50%; white-space: nowrap;
+        font: 700 11px var(--font-body); color: var(--ink); background: var(--surface); padding: 2px 7px; border-radius: 99px; box-shadow: 0 1px 4px rgb(0 0 0 / .15);
+    }
+    .qa.is-open .qa-item { opacity: 1; scale: 1; translate: var(--qx, 0) var(--qy, 0); pointer-events: auto; }
+    .qa.is-open .qa-item:nth-child(2) { transition-delay: .04s; }
+    .qa.is-open .qa-item:nth-child(3) { transition-delay: .08s; }
+    .qa.is-open .qa-item:disabled { opacity: .4; cursor: default; }
+    .qa-item.is-near { color: #1F8A4C; }
+    .qa-item.is-switch { color: #3B63D6; }
+    .qa-item.is-reset { color: var(--ink-2); }
+    [data-theme="dark"] .qa-item.is-near { color: #4CC27E; }
+    [data-theme="dark"] .qa-item.is-switch { color: #8EA8FF; }
+    .qa-main:focus-visible, .qa-item:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) { .qa-item, .qa-main { transition: none; } }
 }

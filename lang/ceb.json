@@ -495,5 +495,15 @@
     "Terminal": "Terminal",
     ":km km": ":km km",
     "Where are you going?": "Asa ka padulong?",
-    ":km km from your stop": ":km km gikan sa imong hunonganan"
+    ":km km from your stop": ":km km gikan sa imong hunonganan",
+    "My location": "Akong lokasyon",
+    "Switch": "Ilisi",
+    "Start over": "Balik sugod",
+    "Quick actions": "Dali nga buhaton",
+    "Quick": "Dali",
+    "Pick an action": "Pilia ang buhaton",
+    "Finding you…": "Ginapangita ka…",
+    "Switched": "Na-ilis na",
+    "Started over": "Nagsugod balik",
+    ":stop found": "Nakit-an: :stop"
 }

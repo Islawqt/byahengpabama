@@ -148,6 +148,8 @@ function setTrip({ route, from, to = '' }) {
         if (radio) radio.checked = true;
     }
     const pick = (name, value) => {
+        // Picking the same stop for both: keep it as From only.
+        if (name === 'to' && value && String(value) === String(from)) value = '';
         const select = form.querySelector(`[name="${name}"]`);
         if (!select) return;
         select.disabled = false;
@@ -204,10 +206,44 @@ function enhanceTrip() {
         const time = form.querySelector(`.trip-line [data-trip-stop="${last.id}"] .trip-stop-time`);
         lastBtn.querySelector('[data-trip-last-time]').innerHTML = time ? time.innerHTML : '';
     }
+    // Quick actions: My location shows only where the phone can find it.
+    const qa = form.querySelector('[data-qa]');
+    if (qa) {
+        const near = qa.querySelector('[data-qa-act="near"]');
+        if (near) near.hidden = !canLocate();
+        qaState(qa, null);
+        if (qaDone) { qaFinish(qa, qaDone); qaDone = ''; }
+    }
+
     // With no smart picks to show, open the full list straight away.
     const picks = [...form.querySelectorAll('.trip-picks > button')].filter((b) => !b.hidden);
     const all = form.querySelector('[data-trip-all]');
     if (all && picks.length === 0) all.open = true;
+}
+
+// ---------- Quick actions on the trip card ----------
+let qaDone = ''; // a confirmation to show once the new trip has loaded
+const QA_ANGLES = [95, 145, 195]; // a half circle to the left of the button
+
+function qaState(qa, state, text) {
+    qa.classList.remove('is-open', 'is-busy', 'is-done');
+    if (state) qa.classList.add(state);
+    const main = qa.querySelector('[data-qa-main]');
+    main.setAttribute('aria-expanded', String(state === 'is-open'));
+    const items = [...qa.querySelectorAll('.qa-item:not([hidden])')];
+    items.forEach((item, i) => {
+        const a = (QA_ANGLES[i] ?? 95 + i * 50) * Math.PI / 180;
+        item.style.setProperty('--qx', `${Math.round(Math.cos(a) * 92)}px`);
+        item.style.setProperty('--qy', `${Math.round(-Math.sin(a) * 92)}px`);
+        item.tabIndex = state === 'is-open' ? 0 : -1;
+    });
+    const label = qa.querySelector('[data-qa-label]');
+    label.textContent = text ?? (state === 'is-open' ? label.dataset.pick : label.dataset.idle);
+}
+
+function qaFinish(qa, text) {
+    qaState(qa, 'is-done', text);
+    setTimeout(() => { if (qa.isConnected) qaState(qa, null); }, 1600);
 }
 
 function openSheet(name) {
@@ -231,8 +267,43 @@ if (form && live) {
     showLocate();
     enhanceTrip();
 
+    form.addEventListener('keydown', (event) => {
+        const qa = form.querySelector('[data-qa].is-open');
+        if (event.key === 'Escape' && qa) { qaState(qa, null); qa.querySelector('[data-qa-main]').focus(); }
+    });
+    document.addEventListener('click', (event) => {
+        const qa = form.querySelector('[data-qa].is-open');
+        if (qa && !form.contains(event.target)) qaState(qa, null);
+    });
+
     form.addEventListener('click', (event) => {
         const t = event.target;
+        const qa = form.querySelector('[data-qa]');
+        if (qa) {
+            if (t.closest('[data-qa-main]')) {
+                if (!qa.matches('.is-busy, .is-done')) qaState(qa, qa.classList.contains('is-open') ? null : 'is-open');
+                return;
+            }
+            const act = t.closest('[data-qa-act]');
+            if (act && !act.disabled) {
+                const label = qa.querySelector('[data-qa-label]').dataset;
+                const d = form.querySelector('[data-trip-card]').dataset;
+                if (act.dataset.qaAct === 'near') {
+                    qaState(qa, 'is-busy', label.finding);
+                    form.querySelector('.trip-native [data-locate]')?.click();
+                } else if (act.dataset.qaAct === 'switch') {
+                    qaState(qa, 'is-busy');
+                    qaDone = label.switched;
+                    setTrip({ from: d.to, to: d.from });
+                } else {
+                    qaState(qa, 'is-busy');
+                    qaDone = label.reset;
+                    setTrip({ from: '', to: '' });
+                }
+                return;
+            }
+            if (qa.classList.contains('is-open') && !t.closest('[data-qa]')) qaState(qa, null);
+        }
         const sheet = t.closest('dialog');
         if (t.matches('dialog')) { t.close(); return; } // tap outside the panel
         if (t.closest('[data-sheet-close]')) { sheet?.close(); return; }
@@ -271,11 +342,16 @@ if (form && live) {
             showMe(point);
             form.querySelector('#from').value = String(placed.stop.id);
             form.querySelector('[data-at]').value = placed.along ? String(placed.along) : '';
+            // Keep where they're going, unless it's the stop they're at.
             const to = form.querySelector('[name="to"]');
-            if (to) to.value = '';
+            if (to && to.value === String(placed.stop.id)) to.value = '';
             form.querySelectorAll('dialog[open]').forEach((d) => d.close());
+            const found = form.querySelector('[data-qa-label]')?.dataset.found;
+            if (found) qaDone = found.replace('__STOP__', placed.stop.name);
             loadTrip();
         } catch (e) {
+            const qa = form.querySelector('[data-qa]');
+            if (qa) qaState(qa, null);
             error.textContent = PIN[e === 'denied' ? 'denied' : (e?.message === 'far' ? 'far' : 'failed')];
             error.hidden = false;
             btn.disabled = false;

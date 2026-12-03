@@ -39,6 +39,19 @@
                         <small>{{ __('To') }}</small>
                         <b class="{{ $to ? '' : 'is-empty' }}">{{ $to?->name ?? ($picked ? __('Choose to see the fare') : __('Pick where you are waiting first')) }}</b>
                     </button>
+                    {{-- Quick actions: a QUICK pill that fans out My location, Switch and Start over. --}}
+                    <div class="qa" data-qa>
+                        <button type="button" class="qa-item is-near" data-qa-act="near" hidden><x-ui.icon name="pin" /><span>{{ __('My location') }}</span></button>
+                        <button type="button" class="qa-item is-switch" data-qa-act="switch" @disabled(! ($picked && $to))><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4 3.5 7.5M7 4l3.5 3.5M17 20V4m0 16-3.5-3.5M17 20l3.5-3.5"/></svg><span>{{ __('Switch') }}</span></button>
+                        <button type="button" class="qa-item is-reset" data-qa-act="reset" @disabled(! $picked)><x-ui.icon name="refresh" /><span>{{ __('Start over') }}</span></button>
+                        <button type="button" class="qa-main" data-qa-main aria-expanded="false" aria-label="{{ __('Quick actions') }}">
+                            <span class="qa-main-text">{{ __('Quick') }}</span>
+                            <x-ui.icon name="x" class="qa-main-x" />
+                            <svg class="qa-main-spin" aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></svg>
+                            <x-ui.icon name="check" class="qa-main-check" />
+                        </button>
+                        <span class="qa-label" data-qa-label role="status" data-idle="{{ __('Quick actions') }}" data-pick="{{ __('Pick an action') }}" data-finding="{{ __('Finding you…') }}" data-switched="{{ __('Switched') }}" data-reset="{{ __('Started over') }}" data-found="{{ __(':stop found', ['stop' => '__STOP__']) }}">{{ __('Quick actions') }}</span>
+                    </div>
                 </div>
                 <div class="trip-chips" data-trip-chips hidden>
                     <p class="field-label">{{ __('Your trips') }}</p>
