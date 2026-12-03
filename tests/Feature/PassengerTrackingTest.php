@@ -211,7 +211,7 @@ test('a stopped bus shows no time until it moves again', function () {
     expect(arrivals($this->get('/passenger')))->toContain('No time yet', 'A new time shows as soon as the bus moves again.');
 });
 
-test('the trip card shows From, To, a swap button and every stop with its next bus time', function () {
+test('the trip card shows From, To and every stop with its next bus time', function () {
     $this->travelTo(now()->setTime(13, 28));
     reportAt($this->route, '110', 'MFT', 7);
     $valencia = Checkpoint::where('code', 'VLC')->value('id');
@@ -219,8 +219,23 @@ test('the trip card shows From, To, a swap button and every stop with its next b
 
     $html = $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$maramag}")->assertOk()->getContent();
 
-    expect($html)->toContain('data-trip-card', 'data-trip-swap', 'Where are you waiting?', 'Where are you going?',
-        'data-trip-stop="'.$valencia.'"', 'Already passed', '23 km from your stop')
+    expect($html)->toContain('data-trip-card', 'Where are you waiting?', 'Where are you going?',
+        'data-trip-stop="'.$valencia.'"', '23 km from your stop', 'Where you are going')
         // The plain lists stay for phones without JavaScript.
         ->toContain('name="from"', 'name="to"');
+});
+
+test('the direction follows the stops picked, and a stop cannot be both From and To', function () {
+    $back = BusRoute::where('name', 'Kibawe → CDO Agora Terminal')->first();
+    $valencia = Checkpoint::where('code', 'VLC')->value('id');
+    $malaybalay = Checkpoint::where('code', 'MLY')->value('id');
+    $kibawe = Checkpoint::where('code', 'KBW')->value('id');
+
+    // Valencia → Malaybalay goes toward CDO, even when asked on the CDO → Kibawe route.
+    $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$malaybalay}")
+        ->assertOk()->assertSee('Kibawe → CDO Agora Terminal')->assertSee('Buses coming to Valencia');
+    // Waiting at Kibawe means leaving from it.
+    $this->get("/passenger?route={$this->route->id}&from={$kibawe}")->assertSee('value="'.$back->id.'" checked', false);
+    // The same stop twice: no destination.
+    $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$valencia}")->assertDontSee('Reaches Valencia');
 });

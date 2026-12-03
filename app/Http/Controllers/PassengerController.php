@@ -25,6 +25,11 @@ class PassengerController extends Controller
             return view('passenger', ['routes' => $routes, 'route' => null]);
         }
 
+        // The direction follows the stops the passenger picked: the route on
+        // which "going to" comes after "waiting at". Waiting at a terminal
+        // means leaving from it. No direction switch to get wrong.
+        $route = self::directionFor($routes, $route, $request->integer('from'), $request->integer('to'));
+
         // Where the passenger is waiting; defaults to the end of the line so
         // every bus on the route is listed until they pick a stop.
         // Until a stop is picked the form shows "Choose your stop" (so "Going to"
@@ -82,13 +87,10 @@ class PassengerController extends Controller
         })->all();
         $busiest = PassengerLookup::where('bus_route_id', $route->id)->where('created_at', '>=', today())
             ->selectRaw('stop_id, count(*) as n')->groupBy('stop_id')->orderByDesc('n')->value('stop_id');
-        $other = $routes->first(fn (BusRoute $r) => ! $r->is($route)
-            && $r->origin()?->is($route->destination()) && $r->destination()?->is($route->origin()));
 
         return view('passenger', [
             'nextAt' => $nextAt,
             'busiest' => $busiest ? $route->stop($busiest) : null,
-            'otherRoute' => $other,
             'routes' => $routes,
             'route' => $route,
             'from' => $from,
@@ -117,6 +119,30 @@ class PassengerController extends Controller
                 BusPreference::value($type),
             ])),
         ]);
+    }
+
+    /**
+     * The route (direction) that fits the picked stops, else the one asked for.
+     *
+     * @param  \Illuminate\Support\Collection<int, BusRoute>  $routes
+     */
+    private static function directionFor($routes, BusRoute $asked, int $from, int $to): BusRoute
+    {
+        $fits = function (BusRoute $r) use ($from, $to) {
+            $a = $r->stop($from);
+            $b = $to ? $r->stop($to) : null;
+            if (! $a) {
+                return false;
+            }
+
+            return $b ? $b->pivot->sequence > $a->pivot->sequence : ! $a->is($r->destination());
+        };
+
+        if (! $from || $fits($asked)) {
+            return $asked;
+        }
+
+        return $routes->first(fn (BusRoute $r) => $fits($r)) ?? $asked;
     }
 
     /**

@@ -225,7 +225,6 @@
     "Buses on the road": "Buses on the road",
     "Categories": "Categories",
     "Choose the stop where you are waiting.": "Choose the stop where you are waiting.",
-    "Choose where the bus is going.": "Choose where the bus is going.",
     "Choose where you get on and off to see the regular fare and the student, senior or PWD fare.": "Choose where you get on and off to see the regular fare and the student, senior or PWD fare.",
     "Direction and bus type": "Direction and bus type",
     "Done": "Done",
@@ -487,7 +486,6 @@
     "Around :time": "Around :time",
     "From": "From",
     "To": "To",
-    "Ride the other way": "Ride the other way",
     "Your trips": "Your trips",
     "Finds the stop nearest to you": "Finds the stop nearest to you",
     "Your last stop": "Your last stop",
@@ -497,6 +495,5 @@
     "Terminal": "Terminal",
     ":km km": ":km km",
     "Where are you going?": "Where are you going?",
-    ":km km from your stop": ":km km from your stop",
-    "Already passed": "Already passed"
+    ":km km from your stop": ":km km from your stop"
 }

@@ -2214,7 +2214,7 @@
     .trip-card[hidden] { display: none; }
     .trip-card-dir { font-size: var(--fs-xs); color: var(--ink-2); font-weight: 700; padding-top: var(--s-2); }
     .trip-card-field {
-        all: unset; box-sizing: border-box; display: grid; gap: 1px; padding: var(--s-3) 3.5rem var(--s-3) 0;
+        all: unset; box-sizing: border-box; display: grid; gap: 1px; padding: var(--s-3) 0;
         cursor: pointer; min-height: 56px;
     }
     .trip-card-field + .trip-card-field { border-top: 1px solid var(--border); }
@@ -2223,17 +2223,9 @@
     .trip-card-field b.is-empty { color: var(--brand-text); }
     .trip-card-field:disabled { cursor: default; }
     .trip-card-field:disabled b { color: var(--ink-2); font-weight: 600; font-size: var(--fs-base); }
-    .trip-card-field:focus-visible, .trip-card-swap:focus-visible, .trip-chip:focus-visible, .trip-pick:focus-visible, .trip-stop:focus-visible {
+    .trip-card-field:focus-visible, .trip-chip:focus-visible, .trip-pick:focus-visible, .trip-stop:focus-visible {
         outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 10px;
     }
-    .trip-card-swap {
-        position: absolute; right: var(--s-3); top: calc(50% + 10px); translate: 0 -50%;
-        width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
-        border: 1px solid color-mix(in srgb, var(--brand) 35%, transparent);
-        background: color-mix(in srgb, var(--brand) 12%, var(--surface)); color: var(--brand-text); cursor: pointer;
-        transition: rotate .3s ease;
-    }
-    .trip-card-swap:active { rotate: 180deg; }
 
     .trip-chips[hidden] { display: none; }
     .trip-chips-row { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: var(--s-1); }

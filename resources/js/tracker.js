@@ -134,7 +134,7 @@ function showLocate() {
     form?.querySelectorAll('[data-locate]').forEach((btn) => { btn.hidden = !canLocate(); });
 }
 
-// ---------- The trip card: From, To, swap, saved trips (J), with panels (G) ----------
+// ---------- The trip card: From, To, saved trips (J), with panels (G); direction is automatic ----------
 // The plain lists stay in the form (no JavaScript, screen readers); the card
 // and its panels only set their values and load the trip like any choice.
 const TRIPS = 'bp-trips';
@@ -239,17 +239,17 @@ if (form && live) {
         const pick = t.closest('[data-trip-pick]');
         if (pick && !pick.disabled) { openSheet(pick.dataset.tripPick); return; }
         const stop = t.closest('[data-trip-stop]');
-        if (stop) { setTrip({ from: stop.dataset.tripStop }); return; }
+        if (stop && !stop.disabled) {
+            // Keep where they're going; the server picks the direction that fits.
+            const d = form.querySelector('[data-trip-card]').dataset;
+            setTrip({ from: stop.dataset.tripStop, to: d.to !== stop.dataset.tripStop ? d.to : '' });
+            return;
+        }
         const to = t.closest('[data-trip-to]');
         if (to && !to.disabled) {
             const d = form.querySelector('[data-trip-card]').dataset;
             setTrip({ from: d.from, to: to.dataset.tripTo });
             return;
-        }
-        // Swap: the other direction, with From and To traded (ride home).
-        if (t.closest('[data-trip-swap]')) {
-            const d = form.querySelector('[data-trip-card]').dataset;
-            setTrip(d.to ? { route: d.other, from: d.to, to: d.from } : { route: d.other, from: d.from });
         }
     });
 

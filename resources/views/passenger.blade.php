@@ -23,11 +23,11 @@
                     $km = fn ($c) => rtrim(rtrim(number_format((float) $c->pivot->km_from_origin, 1), '0'), '.');
                     $isEnd = fn ($c) => $c->is($route->origin()) || $c->is($route->destination());
                 @endphp
-                {{-- The trip card: From, To and a swap button. With JavaScript it
+                {{-- The trip card: From and To; the direction follows the stops picked. With JavaScript it
                      replaces the phone's plain lists below (kept for no-JS and
                      screen readers); each part opens a panel of stops. --}}
                 <div class="trip-card" data-trip-card hidden
-                    data-route="{{ $route->id }}" data-other="{{ $otherRoute?->id }}"
+                    data-route="{{ $route->id }}"
                     data-from="{{ $picked ? $from->id : '' }}" data-from-name="{{ $picked ? $from->name : '' }}"
                     data-to="{{ $to?->id }}" data-to-name="{{ $to?->name }}">
                     <p class="trip-card-dir">{{ $route->origin()?->name }} → {{ $route->destination()?->name }}</p>
@@ -39,9 +39,6 @@
                         <small>{{ __('To') }}</small>
                         <b class="{{ $to ? '' : 'is-empty' }}">{{ $to?->name ?? ($picked ? __('Choose to see the fare') : __('Pick where you are waiting first')) }}</b>
                     </button>
-                    @if ($otherRoute)
-                        <button type="button" class="trip-card-swap" data-trip-swap aria-label="{{ __('Ride the other way') }}" title="{{ __('Ride the other way') }}"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M7 4 3.5 7.5M7 4l3.5 3.5M17 20V4m0 16-3.5-3.5M17 20l3.5-3.5"/></svg></button>
-                    @endif
                 </div>
                 <div class="trip-chips" data-trip-chips hidden>
                     <p class="field-label">{{ __('Your trips') }}</p>
@@ -73,9 +70,9 @@
                         <summary>{{ __('See all :count stops', ['count' => $route->checkpoints->count()]) }}<x-ui.icon name="chevron-down" /></summary>
                         <ul class="trip-line">
                             @foreach ($route->checkpoints as $stop)
-                                <li><button type="button" class="trip-stop {{ $isEnd($stop) ? 'is-end' : '' }} {{ $picked && $stop->is($from) ? 'is-on' : '' }}" data-trip-stop="{{ $stop->id }}" @if ($picked && $stop->is($from)) aria-current="true" @endif>
+                                <li><button type="button" class="trip-stop {{ $isEnd($stop) ? 'is-end' : '' }} {{ $picked && $stop->is($from) ? 'is-on' : '' }}" data-trip-stop="{{ $stop->id }}" @disabled($to && $stop->is($to)) @if ($picked && $stop->is($from)) aria-current="true" @endif>
                                     <span class="trip-dot" aria-hidden="true"></span>
-                                    <span class="trip-stop-name">{{ $stop->name }}<small>{{ $isEnd($stop) ? __('Terminal').' · ' : '' }}{{ __(':km km', ['km' => $km($stop)]) }}</small></span>
+                                    <span class="trip-stop-name">{{ $stop->name }}<small>@if ($to && $stop->is($to)){{ __('Where you are going') }}@else{{ $isEnd($stop) ? __('Terminal').' · ' : '' }}{{ __(':km km', ['km' => $km($stop)]) }}@endif</small></span>
                                     <span class="trip-stop-time">@if ($nextAt[$stop->id] ?? null){{ $nextAt[$stop->id] }}<small>{{ __('next bus') }}</small>@endif</span>
                                 </button></li>
                             @endforeach
@@ -83,15 +80,15 @@
                     </details>
                 </dialog>
 
-                {{-- Panel: where are you going? Only stops after yours. --}}
+                {{-- Panel: where are you going? Any stop but yours; the direction follows. --}}
                 @if ($picked)
                     <dialog class="trip-sheet" data-trip-sheet="to" aria-labelledby="sheet-to-h">
                         <div class="trip-sheet-head"><h3 id="sheet-to-h">{{ __('Where are you going?') }}</h3><button type="button" class="trip-sheet-close" data-sheet-close>{{ __('Close') }}</button></div>
                         <ul class="trip-line">
                             @foreach ($route->checkpoints as $stop)
-                                <li><button type="button" class="trip-stop {{ ($after = $stop->pivot->sequence > $from->pivot->sequence) ? '' : '' }}{{ $isEnd($stop) ? 'is-end' : '' }} {{ $to && $stop->is($to) ? 'is-on' : '' }} {{ $stop->is($from) ? 'is-from' : '' }}" data-trip-to="{{ $stop->id }}" @disabled(! $after) @if ($to && $stop->is($to)) aria-current="true" @endif>
+                                <li><button type="button" class="trip-stop {{ $isEnd($stop) ? 'is-end' : '' }} {{ $to && $stop->is($to) ? 'is-on' : '' }} {{ $stop->is($from) ? 'is-from' : '' }}" data-trip-to="{{ $stop->id }}" @disabled($stop->is($from)) @if ($to && $stop->is($to)) aria-current="true" @endif>
                                     <span class="trip-dot" aria-hidden="true"></span>
-                                    <span class="trip-stop-name">{{ $stop->name }}<small>@if ($stop->is($from)){{ __('You are here') }}@elseif ($after){{ __(':km km from your stop', ['km' => rtrim(rtrim(number_format(abs($stop->pivot->km_from_origin - $from->pivot->km_from_origin), 1), '0'), '.')]) }}@else{{ __('Already passed') }}@endif</small></span>
+                                    <span class="trip-stop-name">{{ $stop->name }}<small>@if ($stop->is($from)){{ __('You are here') }}@else{{ __(':km km from your stop', ['km' => rtrim(rtrim(number_format(abs($stop->pivot->km_from_origin - $from->pivot->km_from_origin), 1), '0'), '.')]) }}@endif</small></span>
                                 </button></li>
                             @endforeach
                         </ul>
@@ -114,7 +111,7 @@
                 <button type="button" class="locate-btn" data-locate hidden><x-ui.icon name="pin" /><span>{{ __('Use my location') }}</span></button>
                 @if ($picked)
                     <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Choose to see the fare')"
-                        :options="$route->checkpoints->filter(fn ($c) => $c->pivot->sequence > $from->pivot->sequence)->pluck('name', 'id')->all()"
+                        :options="$route->checkpoints->reject(fn ($c) => $c->is($from))->pluck('name', 'id')->all()"
                         :selected="$to?->id" />
                 @else
                     <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Pick where you are waiting first')" :options="[]" disabled />
@@ -277,7 +274,6 @@
     @endif
 
     <x-tour :steps="[
-        [['[data-trip-swap]', '[data-tour=direction]'], __('Direction'), __('Choose where the bus is going.')],
         [['[data-trip-pick=from]', '#from'], __('Your stop'), __('Choose the stop where you are waiting.')],
         [['[data-trip-pick=to]', '#to'], __('Where you are going'), __('Optional. Choose your stop to see the fare and your part of the route.')],
         ['[data-tour=type]', __('Bus type'), __('Show all buses, aircon buses only, or ordinary buses only.')],

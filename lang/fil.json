@@ -225,7 +225,6 @@
     "Buses on the road": "Mga bus na nasa daan",
     "Categories": "Mga kategorya",
     "Choose the stop where you are waiting.": "Piliin ang hintuan kung saan ka naghihintay.",
-    "Choose where the bus is going.": "Piliin kung saan papunta ang bus.",
     "Choose where you get on and off to see the regular fare and the student, senior or PWD fare.": "Piliin kung saan ka sasakay at bababa para makita ang regular na pamasahe at ang pamasahe ng estudyante, senior o PWD.",
     "Direction and bus type": "Direksyon at uri ng bus",
     "Done": "Tapos na",
@@ -487,7 +486,6 @@
     "Around :time": "Mga :time",
     "From": "Mula sa",
     "To": "Papunta sa",
-    "Ride the other way": "Sumakay pabalik",
     "Your trips": "Mga biyahe mo",
     "Finds the stop nearest to you": "Hinahanap ang pinakamalapit na hintuan",
     "Your last stop": "Huling hintuan mo",
@@ -497,6 +495,5 @@
     "Terminal": "Terminal",
     ":km km": ":km km",
     "Where are you going?": "Saan ka pupunta?",
-    ":km km from your stop": ":km km mula sa hintuan mo",
-    "Already passed": "Nadaanan na"
+    ":km km from your stop": ":km km mula sa hintuan mo"
 }
