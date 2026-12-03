@@ -55,6 +55,7 @@ async function boot(data) {
     const defs = el('defs', {}, svg);
     defs.innerHTML = `
         <radialGradient id="sr-glow"><stop offset="0" stop-color="#FFE6A0" stop-opacity=".5"/><stop offset="1" stop-color="#FFE6A0" stop-opacity="0"/></radialGradient>
+        <linearGradient id="sr-beam-b" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".65"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></linearGradient>
         <linearGradient id="sr-beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF3C4" stop-opacity=".65"/><stop offset="1" stop-color="#FFF3C4" stop-opacity="0"/></linearGradient>`;
     const scenery = el('g', {}, svg);
     const verge = el('path', { class: 'sr-verge' }, svg);
@@ -63,9 +64,13 @@ async function boot(data) {
     const lane = el('path', { class: 'sr-lane' }, svg);
     const glows = el('g', {}, svg);
     const stopsG = el('g', {}, svg);
-    const bus = el('g', { class: 'sr-bus' }, svg);
-    bus.innerHTML = `<g transform="translate(-14,-38)">
-        <path class="sr-beam" d="M4 2 L-14 -70 L42 -70 L24 2 Z" fill="url(#sr-beam)"/>
+    // The bus is its own small layer on top of the road picture: moving it
+    // never makes the phone redraw the whole (page-tall) road.
+    const bus = document.createElement('div');
+    bus.className = 'sr-bus';
+    layer.append(bus);
+    bus.innerHTML = `<svg viewBox="-38 -110 76 190" width="76" height="190" focusable="false"><g transform="translate(-14,-38)">
+        <path class="sr-beam" d="M4 2 L-14 -70 L42 -70 L24 2 Z" fill="url(#sr-beam-b)"/>
         <rect width="28" height="76" rx="7" fill="#B00000"/>
         <rect x="3" y="3" width="22" height="9" rx="3" fill="#2E3A44"/>
         <rect x="3" y="15" width="22" height="52" rx="4" fill="#FFFFFF"/>
@@ -75,8 +80,12 @@ async function boot(data) {
         <rect class="sr-tail" x="3" y="71" width="5" height="3" rx="1"/>
         <rect class="sr-tail" x="20" y="71" width="5" height="3" rx="1"/>
         <circle cx="6" cy="2.8" r="1.5" fill="#FFE08A"/><circle cx="22" cy="2.8" r="1.5" fill="#FFE08A"/>
-    </g>`;
-    if (calm) bus.style.display = 'none';
+    </g></svg>`;
+    bus.querySelector('svg').prepend(defs.cloneNode(true));
+    // Phones that ask for less motion, save data, or have little memory: road
+    // and stops only, no moving bus.
+    const light = calm || navigator.connection?.saveData || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+    if (light) bus.style.display = 'none';
 
     let L = 0;
     let samples = []; // {y, len} along the road, y never going back
@@ -151,7 +160,8 @@ async function boot(data) {
             const g = el('g', { class: 'sr-stop' }, stopsG);
             el('circle', { cx: p.x, cy: p.y, r: 7 }, g);
             const t = el('text', { x: p.x + side * 16, y: p.y + 4, 'text-anchor': side > 0 ? 'start' : 'end' }, g);
-            t.textContent = s.name;
+            // Sheds get a dot only: fewer names behind the page text.
+            t.textContent = s.shed ? '' : s.name;
             el('circle', { class: 'sr-glow', cx: p.x + side * 22, cy: p.y - 12, r: i === 0 || i === data.stops.length - 1 ? 34 : 26 }, glows);
             return { len, g, on: null };
         });
@@ -204,15 +214,24 @@ async function boot(data) {
         return lo;
     }
 
-    function draw(i) {
+    let paintedLen = -1;
+    let paintedAt = 0;
+    function draw(i, settle = false) {
         const s = samples[i];
-        done.style.strokeDashoffset = L - s.len;
-        stops.forEach((st) => {
-            const on = st.len <= s.len + 1;
-            if (on !== st.on) { st.on = on; st.g.classList.toggle('is-passed', on); }
-        });
-        if (calm) return;
-        bus.style.transform = `translate(${s.x}px, ${s.py}px) rotate(${s.a}deg)`;
+        // The red road behind the bus repaints the whole road picture, so it
+        // catches up at most ~6 times a second, and exactly when the bus stops.
+        const t = performance.now();
+        if (settle || Math.abs(s.len - paintedLen) > 400 || (t - paintedAt > 160 && s.len !== paintedLen)) {
+            done.style.strokeDashoffset = L - s.len;
+            paintedLen = s.len;
+            paintedAt = t;
+            stops.forEach((st) => {
+                const on = st.len <= s.len + 1;
+                if (on !== st.on) { st.on = on; st.g.classList.toggle('is-passed', on); }
+            });
+        }
+        if (light) return;
+        bus.style.transform = `translate3d(${s.x - 38}px, ${s.py - 110}px, 0) rotate(${s.a}deg)`;
         const bx = s.x - 20; const by = s.py - 40;
         clouds.forEach((k) => {
             const hit = bx < k.x + k.w && bx + 40 > k.x && by < k.y + k.h && by + 80 > k.y;
@@ -224,7 +243,7 @@ async function boot(data) {
     // jumpy phone scroll still looks like driving, not teleporting.
     function step() {
         const gap = goal - shown;
-        if (Math.abs(gap) < 1) { shown = goal; draw(shown); running = false; return; }
+        if (Math.abs(gap) < 1) { shown = goal; draw(shown, true); running = false; return; }
         shown += Math.sign(gap) * Math.max(1, Math.round(Math.abs(gap) * 0.22));
         draw(shown);
         requestAnimationFrame(step);
@@ -233,7 +252,7 @@ async function boot(data) {
     function move(now = false) {
         if (!L || !samples.length) return;
         goal = sampleFor(scrollY + innerHeight * 0.6 - offset);
-        if (now || calm || shown < 0) { shown = goal; draw(shown); return; }
+        if (now || light || shown < 0) { shown = goal; draw(shown, true); return; }
         if (!running) { running = true; requestAnimationFrame(step); }
     }
 
