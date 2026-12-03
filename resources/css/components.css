@@ -2295,36 +2295,13 @@
     .privacy-choice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
 }
 
-/* ---------- Staff log-in: the bus on one side, the form on the other ---------- */
+/* ---------- Staff log-in: plain and centered (thin red line, logo, form) ---------- */
 @layer components {
-    .auth-split { flex-direction: column; }
-    .auth-side { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-    .auth-visual {
-        position: relative; overflow: hidden; display: grid; align-content: end; justify-items: center;
-        min-height: 190px; padding: var(--s-4) var(--gutter) 0;
-        background: radial-gradient(120% 90% at 30% 10%, #C8191B 0%, #8E0000 55%, #4A0000 100%); color: #fff;
-    }
-    .auth-visual-text { position: absolute; left: var(--gutter); top: var(--s-4); right: var(--gutter); }
-    .auth-visual-name { font-weight: 800; font-size: var(--fs-lg); }
-    .auth-visual-note { font-size: var(--fs-sm); opacity: .85; max-width: 32ch; }
-    .auth-visual-bus { position: relative; z-index: 1; width: min(78vw, 360px); height: auto; margin-top: 54px; margin-bottom: -6px; filter: drop-shadow(0 14px 18px rgb(0 0 0 / .35)); }
-    .auth-visual-road { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; background: #2b2b2b; }
-    .auth-visual-road::after { content: ""; position: absolute; left: 0; right: 0; top: 12px; border-top: 2px dashed rgb(255 255 255 / .55); }
-
-    @media (min-width: 900px) {
-        .auth-split { flex-direction: row; }
-        .auth-visual { flex: 1 1 52%; min-height: 100dvh; align-content: end; padding: var(--s-6) var(--s-6) 0; position: sticky; top: 0; }
-        .auth-visual-text { left: var(--s-6); top: var(--s-6); }
-        .auth-visual-name { font-size: var(--fs-2xl); }
-        .auth-visual-note { font-size: var(--fs-base); }
-        .auth-visual-bus { width: min(88%, 620px); margin: 0 0 calc(14vh - 26px); } /* wheels on the road */
-        .auth-visual-road { height: 14vh; }
-        .auth-visual-road::after { top: 50%; }
-        .auth-side { flex: 0 0 min(48%, 560px); justify-content: center; }
-        .auth-side .auth-main { flex: 0; }
-    }
-    @media (prefers-reduced-motion: no-preference) {
-        .auth-visual-bus { animation: auth-bus-in .7s cubic-bezier(.2, .8, .2, 1) both; }
-        @keyframes auth-bus-in { from { translate: -40px 0; opacity: 0; } }
-    }
+    .auth-plain { background: var(--surface); border-top: 6px solid var(--brand); }
+    .auth-plain .auth-main { display: flex; flex-direction: column; max-width: calc(400px + 2 * var(--gutter)); padding-top: clamp(var(--s-5), 9vh, 96px); }
+    .auth-plain .auth-brand { margin-bottom: var(--s-4); }
+    .auth-body { text-align: left; }
+    .auth-title { font-size: var(--fs-2xl); text-align: center; }
+    .auth-intro { color: var(--ink-2); text-align: center; margin-top: var(--s-2); }
+    .auth-plain .auth-footer { margin-top: auto; padding-top: var(--s-7); }
 }
