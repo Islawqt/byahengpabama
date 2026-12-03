@@ -30,10 +30,12 @@
         <section class="privacy-section" id="trip-counts">
             <h2><x-ui.icon name="chart" />{{ __('Trip counts') }}</h2>
             <p>{{ __('If you accept on the notice at the bottom of the page, each trip you choose is counted without any name or device ID (only the direction, the stops and the time), to see which stops are busiest. If you decline, or don\'t answer, nothing is counted.') }}</p>
-            <p class="privacy-choice"><span>{{ __('Your choice on this phone:') }}</span>
+            {{-- Shows the answer on this phone and one button to change it. --}}
+            <p class="privacy-choice" data-consent-state="{{ $choice === 'yes' ? 'yes' : ($choice === 'no' ? 'no' : 'none') }}">
+                <span>{{ __('Your choice on this phone:') }}</span>
                 <strong data-consent-now data-yes="{{ __('Accepted') }}" data-no="{{ __('Declined') }}">{{ $choice === 'yes' ? __('Accepted') : ($choice === 'no' ? __('Declined') : __('Not answered yet')) }}</strong>
-                <button type="button" class="btn btn-secondary btn-sm" data-consent-answer="no">{{ __('Decline') }}</button>
-                <button type="button" class="btn btn-primary btn-sm" data-consent-answer="yes">{{ __('Accept') }}</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-consent-answer="no" data-show-when="yes">{{ __('Stop counting my trips') }}</button>
+                <button type="button" class="btn btn-primary btn-sm" data-consent-answer="yes" data-show-when="no none">{{ __('Allow counting') }}</button>
             </p>
         </section>
 

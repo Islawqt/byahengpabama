@@ -687,4 +687,6 @@ document.addEventListener('click', (event) => {
     box?.classList.add('is-leaving');
     setTimeout(() => box?.remove(), 250);
     document.querySelectorAll('[data-consent-now]').forEach((el) => { el.textContent = el.dataset[value === 'yes' ? 'yes' : 'no']; });
+    // The Data Privacy page: show only the button that changes the answer.
+    document.querySelectorAll('[data-consent-state]').forEach((el) => { el.dataset.consentState = value; });
 });

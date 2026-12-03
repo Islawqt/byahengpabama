@@ -516,5 +516,7 @@
     "Not answered yet": "Not answered yet",
     "The bp_consent cookie remembers your answer about trip counts for a year.": "The bp_consent cookie remembers your answer about trip counts for a year.",
     "Trip counts: only if you accept (consent, Section 12(a) of the Data Privacy Act).": "Trip counts: only if you accept (consent, Section 12(a) of the Data Privacy Act).",
-    "Chat questions: to run and improve bus information for passengers (legitimate interest, Section 12(f)).": "Chat questions: to run and improve bus information for passengers (legitimate interest, Section 12(f))."
+    "Chat questions: to run and improve bus information for passengers (legitimate interest, Section 12(f)).": "Chat questions: to run and improve bus information for passengers (legitimate interest, Section 12(f)).",
+    "Stop counting my trips": "Stop counting my trips",
+    "Allow counting": "Allow counting"
 }

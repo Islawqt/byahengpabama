@@ -2289,5 +2289,8 @@
     .privacy-section > h2 svg { width: 22px; height: 22px; color: var(--brand-text); flex: none; }
     .privacy-section p + p, .privacy-section ul { margin-top: var(--s-2); }
     .privacy-section ul { padding-left: 1.2rem; display: grid; gap: 4px; }
+    .privacy-choice[data-consent-state="yes"] [data-show-when]:not([data-show-when~="yes"]),
+    .privacy-choice[data-consent-state="no"] [data-show-when]:not([data-show-when~="no"]),
+    .privacy-choice[data-consent-state="none"] [data-show-when]:not([data-show-when~="none"]) { display: none; }
     .privacy-choice { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin-top: var(--s-3); }
 }
