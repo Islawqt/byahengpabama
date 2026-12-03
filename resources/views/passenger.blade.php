@@ -95,6 +95,12 @@
                         @endforeach
                     </div>
                 </fieldset>
+                {{-- Recent trips: chips under the bus type, away from the search list,
+                     so a stray tap there can't jump to another trip. Filled from this phone. --}}
+                <div class="recent-trips" data-recent-trips data-label="{{ __('Recent trips') }}" hidden>
+                    <span class="recent-trips-label">{{ __('Recent') }}</span>
+                    <div class="recent-trips-chips" role="list"></div>
+                </div>
                 <noscript><x-ui.button type="submit" block>{{ __('Show buses') }}</x-ui.button></noscript>
             </form>
 
