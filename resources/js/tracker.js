@@ -171,6 +171,11 @@ function enhanceTrip() {
     const box = form.querySelector('[data-trip-search]');
     if (!box) return;
     box.hidden = false;
+    // Phones: the first tap shows the list of places without the keyboard
+    // (most people just pick one); tapping the box again opens the keyboard.
+    if (matchMedia('(pointer: coarse)').matches) {
+        box.querySelectorAll('[data-trip-q]').forEach((input) => { input.readOnly = true; });
+    }
     form.classList.add('has-card');
     const d = box.dataset;
 
@@ -204,6 +209,7 @@ function suggest(input) {
         .sort((a, b) => (words.length ? score(a) - score(b) : 0));
 
     const rows = [];
+    if (input.readOnly) rows.push({ hint: true, html: `<span class="trip-suggest-hint">${esc(t.type)}</span>` });
     // Empty "Where to?": your trips first (one tap for the ride you take often).
     if (which === 'to' && !words.length) {
         read(TRIPS, []).filter((x) => !(x.f === d.from && x.t === d.to)).slice(0, 3).forEach((x) => {
@@ -219,7 +225,7 @@ function suggest(input) {
         const li = document.createElement('li');
         li.id = `trip-opt-${i}`;
         li.className = 'trip-suggest-item';
-        li.setAttribute('role', row.none ? 'presentation' : 'option');
+        li.setAttribute('role', row.none || row.hint ? 'presentation' : 'option');
         li.innerHTML = row.html;
         if (row.stop) li.dataset.stop = row.stop.id;
         if (row.trip) Object.assign(li.dataset, { tripF: row.trip.f, tripT: row.trip.t, tripR: row.trip.r });
@@ -303,6 +309,25 @@ if (form && live) {
     });
     document.addEventListener('click', (event) => {
         if (!event.target.closest('[data-trip-search]')) closeSuggest();
+    });
+    // Second tap on a search box (its list is already open): now the keyboard.
+    // "Already open" is decided when the finger lands, before this tap focuses it.
+    form.addEventListener('pointerdown', (event) => {
+        const input = event.target.closest('[data-trip-q]');
+        if (input) input.dataset.again = input.matches(':focus') ? '1' : '';
+    });
+    form.addEventListener('click', (event) => {
+        const input = event.target.closest('[data-trip-q]');
+        if (!input || !input.readOnly || input.dataset.again !== '1') return;
+        if (form.querySelector('#trip-suggest')?.dataset.for !== input.dataset.tripQ) return;
+        input.readOnly = false;
+        input.blur();
+        input.focus();
+        input.select();
+    });
+    form.addEventListener('focusout', (event) => {
+        const input = event.target.closest('[data-trip-q]');
+        if (input && matchMedia('(pointer: coarse)').matches) setTimeout(() => { if (!input.matches(':focus')) input.readOnly = true; }, 0);
     });
     form.addEventListener('click', (event) => {
         if (event.target.closest('[data-trip-clear]')) setTrip({ from: '', to: '' });

@@ -2236,6 +2236,8 @@
     .trip-suggest-item[role="option"]:hover, .trip-suggest-item.is-active { background: var(--surface-2); }
     .trip-suggest-item b { display: block; font-size: var(--fs-sm); }
     .trip-suggest-item small { display: block; color: var(--ink-2); font-size: var(--fs-xs); }
+    .trip-suggest-hint { font-size: var(--fs-xs); color: var(--ink-2); }
+    .trip-suggest-item[role="presentation"]:has(.trip-suggest-hint) { min-height: 0; padding-block: var(--s-1); cursor: default; }
     .trip-suggest-icon { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--surface-2); position: relative; }
     .trip-suggest-icon::after { content: ""; position: absolute; inset: 0; margin: auto; width: 11px; height: 11px; }
     .trip-suggest-icon.is-terminal::after { background: var(--ink); border-radius: 2px; }
