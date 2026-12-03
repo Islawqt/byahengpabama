@@ -169,7 +169,16 @@ class HelperController extends Controller
             'when' => ['nullable', 'string', 'max:60'],
             'details' => ['required', 'string', 'min:5', 'max:1000'],
             'contact' => ['nullable', 'string', 'max:120'],
+            // A hidden field people never see: bots that fill every box are turned away.
+            'website' => ['prohibited'],
         ]);
+
+        // The same complaint sent twice (double tap, weak signal): one ticket.
+        $same = Complaint::where('details', $data['details'])->where('category', $data['category'])
+            ->where('created_at', '>=', now()->subMinutes(10))->first();
+        if ($same) {
+            return response()->json(['ticket' => $same->ticket], 201);
+        }
 
         // On the shared demo site, contact details are never kept.
         if (config('app.demo')) {

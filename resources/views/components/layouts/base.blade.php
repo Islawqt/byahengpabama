@@ -22,8 +22,8 @@
 {{-- When this page was made. A page much older than that came from the phone's saved copy (sw.js), so its live parts refresh at once. --}}
 <meta name="bp-made" content="{{ now()->timestamp }}">
 <title>{{ $documentTitle ?? ($title ? $title.' · ByahengPabama' : 'ByahengPabama') }}</title>
-@if ($description)
-<meta name="description" content="{{ $description }}">
+@if ($description || ! $noindex)
+<meta name="description" content="{{ $description ?: __('See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.') }}">
 @endif
 {{-- One address per page for Google (no ?query copies), and the demo copy stays out of search. --}}
 <link rel="canonical" href="{{ url()->current() }}">

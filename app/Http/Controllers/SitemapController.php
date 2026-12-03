@@ -26,6 +26,7 @@ class SitemapController extends Controller
             ['loc' => route('fares'), 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => route('announcements.index'), 'changefreq' => 'daily', 'priority' => '0.7', 'lastmod' => $latest],
             ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.3'],
+            ['loc' => route('terms'), 'changefreq' => 'yearly', 'priority' => '0.3'],
         ];
 
         Announcement::query()->live()->orderByDesc('published_at')->limit(500)

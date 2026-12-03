@@ -36,6 +36,7 @@ Route::get('/llms.txt', [SitemapController::class, 'llms'])->name('llms');
 // Public — bulletin board
 Route::get('/fares', FareController::class)->name('fares');
 Route::view('/privacy', 'privacy')->name('privacy');
+Route::view('/terms', 'terms')->name('terms');
 Route::get('/app', [\App\Http\Controllers\AppController::class, 'show'])->name('app');
 Route::get('/.well-known/assetlinks.json', [\App\Http\Controllers\AppController::class, 'assetLinks'])->name('assetlinks');
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
