@@ -346,7 +346,6 @@
     "You can switch between light and dark here, or with the switch at the top of every page.": "You can switch between light and dark here, or with the switch at the top of every page.",
     "Ask at the Pabama terminal or tell the conductor on your next trip.": "Ask at the Pabama terminal or tell the conductor on your next trip.",
     "Buses on this route": "Buses on this route",
-    "Change": "Change",
     "Chat questions sorted by AI: the answer is remembered on our server for one day.": "Chat questions sorted by AI: the answer is remembered on our server for one day.",
     "Choose your stop": "Choose your stop",
     "Complaints: because you choose to send one (consent, Section 12(a)). Giving a contact number or email is optional.": "Complaints: because you choose to send one (consent, Section 12(a)). Giving a contact number or email is optional.",
@@ -485,5 +484,19 @@
     "Reaches :stop around :time": "Reaches :stop around :time",
     "Took longer than usual after :stop, so the time moved later.": "Took longer than usual after :stop, so the time moved later.",
     "A new time shows as soon as the bus moves again.": "A new time shows as soon as the bus moves again.",
-    "Around :time": "Around :time"
+    "Around :time": "Around :time",
+    "From": "From",
+    "To": "To",
+    "Ride the other way": "Ride the other way",
+    "Your trips": "Your trips",
+    "Finds the stop nearest to you": "Finds the stop nearest to you",
+    "Your last stop": "Your last stop",
+    "Busiest stop today": "Busiest stop today",
+    "next bus": "next bus",
+    "See all :count stops": "See all :count stops",
+    "Terminal": "Terminal",
+    ":km km": ":km km",
+    "Where are you going?": "Where are you going?",
+    ":km km from your stop": ":km km from your stop",
+    "Already passed": "Already passed"
 }

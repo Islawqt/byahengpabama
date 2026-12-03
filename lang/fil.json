@@ -346,7 +346,6 @@
     "You can switch between light and dark here, or with the switch at the top of every page.": "Puwede kang magpalit ng light at dark dito, o gamit ang switch sa itaas ng bawat page.",
     "Ask at the Pabama terminal or tell the conductor on your next trip.": "Magtanong sa terminal ng Pabama o sabihin sa konduktor sa susunod mong biyahe.",
     "Buses on this route": "Mga bus sa rutang ito",
-    "Change": "Palitan",
     "Chat questions sorted by AI: the answer is remembered on our server for one day.": "Mga tanong sa chat na inayos ng AI: tinatandaan ang sagot sa aming server nang isang araw.",
     "Choose your stop": "Piliin ang hintuan mo",
     "Complaints: because you choose to send one (consent, Section 12(a)). Giving a contact number or email is optional.": "Mga reklamo: dahil pinili mong magpadala (pahintulot, Seksyon 12(a)). Hindi sapilitan ang pagbigay ng contact number o email.",
@@ -485,5 +484,19 @@
     "Reaches :stop around :time": "Darating sa :stop mga :time",
     "Took longer than usual after :stop, so the time moved later.": "Mas natagalan kaysa karaniwan pagkalampas ng :stop, kaya inusog ang oras.",
     "A new time shows as soon as the bus moves again.": "Lalabas ang bagong oras kapag umandar na ulit ang bus.",
-    "Around :time": "Mga :time"
+    "Around :time": "Mga :time",
+    "From": "Mula sa",
+    "To": "Papunta sa",
+    "Ride the other way": "Sumakay pabalik",
+    "Your trips": "Mga biyahe mo",
+    "Finds the stop nearest to you": "Hinahanap ang pinakamalapit na hintuan",
+    "Your last stop": "Huling hintuan mo",
+    "Busiest stop today": "Pinakamatao ngayon",
+    "next bus": "susunod na bus",
+    "See all :count stops": "Tingnan lahat ng :count hintuan",
+    "Terminal": "Terminal",
+    ":km km": ":km km",
+    "Where are you going?": "Saan ka pupunta?",
+    ":km km from your stop": ":km km mula sa hintuan mo",
+    "Already passed": "Nadaanan na"
 }

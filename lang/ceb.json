@@ -346,7 +346,6 @@
     "You can switch between light and dark here, or with the switch at the top of every page.": "Pwede ka mo-ilis og light ug dark diri, o gamit ang switch sa ibabaw sa matag page.",
     "Ask at the Pabama terminal or tell the conductor on your next trip.": "Pangutana sa terminal sa Pabama o isulti sa konduktor sa imong sunod nga byahe.",
     "Buses on this route": "Mga bus niining rutaha",
-    "Change": "Ilisan",
     "Chat questions sorted by AI: the answer is remembered on our server for one day.": "Mga pangutana sa chat nga gi-sort sa AI: hinumdoman ang tubag sa among server sulod sa usa ka adlaw.",
     "Choose your stop": "Pilia ang imong hunonganan",
     "Complaints: because you choose to send one (consent, Section 12(a)). Giving a contact number or email is optional.": "Mga reklamo: tungod kay gipili nimo nga mopadala (pagtugot, Seksyon 12(a)). Dili pinugos ang paghatag og contact number o email.",
@@ -485,5 +484,19 @@
     "Reaches :stop around :time": "Moabot sa :stop mga :time",
     "Took longer than usual after :stop, so the time moved later.": "Mas dugay kaysa sa naandan human sa :stop, mao nga giusab ang oras.",
     "A new time shows as soon as the bus moves again.": "Mogawas ang bag-ong oras inig lakaw na usab sa bus.",
-    "Around :time": "Mga :time"
+    "Around :time": "Mga :time",
+    "From": "Gikan sa",
+    "To": "Padulong sa",
+    "Ride the other way": "Sakay pabalik",
+    "Your trips": "Imong mga biyahe",
+    "Finds the stop nearest to you": "Pangitaon ang labing duol nga hunonganan",
+    "Your last stop": "Imong kataposang hunonganan",
+    "Busiest stop today": "Pinakadaghan og tawo karon",
+    "next bus": "sunod nga bus",
+    "See all :count stops": "Tan-awa ang tanang :count ka hunonganan",
+    "Terminal": "Terminal",
+    ":km km": ":km km",
+    "Where are you going?": "Asa ka padulong?",
+    ":km km from your stop": ":km km gikan sa imong hunonganan",
+    "Already passed": "Nalabyan na"
 }

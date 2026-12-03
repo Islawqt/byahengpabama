@@ -72,7 +72,23 @@ class PassengerController extends Controller
         $onRoute = $tracker->positions()->filter(fn (BusPosition $p) => $p->route?->is($route) && $ofType($p)
             && ($p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL))->values();
 
+        // For the stop picker: the next bus's clock time at every stop, and the
+        // stop people looked up most today (one tap for most riders).
+        $nextAt = $route->checkpoints->mapWithKeys(function ($stop) use ($tracker, $route, $ofType) {
+            $first = $tracker->approaching($route, $stop)->filter($ofType)
+                ->first(fn (BusPosition $p) => $p->etaMinutes !== null && $p->status !== BusPosition::AT_TERMINAL);
+
+            return [$stop->id => $first?->arrivesAt()?->format('g:i A')];
+        })->all();
+        $busiest = PassengerLookup::where('bus_route_id', $route->id)->where('created_at', '>=', today())
+            ->selectRaw('stop_id, count(*) as n')->groupBy('stop_id')->orderByDesc('n')->value('stop_id');
+        $other = $routes->first(fn (BusRoute $r) => ! $r->is($route)
+            && $r->origin()?->is($route->destination()) && $r->destination()?->is($route->origin()));
+
         return view('passenger', [
+            'nextAt' => $nextAt,
+            'busiest' => $busiest ? $route->stop($busiest) : null,
+            'otherRoute' => $other,
             'routes' => $routes,
             'route' => $route,
             'from' => $from,

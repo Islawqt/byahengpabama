@@ -105,6 +105,7 @@ async function loadTrip() {
         refreshForm(freshForm);
         form.className = freshForm.className;
         showLocate();
+        enhanceTrip();
         freshLive.classList.add('is-swapped');
         freshLive.style.minHeight = old.style.minHeight;
         old.replaceWith(freshLive);
@@ -130,8 +131,90 @@ async function loadTrip() {
 // "Use my location" shows only where the phone can find it. (Module level:
 // loadTrip calls it too, after each new copy of the form.)
 function showLocate() {
-    const btn = form?.querySelector('[data-locate]');
-    if (btn) btn.hidden = !canLocate();
+    form?.querySelectorAll('[data-locate]').forEach((btn) => { btn.hidden = !canLocate(); });
+}
+
+// ---------- The trip card: From, To, swap, saved trips (J), with panels (G) ----------
+// The plain lists stay in the form (no JavaScript, screen readers); the card
+// and its panels only set their values and load the trip like any choice.
+const TRIPS = 'bp-trips';
+const LAST = 'bp-last-stop';
+const read = (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; } };
+const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* private mode */ } };
+
+function setTrip({ route, from, to = '' }) {
+    if (route) {
+        const radio = form.querySelector(`[name="route"][value="${route}"]`);
+        if (radio) radio.checked = true;
+    }
+    const pick = (name, value) => {
+        const select = form.querySelector(`[name="${name}"]`);
+        if (!select) return;
+        select.disabled = false;
+        if (value && !select.querySelector(`option[value="${value}"]`)) select.add(new Option('', value));
+        select.value = value ? String(value) : '';
+    };
+    pick('from', from);
+    pick('to', to);
+    const at = form.querySelector('[data-at]');
+    if (at) at.value = '';
+    form.querySelectorAll('dialog[open]').forEach((d) => d.close());
+    loadTrip();
+}
+
+function enhanceTrip() {
+    const card = form.querySelector('[data-trip-card]');
+    if (!card) return;
+    card.hidden = false;
+    form.classList.add('has-card');
+    const d = card.dataset;
+
+    // Remember this stop and this trip on the phone (never sent anywhere).
+    if (d.from) save(LAST, { r: d.route, id: d.from, name: d.fromName });
+    let trips = read(TRIPS, []);
+    if (d.from && d.to) {
+        trips = [{ r: d.route, f: d.from, t: d.to, fn: d.fromName, tn: d.toName },
+            ...trips.filter((x) => !(x.r === d.route && x.f === d.from && x.t === d.to))].slice(0, 4);
+        save(TRIPS, trips);
+    }
+
+    // "Your trips": one tap for the rides you take often. Hidden until there is one.
+    const chips = form.querySelector('[data-trip-chips]');
+    const row = form.querySelector('[data-trip-chips-row]');
+    const others = trips.filter((x) => !(x.r === d.route && x.f === d.from && x.t === d.to)).slice(0, 3);
+    if (chips && row) {
+        row.replaceChildren(...others.map((x) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'trip-chip';
+            b.textContent = `${x.fn} → ${x.tn}`;
+            b.addEventListener('click', () => setTrip({ route: x.r, from: x.f, to: x.t }));
+            return b;
+        }));
+        chips.hidden = others.length === 0;
+    }
+
+    // "Your last stop" in the From panel, with its next bus time.
+    const last = read(LAST, null);
+    const lastBtn = form.querySelector('[data-trip-last]');
+    if (lastBtn && last && last.r === d.route && last.id !== d.from) {
+        lastBtn.hidden = false;
+        lastBtn.dataset.tripStop = last.id;
+        lastBtn.querySelector('[data-trip-last-name]').textContent = last.name;
+        const time = form.querySelector(`.trip-line [data-trip-stop="${last.id}"] .trip-stop-time`);
+        lastBtn.querySelector('[data-trip-last-time]').innerHTML = time ? time.innerHTML : '';
+    }
+    // With no smart picks to show, open the full list straight away.
+    const picks = [...form.querySelectorAll('.trip-picks > button')].filter((b) => !b.hidden);
+    const all = form.querySelector('[data-trip-all]');
+    if (all && picks.length === 0) all.open = true;
+}
+
+function openSheet(name) {
+    const sheet = form.querySelector(`[data-trip-sheet="${name}"]`);
+    if (!sheet?.showModal) return;
+    sheet.showModal();
+    sheet.querySelector('[aria-current="true"]')?.scrollIntoView({ block: 'center' });
 }
 
 function schedule() {
@@ -146,12 +229,35 @@ if (form && live) {
     // phone, then load that trip like any other choice.
     const PIN = JSON.parse(document.getElementById('stop-pins')?.textContent || '{"pins":{}}');
     showLocate();
+    enhanceTrip();
+
+    form.addEventListener('click', (event) => {
+        const t = event.target;
+        const sheet = t.closest('dialog');
+        if (t.matches('dialog')) { t.close(); return; } // tap outside the panel
+        if (t.closest('[data-sheet-close]')) { sheet?.close(); return; }
+        const pick = t.closest('[data-trip-pick]');
+        if (pick && !pick.disabled) { openSheet(pick.dataset.tripPick); return; }
+        const stop = t.closest('[data-trip-stop]');
+        if (stop) { setTrip({ from: stop.dataset.tripStop }); return; }
+        const to = t.closest('[data-trip-to]');
+        if (to && !to.disabled) {
+            const d = form.querySelector('[data-trip-card]').dataset;
+            setTrip({ from: d.from, to: to.dataset.tripTo });
+            return;
+        }
+        // Swap: the other direction, with From and To traded (ride home).
+        if (t.closest('[data-trip-swap]')) {
+            const d = form.querySelector('[data-trip-card]').dataset;
+            setTrip(d.to ? { route: d.other, from: d.to, to: d.from } : { route: d.other, from: d.from });
+        }
+    });
 
     form.addEventListener('click', async (event) => {
         const btn = event.target.closest('[data-locate]');
         if (!btn) return;
         const error = form.querySelector('[data-locate-error]');
-        const label = btn.querySelector('span');
+        const label = btn.querySelector('[data-locate-label]') || btn.querySelector('span');
         const was = label.textContent;
         error.hidden = true;
         btn.disabled = true;
@@ -167,6 +273,7 @@ if (form && live) {
             form.querySelector('[data-at]').value = placed.along ? String(placed.along) : '';
             const to = form.querySelector('[name="to"]');
             if (to) to.value = '';
+            form.querySelectorAll('dialog[open]').forEach((d) => d.close());
             loadTrip();
         } catch (e) {
             error.textContent = PIN[e === 'denied' ? 'denied' : (e?.message === 'far' ? 'far' : 'failed')];
@@ -178,7 +285,7 @@ if (form && live) {
 
     // "Change" on the folded trip line opens the form again.
     form.addEventListener('click', (event) => {
-        if (!event.target.closest('[data-trip-edit]')) return;
+        if (!event.target.closest('[data-trip-edit]') || form.classList.contains('has-card')) return;
         form.classList.remove('is-collapsed');
         form.querySelector('#from')?.focus({ preventScroll: true });
     });

@@ -24,7 +24,7 @@ function arrivals(TestResponse $response): string
 {
     $html = $response->getContent();
 
-    return substr($html, strpos($html, 'id="live"'), strpos($html, 'class="route-line"') - strpos($html, 'id="live"'));
+    return substr($html, strpos($html, 'id="live"'), strpos($html, 'class="route-line') - strpos($html, 'id="live"'));
 }
 
 function reportAt(BusRoute $route, string $busNumber, string $code, int $minutesAgo): Bus
@@ -209,4 +209,18 @@ test('a stopped bus shows no time until it moves again', function () {
     $bus->problems()->create(['kind' => 'breakdown', 'reported_at' => now()]);
 
     expect(arrivals($this->get('/passenger')))->toContain('No time yet', 'A new time shows as soon as the bus moves again.');
+});
+
+test('the trip card shows From, To, a swap button and every stop with its next bus time', function () {
+    $this->travelTo(now()->setTime(13, 28));
+    reportAt($this->route, '110', 'MFT', 7);
+    $valencia = Checkpoint::where('code', 'VLC')->value('id');
+    $maramag = Checkpoint::where('code', 'MRG')->value('id');
+
+    $html = $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$maramag}")->assertOk()->getContent();
+
+    expect($html)->toContain('data-trip-card', 'data-trip-swap', 'Where are you waiting?', 'Where are you going?',
+        'data-trip-stop="'.$valencia.'"', 'Already passed', '23 km from your stop')
+        // The plain lists stay for phones without JavaScript.
+        ->toContain('name="from"', 'name="to"');
 });
