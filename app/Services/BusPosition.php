@@ -58,12 +58,20 @@ class BusPosition
         public readonly ?float $speedKph = null,
         /** GPS stopped arriving a while ago; the spot and time are estimates. */
         public readonly bool $signalLost = false,
+        /** km still to go to the passenger's stop (GPS only). */
+        public readonly ?float $kmLeft = null,
     ) {}
 
     /** The same position with a new status, arrival time and lateness. */
     public function with(string $status, ?int $etaMinutes, int $lateMinutes = 0): self
     {
-        return new self($this->bus, $this->report, $this->route, $this->checkpoint, $status, $etaMinutes, $this->problem, $lateMinutes, $this->fix, $this->km, $this->speedKph, $this->signalLost);
+        return new self($this->bus, $this->report, $this->route, $this->checkpoint, $status, $etaMinutes, $this->problem, $lateMinutes, $this->fix, $this->km, $this->speedKph, $this->signalLost, $this->kmLeft);
+    }
+
+    /** The same position with the km still to go to the passenger's stop. */
+    public function withKmLeft(?float $kmLeft): self
+    {
+        return new self($this->bus, $this->report, $this->route, $this->checkpoint, $this->status, $this->etaMinutes, $this->problem, $this->lateMinutes, $this->fix, $this->km, $this->speedKph, $this->signalLost, $kmLeft);
     }
 
     public function isGps(): bool

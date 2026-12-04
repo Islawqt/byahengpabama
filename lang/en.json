@@ -548,6 +548,7 @@
     "Choose where you get on and off to see the fare.": "Choose where you get on and off to see the fare.",
     "Live": "Live",
     "Live GPS: past :stop, :speed km/h": "Live GPS: past :stop, :speed km/h",
+    "Live GPS: :km km away at :speed km/h, past :stop": "Live GPS: :km km away at :speed km/h, past :stop",
     "No GPS signal since :time, near :stop. The time is an estimate.": "No GPS signal since :time, near :stop. The time is an estimate.",
     "No signal": "No signal",
     "updated :time": "updated :time",

@@ -143,7 +143,8 @@ class BusTracker
                 ? BusPosition::INCOMING
                 : $p->status;
 
-        return $p->with($status, $p->isStopped() ? null : $minutes);
+        return $p->with($status, $p->isStopped() ? null : $minutes)
+            ->withKmLeft($p->status === BusPosition::AT_TERMINAL ? null : round(max(0, $stopKm - $p->km), 1));
     }
 
     /**

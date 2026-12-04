@@ -169,7 +169,7 @@
                                             <span class="bus-row-name">{{ $position->bus->label() }}</span>
                                             <span class="bus-row-meta">
                                                 <x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" />
-                                                @if ($position->isLive())<span class="bus-live">{{ __('Live') }}</span>@elseif ($position->signalLost)<span class="bus-live is-lost">{{ __('No signal') }}</span>@endif
+                                                @if ($position->isLive())<span class="bus-live">{{ __('Live') }} · <span class="num">{{ (int) round($position->speedKph) }} km/h</span></span>@elseif ($position->signalLost)<span class="bus-live is-lost">{{ __('No signal') }}</span>@endif
                                                 <span class="muted">{{ __($position->bus->class->label()) }}</span>
                                             </span>
                                         </span>
@@ -183,7 +183,7 @@
                                             @elseif ($position->lateMinutes > 0)
                                                 <small class="eta-late">{{ __(':time late', ['time' => Duration::minutes($position->lateMinutes)]) }}</small>
                                             @elseif ($position->etaMinutes > 0 && ! $position->isStopped())
-                                                <small>{{ __('in :time', ['time' => Duration::minutes($position->etaMinutes)]) }}</small>
+                                                <small>{{ __('in :time', ['time' => Duration::minutes($position->etaMinutes)]) }}@if ($position->isLive() && $position->kmLeft !== null) · {{ rtrim(rtrim(number_format($position->kmLeft, 1), '0'), '.') }} km @endif</small>
                                             @endif
                                         </span>
                                         <x-ui.icon name="chevron-down" class="bus-row-chevron" />
@@ -210,7 +210,7 @@
                                             <p>{{ __('A new time shows as soon as the bus moves again.') }}</p>
                                         @endif
                                         @if ($position->isLive())
-                                            <p>{{ __('Live GPS: past :stop, :speed km/h', ['stop' => $position->checkpoint->name, 'speed' => (int) round($position->speedKph)]) }} · {{ __('updated :time', ['time' => $position->report->reported_at->diffForHumans()]) }}</p>
+                                            <p>@if ($position->kmLeft !== null){{ __('Live GPS: :km km away at :speed km/h, past :stop', ['km' => rtrim(rtrim(number_format($position->kmLeft, 1), '0'), '.'), 'speed' => (int) round($position->speedKph), 'stop' => $position->checkpoint->name]) }}@else{{ __('Live GPS: past :stop, :speed km/h', ['stop' => $position->checkpoint->name, 'speed' => (int) round($position->speedKph)]) }}@endif · {{ __('updated :time', ['time' => $position->report->reported_at->diffForHumans()]) }}</p>
                                         @elseif ($position->signalLost)
                                             <p>{{ __('No GPS signal since :time, near :stop. The time is an estimate.', ['time' => $position->report->reported_at->diffForHumans(), 'stop' => $position->checkpoint->name]) }}</p>
                                         @else

@@ -172,7 +172,7 @@ test('the tracker page opens without signing in and passengers see Live on a GPS
     fixAt($bus, $this->south, 111.0);
     $cdo = Checkpoint::where('code', 'CDO')->value('id');
     $this->get('/passenger?from='.stopOn($this->south, 'MRG')->id.'&to='.Checkpoint::where('code', 'KBW')->value('id'))
-        ->assertOk()->assertSee('bus-live', false)->assertSee('Live GPS');
+        ->assertOk()->assertSee('bus-live', false)->assertSee('Live GPS')->assertSee('km away at')->assertSee('km/h');
 });
 
 test('the simulator drives a bus along the road', function () {

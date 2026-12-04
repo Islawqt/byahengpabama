@@ -548,6 +548,7 @@
     "Choose where you get on and off to see the fare.": "Pilia kung asa ka musakay ug mukanaog aron makita ang plete.",
     "Live": "Live",
     "Live GPS: past :stop, :speed km/h": "Live GPS: milapas na sa :stop, :speed km/h",
+    "Live GPS: :km km away at :speed km/h, past :stop": "Live GPS: :km km pa ang gilay-on, :speed km/h, milapas na sa :stop",
     "No GPS signal since :time, near :stop. The time is an estimate.": "Walay GPS signal sukad :time, duol sa :stop. Banabana ra ang oras.",
     "No signal": "Walay signal",
     "updated :time": "na-update :time",
