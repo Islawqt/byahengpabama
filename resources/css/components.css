@@ -1653,13 +1653,20 @@
     /* Welcome question for new visitors (ui.js). */
     .help-prompt {
         position: fixed; right: 16px; bottom: 16px; z-index: 900;
-        width: min(380px, calc(100vw - 24px)); box-sizing: border-box; padding: var(--s-4);
+        width: min(340px, calc(100vw - 24px)); box-sizing: border-box; padding: var(--s-3);
         border: 1px solid var(--border); border-radius: var(--r-md);
         background: var(--surface); color: var(--ink); box-shadow: 0 12px 32px rgb(0 0 0 / .22);
     }
     @media (max-width: 599.98px) { .help-prompt { left: 12px; right: 12px; width: auto; } }
-    .help-prompt-title { font-size: var(--fs-lg); font-weight: 700; line-height: var(--lh-tight); }
-    .help-prompt-text { margin-top: var(--s-1); color: var(--ink-2); }
+    .help-prompt-title { font-size: var(--fs-md); font-weight: 700; line-height: var(--lh-tight); }
+    .help-prompt-text { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--fs-sm); }
+    .help-prompt .lang-seg { margin-bottom: var(--s-2); }
+    .help-prompt .lang-seg a { min-height: 32px; }
+    /* Slides up instead of popping in. */
+    @media (prefers-reduced-motion: no-preference) {
+        .help-prompt { animation: help-prompt-in 260ms ease-out; }
+        @keyframes help-prompt-in { from { opacity: 0; transform: translateY(16px); } }
+    }
     .help-prompt-check { margin-top: var(--s-2); font-size: var(--fs-sm); }
     .help-prompt-actions { display: flex; justify-content: flex-end; gap: var(--s-2); margin-top: var(--s-2); }
 

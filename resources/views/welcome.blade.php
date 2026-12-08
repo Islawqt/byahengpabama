@@ -89,6 +89,17 @@
             </ul>
         </div>
 
+        @if ($route)
+            {{-- The whole route at a glance, before any scrolling. Updates by itself like the card below. --}}
+            <a class="hero-strip" id="hero-strip" data-live="30" data-version="{{ $version }}" href="{{ route('passenger', ['route' => $route->id]) }}">
+                <span class="hero-strip-head">
+                    <span class="hero-strip-route">{{ $route->name }}</span>
+                    <span class="badge {{ $positions->isEmpty() ? '' : 'badge-ok' }}">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
+                </span>
+                <x-route-strip :route="$route" :positions="$positions" />
+            </a>
+        @endif
+
         <div class="stage-actions">
             <x-ui.button size="lg" class="cta-go" :href="route('passenger')" icon-after="arrow-right">{{ __('Track a bus') }}</x-ui.button>
             <p class="stage-hint">{{ __('Or tap the bus.') }}</p>
@@ -144,22 +155,21 @@
 
         <section aria-labelledby="how-h">
         <h2 id="how-h" class="text-2xl">{{ __('How it works') }}</h2>
-        <ol class="steps mt-4">
-            <li class="card">
-                <span class="step-num">1</span>
-                <h3 class="card-title">{{ __('An inspector marks the bus') }}</h3>
-                <p class="muted mt-1">{{ __('When a bus passes a checkpoint, the Line Inspector there reports it right away.') }}</p>
-            </li>
-            <li class="card">
-                <span class="step-num">2</span>
-                <h3 class="card-title">{{ __('You see where it is') }}</h3>
-                <p class="muted mt-1">{{ __('Pick your stop to see the buses coming and about how long they will take.') }}</p>
-            </li>
-            <li class="card">
-                <span class="step-num">3</span>
-                <h3 class="card-title">{{ __('You know the fare') }}</h3>
-                <p class="muted mt-1">{{ __('Fares follow LTFRB rates, with the discount for students, seniors and PWDs.') }}</p>
-            </li>
+        {{-- One path from the checkpoint to your phone: icons joined by a line. --}}
+        <ol class="how mt-4">
+            @foreach ([
+                ['phone-screen', __('An inspector marks the bus'), __('When a bus passes a checkpoint, the Line Inspector there reports it right away.')],
+                ['pin', __('You see where it is'), __('Pick your stop to see the buses coming and about how long they will take.')],
+                ['calculator', __('You know the fare'), __('Fares follow LTFRB rates, with the discount for students, seniors and PWDs.')],
+            ] as $n => [$icon, $title, $text])
+                <li class="how-step">
+                    <span class="how-icon"><x-ui.icon :name="$icon" /><span class="how-num">{{ $n + 1 }}</span></span>
+                    <span class="how-body">
+                        <h3 class="card-title">{{ $title }}</h3>
+                        <p class="muted mt-1">{{ $text }}</p>
+                    </span>
+                </li>
+            @endforeach
         </ol>
     </section>
     </div>
