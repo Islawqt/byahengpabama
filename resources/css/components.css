@@ -1657,7 +1657,13 @@
         border: 1px solid var(--border); border-radius: var(--r-md);
         background: var(--surface); color: var(--ink); box-shadow: 0 12px 32px rgb(0 0 0 / .22);
     }
-    @media (max-width: 599.98px) { .help-prompt { left: 12px; right: 12px; width: auto; } }
+    /* Phones: no explanation line, tighter spacing, so it covers little. */
+    @media (max-width: 599.98px) {
+        .help-prompt { left: 12px; right: 12px; width: auto; padding: var(--s-2) var(--s-3); }
+        .help-prompt-text { display: none; }
+        .help-prompt-check { margin-top: var(--s-1); }
+        .help-prompt-actions { margin-top: var(--s-1); }
+    }
     .help-prompt-title { font-size: var(--fs-md); font-weight: 700; line-height: var(--lh-tight); }
     .help-prompt-text { margin-top: var(--s-1); color: var(--ink-2); font-size: var(--fs-sm); }
     .help-prompt .lang-seg { margin-bottom: var(--s-2); }

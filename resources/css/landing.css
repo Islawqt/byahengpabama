@@ -382,7 +382,7 @@
 
     /* Dots sit on one line; names under them. Buses ride above the line. */
     .route-strip { position: relative; margin: var(--s-2) 12px 0; padding-top: 26px; }
-    .strip-track { position: absolute; inset: 26px 0 auto 0; height: 0; }
+    .strip-track { position: absolute; top: 26px; left: 0; right: 0; height: 0; }
     .strip-line { position: absolute; inset: -2px 0 auto 0; height: 4px; border-radius: 2px; background: var(--brand); }
     .strip-stops { position: relative; height: 44px; margin: 0; padding: 0; list-style: none; }
     .strip-stop { position: absolute; top: 0; left: var(--at); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
@@ -402,6 +402,11 @@
         transition: left 600ms ease;
     }
     .strip-bus svg { width: 13px; height: 13px; }
+    /* Second row for a bus right beside another, joined to the line by a tick. */
+    .route-strip.has-two-rows { padding-top: 50px; }
+    .route-strip.has-two-rows .strip-track { top: 50px; }
+    .strip-bus.is-raised { bottom: 32px; }
+    .strip-bus.is-raised::after { content: ""; position: absolute; top: 100%; left: 50%; height: 12px; border-left: 2px solid var(--ink); }
     .strip-bus-terminal, .strip-bus-arrived { background: var(--surface); color: var(--ink); outline: 2px solid var(--border-strong); }
 
     /* Wider screens name every stop, in two staggered rows so long names never touch. */
