@@ -233,15 +233,27 @@ function suggest(input) {
     const rows = [];
     if (input.readOnly) rows.push({ hint: true, html: `<span class="trip-suggest-hint">${esc(t.type)}</span>` });
     // Only stops here: no saved trips, so a stray tap can't jump to another trip.
-    matches.slice(0, words.length ? 8 : matches.length).forEach((s) => { // empty box: every stop
+    const row = (s) => {
         const meta = [t[s.kind], t.km.replace('__KM__', s.km)].concat(s.next ? [t.next.replace('__T__', s.next)] : []).join(' · ');
         rows.push({ stop: s, html: `<span class="trip-suggest-icon is-${s.kind}" aria-hidden="true"></span><span><b>${esc(s.name)}</b><small>${esc(meta)}</small></span>` });
-    });
+    };
+    if (words.length) {
+        matches.slice(0, 8).forEach(row);
+    } else {
+        // Empty box: every stop, in two groups (each in route order).
+        const main = matches.filter((s) => s.kind !== 'shed');
+        const sheds = matches.filter((s) => s.kind === 'shed');
+        [[t.gMain, main], [t.gSheds, sheds]].forEach(([title, list]) => {
+            if (!list.length) return;
+            rows.push({ hint: true, group: true, html: `<span class="trip-suggest-group">${esc(title)}</span>` });
+            list.forEach(row);
+        });
+    }
 
     list.replaceChildren(...(rows.length ? rows : [{ none: true, html: `<span><b>${esc(t.none)}</b><small>${esc(t.try)}</small></span>` }]).map((row, i) => {
         const li = document.createElement('li');
         li.id = `trip-opt-${i}`;
-        li.className = 'trip-suggest-item';
+        li.className = row.group ? 'trip-suggest-item is-group' : 'trip-suggest-item';
         li.setAttribute('role', row.none || row.hint ? 'presentation' : 'option');
         li.innerHTML = row.html;
         if (row.stop) li.dataset.stop = row.stop.id;

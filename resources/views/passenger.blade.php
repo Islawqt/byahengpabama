@@ -34,7 +34,8 @@
                             'next' => __('Next bus :time', ['time' => '__T__']),
                             'none' => __('No stop found'), 'try' => __('Try a town, barangay or landmark.'),
                             'near' => __('Near :stop', ['stop' => '__S__']),
-                            'type' => __('Tap the box again to type a place.'),
+                            'type' => __('Pick a stop below, or tap again to type a town or landmark.'),
+                            'gMain' => __('Terminals and stops'), 'gSheds' => __('Waiting sheds and drop-off points'),
                         ],
                     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
                     <div class="trip-search-row">
@@ -65,7 +66,7 @@
                         @foreach ($routes as $option)
                             <label>
                                 <input class="choice-input" type="radio" name="route" value="{{ $option->id }}" @checked($option->is($route))>
-                                <span class="segment">{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</span>
+                                <span class="segment">{{ $option->directionLabel() }}</span>
                             </label>
                         @endforeach
                     </div>
@@ -113,6 +114,10 @@
                 <div class="live-content grid gap-4">
                     <div class="live-status">
                         <h2 id="live-h" class="text-lg">{{ $next ? __('Buses coming to you') : ($picked ? __('Buses coming to :stop', ['stop' => $from->name]) : __('Buses on this route')) }}</h2>
+                        @unless ($picked)
+                            {{-- No stop yet: the times are for the end of the line, so say so. --}}
+                            <p class="live-for text-sm">{{ __('Times are for arriving at :stop. Pick your stop above to see yours.', ['stop' => $from->name]) }}</p>
+                        @endunless
                         <p class="muted text-sm"><span class="live-dot" aria-hidden="true"></span><span data-updated>{{ __('Updated :time', ['time' => now()->format('g:i A')]) }}</span></p>
                     </div>
 

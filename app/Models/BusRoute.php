@@ -80,4 +80,15 @@ class BusRoute extends Model
     {
         return $this->checkpoints->last();
     }
+
+    /**
+     * The direction as passengers say it: "To Kibawe", "To CDO". Stop lists
+     * keep the full stop names; only direction labels are shortened.
+     */
+    public function directionLabel(): string
+    {
+        $place = preg_replace('/\s+(Agora\s+)?Terminal$/i', '', (string) $this->destination()?->name);
+
+        return __('To :place', ['place' => $place]);
+    }
 }

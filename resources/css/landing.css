@@ -539,12 +539,11 @@
 }
 
 /* ---------- Home on a phone: shorter, one thing after another ----------
-   Order: greeting, headline, a smaller bus, the route strip, Track a bus,
-   then the notes as one row you swipe. The tab bar already has the
+   Order: greeting, headline, a smaller bus, the route strip, Track a bus.
+   The notes around the bus are hidden. The tab bar already has the
    shortcuts, so the three tiles go. Wider screens keep the layout above. */
 @layer components {
     .route-fold-summary { display: none; }
-    .dir-short { display: none; }
 
     @media (max-width: 639.98px) {
         .stage-hero { padding-bottom: var(--s-2); }
@@ -557,26 +556,10 @@
         .hero-strip + .stage-actions { margin-top: var(--s-4); }
         .stage-actions .cta-go { width: 100%; }
 
-        .callouts {
-            order: 4;
-            display: flex;
-            gap: var(--s-2);
-            margin: var(--s-4) calc(var(--gutter) * -1) 0;
-            padding: 0 var(--gutter) 2px;
-            overflow-x: auto;
-            scrollbar-width: none;
-        }
-        .callouts::-webkit-scrollbar { display: none; }
-        .callout { flex: none; padding: 6px 12px; border-radius: var(--r-pill); }
-        .callout-icon { display: none; }
-        .callout > span:last-child { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; }
-        .callout-label { color: var(--ink-2); font-size: var(--fs-sm); }
-        .callout-value { font-size: var(--fs-sm); }
+        /* The notes repeat what the strip already says: hidden on phones (KISS). */
+        .callouts { display: none; }
 
         /* The route's name is already on the strip above. */
-        /* Short direction names: "To Kibawe" instead of the whole route. */
-        .dir-full { display: none; }
-        .dir-short { display: inline; }
         .route-card-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
         .route-fold-summary {

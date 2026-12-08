@@ -517,7 +517,12 @@ async function show(card) {
     if (!holder) {
         holder = document.createElement('div');
         holder.className = 'route-map';
-        holder.innerHTML = `<div class="route-map-canvas"></div><button type="button" class="route-map-full" data-route-map-full hidden>← ${esc(data.t.full)}</button>`;
+        // Map key: what each mark means (same marks as on the map).
+        const key = [['is-end', data.t.lTerminal], ['', data.t.lStop], ['is-shed', data.t.lShed]]
+            .map(([cls, label]) => `<li><span class="route-map-key-dot route-map-stop-dot ${cls}" aria-hidden="true"></span>${esc(label)}</li>`).join('')
+            + `<li><span class="route-map-key-bus" aria-hidden="true">${BUS_ICON}</span>${esc(data.t.lBus)}</li>`;
+        holder.innerHTML = `<div class="route-map-canvas"></div><button type="button" class="route-map-full" data-route-map-full hidden>← ${esc(data.t.full)}</button>`
+            + `<ul class="route-map-key" aria-label="${esc(data.t.legend)}">${key}</ul>`;
         slot.append(holder);
         // A still picture: no dragging, pinching or zoom buttons, so it never
         // gets in the way of scrolling the page. Tapping a stop or a bus tag

@@ -106,6 +106,11 @@ class Settings
             'label' => 'Office address',
             'hint' => 'Shown in the footer.',
         ],
+        'company.padala_phone' => [
+            'default' => '0956 064 1002', 'max' => 60,
+            'label' => 'Padala (parcel) number',
+            'hint' => 'Shown on the Send a parcel page. From Pabama Tours\' Facebook post on Pabama Express Padala.',
+        ],
         'company.hours' => [
             'default' => 'Daily, 4:00 AM to 9:00 PM (to be confirmed)', 'max' => 120,
             'label' => 'Operating hours',

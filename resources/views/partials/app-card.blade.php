@@ -26,5 +26,9 @@
         </div>
         <button type="button" class="app-card-close" data-app-card-close aria-label="{{ __('Hide this for 30 days') }}" title="{{ __('Hide this for 30 days') }}"><x-ui.icon name="x" /></button>
     </div>
-    @include('partials.ios-steps', ['class' => 'app-card-steps'])
+    {{-- The steps stay folded, so the card is small until someone wants it. --}}
+    <details class="app-card-more">
+        <summary>{{ __('Show me how') }}</summary>
+        @include('partials.ios-steps', ['class' => 'app-card-steps'])
+    </details>
 </section>

@@ -535,8 +535,13 @@ if (tourSteps) {
         // Ask once the visitor has had a look: after they scroll a little, or
         // after a few seconds. Never straight away over the page they came to see.
         let asked = false;
+        // One question at a time: wait while the privacy question is still on
+        // screen, or while the visitor is typing or picking a stop.
+        const busy = () => !!document.querySelector('[data-consent]')
+            || !!document.activeElement?.closest?.('input, textarea, select, [data-pick][open]');
         const ask = () => {
             if (asked) return;
+            if (busy()) { setTimeout(ask, 3000); return; }
             asked = true;
             removeEventListener('scroll', onScroll);
             askNewVisitor();

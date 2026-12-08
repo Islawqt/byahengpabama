@@ -15,7 +15,7 @@
 <head>
 <meta charset="utf-8">
 {{-- Like an app: the page itself can't be pinched, zoomed or dragged sideways (also resources/css/motion.css). --}}
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <link rel="preload" href="/fonts/overpass-var.woff2" as="font" type="font/woff2" crossorigin>
 {{-- The site has its own language switch: stop Chrome offering Google Translate. --}}
 <meta name="google" content="notranslate">
