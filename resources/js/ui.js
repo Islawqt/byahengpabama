@@ -4,7 +4,8 @@
  * before the CSS paints, so there's no flash. This file handles changes.
  */
 
-import { withTransition, swapLive, fetchDoc } from './live.js';
+import { withTransition, swapLive, fetchDoc, fromSavedCopy } from './live.js';
+import { revealPromos } from './app-promo.js';
 
 const KEY = 'bp-theme';
 const PREFS = ['light', 'dark', 'system'];
@@ -43,6 +44,58 @@ document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
     });
 });
 
+// Settings › This device: theme (for this visit, like the switch) and text
+// size (kept on this device). The buttons show which one is in use.
+function markPrefs() {
+    document.querySelectorAll('[data-pref-theme]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.prefTheme === (root.dataset.themePref || 'system'))));
+    document.querySelectorAll('[data-pref-text]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.prefText === (root.dataset.text || 'm'))));
+}
+document.querySelectorAll('[data-pref-theme]').forEach((b) => b.addEventListener('click', () => {
+    save(b.dataset.prefTheme);
+    applyTheme(b.dataset.prefTheme);
+    markPrefs();
+}));
+document.querySelectorAll('[data-pref-text]').forEach((b) => b.addEventListener('click', () => {
+    const size = b.dataset.prefText;
+    if (size === 'm') delete root.dataset.text; else root.dataset.text = size;
+    try { if (size === 'm') localStorage.removeItem('bp-text'); else localStorage.setItem('bp-text', size); } catch (e) { /* this page only */ }
+    markPrefs();
+}));
+markPrefs();
+
+// Dialogs opened by a button (admin: Download report). Tap outside to close.
+document.querySelectorAll('[data-open-dialog]').forEach((button) => button.addEventListener('click', () => {
+    const dialog = document.getElementById(button.dataset.openDialog);
+    if (!dialog?.showModal) return;
+    dialog.showModal();
+    dialog.addEventListener('click', (e) => { if (e.target === dialog) dialog.close(); }, { once: true });
+}));
+document.querySelectorAll('[data-close-dialog]').forEach((b) => b.addEventListener('click', () => b.closest('dialog')?.close()));
+// A download starts the file and closes the dialog (the page stays).
+document.querySelectorAll('dialog form[method="GET"]').forEach((f) => f.addEventListener('submit', () => setTimeout(() => f.closest('dialog')?.close(), 150)));
+
+// Picking a file uploads it at once (profile picture).
+document.querySelectorAll('input[type="file"][data-auto-submit]').forEach((input) => input.addEventListener('change', () => {
+    if (input.files?.length) input.form.requestSubmit ? input.form.requestSubmit() : input.form.submit();
+}));
+
+// Forms with data-remember keep the last choice of their radio buttons on this device.
+document.querySelectorAll('form[data-remember]').forEach((form) => {
+    const key = form.dataset.remember;
+    try {
+        const saved = JSON.parse(localStorage.getItem(key) || '{}');
+        Object.entries(saved).forEach(([name, value]) => {
+            const input = form.querySelector(`input[type="radio"][name="${CSS.escape(name)}"][value="${CSS.escape(String(value))}"]`);
+            if (input) input.checked = true;
+        });
+    } catch (e) { /* nothing saved */ }
+    form.addEventListener('change', () => {
+        const values = {};
+        form.querySelectorAll('input[type="radio"]:checked').forEach((r) => { values[r.name] = r.value; });
+        try { localStorage.setItem(key, JSON.stringify(values)); } catch (e) { /* this page only */ }
+    });
+});
+
 // Language menu: one open at a time; tap outside or press Esc to close.
 const picks = [...document.querySelectorAll('details[data-pick]')];
 picks.forEach((pick) => pick.addEventListener('toggle', () => {
@@ -74,9 +127,15 @@ document.addEventListener('click', async (event) => {
     event.preventDefault();
     if (link.getAttribute('aria-current')) return;
 
+    // The highlight slides to the tapped direction right away; the new
+    // content waits until it has finished sliding, so it doesn't jump.
+    link.parentElement.querySelectorAll('a[aria-current]').forEach((a) => a.removeAttribute('aria-current'));
+    link.setAttribute('aria-current', 'true');
+    const slid = new Promise((resolve) => { setTimeout(resolve, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240); });
+
     target.setAttribute('aria-busy', 'true');
     try {
-        const response = await fetch(link.href, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' });
+        const [response] = await Promise.all([fetch(link.href, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' }), slid]);
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const fresh = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector(link.dataset.swap);
         if (!fresh) throw new Error('Nothing to swap in');
@@ -183,6 +242,15 @@ function showSkeleton() {
     main.setAttribute('aria-busy', 'true');
 }
 
+// Phone tab bar: the red circle glides to a tab and takes its icon.
+function placeBead(bar, tab) {
+    const bead = bar.querySelector('[data-tab-bead]');
+    bar.classList.toggle('has-current', Boolean(tab));
+    if (!tab) return;
+    bar.style.setProperty('--tab-at', [...bar.querySelectorAll('a.tab')].indexOf(tab));
+    if (bead) bead.innerHTML = tab.querySelector('svg')?.outerHTML || '';
+}
+
 function endNav() {
     navTimers.forEach(clearTimeout);
     navTimers = [];
@@ -190,6 +258,8 @@ function endNav() {
     if (lit) { // back on this page (Back button): the menu shows this page again
         lit.now.removeAttribute('aria-current');
         lit.before.forEach((item) => item.setAttribute('aria-current', 'page'));
+        const bar = lit.now.closest('.tabbar-meniscus');
+        if (bar) placeBead(bar, lit.before[0]);
         lit = null;
     }
     const main = document.getElementById('main');
@@ -220,6 +290,8 @@ document.addEventListener('click', (event) => {
         lit = { now: link, before: [...menu.querySelectorAll('[aria-current]')] };
         lit.before.forEach((item) => item.removeAttribute('aria-current'));
         link.setAttribute('aria-current', 'page');
+        // Phone tab bar: the red circle glides to the tapped tab and takes its icon.
+        if (menu.classList.contains('tabbar-meniscus')) placeBead(menu, link);
     }
 });
 
@@ -237,7 +309,7 @@ document.querySelectorAll('[data-live][id]').forEach((section) => {
     const id = section.id;
     const every = (Number(section.dataset.live) || 30) * 1000;
 
-    setInterval(async () => {
+    const tick = async () => {
         const current = document.getElementById(id); // may have been swapped since
         if (!current || document.visibilityState !== 'visible') return;
         try {
@@ -247,6 +319,7 @@ document.querySelectorAll('[data-live][id]').forEach((section) => {
                 fresh.classList.remove('route-intro');
                 fresh.querySelectorAll('.route-intro').forEach((el) => el.classList.remove('route-intro'));
                 await swapLive(current, fresh);
+                revealPromos(document.getElementById(id) ?? document);
             } else {
                 current.querySelectorAll('[data-updated]').forEach((el, i) => {
                     el.textContent = fresh.querySelectorAll('[data-updated]')[i]?.textContent ?? el.textContent;
@@ -256,7 +329,29 @@ document.querySelectorAll('[data-live][id]').forEach((section) => {
         } catch (e) {
             current.classList.add('is-stale');
         }
-    }, every);
+    };
+    setInterval(tick, every);
+    // Opened from the phone's saved copy: the buses shown are old, so update now.
+    if (fromSavedCopy()) tick();
+    document.addEventListener('bp:old-page', tick);
+});
+
+// A page opened from the saved copy (or brought back with Back) is older
+// than it looks: live sections refresh (above, tracker.js) and Ally gets a
+// fresh form token for sending a complaint.
+function freshenOldPage() {
+    const helper = document.querySelector('[data-helper]');
+    if (!helper?.dataset.token) return;
+    fetch(helper.dataset.token, { headers: { Accept: 'application/json' }, cache: 'no-store', credentials: 'same-origin' })
+        .then((r) => r.json())
+        .then((d) => { if (d.token) helper.dataset.csrf = d.token; })
+        .catch(() => {});
+}
+if (fromSavedCopy()) freshenOldPage();
+window.addEventListener('pageshow', (event) => {
+    if (!event.persisted) return;
+    freshenOldPage();
+    document.dispatchEvent(new Event('bp:old-page'));
 });
 
 // ---------- Card carousels (announcements on the landing page) ----------
@@ -400,9 +495,15 @@ function askNewVisitor() {
 
     // Above the phone tab bar when it shows.
     const tabbar = document.querySelector('.tabbar');
-    if (tabbar && tabbar.offsetHeight) box.style.bottom = `${tabbar.offsetHeight + 12}px`;
+    if (tabbar && tabbar.offsetHeight) box.style.bottom = `${tabbar.offsetHeight + (tabbar.classList.contains('tabbar-meniscus') ? 40 : 12)}px`;
     document.body.append(box);
 }
+
+// Survey guide: only for a tab opened from the evaluation survey's link
+// (survey-guide.js). While it runs, the Help welcome and tours stay quiet.
+let surveyGuide = false;
+try { surveyGuide = /[?&]guide=passenger\b/.test(location.search) || !!sessionStorage.getItem('bp-guide'); } catch (e) { /* storage blocked */ }
+if (surveyGuide) import('./survey-guide.js').then((m) => m.boot()).catch(() => {});
 
 if (tourSteps) {
     document.querySelectorAll('[data-tour-start]').forEach((button) => {
@@ -411,16 +512,27 @@ if (tourSteps) {
     });
 
     const page = tourSteps.dataset.page;
-    const firstTimeHere = page && !seenPages().includes(page);
+    const firstTimeHere = page && !seenPages().includes(page) && !surveyGuide;
     if (store('local', HELP.guided) && firstTimeHere) {
         // A new visitor who said yes: show each page's tour the first time they open it.
         setTimeout(() => startTour(helpButton), 600);
     } else if (!store('local', HELP.never) && !store('local', HELP.guided) && !store('session', HELP.asked) && firstTimeHere) {
-        setTimeout(askNewVisitor, 900);
+        // Ask once the visitor has had a look: after they scroll a little, or
+        // after a few seconds. Never straight away over the page they came to see.
+        let asked = false;
+        const ask = () => {
+            if (asked) return;
+            asked = true;
+            removeEventListener('scroll', onScroll);
+            askNewVisitor();
+        };
+        const onScroll = () => { if (scrollY > innerHeight * 0.4) ask(); };
+        addEventListener('scroll', onScroll, { passive: true });
+        setTimeout(ask, 8000);
     }
 }
 
-// Pabama Helper: the chat button shows on public pages; the chat itself loads
+// Ally, the chat helper: the chat button shows on public pages; the chat itself loads
 // on the first tap.
 const helper = document.querySelector('[data-helper]');
 if (helper) {
@@ -444,7 +556,7 @@ if (helper) {
         document.addEventListener('pointerdown', tuck, { passive: true });
     }
 
-    // Ate Ally sent the passenger here to see something: point at it.
+    // Ally sent the passenger here to see something: point at it.
     try {
         const show = sessionStorage.getItem('bp-kondi-show');
         if (show) {
@@ -458,7 +570,10 @@ if (helper) {
     } catch (e) { /* nothing saved */ }
 }
 
-// Offline page and "Install app" on every page (public/sw.js).
+// "Get the app" spots: Android or iPhone only, never inside the app.
+revealPromos();
+
+// Pages saved on the phone, offline page, "Install app" (public/sw.js).
 if ('serviceWorker' in navigator && window.isSecureContext) {
     window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
 }
@@ -485,7 +600,7 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     if (here < 0) return;
 
     const blocked = (el) => {
-        if (el.closest('input, select, textarea, button, [contenteditable], .segmented, .helper, .pick, .tour-pop, .tour-spot, .carousel-track, .matrix-wrap, dialog')) return true;
+        if (el.closest('input, select, textarea, button, [contenteditable], .segmented, .route-map, .helper, .pick, .tour-pop, .tour-spot, .carousel-track, .matrix-wrap, dialog')) return true;
         // Anything that scrolls sideways keeps its own swipe.
         for (let n = el; n && n !== document.body; n = n.parentElement) {
             const o = getComputedStyle(n).overflowX;
@@ -550,4 +665,69 @@ if ('serviceWorker' in navigator && window.isSecureContext) {
     document.addEventListener('touchcancel', () => { if (start) reset(); }, { passive: true });
     // Coming back with the browser's Back button: put the page straight.
     window.addEventListener('pageshow', () => { main.style.transform = ''; });
+})();
+
+// PulsoIcon motion for Home's big buttons and the chat button. Only loaded
+// where such an icon is on the page, not under reduced motion, and only once
+// the page has finished loading and the phone is idle, so it never slows
+// the page down.
+if (document.querySelector('svg[data-icon-play]') && !matchMedia('(prefers-reduced-motion: reduce)').matches && !document.documentElement.classList.contains('lite')) {
+    const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 600));
+    const start = () => later(() => import('./icon-motion.js').catch(() => {}), { timeout: 2500 });
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+}
+
+// ---------- Pictures: fade in over their skeleton once loaded ----------
+document.querySelectorAll('.stage-photo').forEach((box) => {
+    const img = box.querySelector('.stage-bus-photo') || box.querySelector('img');
+    const done = () => box.classList.add('is-loaded');
+    if (!img || (img.complete && img.naturalWidth)) { done(); return; }
+    img.addEventListener('load', done, { once: true });
+    img.addEventListener('error', done, { once: true });
+    setTimeout(done, 4000); // never hide a picture for long on a slow phone
+});
+
+// ---------- Privacy choice: count trips or not (asked once, kept a year) ----------
+document.addEventListener('click', (event) => {
+    const answer = event.target.closest('[data-consent-answer]');
+    if (!answer) return;
+    const value = answer.dataset.consentAnswer === 'yes' ? 'yes' : 'no';
+    document.cookie = `bp_consent=${value}; Max-Age=${60 * 60 * 24 * 365}; Path=/; SameSite=Lax${location.protocol === 'https:' ? '; Secure' : ''}`;
+    const box = answer.closest('[data-consent]');
+    box?.classList.add('is-leaving');
+    setTimeout(() => box?.remove(), 250);
+    document.querySelectorAll('[data-consent-now]').forEach((el) => { el.textContent = el.dataset[value === 'yes' ? 'yes' : 'no']; });
+    // The Data Privacy page: show only the button that changes the answer.
+    document.querySelectorAll('[data-consent-state]').forEach((el) => { el.dataset.consentState = value; });
+});
+
+// ---------- Slow phone check (once): turn off decorative animation if frames lag ----------
+// After the page has loaded and gone quiet, time 45 frames. If they average
+// slower than about 30 per second, this phone gets "lite" from now on (no
+// moving bus, no pulsing buttons, no shimmer). Checked again after 2 weeks.
+(() => {
+    const root = document.documentElement;
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem('bp-lite-at') || 'null'); } catch (e) { saved = null; }
+    if (root.classList.contains('lite') && !saved) return; // memory or Data Saver already decided
+    if (saved && Date.now() - saved < 14 * 864e5) return;
+    const measure = () => {
+        if (document.hidden) return;
+        let n = 0; let slow = 0; let last = performance.now();
+        const frame = (t) => {
+            if (t - last > 34) slow++;
+            last = t;
+            if (++n < 45) { requestAnimationFrame(frame); return; }
+            const lag = slow > 12;
+            try {
+                localStorage.setItem('bp-lite', lag ? '1' : '0');
+                localStorage.setItem('bp-lite-at', JSON.stringify(Date.now()));
+            } catch (e) { /* private mode */ }
+            if (lag) root.classList.add('lite');
+        };
+        requestAnimationFrame(frame);
+    };
+    const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
+    addEventListener('load', () => later(measure, { timeout: 4000 }), { once: true });
 })();

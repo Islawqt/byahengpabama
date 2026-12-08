@@ -1,4 +1,9 @@
 <x-layouts.admin title="Buses" active="buses" heading="Buses" intro="Buses out of service are hidden from inspectors and passengers but keep their report history.">
+    <div class="day-strip rise" aria-label="Checkpoint reports each day, last 7 days">
+        @foreach ($days as $d)
+            <div @class(['is-today' => $d['day']->isToday()])>{{ $d['day']->isToday() ? 'Today' : $d['day']->format('D') }}<b>{{ $d['count'] }}</b></div>
+        @endforeach
+    </div>
     <div class="bento">
         <x-ui.card flush class="span-8" title="All buses">
             <x-slot:actions><x-ui.button size="sm" variant="secondary" :href="route('admin.buses.qr')" target="_blank">Print QR stickers</x-ui.button></x-slot:actions>

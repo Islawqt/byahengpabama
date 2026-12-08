@@ -91,6 +91,7 @@ class DemoSeeder extends Seeder
         // Never on the real site: these accounts share one known password.
         abort_unless(config('app.demo') || app()->runningUnitTests(), 403, 'DemoSeeder runs only in demo mode.');
         mt_srand(20261001);
+        $this->call(SampleShedSeeder::class);
 
         $users = collect(self::ACCOUNTS)->map(fn (array $a) => $this->remember(User::forceCreate([
             'name' => $a[0],

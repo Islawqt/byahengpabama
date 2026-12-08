@@ -7,7 +7,7 @@ use Illuminate\Support\Str;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A passenger complaint filed through Pabama Helper. Only admins see these.
+ * A passenger complaint filed through Ally, the chat helper. Only admins see these.
  */
 class Complaint extends Model
 {

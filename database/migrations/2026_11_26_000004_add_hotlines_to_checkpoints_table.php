@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 // Local emergency numbers for the town of each stop (police, rescue, fire,
-// hospital), shown by Ate Ally when a passenger reports an accident. Left
+// hospital), shown by Ally when a passenger reports an accident. Left
 // empty until an admin enters numbers confirmed with the town; 911 and the
 // Red Cross 143 are always shown.
 return new class extends Migration

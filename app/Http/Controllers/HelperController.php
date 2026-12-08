@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 
 /**
- * Ate Ally, the Pabama Helper: a rule-based chat helper (no AI). These endpoints give it the
+ * Ally, the chat helper: a rule-based chat helper (no AI). These endpoints give it the
  * current bus positions, fares, announcements and contacts, and take complaints.
  */
 class HelperController extends Controller
@@ -32,6 +32,8 @@ class HelperController extends Controller
 
         return response()->json([
             'ai' => $ai->enabled(),
+            // Towns and landmarks near each stop, for the chat's own rules.
+            'near' => HelperAi::NEAR,
             // Header numbers: buses on the road now and news posted in the last 3 days.
             'onRoad' => $tracker->positions()->filter(fn (BusPosition $p) => in_array($p->status, BusPosition::ON_ROAD, true))->count(),
             'newNews' => $fresh->count(),
@@ -70,14 +72,17 @@ class HelperController extends Controller
         $buses = $tracker->approaching($route, $stop, $along)->take(3)->values()->map(fn (BusPosition $p, int $n) => [
             'bus' => $p->bus->label(),
             'class' => __($p->bus->class->label()),
-            'status' => $p->status === BusPosition::AT_TERMINAL && $p->etaMinutes
-                ? __('about :time after it leaves', ['time' => Duration::minutes($p->etaMinutes)])
-                : __($p->statusLabel()),
+            'status' => match (true) {
+                $p->status === BusPosition::AT_TERMINAL && (bool) $p->etaMinutes => __('If it leaves now: about :time', ['time' => now()->addMinutes($p->etaMinutes)->format('g:i A')]),
+                $p->lateMinutes > 0 => __('Delayed').' · '.__(':time late', ['time' => Duration::minutes($p->lateMinutes)]),
+                $p->etaMinutes > 0 && $p->isMoving() => __('Around :time', ['time' => $p->arrivesAt()->format('g:i A')]),
+                default => __($p->statusLabel()),
+            },
             'tone' => BusPosition::toneFor($p->status),
             'eta' => match (true) {
                 $p->isStopped() => __('Stopped'),
                 $p->status === BusPosition::AT_TERMINAL => __('Not left yet'),
-                $p->status === BusPosition::DELAYED => __('Delayed'),
+                $p->status === BusPosition::DELAYED && $p->etaMinutes !== null => $p->arrivesAt()->format('g:i A'),
                 $p->etaMinutes === 0 => $n === 0 ? __('Arriving now') : __('Now'),
                 $p->etaMinutes === null => null,
                 default => Duration::minutes($p->etaMinutes),
@@ -116,17 +121,34 @@ class HelperController extends Controller
      */
     public function understand(Request $request, HelperAi $ai): JsonResponse
     {
-        $data = $request->validate(['text' => ['required', 'string', 'max:300']]);
+        $data = $request->validate([
+            'text' => ['required', 'string', 'max:300'],
+            'context' => ['nullable', 'array'],
+            'context.topic' => ['nullable', 'string', 'max:20'],
+            'context.from' => ['nullable', 'integer'],
+            'context.to' => ['nullable', 'integer'],
+            'context.recent' => ['nullable', 'array', 'max:2'],
+            'context.recent.*' => ['nullable', 'string', 'max:300'],
+        ]);
 
         $stops = BusRoute::with('checkpoints')->get()
             ->flatMap(fn (BusRoute $r) => $r->checkpoints)
             ->mapWithKeys(fn ($c) => [$c->id => $c->name])
             ->all();
 
-        return response()->json($ai->sort($data['text'], $stops));
+        return response()->json($ai->sort($data['text'], $stops, $data['context'] ?? []));
     }
 
-    /** Ate Ally's words in the given language (the site's own language is unchanged). */
+    /**
+     * The current form token. Pages the phone keeps (sw.js) can be older than
+     * the session, so they ask for a fresh token before sending anything.
+     */
+    public function token(): JsonResponse
+    {
+        return response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store');
+    }
+
+    /** Ally's words in the given language (the site's own language is unchanged). */
     public function text(string $locale): JsonResponse
     {
         $was = app()->getLocale();
@@ -147,7 +169,16 @@ class HelperController extends Controller
             'when' => ['nullable', 'string', 'max:60'],
             'details' => ['required', 'string', 'min:5', 'max:1000'],
             'contact' => ['nullable', 'string', 'max:120'],
+            // A hidden field people never see: bots that fill every box are turned away.
+            'website' => ['prohibited'],
         ]);
+
+        // The same complaint sent twice (double tap, weak signal): one ticket.
+        $same = Complaint::where('details', $data['details'])->where('category', $data['category'])
+            ->where('created_at', '>=', now()->subMinutes(10))->first();
+        if ($same) {
+            return response()->json(['ticket' => $same->ticket], 201);
+        }
 
         // On the shared demo site, contact details are never kept.
         if (config('app.demo')) {

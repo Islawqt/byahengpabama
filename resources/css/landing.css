@@ -358,3 +358,182 @@
     .matrix td strong { display: block; color: var(--ink); }
     .matrix td span { display: block; color: var(--ink-2); font-size: var(--fs-xs); }
 }
+
+@layer components {
+    /* ---------- Soft press (last, so it wins over the tile and button styles) ----------
+       Home's big buttons, the secondary buttons and the chat button look
+       slightly raised and sink in while pressed. Colours and text stay the
+       same, so they stay easy to read in both themes. */
+    .quick-tile, .btn-secondary, .helper-fab { box-shadow: var(--soft-up); }
+    .quick-tile { border-color: transparent; }
+    .quick-tile:active, .btn-secondary:active { box-shadow: var(--soft-down); transform: scale(0.97); }
+    .helper-fab:active { box-shadow: inset 3px 3px 8px rgb(0 0 0 / 0.3), inset -2px -2px 6px rgb(255 255 255 / 0.25); transform: scale(0.95); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .quick-tile, .btn-secondary { transition: box-shadow 140ms ease, transform 140ms ease, border-color 150ms, background-color var(--dur); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .quick-tile:active, .btn-secondary:active, .helper-fab:active { transform: none; }
+    }
+}
+
+/* ---------- The bus that drives the route as you scroll (scroll-road.js) ---------- */
+@layer components {
+    .page-main.has-road { position: relative; }
+    .has-road > .wrap { position: relative; z-index: 1; }
+    .scroll-road {
+        --sr-asphalt: #4A4A47; --sr-verge: #DCE6CF; --sr-tree: #7FA36A; --sr-tree2: #5E8A4E;
+        --sr-house: #C9C3B8; --sr-water: #BFD9E6;
+        position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+        contain: strict;
+    }
+    [data-theme="dark"] .scroll-road {
+        --sr-asphalt: #2A2C30; --sr-verge: #1C2A1F; --sr-tree: #2D4A33; --sr-tree2: #22392A;
+        --sr-house: #3A3A40; --sr-water: #1B2E3A;
+    }
+    .sr-svg { display: block; }
+    .sr-verge { fill: none; stroke: var(--sr-verge); stroke-width: 46; stroke-linecap: round; stroke-linejoin: round; }
+    .sr-road { fill: none; stroke: var(--sr-asphalt); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; }
+    .sr-done { fill: none; stroke: var(--brand); stroke-width: 22; stroke-linecap: round; stroke-linejoin: round; opacity: .9; }
+    .sr-lane { fill: none; stroke: #FFFFFF; stroke-width: 2; stroke-dasharray: 9 10; opacity: .75; }
+    .sr-tree { fill: var(--sr-tree); } .sr-tree2 { fill: var(--sr-tree2); } .sr-house { fill: var(--sr-house); }
+    .sr-river { fill: none; stroke: var(--sr-water); stroke-width: 10; stroke-linecap: round; }
+    .sr-stop circle { fill: #FFFFFF; stroke: #777777; stroke-width: 3; transition: stroke .25s; }
+    .sr-stop text { font: 700 11px var(--font-body); fill: var(--ink-2); paint-order: stroke; stroke: var(--canvas); stroke-width: 4px; stroke-linejoin: round; transition: fill .25s; }
+    .sr-stop.is-passed circle { stroke: var(--brand); }
+    .sr-stop.is-passed text { fill: var(--brand-text); }
+    .sr-glow { fill: url(#sr-glow); opacity: 0; transition: opacity .4s; }
+    .sr-beam { opacity: 0; transition: opacity .4s; }
+    .sr-tail { fill: #7A0000; }
+    [data-theme="dark"] .sr-glow, [data-theme="dark"] .sr-beam { opacity: 1; }
+    [data-theme="dark"] .sr-tail { fill: #FF3B3B; }
+
+    /* Text that sits on the page (not in a card) keeps a soft halo over the road. */
+    .has-road .section-header, .has-road #how-h { text-shadow: 0 0 6px var(--canvas), 0 0 12px var(--canvas); }
+
+    /* The card the bus is under turns see-through, like a cloud. */
+    /* No blur: blurring while scrolling is heavy on phones. A soft see-through is enough. */
+    .has-road .is-cloud {
+        background: color-mix(in srgb, var(--surface) 58%, transparent);
+        transition: background-color .35s;
+    }
+    /* Its own layer, turned around its front-middle (the road point). */
+    .sr-bus { position: absolute; left: 0; top: 0; width: 76px; height: 190px; transform-origin: 38px 110px; will-change: transform; }
+    .sr-bus svg { display: block; overflow: visible; }
+    .has-road :is(.card, .quick-tile, .news-card) { transition: background-color .35s; }
+
+    @media print { .scroll-road { display: none; } }
+}
+
+/* ---------- Pictures: a shimmering placeholder until they arrive ---------- */
+@layer components {
+    html.js .stage-photo:not(.is-loaded) { border-radius: 24px; }
+    html.js .stage-photo:not(.is-loaded) img { opacity: 0; }
+    html.js .stage-photo:not(.is-loaded)::before {
+        content: ""; position: absolute; inset: 8% 14%; border-radius: 24px;
+        background: var(--surface-2);
+    }
+    .stage-photo img { transition: opacity .35s ease; }
+    /* ---------- The route at a glance (under the bus) ---------- */
+
+    .hero-strip {
+        display: block;
+        width: 100%;
+        max-width: 860px;
+        margin: var(--s-5) auto 0;
+        padding: var(--s-3) var(--s-4) var(--s-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        transition: border-color var(--dur);
+    }
+    .hero-strip:hover { border-color: var(--brand); }
+    .hero-strip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .hero-strip-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+    .hero-strip-route { font-size: var(--fs-sm); font-weight: 700; }
+
+    /* Dots sit on one line; names under them. Buses ride above the line. */
+    .route-strip { position: relative; margin: var(--s-2) 12px 0; padding-top: 26px; }
+    .strip-track { position: absolute; top: 26px; left: 0; right: 0; height: 0; }
+    .strip-line { position: absolute; inset: -2px 0 auto 0; height: 4px; border-radius: 2px; background: var(--brand); }
+    .strip-stops { position: relative; height: 44px; margin: 0; padding: 0; list-style: none; }
+    .strip-stop { position: absolute; top: 0; left: var(--at); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
+    .strip-dot { width: 12px; height: 12px; margin-top: -6px; border: 3px solid var(--ink); border-radius: 50%; background: var(--surface); }
+    .strip-stop.is-end .strip-dot { width: 16px; height: 16px; margin-top: -8px; }
+    .strip-name { margin-top: 6px; color: var(--ink-2); font-size: var(--fs-xs); white-space: nowrap; }
+    .strip-stop.is-end .strip-name { color: var(--ink); font-weight: 700; }
+    /* The first and last names line up with the card's edges instead of hanging over. */
+    .strip-stop:first-child { align-items: flex-start; transform: translateX(-6px); }
+    .strip-stop:last-child { align-items: flex-end; transform: translateX(calc(-100% + 6px)); }
+
+    .strip-bus {
+        position: absolute; bottom: 8px; left: var(--at); transform: translateX(-50%);
+        display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 5px 0 3px;
+        border-radius: var(--r-pill); background: var(--ink); color: var(--surface);
+        font-size: 11px; font-weight: 700; white-space: nowrap;
+        transition: left 600ms ease;
+    }
+    .strip-bus svg { width: 13px; height: 13px; }
+    /* Second row for a bus right beside another, joined to the line by a tick. */
+    .route-strip.has-two-rows { padding-top: 50px; }
+    .route-strip.has-two-rows .strip-track { top: 50px; }
+    .strip-bus.is-raised { bottom: 32px; }
+    .strip-bus.is-raised::after { content: ""; position: absolute; top: 100%; left: 50%; height: 12px; border-left: 2px solid var(--ink); }
+    .strip-bus-terminal, .strip-bus-arrived { background: var(--surface); color: var(--ink); outline: 2px solid var(--border-strong); }
+
+    /* Wider screens name every stop, in two staggered rows so long names never touch. */
+    @media (min-width: 640px) {
+        .strip-stops { height: 62px; }
+        .strip-stop:nth-child(even) .strip-name { margin-top: 24px; }
+        .strip-stop:nth-child(even) .strip-name::before {
+            content: ""; position: absolute; top: 8px; left: 50%; height: 20px; border-left: 1px dotted var(--border-strong);
+        }
+    }
+
+    /* A phone shows only the two ends by name; the dots still mark every stop. */
+    @media (max-width: 639.98px) {
+        .hero-strip { margin-top: var(--s-4); padding-inline: var(--s-3); }
+        .strip-stop:not(.is-end) .strip-name { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .strip-bus { transition: none; } }
+
+    /* ---------- How it works: icons joined by one line ---------- */
+
+    .how { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+    .how-step { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-5); }
+    .how-step:last-child { padding-bottom: 0; }
+    /* The line from one icon down to the next. */
+    .how-step:not(:last-child)::before {
+        content: ""; position: absolute; top: 56px; bottom: 0; left: 27px; width: 2px;
+        background: repeating-linear-gradient(to bottom, var(--brand) 0 6px, transparent 6px 12px);
+    }
+    .how-icon {
+        position: relative; display: grid; place-items: center; width: 56px; height: 56px;
+        border-radius: 50%; background: var(--surface); color: var(--brand-text);
+        box-shadow: inset 0 0 0 2px var(--brand);
+    }
+    .how-icon svg { width: 26px; height: 26px; }
+    .how-num {
+        position: absolute; top: -4px; right: -4px; display: grid; place-items: center;
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--brand); color: var(--brand-ink); font-size: 12px; font-weight: 700;
+    }
+    .how-body { padding-top: var(--s-2); }
+
+    /* Tablet: the three steps side by side, the line running across. */
+    @media (min-width: 640px) and (max-width: 1023.98px) {
+        .how { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+        .how-step { grid-template-columns: 1fr; justify-items: center; text-align: center; padding-bottom: 0; }
+        .how-step:not(:last-child)::before {
+            top: 27px; bottom: auto; left: calc(50% + 36px); right: calc(-50% + 36px - var(--s-4)); width: auto; height: 2px;
+            background: repeating-linear-gradient(to right, var(--brand) 0 6px, transparent 6px 12px);
+        }
+        .how-body { padding-top: 0; }
+    }
+}
+
+@layer components {
+    .hero-strip + .stage-actions { margin-top: var(--s-5); }
+}

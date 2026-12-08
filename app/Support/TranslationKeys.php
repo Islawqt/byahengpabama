@@ -16,7 +16,7 @@ class TranslationKeys
         'Advisory', 'Schedule', 'Fare Update', 'Holiday', 'Route Change',
         'Ordinary', 'Aircon', 'Ordinary bus', 'Aircon bus', 'Admin', 'Line Inspector',
         'Breakdown', 'Flat tire', 'Other problem',
-        // Pabama Helper complaints (App\Models\Complaint)
+        // Ally (chat helper) complaints (App\Models\Complaint)
         'Overcharging', 'Rude driver or conductor', 'Reckless driving', 'Bus did not stop', 'Something else',
         'New', 'In progress', 'Resolved',
     ];

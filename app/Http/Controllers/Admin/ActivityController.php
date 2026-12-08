@@ -22,6 +22,8 @@ class ActivityController extends Controller
         'report.kept' => 'Kept flagged report',
         'report.flagged' => 'Sent a report after the check',
         'demo.blocked' => 'Blocked on the demo',
+        'backup.created' => 'Made a backup',
+        'backup.downloaded' => 'Downloaded a backup',
     ];
 
     public function __invoke(): View

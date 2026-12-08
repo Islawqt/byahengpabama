@@ -87,12 +87,24 @@ class BusTracker
                 && $p->checkpoint->pivot->sequence <= $stop->pivot->sequence
                 && ! $this->hasLeft($p, $stop, $extra))
             ->map(function (BusPosition $p) use ($route, $stop, $extra) {
-                $minutes = $this->minutesBetween($route, $p->checkpoint, $stop) + $extra;
+                $usual = $this->minutesBetween($route, $p->checkpoint, $stop) + $extra;
+                $minutes = $usual;
+                $late = 0;
 
                 // A bus waiting at the terminal hasn't started moving, so the
                 // clock only starts once it departs.
                 if ($p->status !== BusPosition::AT_TERMINAL) {
-                    $minutes = max(0, $minutes - (int) $p->report->reported_at->diffInMinutes(now()));
+                    $elapsed = (int) $p->report->reported_at->diffInMinutes(now());
+                    $minutes = max(0, $usual - $elapsed);
+
+                    // Overdue at its next checkpoint: it hasn't got there yet,
+                    // so it still needs at least the usual time from there.
+                    // The arrival moves later on its own while no report comes.
+                    if ($p->status === BusPosition::DELAYED) {
+                        $next = $route->nextReporting($p->checkpoint);
+                        $minutes = max(1, $this->minutesBetween($route, $next, $stop) + $extra);
+                        $late = max(0, $elapsed + $minutes - $usual);
+                    }
                 }
 
                 $status = $p->status === BusPosition::IN_TRANSIT
@@ -101,7 +113,7 @@ class BusTracker
                         : $p->status;
 
                 // A stopped bus has no arrival time; the next running bus takes its place.
-                return new BusPosition($p->bus, $p->report, $p->route, $p->checkpoint, $status, $p->isStopped() ? null : $minutes, $p->problem);
+                return new BusPosition($p->bus, $p->report, $p->route, $p->checkpoint, $status, $p->isStopped() ? null : $minutes, $p->problem, $late);
             })
             ->sortBy(fn (BusPosition $p) => [$p->isStopped() ? 1 : 0, $p->etaMinutes ?? PHP_INT_MAX])
             ->values();
@@ -136,10 +148,32 @@ class BusTracker
             return (float) $index;
         }
 
-        $expected = max(1, $this->minutesBetween($position->route, $stops[$index], $stops[$index + 1]));
+        // Toward the next checkpoint that can report it, passing any waiting
+        // sheds on the way; it stops just short of that checkpoint.
+        $next = $position->route->nextReporting($stops[$index]) ?? $stops[$index + 1];
+        $expected = max(1, $this->minutesBetween($position->route, $stops[$index], $next));
         $elapsed = $position->report->reported_at->diffInMinutes(now());
+        $span = $next->pivot->sequence - 1 - $index;
+        $done = min(0.9, max(0, $elapsed / $expected));
 
-        return $index + min(0.9, max(0, $elapsed / $expected));
+        if ($span <= 1) {
+            return $index + $done;
+        }
+
+        // Turn "share of the time to the checkpoint" into a stop index by the
+        // minutes each stop is from the start.
+        $origin = $stops[0];
+        $mins = fn (Checkpoint $c) => $this->minutesBetween($position->route, $origin, $c);
+        $at = $mins($stops[$index]) + $done * ($mins($next) - $mins($stops[$index]));
+        for ($k = $index; $k < $index + $span; $k++) {
+            $a = $mins($stops[$k]);
+            $b = $mins($stops[$k + 1]);
+            if ($at <= $b || $k === $index + $span - 1) {
+                return $k + ($b > $a ? min(0.999, max(0, ($at - $a) / ($b - $a))) : 0);
+            }
+        }
+
+        return $index + $done;
     }
 
     private function position(Bus $bus): BusPosition
@@ -176,7 +210,8 @@ class BusTracker
      */
     private function isOverdue(BusRoute $route, Checkpoint $checkpoint, CheckpointReport $report): bool
     {
-        $next = $route->checkpoints->firstWhere('pivot.sequence', $checkpoint->pivot->sequence + 1);
+        // The next place a Line Inspector can report it (waiting sheds have none).
+        $next = $route->nextReporting($checkpoint);
 
         if (! $next) {
             return false;

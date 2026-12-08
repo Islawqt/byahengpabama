@@ -16,7 +16,7 @@ use Symfony\Component\HttpFoundation\Response;
 class DemoGuard
 {
     public const BLOCKED = [
-        'password.update', 'password.change.update', 'profile.update',
+        'password.update', 'password.change.update', 'profile.update', 'profile.avatar', 'profile.avatar.destroy',
         'admin.accounts.store', 'admin.accounts.destroy', 'admin.accounts.password',
         'admin.settings.update',
     ];

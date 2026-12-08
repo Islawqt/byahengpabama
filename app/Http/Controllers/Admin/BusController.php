@@ -21,6 +21,11 @@ class BusController extends Controller
                 ->orderBy('number')
                 ->get(),
             'classes' => BusClass::cases(),
+            // Reports each day for the last week (the strip at the top).
+            'days' => collect(range(6, 0))->map(fn ($n) => today()->subDays($n))->map(fn ($d) => [
+                'day' => $d,
+                'count' => \App\Models\CheckpointReport::whereBetween('reported_at', [$d, $d->copy()->endOfDay()])->count(),
+            ]),
         ]);
     }
 

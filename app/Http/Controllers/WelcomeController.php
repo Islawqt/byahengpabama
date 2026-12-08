@@ -9,6 +9,7 @@ use App\Services\BusTracker;
 use App\Services\FareCalculator;
 use App\Services\FareMatrix;
 use App\Support\BusPreference;
+use App\Support\RouteMap;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -32,6 +33,7 @@ class WelcomeController extends Controller
             'routes' => $routes,
             'route' => $route,
             'positions' => $positions,
+            'map' => $route ? RouteMap::data($route, $positions, $tracker) : null,
             'pinned' => $pinned,
             'latest' => $latest,
             'fare' => $fares->schedule(),

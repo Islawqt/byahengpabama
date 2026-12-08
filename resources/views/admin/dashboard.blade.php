@@ -1,85 +1,154 @@
-<x-layouts.admin title="Bus tracking" active="tracking" heading="Bus tracking" intro="Live status from Line Inspector checkpoint reports. Updates by itself every 30 seconds.">
+@php($hour = (int) now()->format("G"))
+<x-layouts.admin title="Dashboard" active="tracking" :heading="($hour < 12 ? 'Good morning' : ($hour < 18 ? 'Good afternoon' : 'Good evening')).', '.\Illuminate\Support\Str::before(auth()->user()->name, ' ')" :intro="now()->format('l, M j').' · live from Line Inspector checkpoint reports.'">
     {{-- Without JavaScript, reload now and then; with it, ui.js updates this section in place. --}}
-    <x-slot:head><noscript><meta http-equiv="refresh" content="30"></noscript></x-slot:head>
-    <x-slot:actions><x-ui.button :href="route('admin.buses.index')" icon="bus">Add a bus</x-ui.button></x-slot:actions>
+    <x-slot:head><noscript><meta http-equiv="refresh" content="30"></noscript>@vite('resources/js/route-map.js')</x-slot:head>
 
-    @if ($newComplaints)
-        <x-ui.alert tone="warn" class="mb-4" :title="$newComplaints === 1 ? '1 new complaint' : $newComplaints.' new complaints'">
-            <a href="{{ route('admin.complaints.index', ['status' => 'new']) }}">Open complaints</a>
-        </x-ui.alert>
-    @endif
     <div id="dashboard-live" data-live="30" data-version="{{ $version }}">
     <p class="muted text-sm mb-3"><span class="live-dot" aria-hidden="true"></span><span data-updated>Updated {{ now()->format('g:i A') }}</span></p>
 
-    <div class="bento mb-6">
-        <x-ui.stat class="span-3" label="Buses in service" :value="$stats['active_buses']" />
-        <x-ui.stat class="span-3" label="On the road now" :value="$stats['on_the_road']" tone="ok" :hint="collect([$stats['stopped'] ? $stats['stopped'].' stopped with a problem' : null, $stats['delayed'] ? $stats['delayed'].' delayed: no report at the next checkpoint yet' : null])->filter()->implode(' · ') ?: null" />
-        <x-ui.stat class="span-3" label="Reports today" :value="$stats['reports_today']" />
-        <x-ui.stat class="span-3" label="Inspectors reporting today" :value="$stats['inspectors_today']" />
+    <div class="dash-grid">
+        {{-- The hero: one direction on the map, and the bus furthest along it. --}}
+        @if ($route && $map)
+                        @php($p = $lead['position'] ?? null)
+            <section class="hero-trip route-card rise" style="--i: 0" aria-labelledby="hero-h" data-tour="map">
+                <div class="hero-trip-head">
+                    <div>
+                        <p class="hero-trip-label">{{ $p ? 'BUS '.$p->bus->number.' · '.mb_strtoupper(__($p->bus->class->label())) : 'NO BUS ON THE ROAD' }}</p>
+                        <p class="hero-trip-big" id="hero-h">{{ $route->origin()?->code ?? $route->origin()?->name }}</p>
+                        <p class="hero-trip-label">{{ $route->origin()?->name }}</p>
+                    </div>
+                    <div class="hero-trip-mid">
+                        @if ($p && $p->etaMinutes !== null && $lead['next'])
+                            <p class="num">{{ \App\Support\Duration::minutes((int) $p->etaMinutes) }}</p>
+                            <p class="hero-trip-label">to {{ $lead['next']->name }}</p>
+                        @elseif ($p)
+                            <p class="num">{{ $p->statusLabel() }}</p>
+                            <p class="hero-trip-label">at {{ $p->checkpoint?->name }}</p>
+                        @endif
+                    </div>
+                    <div style="text-align:right">
+                        <p class="hero-trip-label">&nbsp;</p>
+                        <p class="hero-trip-big">{{ $route->destination()?->code ?? $route->destination()?->name }}</p>
+                        <p class="hero-trip-label">{{ $route->destination()?->name }}</p>
+                    </div>
+                </div>
+                @if ($routes->count() > 1)
+                    <nav class="direction-switch" aria-label="Direction">
+                        @foreach ($routes as $option)
+                            <a href="{{ route('admin', ['route' => $option->id]) }}" @if ($option->is($route)) aria-current="true" @endif>{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</a>
+                        @endforeach
+                    </nav>
+                @endif
+                <x-route-map :map="$map">
+                    <x-route-line :route="$route" :positions="$positions->filter(fn ($x) => $x->route?->is($route))" />
+                </x-route-map>
+                @if ($p)
+                    <ol class="trip-progress" style="--done: {{ $lead['stops']->count() > 1 ? round($lead['at'] / ($lead['stops']->count() - 1), 3) : 0 }}" aria-label="Bus {{ $p->bus->number }} along the route">
+                        @foreach ($lead['stops'] as $i => $stop)
+                            <li class="{{ $i < $lead['at'] ? 'is-done' : ($i === $lead['at'] ? 'is-now' : '') }}" @if ($i === $lead['at']) aria-current="step" @endif><i></i><abbr title="{{ $stop->name }}">{{ $stop->code ?: $stop->name }}</abbr></li>
+                        @endforeach
+                    </ol>
+                @endif
+            </section>
+        @endif
+
+        <div class="dash-side">
+        <div class="dash-tiles">
+            <x-admin.spark-tile dark :i="1" label="On the road now" icon="bus" :value="$stats['on_the_road']" :of="$stats['active_buses']" :values="$week['buses']" color="#FF8A80"
+                :hint="collect([$stats['stopped'] ? $stats['stopped'].' stopped' : null, $stats['delayed'] ? $stats['delayed'].' delayed' : null])->filter()->implode(' · ') ?: 'Buses reported each day'" />
+            <x-admin.spark-tile :i="2" label="Reports today" icon="check-circle" :value="$stats['reports_today']" :values="$week['reports']"
+                :hint="$stats['inspectors_today'] ? $stats['inspectors_today'].' '.\Illuminate\Support\Str::plural('inspector', $stats['inspectors_today']).' reporting today' : null" />
+            <x-admin.spark-tile :i="3" label="New complaints" icon="mail" :value="$newComplaints" :values="$week['complaints']" color="var(--warn)"
+                :hint="$newComplaints ? ($newComplaints === 1 ? '1 new complaint' : $newComplaints.' new complaints').' to read' : 'All caught up'" />
+            <x-admin.spark-tile :i="4" label="Passenger lookups" icon="search" :value="$stats['lookups_today']" :values="$week['lookups']" color="var(--ok)" />
+        </div>
+            <x-ui.card title="Needs your check" subtitle="Reports to check, bus problems and new complaints, in one place." class="rise dash-check" style="--i: 5">
+                @php($problems = $positions->filter(fn ($x) => $x->problem))
+                @if ($flagged->isEmpty() && $problems->isEmpty() && $openComplaints->isEmpty())
+                        <x-ui.empty title="Nothing to check" icon="check-circle">Flagged reports, bus problems and new complaints show up here.</x-ui.empty>
+                @else
+                        <ul>
+                            @foreach ($flagged as $report)
+                                    <li class="dash-check-row">
+                                        <x-ui.badge tone="warn">Report</x-ui.badge>
+                                        <div class="dash-check-text">
+                                                <b>{{ $report->bus->label() }} at {{ $report->checkpoint->name }}</b>
+                                                <small>{{ $report->flag }} By {{ $report->inspector?->name ?? 'Deleted account' }} · {{ $report->reported_at->format('M j, g:i A') }}</small>
+                                        </div>
+                                        <div class="dash-check-actions">
+                                                <form method="POST" action="{{ route('admin.reports.keep', $report) }}">@csrf @method('PATCH')<x-ui.button type="submit" variant="secondary" size="sm">Keep</x-ui.button></form>
+                                                <form method="POST" action="{{ route('admin.reports.void', $report) }}">@csrf @method('DELETE')<x-ui.button type="submit" variant="danger" size="sm">Void</x-ui.button></form>
+                                        </div>
+                                    </li>
+                            @endforeach
+                            @foreach ($problems as $position)
+                                    <li class="dash-check-row">
+                                        <x-ui.badge tone="danger">Problem</x-ui.badge>
+                                        <div class="dash-check-text">
+                                                <b>{{ $position->bus->label() }} · {{ $position->problem->label() }}</b>
+                                                <small>{{ $position->checkpoint?->name ?? '—' }} · {{ $position->problem->reported_at->diffForHumans(short: true) }}</small>
+                                        </div>
+                                    </li>
+                            @endforeach
+                            @foreach ($openComplaints as $complaint)
+                                    <li class="dash-check-row">
+                                        <x-ui.badge tone="ok">Complaint</x-ui.badge>
+                                        <div class="dash-check-text">
+                                                <b>{{ $complaint->ticket }} · {{ \App\Models\Complaint::CATEGORIES[$complaint->category] ?? $complaint->category }}</b>
+                                                <small>{{ \App\Models\Complaint::STATUSES[$complaint->status] ?? $complaint->status }} · {{ $complaint->created_at->diffForHumans(short: true) }}</small>
+                                        </div>
+                                        <x-ui.button size="sm" variant="secondary" :href="route('admin.complaints.index', ['status' => $complaint->status])">Open</x-ui.button>
+                                    </li>
+                            @endforeach
+                        </ul>
+                @endif
+            </x-ui.card>
+        </div>
     </div>
 
-    @if ($flagged->isNotEmpty())
-        <x-ui.card title="Reports to check" subtitle="Sent after the inspector was asked whether it was the right bus. Keep it, or void it if it was wrong." class="mb-6">
-            <ul class="grid gap-3">
-                @foreach ($flagged as $report)
-                    <li class="flex flex-wrap items-start justify-between gap-3">
-                        <div class="min-w-0">
-                            <p class="font-semibold">{{ $report->bus->label() }} at {{ $report->checkpoint->name }} · {{ $report->reported_at->format('M j, g:i A') }}</p>
-                            <p class="muted text-sm">{{ $report->flag }} By {{ $report->inspector?->name ?? 'Deleted account' }}.</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <form method="POST" action="{{ route('admin.reports.keep', $report) }}">@csrf @method('PATCH')<x-ui.button type="submit" variant="secondary" size="sm">Keep</x-ui.button></form>
-                            <form method="POST" action="{{ route('admin.reports.void', $report) }}">@csrf @method('DELETE')<x-ui.button type="submit" variant="danger" size="sm">Void</x-ui.button></form>
-                        </div>
-                    </li>
-                @endforeach
-            </ul>
-        </x-ui.card>
-    @endif
-
-    <x-ui.card flush title="Buses" data-tour="buses">
-        @if ($positions->isEmpty())
-            <x-ui.empty title="No buses yet" icon="bus">
-                Add your buses first; inspectors can then report them at checkpoints.
-                <x-slot:actions><x-ui.button size="sm" :href="route('admin.buses.index')">Add a bus</x-ui.button></x-slot:actions>
-            </x-ui.empty>
-        @else
-            <table class="data-table" data-stack="md">
-                <thead><tr><th>Bus</th><th>Route</th><th>Status</th><th>Last checkpoint</th><th>Reported by</th><th class="num">Time</th></tr></thead>
-                <tbody>
+    <div class="dash-row">
+        <x-ui.card title="Buses" subtitle="Where each bus was last reported. Updates by itself." data-tour="buses" class="rise" style="--i: 6">
+            @if ($positions->isEmpty())
+                <x-ui.empty title="No buses yet" icon="bus">
+                    Add your buses first; inspectors can then report them at checkpoints.
+                    <x-slot:actions><x-ui.button size="sm" :href="route('admin.buses.index')">Add a bus</x-ui.button></x-slot:actions>
+                </x-ui.empty>
+            @else
+                <ul class="dash-buses">
                     @foreach ($positions as $position)
-                        <tr style="view-transition-name: dash-bus-{{ $position->bus->id }}">
-                            <td data-label="Bus" class="font-semibold">{{ $position->bus->label() }}</td>
-                            <td data-label="Route">{{ $position->route?->name ?? '—' }}</td>
-                            <td data-label="Status">
-                                <x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" />
+                        <li class="dash-bus" style="view-transition-name: dash-bus-{{ $position->bus->id }}">
+                            <p class="dash-bus-no">{{ $position->bus->number }}<small>{{ __($position->bus->class->label()) }}</small></p>
+                            <div class="dash-bus-at min-w-0">
+                                <small>{{ $position->route?->name ?? 'No route yet' }}</small>
+                                @if ($position->report)
+                                    <b data-watch="at-{{ $position->bus->id }}">{{ $position->report->checkpoint->name }}</b>
+                                    · {{ $position->report->reported_at->format('g:i A') }} <span class="muted">({{ $position->report->reported_at->diffForHumans(short: true) }}{{ $position->report->inspector ? ', '.$position->report->inspector->name : '' }})</span>
+                                @else
+                                    <span class="muted">Never reported</span>
+                                @endif
                                 @if ($position->problem)
                                     <p class="text-sm mt-1"><span class="font-semibold">{{ $position->problem->label() }}</span>
                                         <span class="muted">· {{ $position->problem->reported_at->diffForHumans(short: true) }}{{ $position->problem->reporter ? ' · '.$position->problem->reporter->name : '' }}</span></p>
-                                    <form method="POST" action="{{ route('admin.problems.resolve', $position->problem) }}" class="mt-1">
+                                @endif
+                            </div>
+                            <div class="dash-bus-side">
+                                <x-ui.status-badge :status="$position->status" data-watch="status-{{ $position->bus->id }}" />
+                                @if ($position->problem)
+                                    <form method="POST" action="{{ route('admin.problems.resolve', $position->problem) }}">
                                         @csrf @method('PATCH')
                                         <x-ui.button type="submit" size="sm" variant="secondary">Back on the road</x-ui.button>
                                     </form>
                                 @endif
-                            </td>
-                            <td data-label="Last checkpoint" data-watch="at-{{ $position->bus->id }}">{{ $position->report?->checkpoint->name ?? '—' }}</td>
-                            <td data-label="Reported by">{{ $position->report?->inspector?->name ?? '—' }}</td>
-                            <td data-label="Time" class="num">
-                                @if ($position->report)
-                                    {{ $position->report->reported_at->format('g:i A') }}
-                                    <span class="muted">· {{ $position->report->reported_at->diffForHumans(short: true) }}</span>
-                                @else
-                                    Never reported
-                                @endif
-                            </td>
-                        </tr>
+                            </div>
+                        </li>
                     @endforeach
-                </tbody>
-            </table>
-        @endif
-    </x-ui.card>
+                </ul>
+            @endif
+        </x-ui.card>
 
-    <x-ui.card flush title="Latest checkpoint reports" subtitle="The ten most recent reports from all inspectors" class="mt-6">
+    </div>
+
+    <x-ui.card flush title="Latest checkpoint reports" subtitle="The ten most recent reports from all inspectors" class="mt-4 rise" style="--i: 7">
         @if ($recent->isEmpty())
             <x-ui.empty title="No reports yet" icon="clock">Reports appear here as inspectors mark buses at checkpoints.</x-ui.empty>
         @else
@@ -102,9 +171,9 @@
     </div>
     <x-tour :steps="[
         [['.admin-tabbar', '.admin-nav'], 'Menu', 'Manage buses, routes and fares, bulletins, staff accounts and settings. On a phone, More shows every page.'],
-        ['.bento', 'Today at a glance', 'Buses in service, buses on the road, and the reports sent today.'],
+        ['[data-tour=map]', 'On the road', 'Each direction on the map, with the bus furthest along it and where it is among the stops.'],
+        ['.dash-tiles', 'Today at a glance', 'Buses on the road, reports, new complaints and passenger lookups, each with the last 7 days.'],
         ['[data-tour=buses]', 'Buses', 'Where each bus was last reported, by whom, and when. It updates by itself.'],
-        ['.section-header .btn', 'Add a bus', 'Register a new bus and its route.'],
         ['.help-btn', 'Help', 'Tap Help on this page to see this guide again.'],
     ]" />
 </x-layouts.admin>

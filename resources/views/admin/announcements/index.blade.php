@@ -1,5 +1,5 @@
 @php($tones = ['draft' => 'neutral', 'scheduled' => 'info', 'live' => 'ok', 'expired' => 'neutral'])
-<x-layouts.admin title="Bulletins" active="bulletins" heading="Bulletins" intro="Announcements on the landing page and the Announcements page. Pinned posts show first.">
+<x-layouts.admin title="News" active="bulletins" heading="News" intro="Posts on the Home page and the News page. Pinned posts show first.">
     <x-slot:actions>
         <x-ui.button variant="secondary" :href="route('admin.categories.index')">Categories</x-ui.button>
         <x-ui.button :href="route('admin.announcements.create')" icon="info">New post</x-ui.button>

@@ -4,6 +4,8 @@
 @import './components.css';
 @import './motion.css';
 @import './staff.css';
+@import './admin.css';
+@import './bus-scene.css';
 @import './landing.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

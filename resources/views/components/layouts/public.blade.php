@@ -59,18 +59,38 @@
                 <p class="footer-legal">
                     <span>&copy; {{ now()->year }} Pabama Corporation</span>
                     <a href="{{ route('privacy') }}">{{ __('Data Privacy') }}</a>
+                    <a href="{{ route('terms') }}">{{ __('Terms of Use') }}</a>
+                    <a href="{{ route('app') }}" data-app-for="{{ \App\Support\AndroidApp::available() ? 'android ios' : 'ios' }}" hidden>{{ __('Get the app') }}</a>
                 </p>
             </div>
         </footer>
 
         @include('partials.helper')
 
-        {{-- Phones: the main pages are one thumb-tap away. --}}
+        {{-- Asks once whether we may count trips (no names, no ads). Until the
+             passenger answers, nothing is counted; "Decline" keeps it that way. --}}
+        @if (! in_array(request()->cookie('bp_consent'), ['yes', 'no'], true))
+            <section class="consent" data-consent role="region" aria-label="{{ __('Privacy choice') }}">
+                <p>{{ __('May we count which stops you look up, without your name, so Pabama can plan trips better? No ads.') }} <a href="{{ route('privacy') }}#trip-counts">{{ __('Privacy') }}</a></p>
+                <div class="consent-actions">
+                    <button type="button" class="btn btn-secondary" data-consent-answer="no">{{ __('Decline') }}</button>
+                    <button type="button" class="btn btn-primary" data-consent-answer="yes">{{ __('Accept') }}</button>
+                </div>
+            </section>
+        @endif
+
+        {{-- Phones: the main pages are one thumb-tap away. The current tab is
+             tinted, and the tapped tab lights up at once (ui.js). --}}
+        @php($tabs = [
+            ['href' => route('welcome'), 'icon' => 'home', 'label' => __('Home'), 'on' => request()->routeIs('welcome')],
+            ['href' => route('passenger'), 'icon' => 'bus', 'label' => __('Track a bus'), 'on' => $active === 'track'],
+            ['href' => route('fares'), 'icon' => 'calculator', 'label' => __('Fares'), 'on' => $active === 'fares'],
+            ['href' => route('announcements.index'), 'icon' => 'megaphone', 'label' => __('News'), 'on' => $active === 'announcements'],
+        ])
         <nav class="tabbar" aria-label="{{ __('Main') }}">
-            <a class="tab" href="{{ route('welcome') }}" @if (request()->routeIs('welcome')) aria-current="page" @endif><x-ui.icon name="home" /><span>{{ __('Home') }}</span></a>
-            <a class="tab" href="{{ route('passenger') }}" @if ($active === 'track') aria-current="page" @endif><x-ui.icon name="bus" /><span>{{ __('Track a bus') }}</span></a>
-            <a class="tab" href="{{ route('fares') }}" @if ($active === 'fares') aria-current="page" @endif><x-ui.icon name="calculator" /><span>{{ __('Fares') }}</span></a>
-            <a class="tab" href="{{ route('announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><x-ui.icon name="megaphone" /><span>{{ __('News') }}</span></a>
+            @foreach ($tabs as $tab)
+                <a class="tab" href="{{ $tab['href'] }}" @if ($tab['on']) aria-current="page" @endif><x-ui.icon :name="$tab['icon']" /><span>{{ $tab['label'] }}</span></a>
+            @endforeach
         </nav>
     </div>
 </x-layouts.base>

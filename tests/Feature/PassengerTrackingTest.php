@@ -24,7 +24,11 @@ function arrivals(TestResponse $response): string
 {
     $html = $response->getContent();
 
-    return substr($html, strpos($html, 'id="live"'), strpos($html, 'class="route-line"') - strpos($html, 'id="live"'));
+    // From the list heading to the end of the page (the map now comes first).
+    $start = strpos($html, 'class="live-status"');
+
+    // …up to the map card, which follows the list.
+    return substr($html, $start, (strpos($html, 'data-tour="route"') ?: strlen($html)) - $start);
 }
 
 function reportAt(BusRoute $route, string $busNumber, string $code, int $minutesAgo): Bus
@@ -42,7 +46,8 @@ function reportAt(BusRoute $route, string $busNumber, string $code, int $minutes
 }
 
 test('the passenger page works with no data', function () {
-    $this->get('/passenger')->assertOk()->assertSee('No buses on their way yet');
+    // Ordinary is chosen until the passenger picks another type.
+    $this->get('/passenger')->assertOk()->assertSee('No Ordinary buses on their way yet');
 });
 
 test('passengers see buses that have not passed their stop, with an ETA', function () {
@@ -89,7 +94,7 @@ test('every bus in the list shows its class, not only the next bus', function ()
     reportAt($this->route, '22', 'MFT', 3)->update(['class' => BusClass::Aircon]);
 
     $valencia = Checkpoint::where('code', 'VLC')->first();
-    $html = arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia->id}")->assertOk());
+    $html = arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia->id}&type=all")->assertOk());
     $row = fn (string $bus) => substr($html, strpos($html, $bus), 900);
 
     expect($row('Bus 14'))->toContain('Ordinary')
@@ -143,8 +148,8 @@ test('a bus that is overdue at its next checkpoint is marked Delayed, not "Arriv
 
     $list = arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia}"));
 
-    expect($list)->toContain('Delayed')->toContain('no new report yet')
-        ->not->toContain('Arriving now');
+    // Bus 14 keeps a time (it still needs a minute or more), never "Arriving now".
+    expect($list)->toContain('Delayed')->toContain('no new report yet')->toContain('min late');
     expect(substr_count($list, 'no new report yet'))->toBe(1); // Bus 22 is still on time
 
     // A new report further along clears it.
@@ -166,4 +171,83 @@ test('a bus waiting at its terminal is never Delayed', function () {
     reportAt($this->route, '14', 'CDO', 180);
 
     expect(arrivals($this->get('/passenger')))->toContain('At Terminal')->not->toContain('Delayed');
+});
+
+test('arrival shows as a clock time, plus when the bus reaches where you are going', function () {
+    $this->travelTo(now()->setTime(13, 28));
+    // Manolo Fortich → Malaybalay is 64 km: 96 min, minus the 7 min since the report = 89 min.
+    reportAt($this->route, '110', 'MFT', 7);
+    $malaybalay = Checkpoint::where('code', 'MLY')->value('id');
+    $maramag = Checkpoint::where('code', 'MRG')->value('id');
+
+    $list = arrivals($this->get("/passenger?route={$this->route->id}&from={$malaybalay}&to={$maramag}"));
+
+    // 13:28 + 89 min = 2:57 PM; Malaybalay → Maramag is 39 km (59 min) more = 3:56 PM.
+    expect($list)->toContain('2:57 PM', 'in 1 hr 29 min', 'Reaches Maramag around 3:56 PM');
+});
+
+test('a delayed bus gets a later arrival time that keeps moving, with how late it is', function () {
+    $this->travelTo(now()->setTime(14, 20));
+    // Last seen at Malaybalay 45 min ago; it should have reached Valencia (24 min + 15 grace) by now.
+    // To Maramag it still needs at least Valencia → Maramag (23 km, 35 min): 2:55 PM,
+    // instead of the usual 59 min after the 1:35 PM report (2:34 PM): 21 min late.
+    reportAt($this->route, '14', 'MLY', 45);
+    $maramag = Checkpoint::where('code', 'MRG')->value('id');
+
+    $list = arrivals($this->get("/passenger?route={$this->route->id}&from={$maramag}"));
+
+    expect($list)->toContain('Delayed', '2:34 PM', '2:55 PM', '21 min late', 'Took longer than usual after Malaybalay');
+});
+
+test('a bus at its terminal shows when it would arrive if it left now', function () {
+    $this->travelTo(now()->setTime(13, 28));
+    reportAt($this->route, '103', 'CDO', 5);
+    $malaybalay = Checkpoint::where('code', 'MLY')->value('id');
+
+    // CDO → Malaybalay is 92 km: 138 min after it leaves = 3:46 PM.
+    expect(arrivals($this->get("/passenger?route={$this->route->id}&from={$malaybalay}")))
+        ->toContain('Not left yet', 'If it leaves now: about 3:46 PM');
+});
+
+test('a stopped bus shows no time until it moves again', function () {
+    $bus = reportAt($this->route, '115', 'MFT', 10);
+    $bus->problems()->create(['kind' => 'breakdown', 'reported_at' => now()]);
+
+    expect(arrivals($this->get('/passenger')))->toContain('No time yet', 'A new time shows as soon as the bus moves again.');
+});
+
+test('the stop search lists every stop with its kind, km and next bus time', function () {
+    $this->travelTo(now()->setTime(13, 28));
+    reportAt($this->route, '110', 'MFT', 7);
+    $valencia = Checkpoint::where('code', 'VLC')->value('id');
+    $maramag = Checkpoint::where('code', 'MRG')->value('id');
+
+    $html = $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$maramag}")->assertOk()->getContent();
+
+    expect($html)->toContain('data-trip-search', 'Your location', 'Where to?', '"name":"Valencia"', '"kind":"checkpoint"', '"next":"3:21 PM"', 'Bagontaas')
+        // The plain lists stay for phones without JavaScript.
+        ->toContain('name="from"', 'name="to"');
+});
+
+test('the direction follows the stops picked, and a stop cannot be both From and To', function () {
+    $back = BusRoute::where('name', 'Kibawe → CDO Agora Terminal')->first();
+    $valencia = Checkpoint::where('code', 'VLC')->value('id');
+    $malaybalay = Checkpoint::where('code', 'MLY')->value('id');
+    $kibawe = Checkpoint::where('code', 'KBW')->value('id');
+
+    // Valencia → Malaybalay goes toward CDO, even when asked on the CDO → Kibawe route.
+    $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$malaybalay}")
+        ->assertOk()->assertSee('Kibawe → CDO Agora Terminal')->assertSee('Buses coming to Valencia');
+    // Waiting at Kibawe means leaving from it.
+    $this->get("/passenger?route={$this->route->id}&from={$kibawe}")->assertSee('value="'.$back->id.'" checked', false);
+    // The same stop twice: no destination.
+    $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$valencia}")->assertDontSee('Reaches Valencia');
+});
+
+test('Ordinary is the bus type until the passenger picks another, and their pick is kept', function () {
+    reportAt($this->route, '30', 'MLY', 5)->update(['class' => BusClass::Aircon]);
+    $valencia = Checkpoint::where('code', 'VLC')->value('id');
+
+    expect(arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia}")))->not->toContain('Bus 30');
+    $this->withUnencryptedCookie('bus_type', 'all')->get("/passenger?route={$this->route->id}&from={$valencia}")->assertSee('Bus 30');
 });

@@ -1,4 +1,4 @@
-<x-layouts.auth :title="__('Log in')" :heading="__('Log in')" :intro="__('For Pabama admins and Line Inspectors.')">
+<x-layouts.auth :title="__('Log in')" :heading="__('Log in to ByahengPabama')" :intro="__('For Pabama admins and Line Inspectors.')">
     @if (session('status'))
         <x-ui.alert tone="ok" class="mb-4" role="status">{{ session('status') }}</x-ui.alert>
     @endif

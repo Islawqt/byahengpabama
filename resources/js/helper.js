@@ -1,10 +1,12 @@
 /*
- * Ate Ally, the Pabama Helper: a rule-based chat helper (no AI). Topic tiles
+ * Ally, the chat helper: a rule-based chat helper (no AI). Topic tiles
  * and chips lead through short flows; typed questions are matched by keywords in
  * English, Tagalog and Bisaya. Answers come from the system itself: the latest
  * checkpoint reports, the fare matrix, announcements and the contacts set by
  * the admin. Loaded only when the chat button is first tapped (see ui.js).
  */
+
+import { appKind } from './app-promo.js';
 
 // Checked in this order: an emergency always comes first.
 const KEYWORDS = [
@@ -17,7 +19,8 @@ const KEYWORDS = [
     ['whoMade', ['who made', 'who created', 'who built', 'who developed', 'sino gumawa', 'sino ang gumawa', 'kinsa naghimo', 'kinsay naghimo', 'capstone']],
     ['whatIs', ['what is byahengpabama', 'what is this', 'what\'s this', 'ano ito', 'ano ba ito', 'ano ang byahengpabama', 'unsa ni', 'unsa ning', 'unsa ang byahengpabama']],
     ['privacy', ['privacy', 'my data', 'personal info', 'track me', 'tracking me', 'datos', 'impormasyon ko', 'akong impormasyon', 'safe ba']],
-    ['free', ['free', 'libre', 'walay bayad', 'walang bayad', 'account', 'sign up', 'signup', 'register', 'download', 'install']],
+    ['app', ['apk', 'download', 'install', 'android app', 'the app', 'an app', 'app ba', 'app sa', 'app ng', 'app nyo', 'app ninyo', 'home screen', 'homescreen']],
+    ['free', ['free', 'libre', 'walay bayad', 'walang bayad', 'account', 'sign up', 'signup', 'register']],
     ['howWorks', ['how does it work', 'how does this work', 'how do you know', 'paano gumagana', 'paano mo nalalaman', 'paano mo alam', 'unsaon pagtrabaho', 'unsaon nimo pagkahibalo', 'accurate', 'tama ba', 'sakto ba', 'gps']],
     ['fare', ['fare', 'plete', 'pliti', 'pamasahe', 'price', 'magkano', 'tagpila', 'pila ang', 'pila akong', 'how much', 'bayad']],
     ['discount', ['discount', 'diskwento', 'student', 'estudyante', 'senior', 'pwd', 'tigulang']],
@@ -70,10 +73,11 @@ export function spotlight(key) {
 const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Words that give away the language of a typed message. Words Tagalog and
-// Bisaya share (salamat, gusto, mga, sa, ko, mo, wala) are left out.
+// Bisaya share (salamat, gusto, mga, sa, ko, mo, wala, pila, lagi, nako, nag)
+// are left out, so a Tagalog question is never answered in Bisaya.
 const LANG_WORDS = {
-    ceb: ['unsa', 'unsay', 'asa', 'pila', 'tagpila', 'nako', 'nimo', 'imong', 'akong', 'karon', 'gikan', 'padung', 'padulong', 'naa', 'kanus-a', 'unsaon', 'ganina', 'ugma', 'diri', 'didto', 'plete', 'pliti', 'nganong', 'ngano', 'dili', 'mosakay', 'manaog', 'moabot', 'kaayo', 'ug', 'hangtod', 'nabilin', 'kinsa', 'sab', 'pud', 'bitaw', 'nag', 'unta', 'lagi'],
-    fil: ['ano', 'saan', 'nasaan', 'magkano', 'ako', 'ikaw', 'ngayon', 'galing', 'papunta', 'mayroon', 'meron', 'kailan', 'ng', 'po', 'pamasahe', 'dito', 'doon', 'bukas', 'kanina', 'paano', 'hindi', 'sasakay', 'bababa', 'darating', 'naman', 'ba', 'hanggang', 'naiwan', 'sino', 'yung', 'nang', 'kasi', 'talaga', 'opo'],
+    ceb: ['tabang', 'tabangi', 'naaksidente', 'nabilin', 'kaayo', 'unsa', 'unsay', 'asa', 'tagpila', 'pilay', 'nimo', 'imong', 'akong', 'karon', 'gikan', 'padung', 'padulong', 'naa', 'kanus-a', 'unsaon', 'ganina', 'ugma', 'diri', 'didto', 'plete', 'pliti', 'nganong', 'ngano', 'dili', 'mosakay', 'manaog', 'moabot', 'kaayo', 'ug', 'hangtod', 'nabilin', 'kinsa', 'sab', 'pud', 'bitaw', 'unta', 'kini', 'kana', 'adto', 'muabot', 'mohawa', 'molarga', 'mao', 'gyud', 'jud', 'atong'],
+    fil: ['ano', 'anong', 'saan', 'saang', 'nasaan', 'nasa', 'magkano', 'ikaw', 'ngayon', 'galing', 'papunta', 'pupunta', 'mayroon', 'meron', 'kailan', 'ng', 'po', 'opo', 'pamasahe', 'dito', 'doon', 'diyan', 'dyan', 'bukas', 'kanina', 'paano', 'hindi', 'sasakay', 'bababa', 'darating', 'dadaan', 'aalis', 'naman', 'ba', 'hanggang', 'naiwan', 'sino', 'yung', 'iyong', 'nang', 'kasi', 'talaga', 'ito', 'iyan', 'yan', 'kayo', 'natin', 'namin', 'gaano', 'ilan', 'alin', 'muna', 'sana', 'nawala', 'nakita', 'bang', 'papuntang', 'pauwi', 'nandito', 'nandiyan'],
     en: ['the', 'what', 'where', 'how', 'much', 'when', 'is', 'are', 'from', 'please', 'next', 'my', 'can', 'i', 'does', 'will', 'thanks', 'which', 'going', 'left', 'there', 'you', 'your', 'who'],
 };
 
@@ -132,7 +136,7 @@ export function resume(root) {
 }
 
 function build(root) {
-    // Ate Ally's words. They switch to the language the passenger writes
+    // Ally's words. They switch to the language the passenger writes
     // in (Tagalog, Bisaya or English), even if the site is in another one.
     let T = JSON.parse(root.querySelector('[data-helper-text]').textContent);
     const SITE = T.lang;
@@ -147,8 +151,13 @@ function build(root) {
     }
     const ep = root.dataset;
     let info = null;
+    // What the chat last answered, so a follow-up ("how about Valencia?",
+    // "aircon?") is understood. Kept only while the chat is open.
+    let ctx = { topic: null, from: null, to: null, cls: null, disc: false };
+    const said = []; // the passenger's last messages (sent to the AI as context)
     let pending = null; // what the next typed message answers (a step of a flow)
     let queue = Promise.resolve(); // bot replies come out one at a time
+    let lastBot = 0;
 
     // A complaint or ticket question in progress is remembered for this tab.
     const DRAFT = 'bp-kondi-draft';
@@ -273,7 +282,8 @@ function build(root) {
     // site's language since (then the chat follows the site).
     if (before?.site === SITE && before.lang && before.lang !== SITE) useLang(before.lang);
     if (before?.msgs?.length) {
-        before.msgs.forEach((m) => log.append(bubble(m.html, m.who, m.extra)));
+        // Brought back as they were: no pop.
+        before.msgs.forEach((m) => { const msg = bubble(m.html, m.who, m.extra); msg.classList.remove('is-arriving'); log.append(msg); });
         const draft = readDraft();
         if (draft?.kind === 'complaint') complaintStep(draft.c, draft.i, true);
         else if (draft?.kind === 'ticket') { awaitTicket(); }
@@ -296,8 +306,11 @@ function build(root) {
             return Promise.resolve();
         }
         queue = queue.then(async () => {
+            // A short "typing" moment so replies don't snap in; the first
+            // message of a reply waits a little, the ones after it barely.
             const dots = typing();
-            await pause(Math.min(900, 350 + html.length * 2));
+            await pause(lastBot && Date.now() - lastBot < 1500 ? 160 : Math.min(520, 220 + html.length));
+            lastBot = Date.now();
             dots.remove();
             log.append(bubble(html, 'bot', extra));
             scroll();
@@ -312,6 +325,9 @@ function build(root) {
         msg.className = `helper-msg from-${who} ${extra}`.trim();
         if (who === 'bot' && !(prev && prev.classList.contains('from-bot'))) msg.classList.add('is-first');
         msg.innerHTML = (msg.classList.contains('is-first') ? logo : '') + `<div class="helper-bubble">${html}</div>`;
+        // Pops in from its own side, once (helper-bubble in the stylesheet).
+        msg.classList.add('is-arriving');
+        msg.addEventListener('animationend', () => msg.classList.remove('is-arriving'), { once: true });
         return msg;
     }
 
@@ -365,7 +381,9 @@ function build(root) {
             });
             log.append(tiles);
         });
-        choices(Object.entries(T.topics).map(([key, label]) => [label, () => topic(key), key === 'urgent' ? 'urgent' : '']), 'is-topics');
+        // "Get the app" only on a phone, and not inside the app.
+        const topics = Object.entries(T.topics).filter(([key]) => key !== 'app' || appWanted());
+        choices(topics.map(([key, label]) => [label, () => topic(key), key === 'urgent' ? 'urgent' : '']), 'is-topics');
     }
 
     // After an answer: a few next steps instead of the whole menu again.
@@ -380,6 +398,11 @@ function build(root) {
         const r = await fetch(ep.info, { headers: { Accept: 'application/json' } });
         if (!r.ok) throw new Error('info');
         info = await r.json();
+        // Fetch Ally's words in the other languages now, so a passenger who
+        // writes in another language gets the reply without a wait.
+        for (const code of ['en', 'fil', 'ceb']) {
+            if (!texts[code]) fetch(`${ep.text}/${code}`, { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : null)).then((t) => { if (t) texts[code] ??= t; }).catch(() => {});
+        }
         return info;
     }
 
@@ -395,10 +418,12 @@ function build(root) {
     // ------------------------------------------------------------ topics
 
     function topic(key) {
+        if (key) ctx.topic = key;
         ({
             bus: askBus, fare: askFare, news: showNews, lost: showLost, contact: showContacts,
             discount: showDiscount, complaint: startComplaint, ticket: askTicket, urgent: showUrgent,
             hello: () => menu(pick(T.hello)),
+            app: showApp,
             // A little small talk, always steered back to the trip. Fixed
             // replies only: the helper never makes up an answer.
             // Answers end without "anything else?": the chips below are enough.
@@ -413,6 +438,23 @@ function build(root) {
             whoMade: () => { say(esc(pick(T.whoMade))); next(); },
             restricted: () => { say(esc(T.restricted)); next([[T.places.track[0], () => guide('track')], [T.places.fare[0], () => guide('fare')]]); },
         })[key]?.();
+    }
+
+    // Get the app: the Android download, or the iPhone Home Screen steps.
+    function appWanted() {
+        const kind = appKind();
+        return kind === 'ios' || (kind === 'android' && !!T.app.apk);
+    }
+    function showApp() {
+        const kind = appKind();
+        if (kind === 'android' && T.app.apk) {
+            say(`${esc(T.app.android)}<a class="helper-link" href="${esc(T.app.apk)}" download>${esc(T.app.download)}</a><a class="helper-link" href="${esc(T.app.page)}">${esc(T.app.how)}</a>`);
+        } else if (kind === 'ios') {
+            say(`${esc(T.app.ios)}<a class="helper-link" href="${esc(T.app.page)}#iphone">${esc(T.app.how)}</a>`);
+        } else {
+            say(`${esc(T.app.elsewhere)}<a class="helper-link" href="${esc(T.app.page)}">${esc(T.app.how)}</a>`);
+        }
+        next();
     }
 
     // Next bus: the stop, then the direction (terminals have only one).
@@ -460,13 +502,14 @@ function build(root) {
         const index = (r, id) => r.stops.findIndex((x) => x.id === id);
         const ways = data.routes.filter((r) => index(r, stop.id) > -1 && index(r, stop.id) < r.stops.length - 1);
         const toward = to && ways.find((r) => index(r, to.id) > index(r, stop.id));
-        if (toward) return showBuses(toward, stop);
+        if (toward) { ctx.to = to.id; return showBuses(toward, stop); }
         if (ways.length === 1) return showBuses(ways[0], stop);
         say(esc(T.direction));
         choices(ways.map((r) => [fill(T.goingTo, { stop: r.to }), () => showBuses(r, stop)]));
     }
 
     async function showBuses(route, stop, along = 0) {
+        ctx = { ...ctx, topic: 'bus', from: stop.id, to: route.stops.find((s) => s.id === ctx.to && s.id !== stop.id) ? ctx.to : null };
         setStop(stop.name);
         // Typing dots while the reports load, instead of a leftover "Checking..." bubble.
         await queue;
@@ -525,7 +568,8 @@ function build(root) {
     }
 
     // The answer looks like a bus ticket: route on top, a tear line, then the prices.
-    function showFare(data, from, to) {
+    function showFare(data, from, to, opts = {}) {
+        ctx = { topic: 'fare', from: from.id, to: to.id, cls: opts.cls ?? null, disc: !!opts.disc };
         const m = data.fares.find((f) => {
             const ids = f.stops.map((s) => s.id);
             return ids.indexOf(from.id) > -1 && ids.indexOf(from.id) < ids.indexOf(to.id);
@@ -534,8 +578,9 @@ function build(root) {
         if (!row) { say(esc(T.same)); next([[T.anotherTrip, askFare]]); return; }
         setStop(from.name);
         // Aircon first, as on the bus; regular and discounted side by side.
+        // A class or discount named in the question is marked on the card.
         const rows = ['aircon', 'ordinary'].filter((c) => row[c]).map((c) => `
-            <tr><th scope="row">${esc(T.classShort[c])}</th><td>${money(row[c][0])}</td><td class="is-disc">${money(row[c][1])}</td></tr>`).join('');
+            <tr class="${opts.cls === c ? 'is-asked' : ''}"><th scope="row">${esc(T.classShort[c])}</th><td class="${opts.disc ? '' : (opts.cls === c ? 'is-asked-cell' : '')}">${money(row[c][0])}</td><td class="is-disc${opts.disc && (!opts.cls || opts.cls === c) ? ' is-asked-cell' : ''}">${money(row[c][1])}</td></tr>`).join('');
         say(`<div class="helper-fare-card">
                 <p class="helper-fare-head"><strong>${esc(fill(T.fareFor, { from: from.name, to: to.name }))}</strong>${row.km ? `<small>${esc(fill(T.aboutKm, { km: Math.round(row.km) }))}</small>` : ''}</p>
                 <table class="helper-fare-table">
@@ -655,13 +700,27 @@ function build(root) {
         menu();
     }
 
+    // A page opened from the phone's saved copy can carry an old form token:
+    // on "page expired" (419), get a fresh one and send again once.
+    async function postJson(url, body) {
+        const send = () => fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf },
+            body: JSON.stringify(body),
+        });
+        let r = await send();
+        if (r.status === 419 && ep.token) {
+            try {
+                const fresh = await fetch(ep.token, { headers: { Accept: 'application/json' }, cache: 'no-store' }).then((x) => x.json());
+                if (fresh.token) { root.dataset.csrf = fresh.token; r = await send(); }
+            } catch (e) { /* keep the first answer */ }
+        }
+        return r;
+    }
+
     async function sendComplaint(c) {
         try {
-            const r = await fetch(ep.complaints, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf },
-                body: JSON.stringify(c),
-            });
+            const r = await postJson(ep.complaints, c);
             if (!r.ok) throw new Error(String(r.status));
             const { ticket } = await r.json();
             say(`<div class="helper-ticket-card is-complaint">
@@ -807,6 +866,9 @@ function build(root) {
         // Answer in the passenger's language (the site's stays as it is).
         await useLang(detectLang(text));
         if (pending) { pending(text); return; }
+        const earlier = said.slice(-2);
+        said.push(text);
+        if (said.length > 4) said.shift();
         const key = match(text);
         if (key !== 'urgent') {
             const place = guideOrRestricted(text);
@@ -817,10 +879,14 @@ function build(root) {
         // Emergencies and short questions: the rules answer at once. A full
         // sentence goes to the AI first when it is on (rules can misread long
         // Bisaya or Taglish), and the rules are the fallback.
-        if (key !== 'urgent' && info?.ai && norm(text).trim().split(' ').length >= 5) { understand(text, key); return; }
+        if ((key === null || key === 'discount') && followUp(text)) return;
+        // No topic word, but two stops ("pila sumilao malaybalay", "cdo to valencia"):
+        // that is a fare question.
+        if (key === null && info && stopsIn(text, info).length >= 2 && withStops('fare', text)) return;
+        if (key !== 'urgent' && info?.ai && norm(text).trim().split(' ').length >= 5) { understand(text, key, earlier); return; }
         if ((key === 'fare' || key === 'bus') && withStops(key, text)) return;
         if (key) topic(key);
-        else understand(text);
+        else understand(text, null, earlier);
     });
 
     // Rules first: stop names in the question ("pila plete valencia to kibawe")
@@ -838,6 +904,13 @@ function build(root) {
             const at = Math.min(...keys.map((k) => t.indexOf(k)).filter((i) => i > -1));
             if (Number.isFinite(at)) found.push([at, s]);
         });
+        // Towns and landmarks near a stop ("Sumilao" = Manolo Fortich): used when
+        // that stop is not named itself, and remembered so Ally can say so.
+        Object.entries(data.near ?? {}).forEach(([town, stopName]) => {
+            const at = t.indexOf(norm(town));
+            const s = all.find((x) => x.name === stopName);
+            if (at > -1 && s && !found.some(([, f]) => f.id === s.id)) found.push([at, { ...s, via: town }]);
+        });
         return found.sort((a, b) => a[0] - b[0]).map(([, s]) => s);
     }
 
@@ -851,21 +924,55 @@ function build(root) {
         return FROM_WORDS.some((w) => before.includes(w));
     }
 
+    // "aircon", "ordinary" and the student, senior or PWD fare, when named.
+    const CLASS_WORDS = { aircon: ['aircon', 'air con', 'aircondition', 'de aircon', 'ac bus', 'naay aircon'], ordinary: ['ordinary', 'ordinaryo', 'non aircon', 'non-aircon', 'walay aircon', 'walang aircon', 'regular bus'] };
+    const DISC_WORDS = ['student', 'estudyante', 'senior', 'pwd', 'tigulang', 'discount', 'diskwento', 'discounted'];
+    function farePick(text) {
+        const t = ` ${text.toLowerCase()} `;
+        const cls = Object.keys(CLASS_WORDS).find((c) => CLASS_WORDS[c].some((w) => t.includes(w))) ?? null;
+        return { cls, disc: DISC_WORDS.some((w) => t.includes(w)) };
+    }
+    const stopById = (data, id) => data.routes.flatMap((r) => r.stops).find((s) => s.id === id) ?? null;
+    // "Sumilao is near Manolo Fortich, so I used that stop."
+    function nearNote(...stops) {
+        stops.filter((s) => s?.via).forEach((s) => say(esc(fill(T.nearest, { place: s.via, stop: s.name }))));
+    }
+
     function withStops(key, text) {
         if (!info) return false; // stop names are known once the chat has loaded them
         const [from, to] = stopsIn(text, info);
         if (!from) return false;
-        if (key === 'fare' && to) showFare(info, from, to);
-        else if (key === 'fare') { if (startsHere(text, from)) askFare(null, from); else askFare(from); }
+        nearNote(from, to);
+        const pick = farePick(text);
+        // One stop in a fare question right after a fare: keep the other end.
+        const before = ctx.topic === 'fare' ? { from: stopById(info, ctx.from), to: stopById(info, ctx.to) } : {};
+        if (key === 'fare' && to) showFare(info, from, to, pick);
+        else if (key === 'fare' && startsHere(text, from)) { if (before.to && before.to.id !== from.id) showFare(info, from, before.to, pick); else askFare(null, from); }
+        else if (key === 'fare') { if (before.from && before.from.id !== from.id) showFare(info, before.from, from, pick); else askFare(from); }
         else if (key === 'bus') busFrom(info, from, to);
         else return false;
         return true;
     }
 
+    // A short follow-up after a fare or bus answer: "how about Valencia?",
+    // "aircon?", "sa student?", "ug sa Maramag?". Answered from the last answer.
+    function followUp(text) {
+        if (!info || !['fare', 'bus'].includes(ctx.topic)) return false;
+        if (norm(text).trim().split(' ').length > 7) return false;
+        const pick = farePick(text);
+        const named = stopsIn(text, info);
+        if (ctx.topic === 'fare') {
+            if (named.length || pick.cls || pick.disc) return withStops('fare', text) || (ctx.from && ctx.to && (showFare(info, stopById(info, ctx.from), stopById(info, ctx.to), { cls: pick.cls ?? ctx.cls, disc: pick.disc || ctx.disc }), true));
+            return false;
+        }
+        if (named.length) { nearNote(named[0]); busFrom(info, named[0], named[1] ?? null); return true; }
+        return false;
+    }
+
     // AI sorting (when an admin turned it on): it picks the topic and stops;
     // the answer still comes from this system's own data. If it cannot tell,
     // the rules' guess (fallback) or the menu is used.
-    async function understand(text, fallback = null) {
+    async function understand(text, fallback = null, earlier = []) {
         let data = null;
         try { data = await load(); } catch (e) { /* offline: show the menu */ }
         if (!data?.ai) { if (fallback) topic(fallback); else menu(T.notGot); return; }
@@ -873,11 +980,7 @@ function build(root) {
         const dots = typing();
         let sorted = {};
         try {
-            const r = await fetch(ep.understand, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf },
-                body: JSON.stringify({ text }),
-            });
+            const r = await postJson(ep.understand, { text, context: { topic: ctx.topic, from: ctx.from, to: ctx.to, recent: earlier } });
             if (r.ok) sorted = await r.json();
         } catch (e) { /* treated as not understood */ }
         dots.remove();
@@ -887,8 +990,25 @@ function build(root) {
         const stop = (id) => data.routes.flatMap((r) => r.stops).find((s) => s.id === id) ?? null;
         const from = stop(sorted.from);
         const to = stop(sorted.to);
+        const pick = { cls: sorted.cls ?? null, disc: !!sorted.disc };
+        // A town or landmark that is not a stop: say which stop was used.
+        if (sorted.near) {
+            const used = [from, to].find((s) => s && data.near?.[sorted.near] === s.name);
+            if (used) say(esc(fill(T.nearest, { place: sorted.near, stop: used.name })));
+        }
+        // Two questions in one ("next bus and how much?"): the bus first, then the fare.
+        if (sorted.topic === 'bus' && sorted.also === 'fare' && from && to) {
+            await busFrom(data, from, to);
+            showFare(data, from, to, pick);
+            return;
+        }
+        if (sorted.topic === 'fare' && sorted.also === 'bus' && from && to) {
+            showFare(data, from, to, pick);
+            busFrom(data, from, to);
+            return;
+        }
         if (sorted.topic === 'bus' && from) busFrom(data, from, to);
-        else if (sorted.topic === 'fare' && from && to) showFare(data, from, to);
+        else if (sorted.topic === 'fare' && from && to) showFare(data, from, to, pick);
         else if (sorted.topic === 'fare' && from) askFare(null, from);
         else if (sorted.topic === 'fare' && to) askFare(to);
         else if (sorted.topic === 'guide' && sorted.place) guide(sorted.place);
@@ -899,11 +1019,78 @@ function build(root) {
 
     // ------------------------------------------------------------ open / close
 
+    // Opens like a Messenger chat head: the chat springs out of the round
+    // button (a little overshoot, then it settles) and the conversation pops
+    // in bubble by bubble. Closing shrinks it back into the button, which
+    // pops back. Reduced motion: it just appears.
+    let morph = null; // { anims, token, closing }
+    const fab = root.querySelector('.helper-fab');
+
+    // `keep`: leave is-springing on while the chat stays open (taking it off would
+    // restart the plain fade-in from the stylesheet).
+    function stopMorph(keep = false) {
+        morph?.anims.forEach((a) => a.cancel());
+        morph = null;
+        panel.style.transformOrigin = '';
+        if (!keep) root.classList.remove('is-springing');
+    }
+
+    /** Spring the chat out of the button (or back in). Resolves true when it ran to the end. */
+    function pop(opening, button) {
+        if (!button || !panel.animate) return null;
+        const b = button.getBoundingClientRect();
+        const p = panel.getBoundingClientRect();
+        if (!b.width || !p.width) return null;
+        // Grow from the button's centre.
+        panel.style.transformOrigin = `${b.left + b.width / 2 - p.left}px ${b.top + b.height / 2 - p.top}px`;
+        const small = `scale(${Math.max(0.08, b.width / p.width).toFixed(3)})`;
+        const anim = panel.animate(opening
+            ? [
+                { transform: small, opacity: 0 },
+                { transform: 'scale(1.03)', opacity: 1, offset: 0.55 },
+                { transform: 'scale(0.992)', offset: 0.8 },
+                { transform: 'scale(1)', opacity: 1 },
+            ]
+            : [
+                { transform: 'scale(1)', opacity: 1 },
+                { transform: small, opacity: 0 },
+            ], { duration: opening ? 480 : 220, easing: opening ? 'cubic-bezier(.25,.8,.35,1)' : 'cubic-bezier(.5,0,.9,.4)', fill: 'forwards' });
+        const token = {};
+        morph = { anims: [anim], token, closing: !opening };
+        if (opening) setTimeout(() => { if (morph?.token === token) popConversation(); }, 160);
+        return anim.finished.then(() => morph?.token === token, () => false);
+    }
+
+    // The last few messages pop in one after another, each from its own side.
+    function popConversation() {
+        const items = [...log.querySelectorAll(':scope > *')].slice(-6);
+        items.forEach((el, i) => {
+            el.style.transformOrigin = el.classList.contains('from-me') ? '100% 100%' : '0 100%';
+            el.animate(
+                [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1.04)', offset: 0.6 }, { opacity: 1, transform: 'scale(1)' }],
+                { duration: 340, delay: i * 60, easing: 'ease-out', fill: 'backwards' },
+            );
+        });
+    }
+
+    // The round button pops back once the chat is closed.
+    function popButton() {
+        if (calm() || !fab?.animate) return;
+        fab.animate(
+            [{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1.12)', offset: 0.6 }, { transform: 'scale(1)' }],
+            { duration: 360, easing: 'ease-out' },
+        );
+    }
+
     function show(from, focus = true) {
         opener = from ?? null;
         // On desktop the panel stops below the site header, never over it.
         const head = document.querySelector('.app-header');
         if (head) root.style.setProperty('--k-top', `${Math.max(0, head.getBoundingClientRect().bottom) + 12}px`);
+        // Grows out of the button that was tapped (not when the chat reopens on a new page).
+        const grow = !!from && !calm() && !(root.classList.contains('is-open') && !morph);
+        if (morph) stopMorph(true);
+        if (grow) root.classList.add('is-springing');
         root.classList.add('is-open');
         document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'true'));
         if (!log.querySelector('.helper-msg')) menu(pick(T.hello));
@@ -911,16 +1098,32 @@ function build(root) {
         save();
         scroll();
         fitKeyboard();
+        // It always springs out of the round chat button, where the chat lives.
+        const growing = grow ? pop(true, fab) : null;
+        if (!growing && grow) root.classList.remove('is-springing');
+        else growing?.then((mine) => { if (mine) stopMorph(true); });
         if (focus && !touch) setTimeout(() => input.focus({ preventScroll: true }), 50);
     }
 
     function hide(refocus = true) {
+        if (!root.classList.contains('is-open') || morph?.closing) return;
         hearing?.abort();
         input.blur();
-        root.classList.remove('is-open');
-        save();
-        document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
-        if (refocus) opener?.focus({ preventScroll: true });
+        const done = (animated = false) => {
+            root.classList.remove('is-open');
+            stopMorph();
+            if (animated) popButton();
+            save();
+            document.querySelectorAll('[data-helper-open]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+            if (refocus) opener?.focus({ preventScroll: true });
+        };
+        stopMorph(true);
+        if (calm()) { done(); return; }
+        // Shrinks back into the round button, which lives where the chat does.
+        root.classList.add('is-springing');
+        const shrinking = pop(false, fab);
+        if (!shrinking) { done(); return; }
+        shrinking.then((mine) => { if (mine) done(true); });
     }
 
     panel.querySelector('[data-close]').addEventListener('click', () => hide());

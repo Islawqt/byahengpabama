@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pabama Visit Checklist</title>
+<meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Overpass:wght@500;700;800&display=swap" rel="stylesheet">
@@ -33,6 +34,9 @@ header p{margin:0;color:var(--ink2)}
 section{margin-top:28px}
 h2{font-size:22px;line-height:1.15;margin:0 0 4px}
 .why{margin:0 0 12px;color:var(--ink2);font-size:15px}
+section.top{border:2px solid #B00000;border-radius:16px;padding:14px}
+section.top h2{color:#B00000}
+.tier{margin:28px 0 8px;padding-top:14px;border-top:2px dashed #ccc;display:flex;flex-direction:column;gap:2px}.tier b{font-size:20px}.tier span{color:var(--ink2)}
 .q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
 .q.done{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
 .qhead{display:flex;gap:12px;align-items:flex-start}
@@ -41,6 +45,7 @@ h2{font-size:22px;line-height:1.15;margin:0 0 4px}
 .qt{font-weight:650;margin:4px 0 2px}
 .ask{margin:0;color:var(--ink2);font-size:14px;font-style:italic}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0 46px}
+.opt{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);font-size:12px;font-weight:600;vertical-align:middle}
 .chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:var(--brandInk);font-weight:700}
 textarea,input[type=text],input[type=date]{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -66,6 +71,7 @@ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);bor
   <header>
     <div class="eyebrow">ByahengPabama · capstone interview</div>
     <h1>Pabama visit checklist</h1>
+    <p style="margin-bottom:8px"><b>Before starting:</b> introduce the group, say ByahengPabama is a capstone project that is not yet a final product, and ask if they agree to the interview. Questions marked Optional can be skipped if time is short.</p>
     <p>Tick each question as you ask it and type the answer. Everything saves on this phone as you go. At the end, tap <b>Copy answers</b> and paste them to Claude.</p>
   </header>
 
@@ -109,43 +115,86 @@ pre{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);bor
 <script>
 {
 const SECTIONS = [
-  { title: 'The ticketing device (GPS)', why: 'Decides whether the conductors’ ticketing devices can track the buses instead of inspectors.', qs: [
+  { tier: 'top', title: 'Important: ask these first', why: 'Ask: management, office or IT staff. These decide the live GPS upgrade and the checkpoint and stop data. Needed by Dec 6.', qs: [
+    { id: 'cp-list', t: 'What are your official checkpoints or inspector posts, in order from CDO to Kibawe? About how many km from CDO is each? Take a photo of any list or logbook.', b: 'Unsa ang inyong mga checkpoint o puwesto sa inspector, sunod-sunod gikan CDO hangtod Kibawe? Pila ka km gikan CDO ang matag usa? Pwede ma-picture-an ang listahan o logbook?', photo: true },
+    { id: 'st-order', t: 'Are these the right stops, in order: CDO Agora Terminal, Manolo Fortich, Malaybalay, Valencia, Maramag, Don Carlos, Kibawe? Any to add or remove?', b: 'Sakto ba kini nga mga hunonganan ug ang pagkasunod-sunod? Naa bay idugang o tangtangon?', choices: ['Correct', 'Needs changes'] },
+    { id: 'stops-sheds', t: 'Data gathering: which waiting sheds or regular pick-up spots do buses stop at between terminals? For each: name, barangay, and about where (landmark). Take photos.', b: 'Para sa datos: unsang mga waiting shed o kasagarang sakayan ang ginahunongan sa bus taliwala sa mga terminal? Matag usa: ngalan, barangay, ug duol sa unsa (landmark). Litratohi.', photo: true },
+    { id: 'cp-report', t: 'How do checkpoints report buses now: radio, text, call, or a logbook? Who receives the reports?', b: 'Giunsa karon pag-report sa checkpoint ang mga bus: radyo, text, tawag, o logbook? Kinsa ang makadawat?', choices: ['Radio', 'Text or call', 'Logbook', 'Other'] },
+    { id: 'st-times', t: 'How long does a trip usually take from CDO to Kibawe, and between big stops? Is there a written schedule?', b: 'Pila ka oras ang biyahe gikan CDO hangtod Kibawe? Naa bay sinulat nga schedule?', photo: true },
     { id: 'dev-model', t: 'What brand and model is the ticketing device? Take a photo of its label.', b: 'Unsa ang brand ug model sa ticketing device? Pwede ko magkuha og picture sa label?', photo: true },
     { id: 'dev-gps', t: 'Does it have GPS?', b: 'Naa ba kini’y GPS?', choices: ['Yes', 'No', 'Not sure'] },
+    { id: 'gps-android', t: 'Is the ticketing device Android? Can a small app be installed on it?', b: 'Android ba ang ticketing device? Pwede ba butangan og gamay nga app?', choices: ['Yes, apps allowed', 'Android, not allowed', 'Not Android', 'Not sure'] },
+    { id: 'gps-vendor', t: 'Does the supplier have a GPS dashboard or API we could get access to? Supplier name and contact.', b: 'Naa ba ang supplier og GPS dashboard o API nga pwede namo ma-access? Pangalan ug contact sa supplier.', choices: ['API', 'Dashboard only', 'None', 'Not sure'] },
+    { id: 'dev-share', t: 'Can the location data be shared with our system (an API or a regular export)?', b: 'Pwede ba ma-share ang location data sa among system?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'gps-phone', t: 'If the device cannot send GPS, may we put an Android phone with our tracker app on the test bus (tracks only during trips)?', b: 'Kung dili kaya sa device, pwede ba mi mobutang og Android phone nga naay among tracker app sa test bus (mo-track ra samtang biyahe)?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'gps-test', t: 'May we test live GPS on 1 or 2 buses next week (before Dec 12)? Which buses and trips?', b: 'Pwede ba mi mo-test og live GPS sa 1 o 2 ka bus sunod semana (sa dili pa Dec 12)? Asang bus ug biyahe?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'gps-privacy', t: 'Is it OK to record bus location only during trips, delete it after 90 days, and tell staff in writing?', b: 'Okay ra ba nga i-record ang lokasyon sa bus samtang biyahe ra, papason human sa 90 ka adlaw, ug pahibaw-on ang staff pinaagi sa sulat?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'dev-permit', t: 'Will management allow us to use this data for the capstone?', b: 'Motugot ba ang management nga gamiton namo kini nga data para sa among capstone?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'sc-inspector', t: 'If the devices can track the buses, is it OK to drop the inspector role, with admin able to set a bus’s status by hand as a fallback?', b: 'Kung kaya sa device mo-track sa bus, okay ra ba nga wala na ang inspector, ug ang admin na lang ang mo-update kung naay problema?', choices: ['Yes', 'No', 'Need to ask'] },
+  ]},
+  { title: 'The ticketing device (GPS)', why: 'Ask: office or IT staff. More detail on the device, if there’s time.', qs: [
     { id: 'dev-sim', t: 'Does it have a SIM or mobile data? Does it already send data somewhere?', b: 'Naa ba kini’y SIM o mobile data? Nagpadala na ba kini og data bisan asa?', choices: ['Yes', 'No', 'Not sure'] },
     { id: 'dev-offline', t: 'With no signal, does it save the data and send it later?', b: 'Kung walay signal, i-save ba niya ang data ug ipadala ra unya?', choices: ['Yes', 'No', 'Not sure'] },
     { id: 'dev-owner', t: 'Who runs the system: Pabama or a supplier? Name and contact of the supplier.', b: 'Kinsa ang nagpadagan sa system, ang Pabama o usa ka supplier? Unsa ang pangalan ug contact sa supplier?', choices: ['Pabama', 'Supplier', 'Not sure'] },
-    { id: 'dev-share', t: 'Can the location data be shared with our system (an API or a regular export)?', b: 'Pwede ba ma-share ang location data sa among system?', choices: ['Yes', 'No', 'Need to ask'] },
-    { id: 'dev-permit', t: 'Will management allow us to use this data for the capstone?', b: 'Motugot ba ang management nga gamiton namo kini nga data para sa among capstone?', choices: ['Yes', 'No', 'Need to ask'] },
   ]},
-  { title: 'Buses and conductors', why: 'A GPS point is only useful if we know which bus it comes from.', qs: [
+  { title: 'Buses and conductors', why: 'Ask: office staff or a dispatcher. A GPS point is only useful if we know which bus it comes from.', qs: [
     { id: 'bus-device', t: 'Does each device stay with one bus, or go with the conductor?', b: 'Ang device ba magpabilin sa usa ka bus, o modala ang conductor bisan asang bus siya?', choices: ['Stays with the bus', 'Goes with the conductor', 'Not sure'] },
     { id: 'bus-switch', t: 'Do conductors switch buses? How often?', b: 'Nagbalhin-balhin ba og bus ang mga conductor? Kapila?', choices: ['Yes, often', 'Sometimes', 'No'] },
     { id: 'bus-assign', t: 'Who assigns conductors to buses, and is it written down?', b: 'Kinsa ang nag-assign sa conductor sa bus, ug gisulat ba kini?' },
-    { id: 'bus-staff', t: 'Which terminals have staff or an officer who could record who is on which bus?', b: 'Asang mga terminal naay staff o officer nga makarekord kung kinsa ang naa sa asang bus?' },
+    { id: 'bus-staff', opt: true, t: 'Which terminals have staff or an officer who could record who is on which bus?', b: 'Asang mga terminal naay staff o officer nga makarekord kung kinsa ang naa sa asang bus?' },
   ]},
-  { title: 'Fares', why: 'Our calculator must show exactly what is printed on the ticket.', qs: [
+  { title: 'Fares', why: 'Ask: office staff. Our calculator must show exactly what is printed on the ticket.', qs: [
     { id: 'fare-round', t: 'How are fares rounded? For example, is ₱341.10 charged as ₱341, ₱340 or ₱345?', b: 'Giunsa pag-round sa plete? Pananglitan, ang ₱341.10 kay ₱341, ₱340, o ₱345?', choices: ['Nearest peso', 'Nearest ₱5', 'Always up', 'Other'] },
     { id: 'fare-disc', t: 'Is the 20% student, senior or PWD discount taken before or after rounding?', b: 'Ang 20% discount ba sa estudyante, senior, ug PWD gikuha una o human sa pag-round?', choices: ['Before', 'After', 'Not sure'] },
     { id: 'fare-matrix', t: 'Can we get a copy or photo of the current fare matrix (ordinary and aircon)?', b: 'Pwede ba mi makakuha og kopya o picture sa fare matrix karon, ordinary ug aircon?', photo: true },
+    { id: 'fare-km', t: 'Check our km for each stop against their fare matrix Ours: CDO Agora 0, Manolo Fortich 28, Malaybalay 92, Valencia 108, Maramag 131, Don Carlos 150, Kibawe 178 km. Write any that differ.', b: 'Pwede namo i-check ang among kilometro sa matag hunonganan batok sa inyong fare matrix?' },
+    { id: 'fare-new', t: 'Is a new LTFRB fare order coming soon? Who tells the office when fares change?', b: 'Naa bay bag-ong pamasahe gikan sa LTFRB nga moabot? Kinsa ang mosulti sa opisina kung mausab ang plete?' },
   ]},
-  { title: 'Lost and found', why: 'For the safer claim process: vague public posts, details checked by staff.', qs: [
+  { title: 'Lost and found', why: 'Ask: office staff. For the safer claim process: vague public posts, details checked by staff.', qs: [
     { id: 'lf-now', t: 'What happens now when something is left on a bus?', b: 'Unsa ang ginabuhat karon kung naay nabilin sa bus?' },
     { id: 'lf-keep', t: 'How long are unclaimed items kept, and what happens after?', b: 'Unsa kadugay ginatipigan ang wala na-claim nga gamit, ug unsa ang mahitabo human?' },
+    { id: 'lf-hotline', t: 'Which phone number should passengers call about lost items?', b: 'Unsang numero ang tawagan sa pasahero kung naay nawala nga gamit?' },
     { id: 'lf-who', t: 'Who handles claims, and how do they check the owner (ID, describing the item)?', b: 'Kinsa ang nag-asikaso sa pag-claim, ug giunsa nila pag-check nga sila gyud ang tag-iya?' },
   ]},
-  { title: 'Making it Pabama\u2019s own site', why: 'So the site can look and read like Pabama\u2019s official website, with their permission.', qs: [
+  { title: 'Complaints and HR', why: 'Ask: HR or the office head. For forwarding complaints from the admin page to the right department, and for the paper.', qs: [
+    { id: 'hr-now', t: 'How are passenger complaints handled now? Who receives them first: HR, the terminal office, or operations?', b: 'Giunsa ninyo karon pag-asikaso ang reklamo sa pasahero? Kinsa ang unang makadawat: HR, opisina sa terminal, o operations?' },
+    { id: 'hr-channels', t: 'Where do complaints come in: phone, Facebook, in person at the terminal, or through LTFRB?', b: 'Asa man moabot ang mga reklamo: tawag, Facebook, personal sa terminal, o pinaagi sa LTFRB?' },
+    { id: 'hr-depts', t: 'Which department handles which kind: rude driver or conductor, overcharging, reckless driving, bus condition, lost items? Take a photo of the org chart if they have one.', b: 'Unsang department ang mo-asikaso sa matag klase: bastos nga driver o konduktor, sobra nga plete, peligro nga pagmaneho, kondisyon sa bus, nawala nga gamit?', photo: true },
+    { id: 'hr-email', t: 'Can we forward complaints from the system by email? One email for HR, or one for each department?', b: 'Pwede ba namo i-forward ang reklamo gikan sa system pinaagi sa email? Usa ra ka email para sa HR, o tagsa-tagsa ang matag department?', choices: ['One HR email', 'Per department', 'Not by email'] },
+    { id: 'hr-steps', t: 'What happens after a complaint about a driver or conductor: checking, a memo, suspension? About how long does it take?', b: 'Unsa ang mahitabo human sa reklamo batok sa driver o konduktor: imbestigasyon, memo, suspension? Mga pila ka adlaw?' },
+    { id: 'hr-reply', t: 'Do they tell the passenger the result? How, and how soon?', b: 'Ginasultihan ba ninyo ang pasahero sa resulta? Giunsa, ug unsa kadali?' },
+    { id: 'hr-contact', t: 'When we forward a complaint, may we include the passenger\u2019s phone or email, or only the ticket number and details?', b: 'Kung i-forward namo ang reklamo, pwede ba iapil ang numero o email sa pasahero, o ang ticket number ug detalye ra?', choices: ['Include contact', 'Ticket only', 'Ask each time'] },
+    { id: 'hr-records', t: 'How long do they keep complaint records, and who is allowed to see them?', b: 'Unsa kadugay ninyo ginatipigan ang mga reklamo, ug kinsa ra ang pwede makakita?' },
+    { id: 'hr-form', opt: true, t: 'Do they use a complaint or incident report form? May we take a photo of a blank one?', b: 'Naa ba moy complaint form o incident report form? Pwede ba namo litratohan ang blangko?', photo: true },
+  ]},
+  { title: 'Making it Pabama\u2019s own site', why: 'Ask: management. So the site can look and read like Pabama\u2019s official website, with their permission.', qs: [
     { id: 'pb-permit', t: 'May we present the site as Pabama\u2019s website and use their name and logo? Can we have that in writing (a short letter or message)?', b: 'Pwede ba namo ipresentar ang website isip website sa Pabama ug gamiton ang ilang pangalan ug logo? Pwede ba namo kini makuha nga sulat?', choices: ['Yes', 'No', 'Need to ask'] },
     { id: 'pb-photos', t: 'May we take and use photos of the terminal and buses? Do they have official photos we can use?', b: 'Pwede ba mi mokuha ug mogamit og mga litrato sa terminal ug sa mga bus? Naa ba moy official nga litrato nga among magamit?', choices: ['Yes', 'No', 'Need to ask'], photo: true },
     { id: 'pb-about', t: 'A short company history and facts for an About page: founded when, routes, number of buses.', b: 'Pwede ba mi makahibalo sa mubo nga kasaysayan sa Pabama: kanus-a nagsugod, unsang mga ruta, pila ka bus?' },
     { id: 'pb-contact', t: 'Official hotline, email, office hours and terminal addresses to show on the site.', b: 'Unsa ang official hotline, email, oras sa opisina, ug address sa mga terminal nga pwede namo ibutang sa site?' },
     { id: 'pb-trips', t: 'First and last trips from each terminal, and how often buses leave.', b: 'Unsa ang una ug katapusang biyahe gikan sa matag terminal, ug kada pila ka minuto mobiya ang bus?' },
-    { id: 'pb-policy', t: 'Policies passengers ask about: reservations, baggage, pets, refunds.', b: 'Unsa ang inyong polisiya sa reservation, bagahe, hayop, ug refund?' },
-    { id: 'pb-social', t: 'Their official Facebook page or other accounts to link to.', b: 'Unsa ang inyong official Facebook page o uban pang account nga among i-link?' },
+    { id: 'pb-policy', opt: true, t: 'Policies passengers ask about: reservations, baggage, pets, refunds.', b: 'Unsa ang inyong polisiya sa reservation, bagahe, hayop, ug refund?' },
+    { id: 'pb-social', opt: true, t: 'Their official Facebook page or other accounts to link to.', b: 'Unsa ang inyong official Facebook page o uban pang account nga among i-link?' },
   ]},
-  { title: 'Scope check', why: 'Changes to tell Sir Portal about.', qs: [
-    { id: 'sc-inspector', t: 'If the devices can track the buses, is it OK to drop the inspector role, with admin able to set a bus’s status by hand as a fallback?', b: 'Kung kaya sa device mo-track sa bus, okay ra ba nga wala na ang inspector, ug ang admin na lang ang mo-update kung naay problema?', choices: ['Yes', 'No', 'Need to ask'] },
-    { id: 'sc-screens', t: 'Optional, for later: do the terminals have TVs or screens that could show a departure board?', b: 'Naa bay TV o screen sa mga terminal nga pwede butangan og departure board?', choices: ['Yes', 'No', 'Not sure'] },
+  { title: 'Stops and the map', why: 'Ask: office staff or a dispatcher. The map and arrival times use these stops.', qs: [
+    { id: 'st-pins', t: 'Show the map on the phone: is each stop in the right place? Note any that are off.', b: 'Tan-awa ang mapa: sakto ba ang lugar sa matag hunonganan?', choices: ['All correct', 'Some are off'] },
+  ]},
+  { title: 'Testing and evaluation', why: 'Ask: management. Needed for the survey and the accuracy test in the paper.', qs: [
+    { id: 'ev-staff', t: 'May we ask admin staff and Line Inspectors to try the system and answer a short survey (about 10 minutes)?', b: 'Pwede ba namo pasulayan ang system sa admin staff ug Line Inspectors, ug pa-answeron og mubo nga survey?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'ev-pass', t: 'May we ask passengers at the terminal to try it and answer the survey on their phones?', b: 'Pwede ba mi mangutana sa mga pasahero sa terminal nga sulayan kini ug mo-answer sa survey?', choices: ['Yes', 'No', 'Need to ask'] },
+    { id: 'ev-trial', t: 'Can one or two Line Inspectors report buses with the system for a few days, so we can check how accurate the arrival times are? Which posts and days?', b: 'Pwede ba ang usa o duha ka Line Inspector mo-report sa mga bus gamit ang system sulod sa pipila ka adlaw?', choices: ['Yes', 'No', 'Need to ask'] },
+  ]},
+  { title: 'After the capstone', why: 'Ask: management. Fills the implementation plan in the paper.', qs: [
+    { id: 'im-dates', t: 'If Pabama uses the system, when could a trial run start, and for how long?', b: 'Kung gamiton sa Pabama ang system, kanus-a pwede magsugod ang trial ug unsa kadugay?' },
+    { id: 'im-keeper', t: 'Who would look after the system and pay for the hosting and domain: Pabama staff, an IT person, or the proponents for now?', b: 'Kinsa ang mo-atiman sa system ug mobayad sa hosting ug domain?', choices: ['Pabama staff', 'IT person', 'Proponents for now', 'Not decided'] },
+    { id: 'im-admin', t: 'Who will be the admin, and who is the Data Protection Officer for passenger complaints?', b: 'Kinsa ang mahimong admin, ug kinsa ang Data Protection Officer?' },
+    { id: 'im-app', t: 'Do they want a phone app too, or is the website enough? How should the app be shared?', b: 'Gusto ba ninyo og app sa cellphone, o igo na ang website?', choices: ['App too', 'Website is enough', 'Not sure'], opt: true },
+  ]},
+  { title: 'Emergency numbers', why: 'Ask: office staff. Ally shows these when a passenger reports an accident.', qs: [
+    { id: 'em-numbers', t: 'Do they have a list of police, rescue, fire and hospital numbers for the towns on the route? Take a photo if yes.', b: 'Naa ba moy listahan sa numero sa pulis, rescue, bombero, ug ospital sa mga lungsod sa ruta?', photo: true, opt: true },
+  ]},
+  { title: 'Scope check', why: 'Ask: management. Changes to tell Sir Portal about.', qs: [
+    { id: 'sc-screens', opt: true, t: 'Optional, for later: do the terminals have TVs or screens that could show a departure board?', b: 'Naa bay TV o screen sa mga terminal nga pwede butangan og departure board?', choices: ['Yes', 'No', 'Not sure'] },
   ]},
 ];
 
@@ -156,12 +205,12 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const all = SECTIONS.flatMap((s) => s.qs);
 let n = 0;
 
-document.getElementById('sections').innerHTML = SECTIONS.map((s) => `
-  <section><h2>${esc(s.title)}</h2><p class="why">${esc(s.why)}</p>
+document.getElementById('sections').innerHTML = SECTIONS.map((s, i) => `${i > 0 && SECTIONS[i - 1].tier === 'top' && s.tier !== 'top' ? '<div class="tier"><b>Other questions</b><span>Ask if there’s time.</span></div>' : ''}
+  <section${s.tier === 'top' ? ' class="top"' : ''}><h2>${esc(s.title)}</h2><p class="why">${esc(s.why)}</p>
   ${s.qs.map((q) => { n++; return `
     <div class="q" id="q-${q.id}">
       <div class="qhead"><span class="num">${n}</span><div>
-        <p class="qt">${esc(q.t)}</p><p class="ask" lang="ceb">${esc(q.b)}</p></div></div>
+        <p class="qt">${esc(q.t)}${q.opt ? ' <span class="opt">Optional</span>' : ''}</p><p class="ask" lang="ceb">${esc(q.b)}</p></div></div>
       ${q.choices ? `<div class="chips" role="group" aria-label="Answer">${q.choices.map((c) => `<button type="button" class="chip" data-q="${q.id}" data-c="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join('')}</div>` : ''}
       <textarea data-field="${q.id}-note" aria-label="Answer and notes for question ${n}" placeholder="Answer and notes"></textarea>
       ${q.photo ? `<label class="tick"><input type="checkbox" data-field="${q.id}-photo"> Photo taken</label>` : ''}

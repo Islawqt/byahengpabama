@@ -31,7 +31,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // language too. The language choice is not a secret; keep it readable.
         $middleware->append(SetLocale::class);
         $middleware->append(SecurityHeaders::class);
-        $middleware->encryptCookies(except: ['bp_lang', 'bus_type']);
+        $middleware->encryptCookies(except: ['bp_lang', 'bus_type', 'bp_consent']);
 
         $middleware->alias([
             'role' => EnsureUserHasRole::class,

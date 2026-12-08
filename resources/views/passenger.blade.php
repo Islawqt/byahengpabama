@@ -17,14 +17,48 @@
             {{-- Phones: once both stops are picked the form folds into one line, so
                  the bus list (the point of the page) sits near the top. --}}
             <script type="application/json" id="stop-pins">{!! json_encode(['pins' => $pins, 'far' => __('You seem to be far from the Pabama route. Pick your stop from the list.'), 'denied' => __('Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.'), 'failed' => __('Could not find your location. Pick your stop from the list.'), 'finding' => __('Finding your location…')], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
-            <form id="trip" class="card tracker-form @if ($picked && $to) is-collapsed @endif" method="GET" action="{{ route('passenger') }}" data-tracker-form>
+            <form id="trip" class="card tracker-form" method="GET" action="{{ route('passenger') }}" data-tracker-form>
                 <h2 class="visually-hidden">{{ __('Your trip') }}</h2>
-                @if ($picked && $to)
-                    <div class="trip-summary">
-                        <p class="trip-summary-text"><strong>{{ $next ? __('Near :stop', ['stop' => $from->name]) : $from->name }} → {{ $to->name }}</strong><span>{{ ['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')][$type] ?? '' }}</span></p>
-                        <button type="button" class="trip-summary-edit" data-trip-edit>{{ __('Change') }}</button>
+                {{-- Search like a map app: where you are, then where to. Picking a
+                     place loads the trip; the plain lists below stay for phones
+                     without JavaScript and for screen readers. --}}
+                <div class="trip-search" data-trip-search hidden
+                    data-route="{{ $route->id }}"
+                    data-from="{{ $picked ? $from->id : '' }}" data-from-name="{{ $picked ? $from->name : '' }}"
+                    data-to="{{ $to?->id }}" data-to-name="{{ $to?->name }}">
+                    <script type="application/json" data-trip-places>{!! json_encode([
+                        'stops' => $search,
+                        't' => [
+                            'terminal' => __('Terminal'), 'checkpoint' => __('Checkpoint'), 'shed' => __('Waiting shed'),
+                            'km' => __(':km km from :start', ['km' => '__KM__', 'start' => $route->origin()?->name]),
+                            'next' => __('Next bus :time', ['time' => '__T__']),
+                            'none' => __('No stop found'), 'try' => __('Try a town, barangay or landmark.'),
+                            'near' => __('Near :stop', ['stop' => '__S__']),
+                            'type' => __('Tap the box again to type a place.'),
+                        ],
+                    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
+                    <div class="trip-search-row">
+                        <span class="trip-search-dot is-me" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.2c-4 0-7.2 3.1-7.2 7.1 0 5.2 6.2 11.6 6.5 11.9.4.4 1 .4 1.4 0 .3-.3 6.5-6.7 6.5-11.9 0-4-3.2-7.1-7.2-7.1z" fill="#EA4335"/><circle cx="12" cy="9.4" r="2.7" fill="#fff"/></svg></span>
+                        <label class="visually-hidden" for="trip-from-q">{{ __('Your location') }}</label>
+                        <input id="trip-from-q" class="trip-search-input" type="text" autocomplete="off" spellcheck="false"
+                            placeholder="{{ __('Your location') }}" value="{{ $picked ? ($next ? __('Near :stop', ['stop' => $from->name]) : $from->name) : '' }}"
+                            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="trip-suggest" data-trip-q="from">
+                        <button type="button" class="trip-search-locate" data-locate hidden><x-ui.icon name="pin" /><span data-locate-label>{{ __('My location') }}</span></button>
                     </div>
-                @endif
+                    <div class="trip-search-row">
+                        <span class="trip-search-dot is-to" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.4" y="4.4" width="15.2" height="15.2" rx="2.6" transform="rotate(45 12 12)" fill="#1A73E8"/><path d="M9 15.2v-3.4c0-.7.5-1.2 1.2-1.2h4.1" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m12.9 8.6 2.1 2-2.1 2" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                        <label class="visually-hidden" for="trip-to-q">{{ __('Where to?') }}</label>
+                        <input id="trip-to-q" class="trip-search-input" type="text" autocomplete="off" spellcheck="false"
+                            placeholder="{{ __('Where to?') }}" value="{{ $to?->name }}"
+                            role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="trip-suggest" data-trip-q="to">
+                        @if ($picked || $to)
+                            <button type="button" class="trip-search-clear" data-trip-clear aria-label="{{ __('Start over') }}" title="{{ __('Start over') }}"><x-ui.icon name="x" /></button>
+                        @endif
+                    </div>
+                    <ul id="trip-suggest" class="trip-suggest" role="listbox" aria-label="{{ __('Places') }}" hidden></ul>
+                </div>
+
+                <div class="trip-native" data-trip-native>
                 <fieldset class="fieldset" data-tour="direction">
                     <legend class="field-label">{{ __('Direction') }}</legend>
                     <div class="segmented">
@@ -37,29 +71,36 @@
                     </div>
                 </fieldset>
                 <x-ui.select :label="__('I\'m waiting at')" name="from" id="from" :placeholder="$picked ? null : __('Choose your stop')" :options="$route->checkpoints->pluck('name', 'id')->all()" :selected="$picked ? $from->id : null" size="lg" />
+                <button type="button" class="locate-btn" data-locate hidden><x-ui.icon name="pin" /><span>{{ __('Use my location') }}</span></button>
+                @if ($picked)
+                    <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Choose to see the fare')"
+                        :options="$route->checkpoints->reject(fn ($c) => $c->is($from))->pluck('name', 'id')->all()"
+                        :selected="$to?->id" />
+                @else
+                    <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Pick where you are waiting first')" :options="[]" disabled />
+                @endif
+                </div>
                 {{-- Use my location: the phone finds the nearest stop, or where you are
                      between two stops, and only that is sent (never the exact spot). --}}
                 <input type="hidden" name="at" value="{{ $along ?: '' }}" data-at>
                 @if ($next)
                     <p class="field-hint locate-note" data-locate-note><x-ui.icon name="pin" />{{ __('You are between :a and :b. Times are for where you are.', ['a' => $from->name, 'b' => $next->name]) }}</p>
                 @endif
-                <button type="button" class="locate-btn" data-locate hidden><x-ui.icon name="pin" /><span>{{ __('Use my location') }}</span></button>
                 <p class="field-error locate-error" data-locate-error role="status" hidden></p>
-                @if ($picked)
-                    <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Choose to see the fare')"
-                        :options="$route->checkpoints->filter(fn ($c) => $c->pivot->sequence > $from->pivot->sequence)->pluck('name', 'id')->all()"
-                        :selected="$to?->id" />
-                @else
-                    <x-ui.select :label="__('Going to')" name="to" id="to" :placeholder="__('Pick where you are waiting first')" :options="[]" disabled />
-                @endif
                 <fieldset class="fieldset" data-tour="type">
-                    <legend class="field-label">{{ __('Bus type') }}</legend>
-                    <div class="segmented">
+                    <legend class="visually-hidden">{{ __('Bus type') }}</legend>
+                    <div class="segmented type-chips">
                         @foreach (['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')] as $value => $label)
                             <label><input class="choice-input" type="radio" name="type" value="{{ $value }}" @checked($type === $value)><span class="segment">{{ $label }}</span></label>
                         @endforeach
                     </div>
                 </fieldset>
+                {{-- Recent trips: chips under the bus type, away from the search list,
+                     so a stray tap there can't jump to another trip. Filled from this phone. --}}
+                <div class="recent-trips" data-recent-trips data-label="{{ __('Recent trips') }}" hidden>
+                    <span class="recent-trips-label">{{ __('Recent') }}</span>
+                    <div class="recent-trips-chips" role="list"></div>
+                </div>
                 <noscript><x-ui.button type="submit" block>{{ __('Show buses') }}</x-ui.button></noscript>
             </form>
 
@@ -80,24 +121,40 @@
                     </x-ui.alert>
 
                     @if ($buses->isEmpty())
-                        <x-ui.card data-tour="buses">
+                        <section class="card card-flush bus-list" data-tour="buses">
                             <x-ui.empty :title="$type === 'all' ? __('No buses on their way yet') : __('No :type buses on their way yet', ['type' => __(ucfirst($type))])" icon="bus">
                                 {{ __('Buses appear here once a Line Inspector reports them before your stop.') }}
                             </x-ui.empty>
-                        </x-ui.card>
+                    {{-- The fare for this trip, one short row (big price, km, discount). --}}
+                    <div class="fare-row" data-tour="fare">
+                        @if ($fare)
+                            @foreach ($fare['classes'] as $row)
+                                <div class="fare-row-item">
+                                    <strong class="fare-row-price num">₱{{ number_format($row['regular'], 2) }}</strong>
+                                    <span class="fare-row-text">{{ __(':class fare · :km km', ['class' => __($row['class']->label()), 'km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}<br>
+                                        <strong class="num">₱{{ number_format($row['discounted'], 2) }}</strong> {{ __('student, senior, PWD') }}</span>
+                                </div>
+                            @endforeach
+                        @else
+                            <p class="fare-row-text">{{ __('Choose where you\'re going to see the fare.') }}</p>
+                        @endif
+                        <a class="fare-row-link" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('All fares') }} ›</a>
+                    </div>
+                        </section>
                     @else
                         {{-- Compact list: bus, status and arrival time at a glance; tap a bus for
                              where it was last seen. Keeps "Along the route" close on a phone. --}}
                         @php
+                            $clock = fn ($time) => $time->format('g:i A');
                             $etaText = fn ($p, $first = false) => match (true) {
-                                $p->isStopped() => __('Stopped'),
+                                $p->isStopped() => __('No time yet'),
                                 // Still at the terminal: the minutes are the trip time, not a countdown.
                                 $p->status === BusPosition::AT_TERMINAL => __('Not left yet'),
-                                $p->status === BusPosition::DELAYED => __('Delayed'),
                                 $p->etaMinutes === 0 => $first ? __('Arriving now') : __('Now'),
-                                default => Duration::minutes($p->etaMinutes),
+                                $p->etaMinutes === null => __('No time yet'),
+                                default => $clock($p->arrivesAt()),
                             };
-                            $shown = 3; // more buses fold under "Show more"
+                            $shown = 1; // the next bus; the rest fold under "Show 2 more buses"
                         @endphp
                         <section class="card card-flush bus-list" data-tour="buses" aria-label="{{ __('Buses coming') }}">
                             @foreach ($buses as $n => $position)
@@ -116,8 +173,17 @@
                                             </span>
                                         </span>
                                         <span class="bus-row-eta num {{ $position->isStopped() || $position->status === BusPosition::DELAYED ? 'eta-delayed' : '' }}">
+                                            @if ($position->lateMinutes > 0 && $position->arrivesAt())
+                                                <s class="eta-was">{{ $clock($position->arrivesAt()->subMinutes($position->lateMinutes)) }}</s>
+                                            @endif
                                             <span data-watch="eta-{{ $position->bus->id }}">{{ $etaText($position, $n === 0) }}</span>
-                                            @if ($position->status === BusPosition::AT_TERMINAL && $position->etaMinutes)<small>{{ __('about :time after it leaves', ['time' => Duration::minutes($position->etaMinutes)]) }}</small>@endif
+                                            @if ($position->status === BusPosition::AT_TERMINAL && $position->etaMinutes)
+                                                <small>{{ __('If it leaves now: about :time', ['time' => $clock(now()->addMinutes($position->etaMinutes))]) }}</small>
+                                            @elseif ($position->lateMinutes > 0)
+                                                <small class="eta-late">{{ __(':time late', ['time' => Duration::minutes($position->lateMinutes)]) }}</small>
+                                            @elseif ($position->etaMinutes > 0 && ! $position->isStopped())
+                                                <small>{{ __('in :time', ['time' => Duration::minutes($position->etaMinutes)]) }}</small>
+                                            @endif
                                         </span>
                                         <x-ui.icon name="chevron-down" class="bus-row-chevron" />
                                     </summary>
@@ -130,6 +196,15 @@
                                         </div>
                                     @endif
                                     <div class="bus-row-body">
+                                        @if ($goal && $goalMinutes !== null && $position->etaMinutes !== null && $position->status !== BusPosition::AT_TERMINAL)
+                                            <p class="bus-row-goal">{{ __('Reaches :stop around :time', ['stop' => $goal->name, 'time' => $clock($position->arrivesAt()->addMinutes($goalMinutes))]) }}</p>
+                                        @endif
+                                        @if ($position->lateMinutes > 0)
+                                            <p>{{ __('Took longer than usual after :stop, so the time moved later.', ['stop' => $position->checkpoint->name]) }}</p>
+                                        @endif
+                                        @if ($position->isStopped())
+                                            <p>{{ __('A new time shows as soon as the bus moves again.') }}</p>
+                                        @endif
                                         <p>{{ $position->status === BusPosition::AT_TERMINAL ? __('Waiting at :stop', ['stop' => $position->checkpoint->name]) : __('Last seen at :stop', ['stop' => $position->checkpoint->name]) }}
                                             · {{ $position->report->reported_at->diffForHumans() }}@if ($position->status === BusPosition::DELAYED) · {{ __('no new report yet') }}@endif</p>
                                     </div>
@@ -142,31 +217,38 @@
                                     </details>
                                 @endif
                             @endforeach
+                    {{-- The fare for this trip, one short row (big price, km, discount). --}}
+                    <div class="fare-row" data-tour="fare">
+                        @if ($fare)
+                            @foreach ($fare['classes'] as $row)
+                                <div class="fare-row-item">
+                                    <strong class="fare-row-price num">₱{{ number_format($row['regular'], 2) }}</strong>
+                                    <span class="fare-row-text">{{ __(':class fare · :km km', ['class' => __($row['class']->label()), 'km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}<br>
+                                        <strong class="num">₱{{ number_format($row['discounted'], 2) }}</strong> {{ __('student, senior, PWD') }}</span>
+                                </div>
+                            @endforeach
+                        @else
+                            <p class="fare-row-text">{{ __('Choose where you\'re going to see the fare.') }}</p>
+                        @endif
+                        <a class="fare-row-link" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('All fares') }} ›</a>
+                    </div>
                         </section>
                     @endif
 
-                    <x-ui.card :title="__('Fare')" data-tour="fare">
-                        @if ($fare)
-                            <p class="muted text-sm">{{ $from->name }} → {{ $to->name }} · {{ __('about :km km', ['km' => rtrim(rtrim(number_format($fare['km'], 1), '0'), '.')]) }}</p>
-                            <dl class="fare-list mt-3">
-                                @foreach ($fare['classes'] as $row)
-                                    <div>
-                                        <dt>{{ __($row['class']->label().' bus') }}</dt>
-                                        <dd class="num"><strong>₱{{ number_format($row['regular'], 2) }}</strong>
-                                            <span class="fare-disc">{{ __('Student, senior or PWD') }}: <strong>₱{{ number_format($row['discounted'], 2) }}</strong></span></dd>
-                                    </div>
-                                @endforeach
-                            </dl>
-                        @else
-                            <p class="muted">{{ __('Choose where you\'re going to see the fare.') }}</p>
-                        @endif
-                        <p class="mt-3"><a class="font-semibold" href="{{ route('fares', ['route' => $route->id, 'type' => $type]) }}">{{ __('See the full fare matrix') }}</a></p>
+                    <x-ui.card :title="__('Along the route')" data-tour="route" class="route-card is-hero-map">
+                        {{-- A railway-style map; the line diagram below is the fallback when
+                             the phone saves data, is offline, or has no JavaScript. --}}
+                        <x-route-map :map="$map">
+                            <x-route-line :route="$route" :positions="$onRoute" :highlight="$picked ? $from->id : null" :to="$to?->id" />
+                            <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
+                        </x-route-map>
                     </x-ui.card>
 
-                    <x-ui.card :title="__('Along the route')" data-tour="route">
-                        <x-route-line :route="$route" :positions="$onRoute" :highlight="$picked ? $from->id : null" :to="$to?->id" />
-                        <p class="field-hint mt-3">{{ $to ? __('Your trip is highlighted. Bus positions between checkpoints are estimates.') : __('Bus positions between checkpoints are estimates.') }}</p>
-                    </x-ui.card>
+                    @if ($picked)
+                        @include('partials.app-hint')
+                    @endif
+
+
 
                     <x-lost-and-found />
                 </div>
@@ -175,9 +257,8 @@
     @endif
 
     <x-tour :steps="[
-        ['[data-tour=direction]', __('Direction'), __('Choose where the bus is going.')],
-        ['#from', __('Your stop'), __('Choose the stop where you are waiting.')],
-        ['#to', __('Where you are going'), __('Optional. Choose your stop to see the fare and your part of the route.')],
+        [['#trip-from-q', '#from'], __('Your stop'), __('Choose the stop where you are waiting.')],
+        [['#trip-to-q', '#to'], __('Where you are going'), __('Optional. Choose your stop to see the fare and your part of the route.')],
         ['[data-tour=type]', __('Bus type'), __('Show all buses, aircon buses only, or ordinary buses only.')],
         ['[data-tour=buses]', __('Buses coming'), __('The first bus is the next to arrive. Tap a bus to see where it was last seen.')],
         ['[data-tour=fare]', __('Fare'), __('Your regular fare and the student, senior or PWD fare.')],

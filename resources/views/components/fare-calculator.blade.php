@@ -8,14 +8,16 @@
     $labels = ['ordinary' => __('Ordinary bus'), 'aircon' => __('Aircon bus')];
     // Every stop once, in the order of the first direction (CDO Agora Terminal → Kibawe).
     $stops = collect($matrices)->first() ? collect(collect($matrices)->first()['stops']) : collect();
-    $fromId = $from && $stops->contains('id', $from) ? $from : $stops->first()['id'] ?? null;
-    $toId = $to && $stops->contains('id', $to) ? $to : $stops->last()['id'] ?? null;
+    // No stop is picked until the passenger picks one, so no fare shows by default.
+    $fromId = $from && $stops->contains('id', $from) ? $from : null;
+    $toId = $to && $stops->contains('id', $to) ? $to : null;
     $text = [
         'matrices' => array_values($matrices),
         'labels' => $labels,
         'discount' => __('Student, senior or PWD'),
         'km' => __('about :km km', ['km' => '__KM__']),
         'same' => __('Pick a different stop to get off.'),
+        'pick' => __('Choose where you get on and off to see the fare.'),
         'far' => __('You seem to be far from the Pabama route. Pick your stop from the list.'),
         'denied' => __('Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.'),
         'failed' => __('Could not find your location. Pick your stop from the list.'),
@@ -29,14 +31,14 @@
     <div class="fare-calc-fields">
         <div class="fare-calc-stops">
             <div class="fare-calc-on">
-                <x-ui.select :label="__('Where will you get on?')" name="from" :options="$stops->pluck('name', 'id')->all()" :selected="$fromId" size="lg" data-fc="from" />
+                <x-ui.select :label="__('Where will you get on?')" name="from" :options="$stops->pluck('name', 'id')->all()" :selected="$fromId" :placeholder="__('Choose a stop')" size="lg" data-fc="from" />
                 <button type="button" class="locate-btn" data-fc="locate" hidden><x-ui.icon name="pin" /><span>{{ __('Use my location') }}</span></button>
                 <p class="field-error locate-error" data-fc="locate-error" role="status" hidden></p>
             </div>
             <button type="button" class="fare-calc-swap" data-fc="swap" aria-label="{{ __('Switch the stops') }}" title="{{ __('Switch the stops') }}" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>
             </button>
-            <x-ui.select :label="__('Where will you get off?')" name="to" :options="$stops->pluck('name', 'id')->all()" :selected="$toId" size="lg" data-fc="to" />
+            <x-ui.select :label="__('Where will you get off?')" name="to" :options="$stops->pluck('name', 'id')->all()" :selected="$toId" :placeholder="__('Choose a stop')" size="lg" data-fc="to" />
         </div>
         <fieldset class="fieldset">
             <legend class="field-label">{{ __('Bus type') }}</legend>

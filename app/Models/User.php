@@ -75,4 +75,17 @@ class User extends Authenticatable
     {
         return $this->hasMany(CheckpointReport::class);
     }
+
+    /** Up to two initials, for the round badge when there is no picture. */
+    public function initials(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->name)))->filter()->take(2)
+            ->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('');
+    }
+
+    /** The profile picture's address (changes when a new one is uploaded), or null. */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar_path ? route('avatar', ['user' => $this->id, 'v' => substr(md5($this->avatar_path), 0, 8)]) : null;
+    }
 }

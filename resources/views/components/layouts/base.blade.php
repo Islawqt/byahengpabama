@@ -14,13 +14,16 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" translate="no" data-theme-default="{{ $themeDefault }}" @if ($themeDefault !== 'system') data-theme="{{ $themeDefault }}" @endif>
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+{{-- Like an app: the page itself can't be pinched, zoomed or dragged sideways (also resources/css/motion.css). --}}
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, interactive-widget=resizes-content">
 <link rel="preload" href="/fonts/overpass-var.woff2" as="font" type="font/woff2" crossorigin>
 {{-- The site has its own language switch: stop Chrome offering Google Translate. --}}
 <meta name="google" content="notranslate">
+{{-- When this page was made. A page much older than that came from the phone's saved copy (sw.js), so its live parts refresh at once. --}}
+<meta name="bp-made" content="{{ now()->timestamp }}">
 <title>{{ $documentTitle ?? ($title ? $title.' · ByahengPabama' : 'ByahengPabama') }}</title>
-@if ($description)
-<meta name="description" content="{{ $description }}">
+@if ($description || ! $noindex)
+<meta name="description" content="{{ $description ?: __('See where Pabama buses are between CDO Agora Terminal and Kibawe, when the next one arrives, and how much the fare is.') }}">
 @endif
 {{-- One address per page for Google (no ?query copies), and the demo copy stays out of search. --}}
 <link rel="canonical" href="{{ url()->current() }}">
@@ -41,6 +44,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F3EF">
 @include('partials.icons', ['manifest' => $manifest])
+{{-- Light mode for slow phones ("lite"): no decorative animation. Set before
+     the page paints, from the phone's memory, Data Saver, or an earlier check
+     that found this phone slow (ui.js measures it once). --}}
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+    try {
+        var n = navigator, lite = localStorage.getItem('bp-lite');
+        if (lite === '1' || (lite !== '0' && ((n.connection && n.connection.saveData) || (n.deviceMemory && n.deviceMemory <= 3)))) {
+            document.documentElement.classList.add('lite');
+        }
+    } catch (e) {}
+</script>
 {{-- Set the theme before any CSS paints, so there is no flash of the wrong one. --}}
 <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     // Installed app, first open this visit: show the driving-bus opening screen.
@@ -62,13 +76,29 @@
     r.setAttribute('data-theme', t);
     r.style.colorScheme = t;
     r.className += ' js';
+    // Text size chosen on this device (admin Settings): kept until changed.
+    try { var z = localStorage.getItem('bp-text'); if (z === 's' || z === 'l' || z === 'xl') r.setAttribute('data-text', z); } catch (e) {}
     m = d.querySelector('meta[name="theme-color"]');
     if (m) m.setAttribute('content', t === 'dark' ? '#121212' : '#F4F3EF');
 })(document);
 </script>
 @vite(['resources/css/app.css', 'resources/js/ui.js'])
+{{-- Safety net: if the styles failed to load (weak signal, an old saved page
+     after an update), drop the saved pages and reload once. --}}
+<script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
+addEventListener('load', function () {
+    var ok = getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim() !== '';
+    try {
+        if (ok) { sessionStorage.removeItem('bp-css-retry'); return; }
+        if (sessionStorage.getItem('bp-css-retry')) return;
+        sessionStorage.setItem('bp-css-retry', '1');
+    } catch (e) { return; }
+    var go = function () { location.reload(); };
+    if (window.caches) caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return n.indexOf('bp-pages-') === 0; }).map(function (n) { return caches.delete(n); })); }).then(go, go); else go();
+});
+</script>
 {{-- Start fetching a page as soon as a link is pressed or hovered, so it opens faster. --}}
-<script type="speculationrules" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/lang/*","/logout","/admin/analytics/export*"]}}]},"eagerness":"moderate"}]}</script>
+<script type="speculationrules" nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/lang/*","/logout","/admin/analytics/report*"]}}]},"eagerness":"moderate"}]}</script>
 {{ $head ?? '' }}
 </head>
 <body {{ $attributes }}>
@@ -76,5 +106,6 @@
 <a class="skip-link" href="#main">Skip to content</a>
 @include('partials.test-notice')
 {{ $slot }}
+    <x-test-links />
 </body>
 </html>

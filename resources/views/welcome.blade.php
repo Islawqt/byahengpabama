@@ -25,7 +25,7 @@
                 ],
             ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
         </script>
-        @vite('resources/js/fares.js')
+        @vite(['resources/js/fares.js', 'resources/js/route-map.js', 'resources/js/scroll-road.js'])
     </x-slot:head>
 
     @php
@@ -57,7 +57,7 @@
                 <span class="stage-photo">
                     <img class="stage-road-photo" src="{{ asset('images/pabama-road-800.webp') }}"
                         srcset="{{ asset('images/pabama-road-800.webp') }} 800w, {{ asset('images/pabama-road-1296.webp') }} 1296w, {{ asset('images/pabama-road-1728.webp') }} 1728w"
-                        sizes="(min-width: 640px) 990px, 150vw" width="1296" height="639" decoding="async" alt="{{ __('The road under the buses') }}">
+                        sizes="(min-width: 640px) 990px, 150vw" width="1296" height="639" decoding="async" alt="">
                     <img class="stage-bus-photo" src="{{ asset('images/pabama-bus-800.webp') }}"
                         srcset="{{ asset('images/pabama-bus-800.webp') }} 800w, {{ asset('images/pabama-bus-1296.webp') }} 1296w, {{ asset('images/pabama-bus-1728.webp') }} 1728w"
                         sizes="(min-width: 640px) 990px, 150vw" width="1296" height="639" fetchpriority="high" decoding="async"
@@ -84,10 +84,21 @@
                 @endif
                 <li class="callout callout-d">
                     <span class="callout-icon"><x-ui.icon name="check" /></span>
-                    <span><span class="callout-label">{{ __('Free to use') }}</span><span class="callout-value">{{ __('No app or sign-up') }}</span></span>
+                    <span><span class="callout-label">{{ __('Free to use') }}</span><span class="callout-value">{{ __('No sign-up, app optional') }}</span></span>
                 </li>
             </ul>
         </div>
+
+        @if ($route)
+            {{-- The whole route at a glance, before any scrolling. Updates by itself like the card below. --}}
+            <a class="hero-strip" id="hero-strip" data-live="30" data-version="{{ $version }}" href="{{ route('passenger', ['route' => $route->id]) }}">
+                <span class="hero-strip-head">
+                    <span class="hero-strip-route">{{ $route->name }}</span>
+                    <span class="badge {{ $positions->isEmpty() ? '' : 'badge-ok' }}">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
+                </span>
+                <x-route-strip :route="$route" :positions="$positions" />
+            </a>
+        @endif
 
         <div class="stage-actions">
             <x-ui.button size="lg" class="cta-go" :href="route('passenger')" icon-after="arrow-right">{{ __('Track a bus') }}</x-ui.button>
@@ -98,27 +109,29 @@
     {{-- The three things people come for --}}
     <nav class="quick" aria-label="{{ __('Main') }}">
         <a class="quick-tile" href="{{ route('passenger') }}">
-            <span class="quick-icon"><x-ui.icon name="bus" /></span>
+            <span class="quick-icon"><x-ui.icon name="bus" animate /></span>
             <span class="quick-title">{{ __('Track a bus') }}</span>
             <span class="quick-sub">{{ __('See the buses coming to your stop') }}</span>
         </a>
         <a class="quick-tile" href="{{ route('fares') }}">
-            <span class="quick-icon"><x-ui.icon name="calculator" /></span>
+            <span class="quick-icon"><x-ui.icon name="calculator" animate /></span>
             <span class="quick-title">{{ __('Check the fare') }}</span>
             <span class="quick-sub">{{ __('Regular and discounted') }}</span>
         </a>
         <a class="quick-tile" href="{{ route('announcements.index') }}">
-            <span class="quick-icon"><x-ui.icon name="megaphone" /></span>
+            <span class="quick-icon"><x-ui.icon name="megaphone" animate /></span>
             <span class="quick-title">{{ __('News') }}</span>
             <span class="quick-sub">{{ __('Advisories and schedule changes') }}</span>
         </a>
     </nav>
 
+    @include('partials.app-card')
+
     {{-- Live route, beside how it works --}}
     <div class="road-grid">
         @if ($route)
         <section aria-labelledby="road-h">
-            <div class="card hero-live" id="hero-live" data-live="30" data-version="{{ $version }}">
+            <div class="card hero-live route-card" id="hero-live" data-live="30" data-version="{{ $version }}">
                 <div class="card-header">
                     <div>
                         <p class="eyebrow">{{ __('On the road now') }}</p>
@@ -134,9 +147,11 @@
                     </nav>
                 @endif
                 <div class="mt-4">
-                    <x-route-line class="route-intro" :route="$route" :positions="$positions" />
+                    <x-route-map :map="$map">
+                        <x-route-line class="route-intro" :route="$route" :positions="$positions" />
+                        <p class="field-hint mt-4">{{ __('Bus positions between checkpoints are estimates.') }}</p>
+                    </x-route-map>
                 </div>
-                <p class="field-hint mt-4">{{ __('Bus positions between checkpoints are estimates.') }}</p>
                 <x-ui.button class="mt-4" variant="secondary" block :href="route('passenger', ['route' => $route->id])" icon-after="arrow-right">{{ __('See arrival times') }}</x-ui.button>
             </div>
         </section>
@@ -144,22 +159,21 @@
 
         <section aria-labelledby="how-h">
         <h2 id="how-h" class="text-2xl">{{ __('How it works') }}</h2>
-        <ol class="steps mt-4">
-            <li class="card">
-                <span class="step-num">1</span>
-                <h3 class="card-title">{{ __('An inspector marks the bus') }}</h3>
-                <p class="muted mt-1">{{ __('When a bus passes a checkpoint, the Line Inspector there reports it right away.') }}</p>
-            </li>
-            <li class="card">
-                <span class="step-num">2</span>
-                <h3 class="card-title">{{ __('You see where it is') }}</h3>
-                <p class="muted mt-1">{{ __('Pick your stop to see the buses coming and about how long they will take.') }}</p>
-            </li>
-            <li class="card">
-                <span class="step-num">3</span>
-                <h3 class="card-title">{{ __('You know the fare') }}</h3>
-                <p class="muted mt-1">{{ __('Fares follow LTFRB rates, with the discount for students, seniors and PWDs.') }}</p>
-            </li>
+        {{-- One path from the checkpoint to your phone: icons joined by a line. --}}
+        <ol class="how mt-4">
+            @foreach ([
+                ['phone-screen', __('An inspector marks the bus'), __('When a bus passes a checkpoint, the Line Inspector there reports it right away.')],
+                ['pin', __('You see where it is'), __('Pick your stop to see the buses coming and about how long they will take.')],
+                ['calculator', __('You know the fare'), __('Fares follow LTFRB rates, with the discount for students, seniors and PWDs.')],
+            ] as $n => [$icon, $title, $text])
+                <li class="how-step">
+                    <span class="how-icon"><x-ui.icon :name="$icon" /><span class="how-num">{{ $n + 1 }}</span></span>
+                    <span class="how-body">
+                        <h3 class="card-title">{{ $title }}</h3>
+                        <p class="muted mt-1">{{ $text }}</p>
+                    </span>
+                </li>
+            @endforeach
         </ol>
     </section>
     </div>
@@ -227,7 +241,7 @@
         ['#hero-live', __('Buses on the road'), __('Shows each bus on the route and the last stop it passed. It updates by itself.')],
         ['[data-tour=calc]', __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
         [['.tabbar', '.app-nav'], __('Menu'), __('Use the menu to move between pages.')],
-        ['.helper-fab', __('Pabama Helper'), __('Ask about the next bus, fares or contacts, or file a complaint. For emergencies it shows who to call.')],
+        ['.helper-fab', __('Ally'), __('Ask about the next bus, fares or contacts, or file a complaint. For emergencies it shows who to call.')],
         ['.pick-lang', __('Language'), __('Switch between English, Tagalog and Bisaya.')],
         ['.theme-switch', __('Light or dark'), __('Tap to switch between light and dark. Each time you open the site, it starts like your phone.')],
         ['.help-btn', __('Help'), __('Tap Help on any page to see its guide again.')],

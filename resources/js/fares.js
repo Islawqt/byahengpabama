@@ -28,6 +28,10 @@ document.querySelectorAll('[data-fare-calc]').forEach((form) => {
     function show() {
         const from = field('from').value;
         const to = field('to').value;
+        if (!from || !to) {
+            result.innerHTML = `<p class="fare-calc-note">${esc(data.pick)}</p>`;
+            return;
+        }
         if (from === to) {
             result.innerHTML = `<p class="fare-calc-note">${esc(data.same)}</p>`;
             return;

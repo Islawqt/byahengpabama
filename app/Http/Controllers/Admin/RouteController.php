@@ -9,6 +9,7 @@ use App\Models\BusRoute;
 use App\Models\Checkpoint;
 use App\Models\FareSchedule;
 use App\Services\FareCalculator;
+use App\Services\RoadLine;
 use App\Support\Settings;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -95,6 +96,20 @@ class RouteController extends Controller
         });
 
         return redirect()->route('admin.routes')->with('status', "Stops for \"{$route->name}\" saved.");
+    }
+
+    /**
+     * Fetch the road this route follows, for the passenger map.
+     */
+    public function refreshRoadLine(BusRoute $route, RoadLine $roadLine): RedirectResponse
+    {
+        try {
+            $roadLine->refresh($route->load('checkpoints'));
+        } catch (\RuntimeException $e) {
+            return redirect()->route('admin.routes')->withErrors(['road_line' => $e->getMessage()], 'route'.$route->id);
+        }
+
+        return redirect()->route('admin.routes')->with('status', "Road line for \"{$route->name}\" updated. Passengers see it on the map.");
     }
 
     private function assertIncreasing($stops, string $bag): void

@@ -9,8 +9,8 @@ test('login screen can be rendered', function () {
 });
 
 test('logos are SVG: full detail on the login page, the light copy in headers', function () {
-    // 966 x 837 viewBox: 48 px tall is 55 px wide, 30 px tall is 35 px wide
-    $this->get('/login')->assertSeeInOrder(['images/pabama-logo.svg"', 'width="55" height="48"'], false);
+    // 966 x 837 viewBox: 64 px tall is 74 px wide, 30 px tall is 35 px wide
+    $this->get('/login')->assertSeeInOrder(['images/pabama-logo.svg"', 'width="74" height="64"'], false);
     $this->get('/')->assertSeeInOrder(['images/favicon.svg" type="image/svg+xml"', 'images/pabama-logo-small.svg"', 'width="35" height="30"'], false)
         ->assertDontSee('.png" alt', false);
 

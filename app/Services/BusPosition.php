@@ -43,7 +43,15 @@ class BusPosition
         public readonly string $status = self::NO_REPORT,
         public readonly ?int $etaMinutes = null,
         public readonly ?BusProblem $problem = null,
+        /** How much later than usual the bus now looks (a delayed bus). */
+        public readonly int $lateMinutes = 0,
     ) {}
+
+    /** Clock time the bus should reach the passenger's stop, or null if unknown. */
+    public function arrivesAt(): ?\Illuminate\Support\Carbon
+    {
+        return $this->etaMinutes === null ? null : now()->addMinutes($this->etaMinutes);
+    }
 
     public function isOnRoad(): bool
     {

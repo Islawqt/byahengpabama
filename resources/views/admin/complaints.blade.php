@@ -1,4 +1,4 @@
-<x-layouts.admin title="Complaints" active="complaints" heading="Complaints" intro="Filed by passengers through Ate Ally, the chat helper. Each has a ticket number the passenger can use to check its status. Contact details are optional and only admins see them.">
+<x-layouts.admin title="Complaints" active="complaints" heading="Complaints" intro="Filed by passengers through Ally, the chat helper. Each has a ticket number the passenger can use to check its status. Contact details are optional and only admins see them.">
     <nav class="chips mb-5" aria-label="Filter by status">
         <a class="chip" href="{{ route('admin.complaints.index') }}" @unless ($status) aria-current="true" @endunless>All ({{ $counts->sum() }})</a>
         @foreach (\App\Models\Complaint::STATUSES as $key => $label)
@@ -7,7 +7,7 @@
     </nav>
 
     @if ($complaints->isEmpty())
-        <x-ui.card><x-ui.empty title="No complaints here" icon="check-circle">New complaints from Ate Ally appear here.</x-ui.empty></x-ui.card>
+        <x-ui.card><x-ui.empty title="No complaints here" icon="check-circle">New complaints from Ally appear here.</x-ui.empty></x-ui.card>
     @else
         <div class="grid gap-4">
             @foreach ($complaints as $complaint)

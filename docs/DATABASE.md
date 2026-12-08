@@ -50,6 +50,8 @@ erDiagram
     bus_routes {
         bigint id PK
         varchar name
+        json road_line "nullable"
+        timestamp road_line_updated_at "nullable"
     }
     route_stops {
         bigint id PK
@@ -171,6 +173,8 @@ One direction of travel, e.g. "CDO Agora Terminal → Kibawe".
 | --- | --- | --- | --- | --- |
 | id | bigint unsigned | no | auto | Primary key |
 | name | varchar(255) | no | | Shown to passengers and inspectors |
+| road_line | json | yes | null | The road the route follows, as [lat, lng] points, for the passenger map. Fetched from OpenStreetMap routing only when the admin clicks "Refresh road line" |
+| road_line_updated_at | timestamp | yes | null | When the road line was last fetched |
 
 ### route_stops
 The ordered stops of a route. Admins edit these under Routes & fares.

@@ -57,3 +57,10 @@ it('limits complaints separately from chatting', function () {
     }
     $this->postJson('/helper/complaints', ['category' => 'other', 'details' => 'Driver was rude'])->assertCreated();
 });
+
+test('password reset requests are limited per visitor', function () {
+    foreach (range(1, 5) as $i) {
+        $this->post('/forgot-password', ['email' => "nobody{$i}@example.com"])->assertStatus(302);
+    }
+    $this->post('/forgot-password', ['email' => 'nobody6@example.com'])->assertStatus(429);
+});

@@ -15,6 +15,9 @@ class Backups
 {
     public const KEEP = 30;
 
+    /** A backup older than this many hours means the nightly one isn't running. */
+    public const STALE_HOURS = 36;
+
     public function directory(): string
     {
         $dir = base_path('backups');
@@ -40,29 +43,78 @@ class Backups
             DB::connection()->getPdo()->exec('PRAGMA wal_checkpoint');
             copy($config['database'], $path);
         } else {
-            $process = new Process([
-                $this->tool('mysqldump'),
-                '--host='.$config['host'],
-                '--port='.$config['port'],
-                '--user='.$config['username'],
-                '--single-transaction',
-                '--routines',
-                '--default-character-set=utf8mb4',
-                '--result-file='.$path,
-                $config['database'],
-            ], env: ['MYSQL_PWD' => (string) $config['password']], timeout: 600);
-
-            $process->run();
-
-            if (! $process->isSuccessful()) {
+            try {
+                $this->mysqldump($config, $path);
+            } catch (\Throwable $e) {
+                // Some shared hosts block running mysqldump from PHP: write the
+                // same kind of .sql file with PHP instead.
                 @unlink($path);
-                throw new RuntimeException('mysqldump failed: '.trim($process->getErrorOutput() ?: $process->getOutput()));
+                $this->phpDump($path);
             }
         }
 
         $this->prune();
 
         return $path;
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    private function mysqldump(array $config, string $path): void
+    {
+        $process = new Process([
+            $this->tool('mysqldump'),
+            '--host='.$config['host'],
+            '--port='.$config['port'],
+            '--user='.$config['username'],
+            '--single-transaction',
+            '--routines',
+            '--default-character-set=utf8mb4',
+            '--result-file='.$path,
+            $config['database'],
+        ], env: ['MYSQL_PWD' => (string) $config['password']], timeout: 600);
+
+        $process->run();
+
+        if (! $process->isSuccessful()) {
+            @unlink($path);
+            throw new RuntimeException('mysqldump failed: '.trim($process->getErrorOutput() ?: $process->getOutput()));
+        }
+    }
+
+    /**
+     * A plain .sql dump written with PHP: each table's CREATE TABLE, then its
+     * rows as INSERTs in batches. Restores with the same app:restore.
+     */
+    private function phpDump(string $path): void
+    {
+        $pdo = DB::connection()->getPdo();
+        $out = fopen($path, 'w') ?: throw new RuntimeException('Cannot write '.$path);
+        fwrite($out, "-- ByahengPabama backup (PHP) ".now()->toDateTimeString()."\nSET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
+
+        foreach (DB::select("SHOW FULL TABLES WHERE Table_type = 'BASE TABLE'") as $row) {
+            $table = array_values((array) $row)[0];
+            $create = array_values((array) DB::selectOne("SHOW CREATE TABLE `{$table}`"))[1];
+            fwrite($out, "DROP TABLE IF EXISTS `{$table}`;\n{$create};\n");
+
+            $batch = [];
+            foreach (DB::table($table)->cursor() as $record) {
+                $values = array_map(fn ($v) => $v === null ? 'NULL' : $pdo->quote((string) $v), (array) $record);
+                $batch[] = '('.implode(',', $values).')';
+                if (count($batch) === 200) {
+                    fwrite($out, "INSERT INTO `{$table}` VALUES ".implode(",\n", $batch).";\n");
+                    $batch = [];
+                }
+            }
+            if ($batch) {
+                fwrite($out, "INSERT INTO `{$table}` VALUES ".implode(",\n", $batch).";\n");
+            }
+            fwrite($out, "\n");
+        }
+
+        fwrite($out, "SET FOREIGN_KEY_CHECKS=1;\n");
+        fclose($out);
     }
 
     /**
