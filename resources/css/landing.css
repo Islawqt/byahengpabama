@@ -537,3 +537,62 @@
 @layer components {
     .hero-strip + .stage-actions { margin-top: var(--s-5); }
 }
+
+/* ---------- Home on a phone: shorter, one thing after another ----------
+   Order: greeting, headline, a smaller bus, the route strip, Track a bus,
+   then the notes as one row you swipe. The tab bar already has the
+   shortcuts, so the three tiles go. Wider screens keep the layout above. */
+@layer components {
+    .route-fold-summary { display: none; }
+    .dir-short { display: none; }
+
+    @media (max-width: 639.98px) {
+        .stage-hero { padding-bottom: var(--s-2); }
+        .greet-ask, .stage-lede, .stage-hint, .quick { display: none; }
+        .stage-title { margin-top: var(--s-1); font-size: 1.7rem; line-height: 1.15; }
+
+        .stage-bus { order: 1; width: 66%; margin: var(--s-2) auto 0; }
+        .hero-strip { order: 2; margin-top: var(--s-2); }
+        .stage-actions { order: 3; margin-top: var(--s-4); }
+        .hero-strip + .stage-actions { margin-top: var(--s-4); }
+        .stage-actions .cta-go { width: 100%; }
+
+        .callouts {
+            order: 4;
+            display: flex;
+            gap: var(--s-2);
+            margin: var(--s-4) calc(var(--gutter) * -1) 0;
+            padding: 0 var(--gutter) 2px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .callouts::-webkit-scrollbar { display: none; }
+        .callout { flex: none; padding: 6px 12px; border-radius: var(--r-pill); }
+        .callout-icon { display: none; }
+        .callout > span:last-child { display: flex; gap: 4px; align-items: baseline; white-space: nowrap; }
+        .callout-label { color: var(--ink-2); font-size: var(--fs-sm); }
+        .callout-value { font-size: var(--fs-sm); }
+
+        /* The route's name is already on the strip above. */
+        /* Short direction names: "To Kibawe" instead of the whole route. */
+        .dir-full { display: none; }
+        .dir-short { display: inline; }
+        .route-card-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+        .route-fold-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 44px;
+            padding: 0 var(--s-1);
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            cursor: pointer;
+            list-style: none;
+        }
+        .route-fold-summary::-webkit-details-marker { display: none; }
+        .route-fold-summary::after { content: "▾"; transition: transform var(--dur); }
+        .route-fold[open] > .route-fold-summary::after { transform: rotate(180deg); }
+        .route-fold[open] > .route-fold-body { margin-top: var(--s-3); }
+    }
+}

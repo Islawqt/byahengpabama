@@ -35,7 +35,6 @@
         // A different everyday line on each visit, the way a neighbor would say it.
         $lines = [
             [__('Where\'s the bus? Now you\'ll know.'), __('See where each Pabama bus was last seen, and about when it reaches your stop.')],
-            [__('Don\'t rush. Your bus is still two towns away.'), __('Check before you leave the house, so you wait at home and not by the road.')],
             [__('Less waiting by the road. More time at home.'), __('Pick your stop and see which buses are coming, rain or shine.')],
             [__('Late for class? Check the bus first.'), __('Arrival times and the student fare, in one look.')],
             [__('Going home this weekend? Know your ride and your fare.'), __('Regular, student, senior and PWD fares, worked out from LTFRB rates.')],
@@ -43,11 +42,13 @@
         ];
         [$headline, $lede] = $lines[array_rand($lines)];
         $posts = $pinned->concat($latest);
+        // Pabama may switch to GPS: then the bus sends its own location.
+        $gps = (bool) app(\App\Support\Settings::class)->get('tracking.gps');
     @endphp
 
     {{-- Hero: the bus in the middle, what you can find out around it --}}
     <section class="stage-hero">
-        <p class="stage-greeting">{{ $greeting }} {{ __('Where are you headed today?') }}</p>
+        <p class="stage-greeting">{{ $greeting }} <span class="greet-ask">{{ __('Where are you headed today?') }}</span></p>
         <h1 class="hero-title stage-title">{{ $headline }}</h1>
         <p class="lede stage-lede">{{ $lede }}</p>
 
@@ -94,7 +95,7 @@
             <a class="hero-strip" id="hero-strip" data-live="30" data-version="{{ $version }}" href="{{ route('passenger', ['route' => $route->id]) }}">
                 <span class="hero-strip-head">
                     <span class="hero-strip-route">{{ $route->name }}</span>
-                    <span class="badge {{ $positions->isEmpty() ? '' : 'badge-ok' }}">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
+                    <span class="badge {{ $positions->isEmpty() ? '' : 'badge-ok' }}">{{ trans_choice(':count bus to :place|:count buses to :place', $positions->count(), ['place' => $route->destination()?->name]) }}</span>
                 </span>
                 <x-route-strip :route="$route" :positions="$positions" />
             </a>
@@ -135,23 +136,27 @@
                 <div class="card-header">
                     <div>
                         <p class="eyebrow">{{ __('On the road now') }}</p>
-                        <h2 id="road-h" class="card-title mt-1">{{ $route->name }}</h2>
+                        <h2 id="road-h" class="card-title mt-1 route-card-title">{{ $route->name }}</h2>
                     </div>
                     <span class="badge badge-ok" data-watch="count">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
                 </div>
                 @if ($routes->count() > 1)
                     <nav class="direction-switch" aria-label="{{ __('Direction') }}">
                         @foreach ($routes as $option)
-                            <a href="{{ route('welcome', ['route' => $option->id]) }}" data-swap="#hero-live" @if ($option->is($route)) aria-current="true" @endif>{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</a>
+                            <a href="{{ route('welcome', ['route' => $option->id]) }}" data-swap="#hero-live" @if ($option->is($route)) aria-current="true" @endif><span class="dir-full">{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</span><span class="dir-short">{{ __('To :place', ['place' => str_replace(' Terminal', '', (string) $option->destination()?->name)]) }}</span></a>
                         @endforeach
                     </nav>
                 @endif
-                <div class="mt-4">
-                    <x-route-map :map="$map">
-                        <x-route-line class="route-intro" :route="$route" :positions="$positions" />
-                        <p class="field-hint mt-4">{{ __('Bus positions between checkpoints are estimates.') }}</p>
-                    </x-route-map>
-                </div>
+                {{-- Phones fold the full route away (the strip above already shows it); wider screens open it. --}}
+                <details class="route-fold mt-4" data-keep="route-fold" data-fold-phone>
+                    <summary class="route-fold-summary">{{ __('Show full route (:count stops)', ['count' => $route->checkpoints->count()]) }}</summary>
+                    <div class="route-fold-body">
+                        <x-route-map :map="$map" :gps="$gps">
+                            <x-route-line class="route-intro" :route="$route" :positions="$positions" />
+                            <p class="field-hint mt-4">{{ $gps ? __('Bus positions come from GPS on the bus. Without signal, the last checkpoint is shown.') : __('Bus positions between checkpoints are estimates.') }}</p>
+                        </x-route-map>
+                    </div>
+                </details>
                 <x-ui.button class="mt-4" variant="secondary" block :href="route('passenger', ['route' => $route->id])" icon-after="arrow-right">{{ __('See arrival times') }}</x-ui.button>
             </div>
         </section>
@@ -162,7 +167,9 @@
         {{-- One path from the checkpoint to your phone: icons joined by a line. --}}
         <ol class="how mt-4">
             @foreach ([
-                ['phone-screen', __('An inspector marks the bus'), __('When a bus passes a checkpoint, the Line Inspector there reports it right away.')],
+                $gps
+                    ? ['phone-screen', __('The bus sends its location'), __('A GPS device on the bus shares where it is every few seconds.')]
+                    : ['phone-screen', __('An inspector marks the bus'), __('When a bus passes a checkpoint, the Line Inspector there reports it right away.')],
                 ['pin', __('You see where it is'), __('Pick your stop to see the buses coming and about how long they will take.')],
                 ['calculator', __('You know the fare'), __('Fares follow LTFRB rates, with the discount for students, seniors and PWDs.')],
             ] as $n => [$icon, $title, $text])
