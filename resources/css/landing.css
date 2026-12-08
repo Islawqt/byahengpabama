@@ -434,4 +434,106 @@
         background: var(--surface-2);
     }
     .stage-photo img { transition: opacity .35s ease; }
+    /* ---------- The route at a glance (under the bus) ---------- */
+
+    .hero-strip {
+        display: block;
+        width: 100%;
+        max-width: 860px;
+        margin: var(--s-5) auto 0;
+        padding: var(--s-3) var(--s-4) var(--s-2);
+        border: 1px solid var(--border);
+        border-radius: var(--r-lg);
+        background: var(--surface);
+        color: var(--ink);
+        text-decoration: none;
+        transition: border-color var(--dur);
+    }
+    .hero-strip:hover { border-color: var(--brand); }
+    .hero-strip:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .hero-strip-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); }
+    .hero-strip-route { font-size: var(--fs-sm); font-weight: 700; }
+
+    /* Dots sit on one line; names under them. Buses ride above the line. */
+    .route-strip { position: relative; margin: var(--s-2) 12px 0; padding-top: 26px; }
+    .strip-track { position: absolute; top: 26px; left: 0; right: 0; height: 0; }
+    .strip-line { position: absolute; inset: -2px 0 auto 0; height: 4px; border-radius: 2px; background: var(--brand); }
+    .strip-stops { position: relative; height: 44px; margin: 0; padding: 0; list-style: none; }
+    .strip-stop { position: absolute; top: 0; left: var(--at); display: flex; flex-direction: column; align-items: center; transform: translateX(-50%); }
+    .strip-dot { width: 12px; height: 12px; margin-top: -6px; border: 3px solid var(--ink); border-radius: 50%; background: var(--surface); }
+    .strip-stop.is-end .strip-dot { width: 16px; height: 16px; margin-top: -8px; }
+    .strip-name { margin-top: 6px; color: var(--ink-2); font-size: var(--fs-xs); white-space: nowrap; }
+    .strip-stop.is-end .strip-name { color: var(--ink); font-weight: 700; }
+    /* The first and last names line up with the card's edges instead of hanging over. */
+    .strip-stop:first-child { align-items: flex-start; transform: translateX(-6px); }
+    .strip-stop:last-child { align-items: flex-end; transform: translateX(calc(-100% + 6px)); }
+
+    .strip-bus {
+        position: absolute; bottom: 8px; left: var(--at); transform: translateX(-50%);
+        display: inline-flex; align-items: center; gap: 2px; height: 20px; padding: 0 5px 0 3px;
+        border-radius: var(--r-pill); background: var(--ink); color: var(--surface);
+        font-size: 11px; font-weight: 700; white-space: nowrap;
+        transition: left 600ms ease;
+    }
+    .strip-bus svg { width: 13px; height: 13px; }
+    /* Second row for a bus right beside another, joined to the line by a tick. */
+    .route-strip.has-two-rows { padding-top: 50px; }
+    .route-strip.has-two-rows .strip-track { top: 50px; }
+    .strip-bus.is-raised { bottom: 32px; }
+    .strip-bus.is-raised::after { content: ""; position: absolute; top: 100%; left: 50%; height: 12px; border-left: 2px solid var(--ink); }
+    .strip-bus-terminal, .strip-bus-arrived { background: var(--surface); color: var(--ink); outline: 2px solid var(--border-strong); }
+
+    /* Wider screens name every stop, in two staggered rows so long names never touch. */
+    @media (min-width: 640px) {
+        .strip-stops { height: 62px; }
+        .strip-stop:nth-child(even) .strip-name { margin-top: 24px; }
+        .strip-stop:nth-child(even) .strip-name::before {
+            content: ""; position: absolute; top: 8px; left: 50%; height: 20px; border-left: 1px dotted var(--border-strong);
+        }
+    }
+
+    /* A phone shows only the two ends by name; the dots still mark every stop. */
+    @media (max-width: 639.98px) {
+        .hero-strip { margin-top: var(--s-4); padding-inline: var(--s-3); }
+        .strip-stop:not(.is-end) .strip-name { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .strip-bus { transition: none; } }
+
+    /* ---------- How it works: icons joined by one line ---------- */
+
+    .how { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+    .how-step { position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: var(--s-3); padding-bottom: var(--s-5); }
+    .how-step:last-child { padding-bottom: 0; }
+    /* The line from one icon down to the next. */
+    .how-step:not(:last-child)::before {
+        content: ""; position: absolute; top: 56px; bottom: 0; left: 27px; width: 2px;
+        background: repeating-linear-gradient(to bottom, var(--brand) 0 6px, transparent 6px 12px);
+    }
+    .how-icon {
+        position: relative; display: grid; place-items: center; width: 56px; height: 56px;
+        border-radius: 50%; background: var(--surface); color: var(--brand-text);
+        box-shadow: inset 0 0 0 2px var(--brand);
+    }
+    .how-icon svg { width: 26px; height: 26px; }
+    .how-num {
+        position: absolute; top: -4px; right: -4px; display: grid; place-items: center;
+        width: 22px; height: 22px; border-radius: 50%;
+        background: var(--brand); color: var(--brand-ink); font-size: 12px; font-weight: 700;
+    }
+    .how-body { padding-top: var(--s-2); }
+
+    /* Tablet: the three steps side by side, the line running across. */
+    @media (min-width: 640px) and (max-width: 1023.98px) {
+        .how { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+        .how-step { grid-template-columns: 1fr; justify-items: center; text-align: center; padding-bottom: 0; }
+        .how-step:not(:last-child)::before {
+            top: 27px; bottom: auto; left: calc(50% + 36px); right: calc(-50% + 36px - var(--s-4)); width: auto; height: 2px;
+            background: repeating-linear-gradient(to right, var(--brand) 0 6px, transparent 6px 12px);
+        }
+        .how-body { padding-top: 0; }
+    }
+}
+
+@layer components {
+    .hero-strip + .stage-actions { margin-top: var(--s-5); }
 }

@@ -517,7 +517,18 @@ if (tourSteps) {
         // A new visitor who said yes: show each page's tour the first time they open it.
         setTimeout(() => startTour(helpButton), 600);
     } else if (!store('local', HELP.never) && !store('local', HELP.guided) && !store('session', HELP.asked) && firstTimeHere) {
-        setTimeout(askNewVisitor, 900);
+        // Ask once the visitor has had a look: after they scroll a little, or
+        // after a few seconds. Never straight away over the page they came to see.
+        let asked = false;
+        const ask = () => {
+            if (asked) return;
+            asked = true;
+            removeEventListener('scroll', onScroll);
+            askNewVisitor();
+        };
+        const onScroll = () => { if (scrollY > innerHeight * 0.4) ask(); };
+        addEventListener('scroll', onScroll, { passive: true });
+        setTimeout(ask, 8000);
     }
 }
 
