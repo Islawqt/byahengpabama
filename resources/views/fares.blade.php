@@ -20,7 +20,7 @@
                 </div>
                 <nav class="chips" data-tour="matrix-options" aria-label="{{ __('Fare matrix options') }}">
                     @foreach ($routes as $option)
-                        <a class="chip" href="{{ route('fares', ['route' => $option->id, 'type' => $tableClass->value]) }}" @if ($option->is($route)) aria-current="true" @endif>{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</a>
+                        <a class="chip" href="{{ route('fares', ['route' => $option->id, 'type' => $tableClass->value]) }}" @if ($option->is($route)) aria-current="true" @endif>{{ $option->directionLabel() }}</a>
                     @endforeach
                     @foreach ($classes as $class)
                         <a class="chip" href="{{ route('fares', ['route' => $route->id, 'type' => $class->value]) }}" @if ($class === $tableClass) aria-current="true" @endif>{{ __($class->label()) }}</a>

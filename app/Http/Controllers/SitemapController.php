@@ -25,6 +25,7 @@ class SitemapController extends Controller
             ['loc' => route('passenger'), 'changefreq' => 'always', 'priority' => '0.9'],
             ['loc' => route('fares'), 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['loc' => route('announcements.index'), 'changefreq' => 'daily', 'priority' => '0.7', 'lastmod' => $latest],
+            ['loc' => route('padala'), 'changefreq' => 'monthly', 'priority' => '0.5'],
             ['loc' => route('privacy'), 'changefreq' => 'yearly', 'priority' => '0.3'],
             ['loc' => route('terms'), 'changefreq' => 'yearly', 'priority' => '0.3'],
         ];

@@ -52,6 +52,7 @@ Route::prefix('gps')->middleware('throttle:120,1')->group(function () {
 });
 Route::view('/privacy', 'privacy')->name('privacy');
 Route::view('/terms', 'terms')->name('terms');
+Route::view('/padala', 'padala')->name('padala');
 Route::get('/app', [AppController::class, 'show'])->name('app');
 Route::get('/.well-known/assetlinks.json', [AppController::class, 'assetLinks'])->name('assetlinks');
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');

@@ -237,7 +237,7 @@ test('the direction follows the stops picked, and a stop cannot be both From and
 
     // Valencia → Malaybalay goes toward CDO, even when asked on the CDO → Kibawe route.
     $this->get("/passenger?route={$this->route->id}&from={$valencia}&to={$malaybalay}")
-        ->assertOk()->assertSee('Kibawe → CDO Agora Terminal')->assertSee('Buses coming to Valencia');
+        ->assertOk()->assertSee('To CDO')->assertSee('Buses coming to Valencia');
     // Waiting at Kibawe means leaving from it.
     $this->get("/passenger?route={$this->route->id}&from={$kibawe}")->assertSee('value="'.$back->id.'" checked', false);
     // The same stop twice: no destination.

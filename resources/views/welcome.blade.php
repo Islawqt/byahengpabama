@@ -94,8 +94,8 @@
             {{-- The whole route at a glance, before any scrolling. Updates by itself like the card below. --}}
             <a class="hero-strip" id="hero-strip" data-live="30" data-version="{{ $version }}" href="{{ route('passenger', ['route' => $route->id]) }}">
                 <span class="hero-strip-head">
-                    <span class="hero-strip-route">{{ $route->name }}</span>
-                    <span class="badge {{ $positions->isEmpty() ? '' : 'badge-ok' }}">{{ trans_choice(':count bus to :place|:count buses to :place', $positions->count(), ['place' => $route->destination()?->name]) }}</span>
+                    <span class="hero-strip-route">{{ $route->directionLabel() }}</span>
+                    <span class="badge {{ $positions->isEmpty() ? '' : 'badge-ok' }}">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
                 </span>
                 <x-route-strip :route="$route" :positions="$positions" />
             </a>
@@ -136,14 +136,14 @@
                 <div class="card-header">
                     <div>
                         <p class="eyebrow">{{ __('On the road now') }}</p>
-                        <h2 id="road-h" class="card-title mt-1 route-card-title">{{ $route->name }}</h2>
+                        <h2 id="road-h" class="card-title mt-1 route-card-title">{{ $route->directionLabel() }}</h2>
                     </div>
                     <span class="badge badge-ok" data-watch="count">{{ trans_choice(':count bus|:count buses', $positions->count()) }}</span>
                 </div>
                 @if ($routes->count() > 1)
                     <nav class="direction-switch" aria-label="{{ __('Direction') }}">
                         @foreach ($routes as $option)
-                            <a href="{{ route('welcome', ['route' => $option->id]) }}" data-swap="#hero-live" @if ($option->is($route)) aria-current="true" @endif><span class="dir-full">{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</span><span class="dir-short">{{ __('To :place', ['place' => str_replace(' Terminal', '', (string) $option->destination()?->name)]) }}</span></a>
+                            <a href="{{ route('welcome', ['route' => $option->id]) }}" data-swap="#hero-live" @if ($option->is($route)) aria-current="true" @endif>{{ $option->directionLabel() }}</a>
                         @endforeach
                     </nav>
                 @endif

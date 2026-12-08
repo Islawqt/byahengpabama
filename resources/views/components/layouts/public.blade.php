@@ -60,6 +60,7 @@
                     <span>&copy; {{ now()->year }} Pabama Corporation</span>
                     <a href="{{ route('privacy') }}">{{ __('Data Privacy') }}</a>
                     <a href="{{ route('terms') }}">{{ __('Terms of Use') }}</a>
+                    <a href="{{ route('padala') }}">{{ __('Send a parcel') }}</a>
                     <a href="{{ route('app') }}" data-app-for="{{ \App\Support\AndroidApp::available() ? 'android ios' : 'ios' }}" hidden>{{ __('Get the app') }}</a>
                 </p>
             </div>

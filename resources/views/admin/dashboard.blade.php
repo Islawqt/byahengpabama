@@ -35,7 +35,7 @@
                 @if ($routes->count() > 1)
                     <nav class="direction-switch" aria-label="Direction">
                         @foreach ($routes as $option)
-                            <a href="{{ route('admin', ['route' => $option->id]) }}" @if ($option->is($route)) aria-current="true" @endif>{{ $option->origin()?->name }} → {{ $option->destination()?->name }}</a>
+                            <a href="{{ route('admin', ['route' => $option->id]) }}" @if ($option->is($route)) aria-current="true" @endif>{{ $option->directionLabel() }}</a>
                         @endforeach
                     </nav>
                 @endif

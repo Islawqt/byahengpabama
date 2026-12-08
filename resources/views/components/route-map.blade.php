@@ -14,6 +14,8 @@
             'next' => __('Next bus: :bus'),
             'seen' => __('Last seen at :stop, :ago'),
             'nobus' => __('No bus is coming to your stop yet.'),
+            'legend' => __('Map key'),
+            'lTerminal' => __('Terminal'), 'lStop' => __('Checkpoint'), 'lShed' => __('Waiting shed'), 'lBus' => __('Bus'),
         ],
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <div class="route-map-slot" data-route-map></div>

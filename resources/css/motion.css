@@ -411,9 +411,6 @@
     }
 }
 
-/* Like an app: the page scrolls up and down only. No pinch or double-tap
-   zoom, no dragging sideways (Chrome, Safari; with the viewport tag in
-   base.blade.php). Strips that scroll sideways on purpose keep that. */
-html { touch-action: pan-y; }
+/* No sideways drift. Pinch zoom stays on, so riders can enlarge small text;
+   double-tap zoom is off (base.css: touch-action: manipulation). */
 body { overflow-x: clip; }
-.carousel-track, .matrix-wrap, .helper-choices { touch-action: pan-x pan-y; }
