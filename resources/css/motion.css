@@ -327,9 +327,9 @@
 }
 
 /* ---------- Phone tab bar: the current tab sits in a dip of the bar ---------- */
-/* --at is the current tab's position (0, 1, 2…). Registered as a number so it
+/* --tab-at is the current tab's position (0, 1, 2…). Registered as a number so it
    can glide: the red circle and the dip both follow it. */
-@property --at {
+@property --tab-at {
     syntax: '<number>';
     inherits: true;
     initial-value: 0;
@@ -337,7 +337,7 @@
 
 @layer components {
     .tabbar.tabbar-meniscus {
-        --x: calc((var(--at) + 0.5) / var(--n, 4) * 100%);
+        --x: calc((var(--tab-at) + 0.5) / var(--n, 4) * 100%);
         --dip: 35px;   /* radius of the dip; the circle is 52px across */
         padding-top: 12px;
         padding-inline: 0;
@@ -407,7 +407,7 @@
 
     @media (prefers-reduced-motion: no-preference) {
         /* Kept short and plain: the circle slides to the tapped tab, nothing more. */
-        .tabbar-meniscus { transition: --at 180ms ease-out; }
+        .tabbar-meniscus { transition: --tab-at 180ms ease-out; }
     }
 }
 

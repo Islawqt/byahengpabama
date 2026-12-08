@@ -247,7 +247,7 @@ function placeBead(bar, tab) {
     const bead = bar.querySelector('[data-tab-bead]');
     bar.classList.toggle('has-current', Boolean(tab));
     if (!tab) return;
-    bar.style.setProperty('--at', [...bar.querySelectorAll('a.tab')].indexOf(tab));
+    bar.style.setProperty('--tab-at', [...bar.querySelectorAll('a.tab')].indexOf(tab));
     if (bead) bead.innerHTML = tab.querySelector('svg')?.outerHTML || '';
 }
 
