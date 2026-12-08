@@ -66,6 +66,13 @@ class Settings
             'hint' => 'Tick once every stop\'s km has been checked against Pabama\'s posted matrix.',
         ],
 
+        // Where bus positions come from. Changes the Home page's wording only.
+        'tracking.gps' => [
+            'default' => false,
+            'label' => 'Buses send their location by GPS',
+            'hint' => 'Tick once Pabama\'s buses share GPS. Home then says the bus sends its location instead of an inspector marking it.',
+        ],
+
         // Ally, the chat helper.
         'helper.ai' => [
             'default' => false,
@@ -123,7 +130,7 @@ class Settings
 
     /** Groups for the settings page. */
     public const GROUPS = [
-        'Arrival estimates and reports' => ['eta.', 'reports.', 'routes.', 'gps.'],
+        'Arrival estimates and reports' => ['tracking.', 'eta.', 'reports.', 'routes.', 'gps.'],
         'Chat helper (Ally)' => ['helper.'],
         'Pabama Corporation details' => ['company.'],
         'Data privacy' => ['privacy.'],

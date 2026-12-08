@@ -29,7 +29,6 @@
     "ByahengPabama is being updated. Please try again shortly.": "ByahengPabama is being updated. Please try again shortly.",
     "Change theme": "Change theme",
     "Check back later for advisories and schedule changes.": "Check back later for advisories and schedule changes.",
-    "Check before you leave the house, so you wait at home and not by the road.": "Check before you leave the house, so you wait at home and not by the road.",
     "Check the fare": "Check the fare",
     "Checking…": "Checking…",
     "Choose a new password": "Choose a new password",
@@ -45,7 +44,6 @@
     "Copy link": "Copy link",
     "Delayed": "Delayed",
     "Direction": "Direction",
-    "Don't rush. Your bus is still two towns away.": "Don't rush. Your bus is still two towns away.",
     "Email": "Email",
     "Email me a reset link": "Email me a reset link",
     "Error :code": "Error :code",
@@ -553,5 +551,11 @@
     "No signal": "No signal",
     "updated :time": "updated :time",
     "Recent": "Recent",
-    "Recent trips": "Recent trips"
+    "Recent trips": "Recent trips",
+    ":count bus to :place|:count buses to :place": ":count bus to :place|:count buses to :place",
+    "Show full route (:count stops)": "Show full route (:count stops)",
+    "Bus positions come from GPS on the bus. Without signal, the last checkpoint is shown.": "Bus positions come from GPS on the bus. Without signal, the last checkpoint is shown.",
+    "The bus sends its location": "The bus sends its location",
+    "A GPS device on the bus shares where it is every few seconds.": "A GPS device on the bus shares where it is every few seconds.",
+    "To :place": "To :place"
 }

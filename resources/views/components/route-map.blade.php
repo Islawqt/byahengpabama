@@ -1,4 +1,4 @@
-@props(['map'])
+@props(['map', 'gps' => false])
 {{-- The route map (Home and Track a bus). The slot is the line diagram shown
      instead when the phone saves data, is offline, or has no JavaScript. --}}
 <div class="route-view-line">{{ $slot }}</div>
@@ -18,5 +18,5 @@
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
     <div class="route-map-slot" data-route-map></div>
     <div class="route-map-info" data-route-map-info aria-live="polite"></div>
-    <p class="field-hint mt-2">{{ __('Bus positions between checkpoints are estimates.') }}</p>
+    <p class="field-hint mt-2">{{ $gps ? __('Bus positions come from GPS on the bus. Without signal, the last checkpoint is shown.') : __('Bus positions between checkpoints are estimates.') }}</p>
 </div>

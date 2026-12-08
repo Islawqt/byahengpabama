@@ -143,6 +143,7 @@ document.addEventListener('click', async (event) => {
         const href = link.getAttribute('href');
         const swap = () => {
             target.replaceWith(fresh);
+            openWide(fresh);
             fresh.classList.add('is-swapped');
             fresh.querySelector(`a[data-swap][href="${CSS.escape(href)}"]`)?.focus({ preventScroll: true });
         };
@@ -301,6 +302,20 @@ document.addEventListener('submit', (event) => {
 
 // Coming back with the Back button shows the page as it was.
 window.addEventListener('pageshow', endNav);
+
+// ---------- Sections folded on phones (details[data-fold-phone]) ----------
+// They come closed; wider screens open them. A map inside needs a resize
+// once it shows, or it draws at zero size.
+const wideScreen = matchMedia('(min-width: 640px)');
+function openWide(root = document) {
+    if (wideScreen.matches) root.querySelectorAll('details[data-fold-phone]').forEach((d) => { d.open = true; });
+}
+openWide();
+document.addEventListener('toggle', (event) => {
+    if (event.target instanceof HTMLDetailsElement && event.target.matches('[data-fold-phone]') && event.target.open) {
+        window.dispatchEvent(new Event('resize'));
+    }
+}, true);
 
 // ---------- Sections that keep themselves up to date ----------
 // <section id="..." data-live="30" data-version="..."> is fetched again every

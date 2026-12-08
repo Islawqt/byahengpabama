@@ -29,7 +29,6 @@
     "ByahengPabama is being updated. Please try again shortly.": "Gi-update pa ang ByahengPabama. Palihug sulayi usab unya.",
     "Change theme": "Ilisi ang theme",
     "Check back later for advisories and schedule changes.": "Balik lang unya para sa mga abiso ug kausaban sa schedule.",
-    "Check before you leave the house, so you wait at home and not by the road.": "I-check una ka mogawas sa balay, aron sa balay ka maghulat ug dili sa daplin sa dalan.",
     "Check the fare": "Tan-awa ang plete",
     "Checking…": "Gi-check pa…",
     "Choose a new password": "Pagpili og bag-ong password",
@@ -45,7 +44,6 @@
     "Copy link": "Kopyaha ang link",
     "Delayed": "Nalangan",
     "Direction": "Direksyon",
-    "Don't rush. Your bus is still two towns away.": "Ayaw pagdali. Duha pa ka lungsod ang layo sa imong bus.",
     "Email": "Email",
     "Email me a reset link": "I-email ko og reset link",
     "Error :code": "Error :code",
@@ -553,5 +551,11 @@
     "No signal": "Walay signal",
     "updated :time": "na-update :time",
     "Recent": "Bag-o lang",
-    "Recent trips": "Mga biyahe nga bag-o lang"
+    "Recent trips": "Mga biyahe nga bag-o lang",
+    ":count bus to :place|:count buses to :place": ":count ka bus padulong :place|:count ka bus padulong :place",
+    "Show full route (:count stops)": "Ipakita ang tibuok ruta (:count ka hunonganan)",
+    "Bus positions come from GPS on the bus. Without signal, the last checkpoint is shown.": "Gikan sa GPS sa bus ang posisyon niini. Kung walay signal, ang katapusang checkpoint ang ipakita.",
+    "The bus sends its location": "Ipadala sa bus ang lokasyon niini",
+    "A GPS device on the bus shares where it is every few seconds.": "Ang GPS sa bus mopakita kung asa kini matag pipila ka segundo.",
+    "To :place": "Padulong :place"
 }
