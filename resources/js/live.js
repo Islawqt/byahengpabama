@@ -28,8 +28,19 @@ export function fromSavedCopy() {
     return made > 0 && Date.now() / 1000 - made > 60;
 }
 
-export async function fetchDoc(url) {
-    const response = await fetch(url, { headers: { 'X-Requested-With': 'refresh' }, credentials: 'same-origin' });
+/**
+ * Fetch the page again for its live parts. With `version` (what the page shows
+ * now), the server answers an empty 204 when nothing changed: then this
+ * returns { same: true, updated } and nothing else is downloaded.
+ */
+export async function fetchDoc(url, version = null) {
+    const headers = { 'X-Requested-With': 'refresh' };
+    if (version) headers['X-Live-Version'] = version;
+    const response = await fetch(url, { headers, credentials: 'same-origin', cache: 'no-store' });
+    if (response.status === 204) {
+        const updated = response.headers.get('X-Updated');
+        return { same: true, updated: updated ? decodeURIComponent(updated) : null };
+    }
     if (!response.ok || response.redirected) throw new Error(`HTTP ${response.status}`);
     return new DOMParser().parseFromString(await response.text(), 'text/html');
 }

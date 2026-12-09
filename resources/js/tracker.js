@@ -23,7 +23,14 @@ let timer = null;
 // kind: 'refresh' for the 30-second update, 'trip' when the passenger picks
 // a new trip (the server counts only those as a lookup).
 async function fetchPage(url, kind = 'refresh') {
-    const response = await fetch(url, { headers: { 'X-Requested-With': kind }, credentials: 'same-origin' });
+    const headers = { 'X-Requested-With': kind };
+    // The 30-second check says what it shows; nothing changed = empty answer (204).
+    if (kind === 'refresh' && live?.dataset.version) headers['X-Live-Version'] = live.dataset.version;
+    const response = await fetch(url, { headers, credentials: 'same-origin', cache: 'no-store' });
+    if (response.status === 204) {
+        const updated = response.headers.get('X-Updated');
+        return { same: true, updated: updated ? decodeURIComponent(updated) : null };
+    }
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     return new DOMParser().parseFromString(await response.text(), 'text/html');
 }
@@ -37,6 +44,13 @@ function setStale(isStale) {
 async function refresh() {
     try {
         const doc = await fetchPage(location.href);
+        if (doc.same) {
+            const label = live.querySelector('[data-updated]');
+            if (label && doc.updated) label.textContent = doc.updated;
+            lastSuccess = Date.now();
+            setStale(false);
+            return;
+        }
         const fresh = doc.getElementById('live');
         if (!fresh) throw new Error('No live section');
 
