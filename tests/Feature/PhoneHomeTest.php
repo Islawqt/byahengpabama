@@ -30,3 +30,14 @@ it('shows the parcel page with only what Pabama announced', function () {
 it('lets riders pinch to zoom', function () {
     $this->get('/')->assertDontSee('user-scalable=no', false)->assertDontSee('maximum-scale=1', false);
 });
+
+it('answers the 30-second check with an empty 204 when nothing changed', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+    preg_match('/data-version="([^"]+)"/', $html, $m);
+
+    $this->withHeaders(['X-Requested-With' => 'refresh', 'X-Live-Version' => $m[1]])
+        ->get('/')->assertNoContent();
+
+    $this->withHeaders(['X-Requested-With' => 'refresh', 'X-Live-Version' => 'old'])
+        ->get('/')->assertOk()->assertSee('data-version', false);
+});

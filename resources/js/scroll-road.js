@@ -19,7 +19,10 @@ const start = document.querySelector('.stage-actions') || document.querySelector
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-if (holder && main && start) {
+// Lite mode (little memory, Data Saver, or a phone that lagged): no road at all.
+const lite = () => document.documentElement.classList.contains('lite');
+
+if (holder && main && start && !lite()) {
     let data = null;
     try { data = JSON.parse(holder.textContent); } catch (e) { data = null; }
     if (data?.stops?.length >= 2) boot(data);
@@ -297,5 +300,5 @@ async function boot(data) {
     new ResizeObserver(rebuild).observe(main);
     addEventListener('resize', rebuild);
     // First draw when the phone is idle, so the page can scroll right away.
-    (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => { size = `${main.clientWidth}x${Math.round(main.offsetHeight / 40)}`; build(); }, { timeout: 1200 });
+    (window.requestIdleCallback || ((fn) => setTimeout(fn, 200)))(() => { if (lite()) return; size = `${main.clientWidth}x${Math.round(main.offsetHeight / 40)}`; build(); }, { timeout: 1200 });
 }

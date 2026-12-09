@@ -320,36 +320,46 @@ document.addEventListener('toggle', (event) => {
 // ---------- Sections that keep themselves up to date ----------
 // <section id="..." data-live="30" data-version="..."> is fetched again every
 // 30 seconds while the tab is visible, and swapped in only when it changed.
-document.querySelectorAll('[data-live][id]').forEach((section) => {
-    const id = section.id;
-    const every = (Number(section.dataset.live) || 30) * 1000;
-
+// All live parts of a page share ONE check (the same fetch), and while nothing
+// changed the server answers with an empty 204, so no data is used.
+const liveIds = [...document.querySelectorAll('[data-live][id]')].map((el) => el.id);
+if (liveIds.length) {
+    const every = (Number(document.getElementById(liveIds[0]).dataset.live) || 30) * 1000;
     const tick = async () => {
-        const current = document.getElementById(id); // may have been swapped since
-        if (!current || document.visibilityState !== 'visible') return;
+        if (document.visibilityState !== 'visible') return;
+        const shown = liveIds.map((id) => document.getElementById(id)).filter(Boolean);
+        if (!shown.length) return;
         try {
-            const fresh = (await fetchDoc(location.href)).getElementById(id);
-            if (!fresh) throw new Error('Section missing');
-            if (fresh.dataset.version !== current.dataset.version) {
-                fresh.classList.remove('route-intro');
-                fresh.querySelectorAll('.route-intro').forEach((el) => el.classList.remove('route-intro'));
-                await swapLive(current, fresh);
-                revealPromos(document.getElementById(id) ?? document);
+            const doc = await fetchDoc(location.href, shown[0].dataset.version);
+            if (doc.same) {
+                if (doc.updated) document.querySelectorAll('[data-updated]').forEach((el) => { el.textContent = doc.updated; });
             } else {
-                current.querySelectorAll('[data-updated]').forEach((el, i) => {
-                    el.textContent = fresh.querySelectorAll('[data-updated]')[i]?.textContent ?? el.textContent;
-                });
+                for (const current of shown) {
+                    const fresh = doc.getElementById(current.id);
+                    if (!fresh) throw new Error('Section missing');
+                    if (fresh.dataset.version !== current.dataset.version) {
+                        fresh.classList.remove('route-intro');
+                        fresh.querySelectorAll('.route-intro').forEach((el) => el.classList.remove('route-intro'));
+                        await swapLive(current, fresh);
+                        revealPromos(document.getElementById(current.id) ?? document);
+                    } else {
+                        current.querySelectorAll('[data-updated]').forEach((el, i) => {
+                            el.textContent = fresh.querySelectorAll('[data-updated]')[i]?.textContent ?? el.textContent;
+                        });
+                    }
+                }
             }
-            document.getElementById(id)?.classList.remove('is-stale');
+            liveIds.forEach((id) => document.getElementById(id)?.classList.remove('is-stale'));
         } catch (e) {
-            current.classList.add('is-stale');
+            shown.forEach((el) => el.classList.add('is-stale'));
         }
     };
     setInterval(tick, every);
+    // Back on the page after a while (phone unlocked, tab switched): check now.
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
     // Opened from the phone's saved copy: the buses shown are old, so update now.
     if (fromSavedCopy()) tick();
-    document.addEventListener('bp:old-page', tick);
-});
+}
 
 // A page opened from the saved copy (or brought back with Back) is older
 // than it looks: live sections refresh (above, tracker.js) and Ally gets a

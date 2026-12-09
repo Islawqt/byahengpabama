@@ -26,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             EnsurePasswordIsChanged::class,
             DemoGuard::class,
+            \App\Http\Middleware\LiveNotModified::class,
         ]);
 
         // Global, so error pages for unknown addresses (404) follow the

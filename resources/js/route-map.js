@@ -586,6 +586,12 @@ function setUp(card) {
     // The map (Leaflet and its pictures) loads only when it is about to come
     // on screen, so the top of the page is ready sooner. Once loaded, fresh
     // sections get it at once.
+    // Folded away (Home on a phone): load nothing until it is opened.
+    const fold = card.querySelector('[data-route-map]')?.closest('details:not([open])');
+    if (fold) {
+        fold.addEventListener('toggle', () => { if (fold.open) show(card); }, { once: true });
+        return;
+    }
     if (L || !('IntersectionObserver' in window)) {
         show(card);
         return;

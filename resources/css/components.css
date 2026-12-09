@@ -2353,7 +2353,7 @@
     html.lite .cta-go::after, html.lite .cta-go svg,
     html.lite .skeleton, html.lite .stage-photo::before, html.lite .route-map-slot,
     html.lite .callout, html.lite .auth-visual-bus { animation: none !important; }
-    html.lite .sr-bus { display: none; }
+    html.lite .sr-bus, html.lite .scroll-road { display: none; }
     html.lite .has-road :is(.card, .quick-tile, .news-card) { transition: none; }
     html.lite::view-transition-group(*), html.lite::view-transition-old(*), html.lite::view-transition-new(*) { animation: none !important; }
 }
