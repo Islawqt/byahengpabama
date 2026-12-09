@@ -34,8 +34,12 @@
         @endforeach
     </div>
     <ol class="strip-stops">
+        {{-- Waiting sheds are dots only; named stops alternate rows (is-low) so names never touch. --}}
+        @php($named = 0)
         @foreach ($stops as $i => $stop)
-            <li class="strip-stop {{ $i === 0 || $i === $stops->count() - 1 ? 'is-end' : '' }}" style="--at: {{ round($i / $last * 100, 2) }}%">
+            @php($end = $i === 0 || $i === $stops->count() - 1)
+            @php($shed = ! $end && $stop->is_shed)
+            <li class="strip-stop {{ $end ? 'is-end' : '' }} {{ $shed ? 'is-shed' : '' }} {{ ! $shed && $named++ % 2 === 1 ? 'is-low' : '' }}" style="--at: {{ round($i / $last * 100, 2) }}%">
                 <span class="strip-dot" aria-hidden="true"></span>
                 <span class="strip-name">{{ $stop->name }}</span>
             </li>

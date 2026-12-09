@@ -14,7 +14,8 @@
 const NS = 'http://www.w3.org/2000/svg';
 const holder = document.querySelector('[data-route-map-data]');
 const main = document.getElementById('main');
-const start = document.querySelector('.quick') || document.querySelector('.stage-hero')?.nextElementSibling;
+// The road starts just below the Track a bus button, never behind the headline.
+const start = document.querySelector('.stage-actions') || document.querySelector('.stage-hero');
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -101,7 +102,7 @@ async function boot(data) {
         const H = main.offsetHeight;
         const vh = innerHeight;
         const maxScroll = document.documentElement.scrollHeight - vh;
-        top = start.getBoundingClientRect().top + scrollY - mainTop + 20;
+        top = start.getBoundingClientRect().bottom + scrollY - mainTop + 24;
         // The end must be reachable: the bus sits ~60% down the screen.
         bottom = Math.min(H - 40, maxScroll + vh * 0.6 - mainTop);
         if (bottom - top < 300) { layer.hidden = true; return; }
