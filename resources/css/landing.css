@@ -484,10 +484,12 @@
     .strip-bus-terminal, .strip-bus-arrived { background: var(--surface); color: var(--ink); outline: 2px solid var(--border-strong); }
 
     /* Wider screens name every stop, in two staggered rows so long names never touch. */
+    .strip-stop.is-shed .strip-name { display: none; }
+    .strip-stop.is-shed .strip-dot { width: 8px; height: 8px; margin-top: -4px; border-width: 2px; }
     @media (min-width: 640px) {
         .strip-stops { height: 62px; }
-        .strip-stop:nth-child(even) .strip-name { margin-top: 24px; }
-        .strip-stop:nth-child(even) .strip-name::before {
+        .strip-stop.is-low .strip-name { margin-top: 24px; }
+        .strip-stop.is-low .strip-name::before {
             content: ""; position: absolute; top: 8px; left: 50%; height: 20px; border-left: 1px dotted var(--border-strong);
         }
     }
