@@ -18,6 +18,11 @@ use Illuminate\View\View;
 
 class PassengerController extends Controller
 {
+    public const STOP_COOKIE = 'bp_home_stop';
+
+    /** Session flag: the stop was first saved during this visit. */
+    public const STOP_NEW = 'home_stop_new';
+
     public function __invoke(Request $request, BusTracker $tracker, FareCalculator $fares): View
     {
         $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
@@ -67,6 +72,15 @@ class PassengerController extends Controller
         }
 
         $this->recordLookup($request, $route, $from, $to);
+
+        // Remember the stop on this phone for the Home card (180 days). The
+        // card starts on the next visit, so this visit isn't cluttered.
+        if ($picked) {
+            if (! $request->cookie(self::STOP_COOKIE)) {
+                $request->session()->put(self::STOP_NEW, true);
+            }
+            cookie()->queue(cookie(self::STOP_COOKIE, $route->id.':'.$picked->id, 60 * 24 * 180));
+        }
 
         // Where the passenger gets off: their "Going to" stop, or the end of
         // the line. Used for "Reaches Maramag around 3:52 PM" on each bus.

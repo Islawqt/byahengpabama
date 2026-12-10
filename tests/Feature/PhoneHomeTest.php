@@ -41,3 +41,20 @@ it('answers the 30-second check with an empty 204 when nothing changed', functio
     $this->withHeaders(['X-Requested-With' => 'refresh', 'X-Live-Version' => 'old'])
         ->get('/')->assertOk()->assertSee('data-version', false);
 });
+
+it('welcomes first, and shows the saved stop only from the next visit', function () {
+    $route = \App\Models\BusRoute::with('checkpoints')->orderBy('id')->first();
+    $stop = $route->checkpoints->firstWhere('is_shed', false);
+
+    // First visit: just the welcome.
+    $this->get('/')->assertSee('phone-cta', false)->assertDontSee('phone-mystop', false);
+
+    // They pick a stop on Track a bus; Home stays a welcome for this visit.
+    $this->get("/passenger?route={$route->id}&from={$stop->id}")->assertOk()->assertCookie('bp_home_stop');
+    $this->withCookie('bp_home_stop', "{$route->id}:{$stop->id}")->get('/')->assertDontSee('phone-mystop', false);
+
+    // Next visit (new session): the card with their stop.
+    $this->flushSession();
+    $this->withCookie('bp_home_stop', "{$route->id}:{$stop->id}")->get('/')
+        ->assertSee('phone-mystop', false)->assertSee($stop->name);
+});

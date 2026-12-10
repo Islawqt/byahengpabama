@@ -248,9 +248,9 @@
     </section>
 
     <x-tour :steps="[
-        [['.quick', '[data-tour=where]'], __('Start here'), __('Track a bus, check the fare, or read the news from Pabama.')],
+        [['.quick', '.phone-cta'], __('Start here'), __('Track a bus, check the fare, or read the news from Pabama.')],
         [['#hero-live', '#phone-live'], __('Buses on the road'), __('Shows each bus on the route and the last stop it passed. It updates by itself.')],
-        [['[data-tour=calc]', '.phone-rows'], __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
+        [['[data-tour=calc]', '.phone-tiles'], __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
         [['.tabbar', '.app-nav'], __('Menu'), __('Use the menu to move between pages.')],
         ['.helper-fab', __('Ally'), __('Ask about the next bus, fares or contacts, or file a complaint. For emergencies it shows who to call.')],
         ['.pick-lang', __('Language'), __('Switch between English, Tagalog and Bisaya.')],

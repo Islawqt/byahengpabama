@@ -582,19 +582,10 @@
     "Ask the office or the conductor for the price. It depends on the parcel.": "Ask the office or the conductor for the price. It depends on the parcel.",
     "Call :number": "Call :number",
     "No signal. Last update :time (:min min ago). Times may be off.": "No signal. Last update :time (:min min ago). Times may be off.",
-    "Location is not available on this phone.": "Location is not available on this phone.",
-    "Location was not allowed. Pick your stop below.": "Location was not allowed. Pick your stop below.",
-    "Where are you?": "Where are you?",
-    "Next buses to :stop": "Next buses to :stop",
-    "Pick your stop to see yours.": "Pick your stop to see yours.",
-    "At :place, not left yet": "At :place, not left yet",
-    "Past :place": "Past :place",
-    "No bus is coming to this stop right now. Check again later, or see the trip times.": "No bus is coming to this stop right now. Check again later, or see the trip times.",
-    "See all buses": "See all buses",
-    "Type a town or landmark": "Type a town or landmark",
     "More": "More",
     "No signal. Try again.": "No signal. Try again.",
     "Send again": "Send again",
     "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.": "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.",
-    "No signal. Showing the page from :time (:min min ago).": "No signal. Showing the page from :time (:min min ago)."
+    "No signal. Showing the page from :time (:min min ago).": "No signal. Showing the page from :time (:min min ago).",
+    "No bus on the way yet": "No bus on the way yet"
 }
