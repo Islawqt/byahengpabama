@@ -26,18 +26,17 @@ class WelcomeController extends Controller
                 && ($p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL))->values()
             : collect();
 
-        // Phones: "Where are you?" Home. The stop comes from the link (?from=) or
-        // is remembered on this phone in a cookie, per direction.
-        $stop = null;
-        $next = collect();
-        if ($route) {
-            $wanted = $request->integer('from') ?: (int) str($request->cookie('bp_home_stop'))->after(':')->value();
-            $stop = $route->stop($wanted);
-            if ($request->filled('from') && $stop) {
-                cookie()->queue(cookie('bp_home_stop', $route->id.':'.$stop->id, 60 * 24 * 180));
-            }
-            $next = $tracker->approaching($route, $stop ?? $route->destination())
-                ->filter(fn (BusPosition $p) => ! $p->isStopped())->take(2)->values();
+        // Phones: the stop picked on Track a bus is remembered on this phone
+        // (cookie). Home shows its next bus from the next visit on, so a
+        // first-time visitor only gets the welcome.
+        [$homeRoute, $homeStop, $homeBus] = [null, null, null];
+        $saved = (string) $request->cookie(PassengerController::STOP_COOKIE);
+        if ($saved !== '' && ! $request->session()->get(PassengerController::STOP_NEW)) {
+            [$routeId, $stopId] = array_pad(array_map('intval', explode(':', $saved)), 2, 0);
+            $homeRoute = $routes->firstWhere('id', $routeId);
+            $homeStop = $homeRoute?->stop($stopId);
+            $homeBus = $homeStop ? $tracker->approaching($homeRoute, $homeStop)
+                ->first(fn (BusPosition $p) => ! $p->isStopped()) : null;
         }
 
         $pinned = Announcement::live()->where('is_pinned', true)->latest('published_at')->limit(2)->get();
@@ -58,11 +57,12 @@ class WelcomeController extends Controller
             'lastSeen' => $tracker->positions()->filter(fn (BusPosition $p) => $p->report && $p->checkpoint)
                 ->sortByDesc(fn (BusPosition $p) => $p->report->reported_at)->first(),
             'onTheRoad' => $tracker->positions()->filter(fn (BusPosition $p) => $p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL)->count(),
-            'stop' => $stop,
-            'nextBuses' => $next,
-            // Changes only when a bus moves (or the minute changes the times on
-            // the phone Home), so the page can skip redrawing.
-            'version' => md5(json_encode([$positions->map(fn (BusPosition $p) => [$p->bus->id, $p->status, round($tracker->progress($p) ?? 0, 1)])->all(), $stop?->id, $next->map(fn (BusPosition $p) => $p->etaMinutes)->all()])),
+            'homeRoute' => $homeStop ? $homeRoute : null,
+            'homeStop' => $homeStop,
+            'homeBus' => $homeBus,
+            // Changes only when a bus moves (or the next bus to the phone's
+            // saved stop changes), so the page can skip redrawing.
+            'version' => md5(json_encode([$positions->map(fn (BusPosition $p) => [$p->bus->id, $p->status, round($tracker->progress($p) ?? 0, 1)])->all(), $homeStop?->id, $homeBus?->bus->id, $homeBus?->etaMinutes])),
         ]);
     }
 }

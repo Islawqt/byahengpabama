@@ -576,19 +576,10 @@
     "Ask the office or the conductor for the price. It depends on the parcel.": "Itanong sa opisina o sa konduktor ang presyo. Depende ito sa parcel.",
     "Call :number": "Tumawag sa :number",
     "No signal. Last update :time (:min min ago). Times may be off.": "Walang signal. Huling update :time (:min min na ang nakalipas). Maaaring mali ang oras.",
-    "Location is not available on this phone.": "Hindi available ang lokasyon sa phone na ito.",
-    "Location was not allowed. Pick your stop below.": "Hindi pinayagan ang lokasyon. Pumili ng hintuan sa ibaba.",
-    "Where are you?": "Nasaan ka?",
-    "Next buses to :stop": "Susunod na bus papuntang :stop",
-    "Pick your stop to see yours.": "Pumili ng hintuan para makita ang sa iyo.",
-    "At :place, not left yet": "Nasa :place, hindi pa umaalis",
-    "Past :place": "Lampas na sa :place",
-    "No bus is coming to this stop right now. Check again later, or see the trip times.": "Walang paparating na bus sa hintuang ito ngayon. Tingnan ulit mamaya.",
-    "See all buses": "Tingnan lahat ng bus",
-    "Type a town or landmark": "Mag-type ng bayan o palatandaan",
     "More": "Iba pa",
     "No signal. Try again.": "Walang signal. Subukan ulit.",
     "Send again": "Ipadala ulit",
     "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.": "Hindi pa naipadala: walang signal. Naka-save dito ang reklamo mo at kusang ipapadala pagbalik ng signal.",
-    "No signal. Showing the page from :time (:min min ago).": "Walang signal. Ipinapakita ang page mula :time (:min min na ang nakalipas)."
+    "No signal. Showing the page from :time (:min min ago).": "Walang signal. Ipinapakita ang page mula :time (:min min na ang nakalipas).",
+    "No bus on the way yet": "Wala pang bus na papunta"
 }
