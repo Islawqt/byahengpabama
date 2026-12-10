@@ -46,8 +46,12 @@
         $gps = (bool) app(\App\Support\Settings::class)->get('tracking.gps');
     @endphp
 
-    {{-- Hero: the bus in the middle, what you can find out around it --}}
-    <section class="stage-hero">
+    @if ($route)
+        @include('partials.phone-home')
+    @endif
+
+    {{-- Hero: the bus in the middle, what you can find out around it (phones get the Home above) --}}
+    <section class="stage-hero desk-only">
         <p class="stage-greeting">{{ $greeting }} <span class="greet-ask">{{ __('Where are you headed today?') }}</span></p>
         <h1 class="hero-title stage-title">{{ $headline }}</h1>
         <p class="lede stage-lede">{{ $lede }}</p>
@@ -129,7 +133,7 @@
     @include('partials.app-card')
 
     {{-- Live route, beside how it works --}}
-    <div class="road-grid">
+    <div class="road-grid desk-only">
         @if ($route)
         <section aria-labelledby="road-h">
             <div class="card hero-live route-card" id="hero-live" data-live="30" data-version="{{ $version }}">
@@ -187,7 +191,7 @@
 
     {{-- Fare calculator: one of the main features, right on the home page --}}
     @if ($fareMatrices)
-        <section class="section" aria-labelledby="fare-h">
+        <section class="section desk-only" aria-labelledby="fare-h">
             <div class="section-header">
                 <div>
                     <h2 id="fare-h" class="text-2xl">{{ __('How much is my fare?') }}</h2>
@@ -202,7 +206,7 @@
     @endif
 
     {{-- Bulletin board: cards you swipe through --}}
-    <section class="section" aria-labelledby="news-h">
+    <section class="section desk-only" aria-labelledby="news-h">
         <div class="section-header">
             <div>
                 <h2 id="news-h" class="text-2xl">{{ __('News') }}</h2>
@@ -244,9 +248,9 @@
     </section>
 
     <x-tour :steps="[
-        ['.quick', __('Start here'), __('Track a bus, check the fare, or read the news from Pabama.')],
-        ['#hero-live', __('Buses on the road'), __('Shows each bus on the route and the last stop it passed. It updates by itself.')],
-        ['[data-tour=calc]', __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
+        [['.quick', '[data-tour=where]'], __('Start here'), __('Track a bus, check the fare, or read the news from Pabama.')],
+        [['#hero-live', '#phone-live'], __('Buses on the road'), __('Shows each bus on the route and the last stop it passed. It updates by itself.')],
+        [['[data-tour=calc]', '.phone-rows'], __('Fare calculator'), __('Choose where you get on and off to see the regular fare and the student, senior or PWD fare.')],
         [['.tabbar', '.app-nav'], __('Menu'), __('Use the menu to move between pages.')],
         ['.helper-fab', __('Ally'), __('Ask about the next bus, fares or contacts, or file a complaint. For emergencies it shows who to call.')],
         ['.pick-lang', __('Language'), __('Switch between English, Tagalog and Bisaya.')],
