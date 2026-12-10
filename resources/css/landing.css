@@ -649,4 +649,5 @@
     .offline-strip { position: sticky; top: 0; z-index: 950; padding: 8px var(--s-4); background: #7A4A00; color: #FFF7E6; font-size: var(--fs-sm); font-weight: 600; text-align: center; }
     .offline-strip[hidden] { display: none; }
     html.is-offline [data-eta], html.is-offline .bus-row-eta, html.is-offline .strip-bus { opacity: .55; }
+    .is-no-signal, .is-no-signal:hover { background: #7A4A00 !important; border-color: #7A4A00 !important; color: #FFF7E6 !important; }
 }

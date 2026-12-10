@@ -154,6 +154,8 @@ class HelperText
             'ticketLabel' => __('Ticket number'),
             'keep' => __('Keep this number to check the status.'),
             'failed' => __('Sorry, it could not be sent right now. Please try again in a few minutes.'),
+            'keptOffline' => __('Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.'),
+            'sendAgain' => __('Send again'),
             'askTicket' => __('Type your ticket number (like BP-1127-0042).'),
             'ticketStatus' => __('Ticket :ticket: :status (filed :time).'),
             'noTicket' => __('No ticket with that number. Check it and try again.'),

@@ -586,5 +586,9 @@
     "No bus is coming to this stop right now. Check again later, or see the trip times.": "Walay bus nga paingon niini nga hunonganan karon. Susiha pag-usab unya.",
     "See all buses": "Tan-awa tanang bus",
     "Type a town or landmark": "Pag-type og lungsod o timaan",
-    "More": "Uban pa"
+    "More": "Uban pa",
+    "No signal. Try again.": "Walay signal. Sulayi pag-usab.",
+    "Send again": "Ipadala pag-usab",
+    "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.": "Wala pa napadala: walay signal. Na-save diri ang imong reklamo ug kusang mapadala inig balik sa signal.",
+    "No signal. Showing the page from :time (:min min ago).": "Walay signal. Gipakita ang page gikan :time (:min min na ang milabay)."
 }

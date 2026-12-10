@@ -586,5 +586,9 @@
     "No bus is coming to this stop right now. Check again later, or see the trip times.": "Walang paparating na bus sa hintuang ito ngayon. Tingnan ulit mamaya.",
     "See all buses": "Tingnan lahat ng bus",
     "Type a town or landmark": "Mag-type ng bayan o palatandaan",
-    "More": "Iba pa"
+    "More": "Iba pa",
+    "No signal. Try again.": "Walang signal. Subukan ulit.",
+    "Send again": "Ipadala ulit",
+    "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.": "Hindi pa naipadala: walang signal. Naka-save dito ang reklamo mo at kusang ipapadala pagbalik ng signal.",
+    "No signal. Showing the page from :time (:min min ago).": "Walang signal. Ipinapakita ang page mula :time (:min min na ang nakalipas)."
 }

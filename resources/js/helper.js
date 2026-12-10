@@ -287,6 +287,7 @@ function build(root) {
         const draft = readDraft();
         if (draft?.kind === 'complaint') complaintStep(draft.c, draft.i, true);
         else if (draft?.kind === 'ticket') { awaitTicket(); }
+        else if (draft?.kind === 'unsent') { say(esc(T.keptOffline)); next([[T.sendAgain, () => { writeDraft(null); sendComplaint(draft.c); }]]); }
         else next();
     }
 
@@ -728,7 +729,13 @@ function build(root) {
                     <div class="helper-ticket-body"><span class="helper-muted">${esc(T.ticketLabel)}</span><strong class="helper-ticket-no">${esc(ticket)}</strong></div>
                 </div><p class="helper-muted">${esc(T.keep)}</p>`, 'bot', 'is-card');
         } catch (e) {
-            say(esc(T.failed));
+            // No signal (or the server could not take it): keep every answer,
+            // offer Send again, and send by itself when signal returns.
+            writeDraft({ kind: 'unsent', c });
+            say(esc(navigator.onLine ? T.failed : T.keptOffline));
+            next([[T.sendAgain, () => { writeDraft(null); sendComplaint(c); }]]);
+            addEventListener('online', () => { if (readDraft()?.kind === 'unsent') { writeDraft(null); sendComplaint(c); } }, { once: true });
+            return;
         }
         next([[T.topics.ticket, askTicket]]);
     }
