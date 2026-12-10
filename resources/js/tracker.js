@@ -49,6 +49,7 @@ async function refresh() {
             if (label && doc.updated) label.textContent = doc.updated;
             lastSuccess = Date.now();
             setStale(false);
+            document.dispatchEvent(new Event('live:ok'));
             return;
         }
         const fresh = doc.getElementById('live');
@@ -67,8 +68,10 @@ async function refresh() {
 
         lastSuccess = Date.now();
         setStale(false);
+        document.dispatchEvent(new Event('live:ok'));
     } catch (e) {
         setStale(true);
+        document.dispatchEvent(new Event('live:fail'));
     }
 }
 

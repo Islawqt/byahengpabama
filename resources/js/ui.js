@@ -350,8 +350,10 @@ if (liveIds.length) {
                 }
             }
             liveIds.forEach((id) => document.getElementById(id)?.classList.remove('is-stale'));
+            document.dispatchEvent(new Event('live:ok'));
         } catch (e) {
             shown.forEach((el) => el.classList.add('is-stale'));
+            document.dispatchEvent(new Event('live:fail'));
         }
     };
     setInterval(tick, every);
@@ -761,3 +763,101 @@ document.addEventListener('click', (event) => {
     const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
     addEventListener('load', () => later(measure, { timeout: 4000 }), { once: true });
 })();
+
+// ---------- Phone Home: full-screen stop list ----------
+const sheet = document.querySelector('[data-stop-sheet]');
+if (sheet) {
+    // Out of the page's layers, so it covers the header, tab bar and Ally button.
+    document.body.append(sheet);
+    const filter = sheet.querySelector('[data-stop-filter]');
+    const open = () => {
+        sheet.hidden = false;
+        document.documentElement.style.overflow = 'hidden';
+        // The phone's Back button closes the list instead of leaving the site.
+        history.pushState({ stopSheet: true }, '');
+        sheet.querySelector('[data-stop-close]')?.focus();
+    };
+    const close = (fromBack = false) => {
+        if (sheet.hidden) return;
+        sheet.hidden = true;
+        document.documentElement.style.overflow = '';
+        if (!fromBack && history.state?.stopSheet) history.back();
+        document.querySelector('[data-stop-open]')?.focus();
+    };
+    document.querySelectorAll('[data-stop-open]').forEach((b) => b.addEventListener('click', open));
+    sheet.querySelector('[data-stop-close]')?.addEventListener('click', () => close());
+    addEventListener('popstate', () => close(true));
+    sheet.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+    filter?.addEventListener('input', () => {
+        const words = filter.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        sheet.querySelectorAll('[data-stop-item]').forEach((li) => {
+            li.hidden = words.length > 0 && !words.every((w) => li.dataset.name.includes(w));
+        });
+    });
+    // Use my location: the nearest stop, worked out on the phone (only the stop is sent).
+    const near = sheet.querySelector('[data-stop-near]');
+    const msg = sheet.querySelector('[data-stop-near-msg]');
+    near?.addEventListener('click', () => {
+        const say = (text) => { msg.textContent = text; msg.hidden = false; };
+        if (!navigator.geolocation) { say(near.dataset.noGps || 'Location is not available on this phone.'); return; }
+        navigator.geolocation.getCurrentPosition((pos) => {
+            const { latitude: la, longitude: lo } = pos.coords;
+            let best = null, bestD = Infinity;
+            sheet.querySelectorAll('a[data-lat]').forEach((a) => {
+                const d = (a.dataset.lat - la) ** 2 + ((a.dataset.lng - lo) * Math.cos(la * Math.PI / 180)) ** 2;
+                if (d < bestD) { bestD = d; best = a; }
+            });
+            if (best) location.href = best.href;
+        }, () => say(near.dataset.denied || 'Location was not allowed. Pick your stop below.'), { timeout: 10000, maximumAge: 60000 });
+    });
+}
+
+// ---------- Phone Home: the bus moves down the thin left road as you scroll ----------
+const rail = document.querySelector('.phone-rail');
+if (rail && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let queued = false;
+    const place = () => {
+        queued = false;
+        const max = document.documentElement.scrollHeight - innerHeight;
+        rail.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+    };
+    addEventListener('scroll', () => { if (!queued) { queued = true; requestAnimationFrame(place); } }, { passive: true });
+    place();
+}
+
+// ---------- No signal: one strip on every page ----------
+// Keeps what is on screen, says how old it is, and clears when signal returns.
+{
+    const strip = document.createElement('div');
+    strip.className = 'offline-strip';
+    strip.setAttribute('role', 'status');
+    strip.hidden = true;
+    document.body.prepend(strip);
+    const loadedAt = Date.now();
+    let lastGood = loadedAt;
+    const words = document.documentElement.dataset;
+    const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    const render = () => {
+        const mins = Math.max(0, Math.round((Date.now() - lastGood) / 60000));
+        strip.textContent = (words.offlineText || 'No signal. Last update :time (:min min ago).')
+            .replace(':time', clock(lastGood)).replace(':min', mins);
+    };
+    let timer = null;
+    const show = () => {
+        document.documentElement.classList.add('is-offline');
+        strip.hidden = false;
+        render();
+        timer ??= setInterval(render, 30000);
+    };
+    const hide = () => {
+        document.documentElement.classList.remove('is-offline');
+        strip.hidden = true;
+        clearInterval(timer); timer = null;
+    };
+    addEventListener('offline', show);
+    addEventListener('online', () => { hide(); document.dispatchEvent(new Event('visibilitychange')); });
+    // Live checks report here: fail = show (with the last good time), success = hide.
+    document.addEventListener('live:ok', () => { lastGood = Date.now(); hide(); });
+    document.addEventListener('live:fail', show);
+    if (!navigator.onLine) show();
+}

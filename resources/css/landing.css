@@ -581,3 +581,72 @@
         .route-fold[open] > .route-fold-body { margin-top: var(--s-3); }
     }
 }
+
+/* ---------- Phone Home (Direction A) ----------
+   Under 640px the page asks "Where are you?" first and shows the next two
+   buses to that stop. Wider screens keep the full Home (.desk-only). */
+@layer components {
+    .phone-only { display: none; }
+
+    @media (max-width: 639.98px) {
+        .desk-only, .scroll-road { display: none !important; }
+        .phone-only { display: block; }
+
+        .phone-home { padding: var(--s-4) 0 var(--s-2) var(--s-4); }
+        .phone-home .stage-greeting { margin: 0; }
+        .hero-title.phone-where-h { margin: 2px 0 var(--s-3); text-align: left; font-family: var(--font-heading, var(--font-display, inherit)); font-size: 1.75rem; font-weight: 800; line-height: 1.15; }
+
+        .phone-stop {
+            display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 52px;
+            padding: 0 var(--s-3); border: 1px solid var(--border-strong); border-radius: var(--r-md);
+            background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; text-align: left; cursor: pointer;
+        }
+        .phone-stop > .pulsoicon:first-child { color: var(--brand); flex: none; }
+        .phone-stop-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .phone-next-h { margin: 0 0 var(--s-2); font-size: var(--fs-md); }
+        .phone-hint { margin: 0 0 var(--s-2); color: var(--ink-2); font-size: var(--fs-sm); }
+        .phone-bus {
+            display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+            margin-top: var(--s-2); padding: var(--s-3); border: 1px solid var(--border); border-radius: var(--r-md);
+            background: var(--surface); color: var(--ink); text-decoration: none;
+        }
+        .phone-bus-main { display: grid; min-width: 0; }
+        .phone-bus-main small, .phone-bus-eta small { color: var(--ink-2); font-size: var(--fs-sm); }
+        .phone-bus-eta { display: grid; justify-items: end; flex: none; }
+        .phone-bus-eta b { font-size: 1.15rem; }
+        .phone-bus.is-first .phone-bus-eta b { color: var(--brand-text, var(--brand)); }
+        .phone-empty { padding: var(--s-3); border: 1px dashed var(--border-strong); border-radius: var(--r-md); color: var(--ink-2); }
+
+        .phone-rows { display: grid; border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; background: var(--surface); }
+        .phone-rows a { display: flex; align-items: center; gap: var(--s-3); min-height: 52px; padding: 0 var(--s-3); color: var(--ink); text-decoration: none; font-weight: 600; }
+        .phone-rows a + a { border-top: 1px solid var(--border); }
+        .phone-rows a span { flex: 1; }
+        .phone-rows a .pulsoicon:first-child { color: var(--brand); }
+        .phone-rows a .pulsoicon:last-child { color: var(--ink-2); width: 18px; height: 18px; }
+
+        /* Full-screen stop list. */
+        .stop-sheet { position: fixed; inset: 0; z-index: 5000; display: flex; flex-direction: column; background: var(--surface); }
+        .stop-sheet[hidden] { display: none; }
+        .stop-sheet-top { display: flex; align-items: center; gap: var(--s-2); padding: calc(env(safe-area-inset-top) + var(--s-2)) var(--s-3) var(--s-2); border-bottom: 1px solid var(--border); }
+        .stop-sheet-top h2 { margin: 0; font-size: var(--fs-md); }
+        .stop-sheet-body { flex: 1; overflow-y: auto; padding: var(--s-3) var(--s-3) calc(env(safe-area-inset-bottom) + var(--s-6)); }
+        .stop-near { display: flex; align-items: center; gap: var(--s-2); width: 100%; min-height: 48px; margin-top: var(--s-2); padding: 0 var(--s-3); border: 0; border-radius: var(--r-md); background: var(--brand-soft, rgb(176 0 0 / .08)); color: var(--brand-text, var(--brand)); font: inherit; font-weight: 700; cursor: pointer; }
+        .stop-group { margin: var(--s-4) 0 var(--s-1); font-size: var(--fs-sm); color: var(--ink-2); }
+        .stop-list { margin: 0; padding: 0; list-style: none; }
+        .stop-list a { display: flex; align-items: center; gap: var(--s-3); min-height: 48px; padding: 0 var(--s-1); border-bottom: 1px solid var(--border); color: var(--ink); text-decoration: none; font-weight: 600; }
+        .stop-list a[aria-current] { color: var(--brand-text, var(--brand)); }
+        .stop-list li[hidden] { display: none; }
+
+        /* Thin road on the left edge; the bus moves down as you scroll. */
+        .phone-rail { position: fixed; left: 4px; top: 72px; bottom: 76px; width: 4px; border-radius: 2px; background: color-mix(in srgb, var(--brand) 22%, transparent); z-index: 1; pointer-events: none; }
+        .phone-rail-bus { position: absolute; left: -4px; top: calc(var(--p, 0) * (100% - 18px)); width: 12px; height: 18px; border-radius: 3px; background: var(--brand); transition: top .15s linear; }
+        html.lite .phone-rail { display: none; }
+    }
+    @media (max-width: 639.98px) and (prefers-reduced-motion: reduce) { .phone-rail-bus { transition: none; } }
+
+    /* No signal: everyone sees the same strip, on every page. */
+    .offline-strip { position: sticky; top: 0; z-index: 950; padding: 8px var(--s-4); background: #7A4A00; color: #FFF7E6; font-size: var(--fs-sm); font-weight: 600; text-align: center; }
+    .offline-strip[hidden] { display: none; }
+    html.is-offline [data-eta], html.is-offline .bus-row-eta, html.is-offline .strip-bus { opacity: .55; }
+}

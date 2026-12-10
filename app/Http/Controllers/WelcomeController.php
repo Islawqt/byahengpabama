@@ -26,6 +26,20 @@ class WelcomeController extends Controller
                 && ($p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL))->values()
             : collect();
 
+        // Phones: "Where are you?" Home. The stop comes from the link (?from=) or
+        // is remembered on this phone in a cookie, per direction.
+        $stop = null;
+        $next = collect();
+        if ($route) {
+            $wanted = $request->integer('from') ?: (int) str($request->cookie('bp_home_stop'))->after(':')->value();
+            $stop = $route->stop($wanted);
+            if ($request->filled('from') && $stop) {
+                cookie()->queue(cookie('bp_home_stop', $route->id.':'.$stop->id, 60 * 24 * 180));
+            }
+            $next = $tracker->approaching($route, $stop ?? $route->destination())
+                ->filter(fn (BusPosition $p) => ! $p->isStopped())->take(2)->values();
+        }
+
         $pinned = Announcement::live()->where('is_pinned', true)->latest('published_at')->limit(2)->get();
         $latest = Announcement::live()->whereNotIn('id', $pinned->modelKeys())->latest('published_at')->limit(6)->get();
 
@@ -44,8 +58,11 @@ class WelcomeController extends Controller
             'lastSeen' => $tracker->positions()->filter(fn (BusPosition $p) => $p->report && $p->checkpoint)
                 ->sortByDesc(fn (BusPosition $p) => $p->report->reported_at)->first(),
             'onTheRoad' => $tracker->positions()->filter(fn (BusPosition $p) => $p->isOnRoad() || $p->status === BusPosition::AT_TERMINAL)->count(),
-            // Changes only when a bus moves, so the page can skip redrawing.
-            'version' => md5(json_encode($positions->map(fn (BusPosition $p) => [$p->bus->id, $p->status, round($tracker->progress($p) ?? 0, 1)])->all())),
+            'stop' => $stop,
+            'nextBuses' => $next,
+            // Changes only when a bus moves (or the minute changes the times on
+            // the phone Home), so the page can skip redrawing.
+            'version' => md5(json_encode([$positions->map(fn (BusPosition $p) => [$p->bus->id, $p->status, round($tracker->progress($p) ?? 0, 1)])->all(), $stop?->id, $next->map(fn (BusPosition $p) => $p->etaMinutes)->all()])),
         ]);
     }
 }

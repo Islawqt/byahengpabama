@@ -11,7 +11,7 @@
     'themeDefault' => 'system',
 ])
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" translate="no" data-theme-default="{{ $themeDefault }}" @if ($themeDefault !== 'system') data-theme="{{ $themeDefault }}" @endif>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" translate="no" data-offline-text="{{ __('No signal. Last update :time (:min min ago). Times may be off.') }}" data-theme-default="{{ $themeDefault }}" @if ($themeDefault !== 'system') data-theme="{{ $themeDefault }}" @endif>
 <head>
 <meta charset="utf-8">
 {{-- Like an app: the page itself can't be pinched, zoomed or dragged sideways (also resources/css/motion.css). --}}
