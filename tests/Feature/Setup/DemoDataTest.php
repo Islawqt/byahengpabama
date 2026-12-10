@@ -107,3 +107,53 @@ test('sample:clear never removes real records', function () {
 
     expect($real->fresh())->not->toBeNull()->and($admin->fresh())->not->toBeNull();
 });
+
+test('demo:tick drives 3 live GPS buses by day and rests at night', function () {
+    config(['app.demo' => true]);
+    seedDemo();
+
+    $this->travelTo(now()->setTime(10, 0));
+    $this->artisan('demo:tick')->assertSuccessful();
+    expect(\App\Models\BusLocation::count())->toBe(3)
+        ->and(\App\Models\GpsDevice::count())->toBe(3);
+
+    $live = app(BusTracker::class)->positions()->filter(fn (BusPosition $p) => $p->isLive());
+    expect($live->map(fn ($p) => $p->bus->number)->sort()->values()->all())->toBe(['103', '106', '110']);
+
+    // A minute later the GPS buses have moved forward.
+    $before = \App\Models\BusLocation::where('bus_id', Bus::where('number', '103')->value('id'))->value('km_along');
+    $this->travel(1)->minutes();
+    $this->artisan('demo:tick')->assertSuccessful();
+    $after = \App\Models\BusLocation::where('bus_id', Bus::where('number', '103')->value('id'))->latest('id')->value('km_along');
+    expect((float) $after)->toBeGreaterThan((float) $before);
+
+    $count = \App\Models\BusLocation::count();
+    $this->travelTo(now()->setTime(22, 0));
+    $this->artisan('demo:tick')->assertSuccessful();
+    expect(\App\Models\BusLocation::count())->toBe($count);
+});
+
+test('demo:tick sends idle buses out from each terminal, one every 15 minutes', function () {
+    config(['app.demo' => true]);
+    seedDemo();
+
+    $this->travel(1)->days(); // every report is old now
+    $this->travelTo(now()->setTime(6, 0));
+    $out = fn () => app(BusTracker::class)->positions()->filter(fn (BusPosition $p) => $p->route !== null && ! $p->isLive())->count();
+
+    $this->artisan('demo:tick')->assertSuccessful();
+    expect($out())->toBe(2); // one from each end
+
+    $this->travel(5)->minutes();
+    $this->artisan('demo:tick')->assertSuccessful();
+    expect($out())->toBe(2);
+
+    $this->travel(11)->minutes();
+    $this->artisan('demo:tick')->assertSuccessful();
+    expect($out())->toBe(4);
+});
+
+test('demo:tick never runs on the real site', function () {
+    config(['app.demo' => false]);
+    $this->artisan('demo:tick')->assertFailed();
+});

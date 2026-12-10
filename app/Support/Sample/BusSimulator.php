@@ -23,16 +23,18 @@ class BusSimulator
 
     /**
      * File one report for the bus that has waited longest since its last
-     * report, or return null if no bus can move.
+     * report (and at least $minWaitMinutes), or return null if no bus can move.
+     * Buses in $skipBusIds (the demo's GPS buses) are left alone.
      */
-    public function step(): ?CheckpointReport
+    public function step(array $skipBusIds = [], int $minWaitMinutes = 0): ?CheckpointReport
     {
-        $sampleBuses = SampleRecord::idsFor(Bus::class);
+        $sampleBuses = array_diff(SampleRecord::idsFor(Bus::class), $skipBusIds);
         $inspectors = User::whereIn('id', SampleRecord::idsFor(User::class))->get();
         $routes = BusRoute::with('checkpoints')->get();
 
         $next = $this->tracker->positions()
-            ->filter(fn (BusPosition $p) => $p->route !== null && in_array($p->bus->id, $sampleBuses, true))
+            ->filter(fn (BusPosition $p) => $p->route !== null && $p->report !== null && in_array($p->bus->id, $sampleBuses, true))
+            ->filter(fn (BusPosition $p) => $p->report->reported_at->lte(now()->subMinutes($minWaitMinutes)))
             ->sortBy(fn (BusPosition $p) => $p->report->reported_at)
             ->map(fn (BusPosition $p) => $this->nextStop($p, $routes))
             ->filter()
