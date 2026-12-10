@@ -175,6 +175,7 @@ document.addEventListener('click', (event) => {
 document.addEventListener('submit', (event) => {
     const button = event.target.querySelector('button[type="submit"][data-busy-label]');
     if (!button || event.defaultPrevented) return; // sent by script, which shows its own state
+    if (!navigator.onLine) return; // no signal: the form stays (see the end of this file)
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     button.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${button.dataset.busyLabel}</span>`;
@@ -827,19 +828,23 @@ if (rail && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
 
 // ---------- No signal: one strip on every page ----------
 // Keeps what is on screen, says how old it is, and clears when signal returns.
-{
+// The inspector page has its own note (with the reports waiting), so not there.
+if (!document.getElementById('signal-note')) {
     const strip = document.createElement('div');
     strip.className = 'offline-strip';
     strip.setAttribute('role', 'status');
     strip.hidden = true;
     document.body.prepend(strip);
-    const loadedAt = Date.now();
-    let lastGood = loadedAt;
+    // When the server made this page: for a saved copy, that is how old it is.
+    const made = Number(document.querySelector('meta[name="bp-made"]')?.content) * 1000;
+    let lastGood = made > 0 && made < Date.now() ? made : Date.now();
     const words = document.documentElement.dataset;
+    // Pages with bus times warn that times may be off; the rest just say "saved copy".
+    const hasTimes = !!document.querySelector('[data-live], [data-eta]');
     const clock = (ms) => new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
     const render = () => {
         const mins = Math.max(0, Math.round((Date.now() - lastGood) / 60000));
-        strip.textContent = (words.offlineText || 'No signal. Last update :time (:min min ago).')
+        strip.textContent = ((hasTimes ? words.offlineText : words.offlineSaved) || 'No signal. Last update :time (:min min ago).')
             .replace(':time', clock(lastGood)).replace(':min', mins);
     };
     let timer = null;
@@ -861,3 +866,24 @@ if (rail && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.addEventListener('live:fail', show);
     if (!navigator.onLine) show();
 }
+
+// ---------- No signal: forms never send into nothing ----------
+// A form sent with no signal would leave a browser error page and lose what
+// was typed. Instead the page stays, the button says so, and the text stays.
+// Forms that handle no signal themselves (inspector reports, Ally) stop the
+// send first, so they are left alone.
+document.addEventListener('submit', (event) => {
+    if (event.defaultPrevented || navigator.onLine) return;
+    const form = event.target;
+    if ((form.getAttribute('method') || 'get').toLowerCase() === 'get' && !form.closest('[data-needs-signal]')) return;
+    event.preventDefault();
+    const button = event.submitter || form.querySelector('[type=submit]');
+    const label = button?.querySelector('span') || button;
+    if (!label || label.dataset.busy) return;
+    const was = label.innerHTML;
+    label.dataset.busy = '1';
+    label.textContent = document.documentElement.dataset.offlineSend || 'No signal. Try again.';
+    button.classList.add('is-no-signal');
+    const back = () => { label.innerHTML = was; delete label.dataset.busy; button.classList.remove('is-no-signal'); };
+    setTimeout(back, 3500);
+});

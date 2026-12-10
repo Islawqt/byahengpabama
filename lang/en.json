@@ -592,5 +592,9 @@
     "No bus is coming to this stop right now. Check again later, or see the trip times.": "No bus is coming to this stop right now. Check again later, or see the trip times.",
     "See all buses": "See all buses",
     "Type a town or landmark": "Type a town or landmark",
-    "More": "More"
+    "More": "More",
+    "No signal. Try again.": "No signal. Try again.",
+    "Send again": "Send again",
+    "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.": "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.",
+    "No signal. Showing the page from :time (:min min ago).": "No signal. Showing the page from :time (:min min ago)."
 }

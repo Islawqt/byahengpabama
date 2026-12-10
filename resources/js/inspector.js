@@ -84,8 +84,13 @@ const writeQueue = (q) => { try { localStorage.setItem(QUEUE, JSON.stringify(q))
 
 function paintCount() {
     const waiting = readQueue().length;
-    $('signal-note').hidden = navigator.onLine && !waiting;
-    screen.count.textContent = waiting ? `${waiting} waiting` : `${screen.count.dataset.sent} sent today`;
+    const note = $('signal-note');
+    note.hidden = navigator.onLine && !waiting;
+    const reports = `${waiting} ${waiting === 1 ? 'report' : 'reports'}`;
+    note.querySelector('span').innerHTML = !navigator.onLine
+        ? `<strong>No signal.</strong> ${waiting ? `${reports} waiting to send. They` : 'Reports'} wait on this phone and send by themselves.`
+        : `<strong>Sending…</strong> ${reports} waiting to send.`;
+    screen.count.textContent = waiting ? `${reports} waiting to send` : `${screen.count.dataset.sent} sent today`;
     screen.count.classList.toggle('is-waiting', !!waiting);
 }
 
