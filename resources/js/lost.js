@@ -42,6 +42,7 @@ if (form) {
         tags.replaceChildren();
         steps.slice(0, current - 1).forEach((step, i) => {
             const words = [...step.querySelectorAll('input:checked[data-tag]')].map((r) => r.dataset.tag);
+            step.querySelectorAll('[data-tag-prefix]').forEach((box) => { if (box.value.trim()) words.push(`${box.dataset.tagPrefix} ${box.value.trim()}`); });
             const text = step.querySelector('textarea')?.value.trim();
             if (text) words.push(text.length > 24 ? `${text.slice(0, 24)}…` : text);
             if (!words.length) return;

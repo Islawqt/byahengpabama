@@ -63,10 +63,21 @@ it('asks again for anything missing and never takes a bad phone number', functio
     expect(LostItemReport::count())->toBe(0);
 });
 
-it('keeps the bus when the passenger knows it', function () {
+it('keeps the bus number as typed, and links the bus when one has that number', function () {
     $bus = Bus::factory()->create(['number' => '104']);
-    $this->post('/lost', lostForm(['bus_id' => $bus->id]));
-    expect(LostItemReport::sole()->bus_id)->toBe($bus->id);
+    $this->post('/lost', lostForm(['bus_number' => 'Bus 104', 'description' => 'Known bus']));
+    $this->post('/lost', lostForm(['bus_number' => '999', 'description' => 'Unknown bus']));
+    $this->post('/lost', lostForm(['bus_number' => '', 'description' => 'No bus']));
+
+    expect(LostItemReport::orderBy('id')->get(['bus_id', 'bus_number'])->toArray())->toBe([
+        ['bus_id' => $bus->id, 'bus_number' => '104'],
+        ['bus_id' => null, 'bus_number' => '999'],
+        ['bus_id' => null, 'bus_number' => null],
+    ]);
+    $this->post('/lost', lostForm(['bus_number' => '<script>']))->assertSessionHasErrors('bus_number');
+
+    $this->actingAs(User::factory()->admin()->create())->get('/admin/lost-items')
+        ->assertSee('Bus 104')->assertSee('Bus 999')->assertSee('not in the bus list');
 });
 
 it('deletes reports and phone numbers after 90 days', function () {

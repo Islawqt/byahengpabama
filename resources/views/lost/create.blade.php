@@ -6,11 +6,9 @@
     use App\Models\LostItemReport;
     $directions = $routes->mapWithKeys(fn ($route) => [$route->id => $route->directionLabel()]);
     $times = collect(LostItemReport::TIMES)->map(fn ($label) => __($label));
-    // A few buses fit as buttons; a long list stays a dropdown.
-    $busPills = $buses->count() <= 8;
     $contactType = old('contact_type', 'phone');
     // After a failed send, open the first step that has a problem.
-    $firstError = collect([1 => ['item'], 2 => ['bus_route_id', 'time_of_day', 'bus_id'], 3 => ['description'], 4 => ['contact_type', 'phone', 'email']])
+    $firstError = collect([1 => ['item'], 2 => ['bus_route_id', 'time_of_day', 'bus_number'], 3 => ['description'], 4 => ['contact_type', 'phone', 'email']])
         ->search(fn ($fields) => collect($fields)->contains(fn ($f) => $errors->has($f))) ?: 1;
     $back = url()->previous() !== url()->current() ? url()->previous() : route('welcome');
 @endphp
@@ -66,25 +64,11 @@
                         <label><input class="choice-input" type="radio" name="time_of_day" value="{{ $value }}" data-tag="{{ $label }}" @checked(old('time_of_day') === $value)><span class="lost-pill">{{ $label }}</span></label>
                     @endforeach
                 </div>
-                <p class="lost-label">{{ __('Bus number') }} <span class="lost-optional">· {{ __('optional') }}</span></p>
-                @if ($busPills)
-                    <div class="lost-pills">
-                        <label><input class="choice-input" type="radio" name="bus_id" value="" data-optional @checked(blank(old('bus_id')))><span class="lost-pill">{{ __('Not sure') }}</span></label>
-                        @foreach ($buses as $bus)
-                            <label><input class="choice-input" type="radio" name="bus_id" value="{{ $bus->id }}" data-optional data-tag="{{ __('Bus :number', ['number' => $bus->number]) }}" @checked((string) old('bus_id') === (string) $bus->id)><span class="lost-pill">{{ $bus->number }}</span></label>
-                        @endforeach
-                    </div>
-                @else
-                    <div class="select-wrap">
-                        <select class="select" name="bus_id" aria-label="{{ __('Bus number') }}">
-                            <option value="">{{ __('Not sure') }}</option>
-                            @foreach ($buses as $bus)
-                                <option value="{{ $bus->id }}" @selected((string) old('bus_id') === (string) $bus->id)>{{ __('Bus :number', ['number' => $bus->number]) }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                @endif
-                <p class="lost-help">{{ __('Painted on the front and sides of the bus.') }}</p>
+                <p class="lost-label"><label for="lost-bus">{{ __('Bus number') }}</label> <span class="lost-optional">· {{ __('optional') }}</span></p>
+                <input id="lost-bus" class="input lost-bus" type="text" name="bus_number" maxlength="20" value="{{ old('bus_number') }}"
+                    inputmode="{{ $numericBuses ? 'numeric' : 'text' }}" autocomplete="off" autocapitalize="characters" placeholder="104" data-tag-prefix="{{ __('Bus') }}">
+                <p class="lost-help">{{ __('Painted on the front and sides of the bus. Leave it blank if you are not sure.') }}</p>
+                @error('bus_number')<p class="field-error"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
                 @if ($errors->hasAny(['bus_route_id', 'time_of_day']))<p class="field-error"><x-ui.icon name="alert" /><span>{{ $errors->first('bus_route_id') ?: $errors->first('time_of_day') }}</span></p>@endif
                 <p class="field-error" data-step-error hidden><x-ui.icon name="alert" /><span>{{ __('Pick the direction and the time of your trip.') }}</span></p>
             </fieldset>

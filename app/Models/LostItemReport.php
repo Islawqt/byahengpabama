@@ -34,7 +34,7 @@ class LostItemReport extends Model
     /** Reports, with the phone number or email, are kept 90 days (Data Privacy page), then deleted. */
     public const KEEP_DAYS = 90;
 
-    protected $fillable = ['item', 'bus_route_id', 'time_of_day', 'bus_id', 'description', 'contact', 'status', 'locale'];
+    protected $fillable = ['item', 'bus_route_id', 'time_of_day', 'bus_id', 'bus_number', 'description', 'contact', 'status', 'locale'];
 
     public static function pruneOld(): void
     {
@@ -66,6 +66,20 @@ class LostItemReport extends Model
     public function itemLabel(): string
     {
         return self::ITEMS[$this->item][0] ?? ucfirst((string) $this->item);
+    }
+
+    /** "Bus 104", or what the passenger typed when no bus has that number. */
+    public function busLabel(): ?string
+    {
+        return $this->bus?->label() ?? ($this->bus_number ? 'Bus '.$this->bus_number : null);
+    }
+
+    /** "bus 104", "#104 " → "104"; letters upper case. */
+    public static function normalizeBusNumber(?string $raw): ?string
+    {
+        $number = strtoupper(trim(preg_replace('/^\s*(bus|#)\s*/i', '', (string) $raw)));
+
+        return $number === '' ? null : $number;
     }
 
     public function contactIsEmail(): bool
