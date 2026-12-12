@@ -95,3 +95,12 @@ it('never keeps phone numbers on the demo site', function () {
     $this->post('/lost', lostForm());
     expect(LostItemReport::sole()->phone)->toBeNull();
 });
+
+it('answers a ticket check in the language the passenger chats in', function () {
+    $report = LostItemReport::create(lostForm() + ['status' => 'looking']);
+
+    $this->withHeader('X-Chat-Lang', 'ceb')->getJson('/helper/complaints/'.$report->ticket)->assertJson(['status' => 'Gipangita']);
+    $this->withHeader('X-Chat-Lang', 'fil')->getJson('/helper/complaints/'.$report->ticket)->assertJson(['status' => 'Hinahanap']);
+    // Only Ally's own requests follow the chat language.
+    $this->withHeader('X-Chat-Lang', 'ceb')->get('/lost')->assertSee('What did you lose?');
+});
