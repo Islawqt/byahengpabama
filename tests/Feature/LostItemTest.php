@@ -32,7 +32,7 @@ function lostReport(array $overrides = []): LostItemReport
 it('shows the four-step form with tap choices and links to it from home, Ally and lost and found', function () {
     $this->get('/lost')->assertOk()
         ->assertSee('What did you lose?')->assertSee('Which trip were you on?')->assertSee('How will staff know it')->assertSee('How can staff reach you?')
-        ->assertSee('Wallet or ID')->assertSee('To Kibawe')->assertSee('How we protect your details')->assertSee(route('privacy').'#lost', false);
+        ->assertSee('Wallet or ID')->assertSee('To Kibawe')->assertSee('How we protect your details')->assertSee('deleted 90 days after you send it')->assertSee(route('privacy').'#lost', false)->assertDontSee('target="_blank"', false);
 
     $this->get('/')->assertSee('Lost something?')->assertSee(route('lost.create'), false);
 });

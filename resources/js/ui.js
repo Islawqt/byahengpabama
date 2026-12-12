@@ -831,3 +831,17 @@ document.addEventListener('submit', (event) => {
 // <html class="fx-first"> lets the page's cards fade up in order when it
 // opens (motion.css). After that, live updates redraw lists without replaying it.
 setTimeout(() => document.documentElement.classList.remove('fx-first'), 1200);
+
+// A link to one part of a page (privacy#lost): phones can jump there before
+// fonts and banners finish loading, then drift. Once the page has settled,
+// bring that part back to the top, unless the reader already scrolled.
+if (location.hash.length > 1) {
+    const spot = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (spot) {
+        let touched = false;
+        ['touchstart', 'wheel', 'keydown'].forEach((type) => addEventListener(type, () => { touched = true; }, { once: true, passive: true }));
+        const again = () => { if (!touched) spot.scrollIntoView({ block: 'start' }); };
+        document.fonts?.ready.then(again);
+        addEventListener('load', () => { again(); setTimeout(again, 400); }, { once: true });
+    }
+}

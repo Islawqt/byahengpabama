@@ -100,9 +100,16 @@
                 </div>
                 @if ($errors->hasAny(['phone', 'email']))<p class="field-error"><x-ui.icon name="alert" /><span>{{ $errors->first('phone') ?: $errors->first('email') }}</span></p>@endif
                 <p class="field-error" data-step-error hidden><x-ui.icon name="alert" /><span>{{ __('Enter your mobile number or email so staff can reach you.') }}</span></p>
-                <a class="lost-privacy" href="{{ route('privacy') }}#lost" target="_blank" rel="noopener">
-                    <x-ui.icon name="check-circle" /><span>{{ __('How we protect your details') }}</span><x-ui.icon name="arrow-right" />
-                </a>
+                {{-- The Data Privacy part about lost items, opened right here, so the
+                     passenger doesn't leave the form (or lose what they typed). --}}
+                <details class="lost-privacy">
+                    <summary><x-ui.icon name="check-circle" /><span>{{ __('How we protect your details') }}</span><x-ui.icon name="chevron-down" /></summary>
+                    <div class="lost-privacy-body">
+                        <p>{{ __('If you report a lost item, we keep what you lost, your trip, your description and the phone number or email you give, so Pabama staff can look for it and contact you. Only Pabama admins can see lost item reports.') }}</p>
+                        <p>{{ __('Your phone number or email is used only to contact you about your item. The whole report, with your contact details, is deleted 90 days after you send it.') }}</p>
+                        <a href="{{ route('privacy') }}#lost">{{ __('Read the full Data Privacy page') }}</a>
+                    </div>
+                </details>
             </fieldset>
         </div>
 
