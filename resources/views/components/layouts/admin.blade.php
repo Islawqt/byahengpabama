@@ -23,7 +23,7 @@
     $nav = ['tracking', 'buses', 'routes', 'bulletins',
         ['id' => 'complaints', 'label' => 'Complaints', 'icon' => 'mail', 'keys' => ['complaints', 'lost']],
         ['id' => 'reports', 'label' => 'Reports', 'icon' => 'chart', 'keys' => ['analytics', 'activity']],
-        ['id' => 'system', 'label' => 'System', 'icon' => 'monitor', 'keys' => ['accounts', 'backups', 'settings']],
+        ['id' => 'system', 'label' => 'System', 'icon' => 'monitor', 'keys' => ['accounts', 'devices', 'backups', 'settings']],
     ];
     $user = auth()->user();
     $initials = $user->initials();
