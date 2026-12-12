@@ -127,6 +127,13 @@ class DemoSeeder extends Seeder
         $this->lostItems($buses);
         // Complaints and an overdue lost item, so the admin bell has new and overdue items.
         \App\Support\Sample\DemoInbox::seed();
+        // Sample forwarding contacts so Forward works on the demo. Clearly fake: not Pabama's.
+        $settings = app(\App\Support\Settings::class);
+        foreach (['forward.hr_email' => 'hr@demo.test', 'forward.hr_phone' => '0900 000 0001', 'forward.mechanic_email' => 'mechanic@demo.test', 'forward.mechanic_phone' => '0900 000 0002'] as $key => $value) {
+            if ($settings->get($key) === '') {
+                $settings->set($key, $value);
+            }
+        }
 
         // Only in the demo database: on a real one these would mix with
         // real passengers' lookups and could not be told apart later.
