@@ -19,7 +19,7 @@
                         '@id' => url('/').'#org',
                         'name' => 'ByahengPabama',
                         'url' => url('/'),
-                        'logo' => asset('images/icon-512.png'),
+                        'logo' => asset('images/icon-v2-512.png'),
                         'description' => 'Bus tracking, arrival estimates and fares for Pabama buses between CDO Agora Terminal and Kibawe, Bukidnon.',
                     ],
                 ],

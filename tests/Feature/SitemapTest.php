@@ -30,8 +30,8 @@ it('gives Google the site name, logo and a full home page title', function () {
         ->assertSee('<title>ByahengPabama: Pabama Bus Tracker and Fare Guide</title>', false)
         ->assertSee('"@type": "WebSite"', false)
         ->assertSee('"name": "ByahengPabama"', false)
-        ->assertSee('images/icon-512.png', false)
-        ->assertSee('rel="icon" href="'.asset('images/icon-192.png').'"', false);
+        ->assertSee('images/icon-v2-512.png', false)
+        ->assertSee('rel="icon" href="'.asset('images/icon-v2-192.png').'"', false);
 });
 
 it('tells browsers not to offer Google Translate (the site has its own EN/FIL switch)', function () {
