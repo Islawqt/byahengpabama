@@ -399,3 +399,121 @@ html[data-text="xl"] { font-size: 125%; }
     .profile-photo-actions .btn:hover { background: #262624; }
     .profile-photo-actions .btn-primary { background: #B00000; border-color: #B00000; }
 }
+
+/* ---------- Updates: the bell, its list, and the "something new" card (admin-updates.js) ---------- */
+@layer components {
+    .admin-theme { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); font-size: var(--fs-sm); font-weight: 600; }
+    @media (max-width: 1023.98px) {
+        .admin-theme { padding: var(--s-3) var(--s-2) 0; border-top: 1px solid var(--border); color: var(--ink); }
+        .admin-theme + .admin-user { margin-top: 0; padding-top: var(--s-2); border-top: 0; }
+    }
+    @media (min-width: 1024px) {
+        .admin-theme { margin-top: auto; padding: var(--s-3) var(--s-3) var(--s-2); border-top: 1px solid var(--side-line); color: var(--side-ink); }
+        .admin-theme + .admin-user { margin-top: 0; border-top: 0; padding-top: 0; }
+    }
+
+    .updates-bell {
+        position: relative; display: grid; place-items: center; flex: none;
+        width: 44px; height: 44px; padding: 0; border: 1px solid var(--border); border-radius: 14px;
+        background: var(--surface); color: var(--ink); cursor: pointer;
+        transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+    .updates-bell:hover { background: var(--surface-2); }
+    .updates-bell[aria-expanded="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+    .updates-bell:focus-visible { outline: 3px solid var(--focus, #1A73E8); outline-offset: 2px; }
+    .admin-top-actions .updates-bell { width: 40px; height: 40px; border: 0; background: transparent; color: var(--side-ink); }
+    .admin-top-actions .updates-bell[aria-expanded="true"] { background: var(--side-2); color: #FFFFFF; }
+    .updates-count {
+        position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+        display: grid; place-items: center; border-radius: 999px;
+        background: #C62828; color: #FFFFFF; font-family: var(--font-heading); font-size: 11px; font-weight: 800; line-height: 1;
+        box-shadow: 0 0 0 2px var(--bg, var(--surface));
+    }
+    .admin-top-actions .updates-count { top: -2px; right: -2px; box-shadow: 0 0 0 2px var(--side); }
+    .updates-count[hidden] { display: none; }
+    @media (prefers-reduced-motion: no-preference) {
+        .updates-bell.is-ringing svg { animation: updates-ring 800ms ease 1; transform-origin: 50% 12%; }
+        .updates-bell.is-ringing .updates-count { animation: updates-bubble 340ms cubic-bezier(.3, 1.4, .5, 1); }
+    }
+    @keyframes updates-ring { 15% { rotate: 16deg; } 30% { rotate: -14deg; } 45% { rotate: 10deg; } 60% { rotate: -6deg; } 75% { rotate: 3deg; } }
+    /* The same pop as Ally's chat bubbles. */
+    @keyframes updates-bubble { from { opacity: 0; scale: .6; } }
+
+    /* The list: drops down from the corner on computers, slides up on phones. */
+    .updates-scrim { position: fixed; inset: 0; z-index: 75; background: rgb(0 0 0 / .4); }
+    .updates-scrim[hidden], .updates-panel[hidden], .updates-toast[hidden] { display: none; }
+    .updates-panel {
+        position: fixed; z-index: 80; display: flex; flex-direction: column;
+        background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+        box-shadow: 0 18px 40px rgb(0 0 0 / .18), 0 2px 6px rgb(0 0 0 / .08); overflow: hidden;
+    }
+    .updates-grab { display: none; }
+    @media (max-width: 1023.98px) {
+        .updates-panel { inset: auto 0 0 0; max-height: min(80dvh, 640px); border-radius: 22px 22px 0 0; padding-bottom: env(safe-area-inset-bottom); }
+        .updates-grab { display: block; align-self: center; width: 40px; height: 5px; margin-top: 8px; border-radius: 9px; background: var(--border); }
+        .updates-panel.is-popping { animation: updates-sheet 380ms cubic-bezier(.3, 1.25, .5, 1); }
+    }
+    @media (min-width: 1024px) {
+        .updates-scrim { display: none !important; }
+        .updates-panel { top: calc(var(--s-5) + 54px); right: var(--s-6); width: 380px; max-height: min(560px, calc(100dvh - 120px)); border-radius: 16px; transform-origin: calc(100% - 22px) -8px; }
+        .updates-panel.is-popping { animation: updates-pop 340ms cubic-bezier(.3, 1.4, .5, 1); }
+    }
+    @keyframes updates-pop { from { opacity: 0; scale: .6; } }
+    @keyframes updates-sheet { from { opacity: 0; translate: 0 40%; } }
+
+    .updates-head { display: flex; align-items: center; gap: var(--s-2); padding: var(--s-3) var(--s-4) var(--s-2); }
+    .updates-head h2 { flex: 1; margin: 0; font-size: var(--fs-md); font-weight: 800; }
+    .updates-link { padding: 6px; border: 0; background: none; color: var(--brand-text); font: inherit; font-size: var(--fs-xs); font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap; }
+    .updates-link[hidden] { display: none; }
+    .updates-tabs { display: flex; gap: 4px; padding: 0 var(--s-3) var(--s-2); border-bottom: 1px solid var(--border); }
+    .updates-tabs button { min-height: 34px; padding: 0 12px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
+    .updates-tabs button[aria-selected="true"] { background: var(--ink); color: var(--surface); }
+    .updates-tabs i { margin-left: 3px; font-style: normal; opacity: .7; }
+    .updates-list { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+    .updates-group { margin: 0; padding: var(--s-3) var(--s-4) 4px; color: var(--ink-3, var(--ink-2)); font-size: 11px; font-weight: 800; }
+    .updates-empty { margin: 0; padding: var(--s-6) var(--s-4); color: var(--ink-2); font-size: var(--fs-sm); text-align: center; }
+    .updates-item {
+        position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: var(--s-3); align-items: start;
+        padding: 10px var(--s-4); border-top: 1px solid var(--border); color: inherit; text-decoration: none;
+    }
+    .updates-group + .updates-item { border-top: 0; }
+    .updates-item:hover { background: var(--surface-2); }
+    .updates-item:focus-visible { outline: 3px solid var(--focus, #1A73E8); outline-offset: -3px; }
+    .updates-item.is-overdue::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 3px 3px 0; background: #C62828; }
+    .updates-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; }
+    .updates-icon svg { width: 17px; height: 17px; }
+    .updates-icon.is-complaint { background: #FBE9E7; color: #B00000; }
+    .updates-icon.is-lost { background: #E6F4EC; color: #1F7A45; }
+    .updates-text { min-width: 0; }
+    .updates-title { display: block; font-size: var(--fs-sm); font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+    .updates-ticket { margin-left: 6px; color: var(--ink-2); font-family: var(--font-code, ui-monospace, monospace); font-size: 12px; font-weight: 600; white-space: nowrap; }
+    .updates-detail { display: block; margin-top: 2px; color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.35; }
+    .updates-item.is-unread .updates-title::after { content: ""; display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #1A73E8; vertical-align: middle; }
+    .updates-age { color: var(--ink-2); font-size: 12px; white-space: nowrap; }
+    .updates-pill { padding: 2px 8px; border-radius: 999px; background: #C62828; color: #FFFFFF; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .updates-foot { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--border); }
+    .updates-foot a { padding: 12px; color: var(--ink); font-size: var(--fs-sm); font-weight: 700; text-align: center; text-decoration: none; }
+    .updates-foot a + a { border-left: 1px solid var(--border); }
+    .updates-foot a:hover { background: var(--surface-2); }
+
+    /* Something new while you work: a card that pops in like Ally's chat bubbles. */
+    .updates-toast {
+        position: fixed; z-index: 85; display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: var(--s-3); align-items: center;
+        width: min(340px, calc(100vw - 24px)); padding: 12px 12px 15px;
+        background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: 14px;
+        box-shadow: 0 14px 30px rgb(0 0 0 / .18); overflow: hidden;
+        opacity: 0; scale: .6; transition: opacity 160ms ease, scale 160ms ease;
+    }
+    .updates-toast.is-shown { opacity: 1; scale: 1; transition: opacity 200ms ease, scale 340ms cubic-bezier(.3, 1.4, .5, 1); }
+    .updates-timer { position: absolute; left: 0; bottom: 0; height: 3px; width: 100%; background: var(--brand); transform-origin: left; }
+    .updates-toast.is-shown .updates-timer { animation: updates-timer 5s linear forwards; }
+    .updates-toast:hover .updates-timer { animation-play-state: paused; }
+    @keyframes updates-timer { to { transform: scaleX(0); } }
+    @media (max-width: 1023.98px) { .updates-toast { top: calc(64px + env(safe-area-inset-top)); left: 50%; translate: -50% 0; transform-origin: 50% 0; } }
+    @media (min-width: 1024px) { .updates-toast { top: calc(var(--s-5) + 54px); right: var(--s-6); transform-origin: calc(100% - 22px) 0; } }
+    @media (prefers-reduced-motion: reduce) {
+        .updates-panel.is-popping { animation: none; }
+        .updates-toast, .updates-toast.is-shown { scale: 1; transition: opacity 150ms ease; }
+        .updates-toast.is-shown .updates-timer { animation: none; }
+    }
+}

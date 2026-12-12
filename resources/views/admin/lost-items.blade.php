@@ -10,7 +10,7 @@
     @else
         <div class="grid gap-4">
             @foreach ($reports as $report)
-                <x-ui.card>
+                <x-ui.card :id="'lost-'.$report->id" class="admin-jump">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-semibold text-lg">{{ $report->itemLabel() }} · {{ $report->route?->directionLabel() }}, {{ strtolower($report->timeLabel()) }}</p>

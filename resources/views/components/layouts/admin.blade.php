@@ -20,6 +20,7 @@
     $lostLooking = \App\Models\LostItemReport::where('status', 'looking')->count();
     $user = auth()->user();
     $initials = $user->initials();
+    $updates = \App\Support\AdminUpdates::for($user);
 @endphp
 <x-layouts.base :title="$title">
     @isset($head)
@@ -39,10 +40,10 @@
                         <small>Admin @if (config('app.demo'))<x-ui.badge tone="warn" title="Demo database: sample data, reset every night">Demo</x-ui.badge>@endif</small>
                     </span>
                 </a>
-                {{-- Phones and tablets: Help and the theme stay at the top. --}}
+                {{-- Phones and tablets: Help and Updates stay at the top (the theme is in More). --}}
                 <div class="admin-top-actions">
                     <x-ui.help-button />
-                    <x-ui.theme-toggle />
+                    <x-admin.updates-bell :count="$updates['count']" />
                 </div>
             </div>
             <div class="admin-panel" id="admin-panel">
@@ -59,7 +60,11 @@
                     <a href="{{ route('inspector') }}"><x-ui.icon name="check" /><span>Inspector view</span></a>
                     <a href="{{ route('passenger') }}"><x-ui.icon name="arrow-right" /><span>Passenger view</span></a>
                 </nav>
-                {{-- Bottom: Help, the theme switch and Log out. Profile is the circle at the top. --}}
+                {{-- Bottom: the theme switch, Help and Log out. Profile is the circle at the top. --}}
+                <div class="admin-theme">
+                    <span>Dark mode</span>
+                    <x-ui.theme-toggle />
+                </div>
                 <div class="admin-user">
                     <x-ui.help-button />
                     <form method="POST" action="{{ route('logout') }}">
@@ -72,8 +77,9 @@
         <div class="admin-scrim" data-admin-menu hidden></div>
 
         <main id="main" class="admin-main">
-            {{-- Day and night, top right (desktop; phones have it in the top bar). --}}
-            <div class="admin-corner"><x-ui.theme-toggle /></div>
+            {{-- Updates, top right (desktop; phones have it in the top bar). --}}
+            <div class="admin-corner"><x-admin.updates-bell :count="$updates['count']" /></div>
+            <x-admin.updates-panel :updates="$updates" />
             <x-ui.toast />
             @if ($heading)
                 <div class="section-header admin-head">
@@ -101,4 +107,5 @@
             </button>
         </nav>
     </div>
+    @vite('resources/js/admin-updates.js')
 </x-layouts.base>
