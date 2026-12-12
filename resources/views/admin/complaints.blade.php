@@ -24,7 +24,10 @@
                         <x-ui.badge :tone="$complaint->tone()">{{ $complaint->statusLabel() }}</x-ui.badge>
                     </div>
                     <p class="mt-3" style="white-space: pre-line; overflow-wrap: anywhere">{{ $complaint->details }}</p>
-                    <p class="text-sm mt-2"><span class="muted">Contact:</span> {{ $complaint->contact ?: 'None given' }}</p>
+                    <div class="flex flex-wrap items-center gap-3 mt-2">
+                        <p class="text-sm"><span class="muted">Contact:</span> {{ $complaint->contact ?: 'None given' }}</p>
+                        @if ($complaint->status !== 'resolved')<x-admin.forward :complaint="$complaint" />@endif
+                    </div>
                     <form method="POST" action="{{ route('admin.complaints.update', $complaint) }}" class="form-grid form-grid-2 mt-4">
                         @csrf @method('PATCH')
                         <x-ui.select label="Status" name="status" :id="'status-'.$complaint->id" :options="\App\Models\Complaint::STATUSES" :selected="$complaint->status" />

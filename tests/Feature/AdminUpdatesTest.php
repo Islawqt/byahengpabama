@@ -72,3 +72,20 @@ it('gives computers a droplet that folds the sidebar to icons, remembered before
     $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/admin')->assertOk()
         ->assertSee('data-admin-fold', false)->assertSee("localStorage.getItem('admin-mini')", false)->assertSee('data-admin-tip', false);
 });
+
+it('forwards complaints and lost items without the passenger contact, logs it, and asks for HR details when missing', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $c = Complaint::create(['category' => 'staff', 'details' => 'Rude conductor', 'bus_number' => '104', 'contact' => '0917 555 1234']);
+
+    $this->actingAs($admin)->get('/admin/complaints')->assertOk()
+        ->assertSee('data-forward', false)->assertSee('Forward')
+        ->assertDontSee('data-text="Complaint '.$c->ticket.'&#10;', false); // sanity: attribute escaped by Blade
+    $page = $this->get('/admin')->assertOk()->getContent();
+    expect($page)->toContain('data-forward-sheet')->and(preg_match('/data-text="[^"]*0917 555 1234/', $page))->toBe(0);
+
+    $this->post('/admin/forward', ['kind' => 'complaint', 'id' => $c->id, 'to' => 'hr', 'via' => 'email'])->assertNoContent();
+    expect(\App\Models\AuditLog::where('action', 'forwarded')->value('target'))->toBe($c->ticket.' → HR by email');
+
+    $this->actingAs(User::factory()->create(['role' => 'inspector']))
+        ->post('/admin/forward', ['kind' => 'complaint', 'id' => $c->id, 'to' => 'hr', 'via' => 'email'])->assertForbidden();
+});

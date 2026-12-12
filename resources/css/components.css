@@ -2063,8 +2063,8 @@
         padding: 2px 7px 2px 5px;
         border: 0;
         border-radius: 999px;
-        background: var(--brand);
-        color: var(--brand-ink);
+        background: #B00000;
+        color: #FFFFFF;
         font: inherit;
         font-family: var(--font-heading, inherit);
         font-size: 12px;
@@ -2194,6 +2194,8 @@
 .route-map .route-map-accuracy { transition: opacity 600ms ease; }
 .route-map .route-map-accuracy.is-waiting { opacity: 0; }
 .route-map .leaflet-container { font: inherit; background: var(--surface-2); }
+/* In-between zoom levels leave hairline seams between map pictures: overlap them by half a pixel. */
+.route-map .leaflet-tile-container img.leaflet-tile { width: 256.5px !important; height: 256.5px !important; }
 /* The map box shows a skeleton until its first map picture arrives. */
 .route-map-slot:not(.is-ready) { background-color: var(--surface-2); border-radius: var(--r-md, 16px); }
 .route-map-slot:not(.is-ready) .leaflet-container { background: transparent; }
@@ -2365,11 +2367,11 @@
     .route-map-key-mark.is-stop { flex-direction: row-reverse; }
     .route-map-key-mark.is-shed i { background: repeating-linear-gradient(90deg, #1F7A45 0 3px, transparent 3px 5px); }
     .route-map-key-mark.is-shed b { width: 9px; height: 9px; border: 0; border-radius: 2px; background: #1F7A45; }
-    .route-map-key-bus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: var(--brand); color: #FFFFFF; }
+    .route-map-key-bus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: #B00000; color: #FFFFFF; }
     .route-map-key-bus svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
     .route-map-stop-dot.is-off-trip { opacity: .45; }
     .route-map.has-trip .route-map-line { opacity: .35; }
-    .route-map-trip { stroke: var(--brand); stroke-linecap: round; }
+    .route-map-trip { stroke: #B00000; stroke-linecap: round; }
 
 }
 

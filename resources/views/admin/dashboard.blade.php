@@ -11,7 +11,7 @@
         @if ($route && $map)
                         @php($p = $lead['position'] ?? null)
             <section class="hero-trip route-card rise" style="--i: 0" aria-labelledby="hero-h" data-tour="map">
-                <div class="hero-trip-head">
+                <div class="hero-trip-head dash-desk">
                     <div>
                         <p class="hero-trip-label">{{ $p ? 'BUS '.$p->bus->number.' · '.mb_strtoupper(__($p->bus->class->label())) : 'NO BUS ON THE ROAD' }}</p>
                         <p class="hero-trip-big" id="hero-h">{{ $route->origin()?->code ?? $route->origin()?->name }}</p>
@@ -43,7 +43,7 @@
                     <x-route-line :route="$route" :positions="$positions->filter(fn ($x) => $x->route?->is($route))" />
                 </x-route-map>
                 @if ($p)
-                    <ol class="trip-progress" style="--done: {{ $lead['stops']->count() > 1 ? round($lead['at'] / ($lead['stops']->count() - 1), 3) : 0 }}" aria-label="Bus {{ $p->bus->number }} along the route">
+                    <ol class="trip-progress dash-desk" style="--done: {{ $lead['stops']->count() > 1 ? round($lead['at'] / ($lead['stops']->count() - 1), 3) : 0 }}" aria-label="Bus {{ $p->bus->number }} along the route">
                         @foreach ($lead['stops'] as $i => $stop)
                             <li class="{{ $i < $lead['at'] ? 'is-done' : ($i === $lead['at'] ? 'is-now' : '') }}" @if ($i === $lead['at']) aria-current="step" @endif><i></i><abbr title="{{ $stop->name }}">{{ $stop->code ?: $stop->name }}</abbr></li>
                         @endforeach
@@ -62,8 +62,20 @@
                 :hint="$newComplaints ? ($newComplaints === 1 ? '1 new complaint' : $newComplaints.' new complaints').' to read' : 'All caught up'" />
             <x-admin.spark-tile :i="4" label="Passenger lookups" icon="search" :value="$stats['lookups_today']" :values="$week['lookups']" color="var(--ok)" />
         </div>
-            <x-ui.card title="Needs your check" subtitle="Reports to check, bus problems, new complaints and lost items, in one place." class="rise dash-check" style="--i: 5">
-                @php($problems = $positions->filter(fn ($x) => $x->problem))
+            @php($problems = $positions->filter(fn ($x) => $x->problem))
+            @php($todoCount = $flagged->count() + $problems->count() + $openComplaints->count() + $lostLooking->count())
+            @php($todoLate = $openComplaints->filter(fn ($c) => $c->created_at->lte(now()->subDays(\App\Support\AdminUpdates::OVERDUE_DAYS)))->count()
+                + $lostLooking->filter(fn ($l) => $l->created_at->lte(now()->subDays(\App\Support\AdminUpdates::OVERDUE_DAYS)))->count())
+            {{-- To do: a dropdown (open at first). Reports to check, bus problems, complaints and lost items. --}}
+            <details class="card rise dash-check dash-todo" style="--i: 5" open data-keep="dash-todo">
+                <summary class="card-header dash-todo-head">
+                    <div>
+                        <h2 class="card-title">To do @if ($todoCount)<span class="dash-todo-count">{{ $todoCount }}</span>@endif @if ($todoLate)<span class="dash-todo-late">{{ $todoLate }} overdue</span>@endif</h2>
+                        <p class="card-subtitle dash-desk">Reports to check, bus problems, new complaints and lost items, in one place.</p>
+                    </div>
+                    <x-ui.icon name="chevron-down" class="dash-todo-chev" />
+                </summary>
+                <div class="dash-todo-body">
                 @if ($flagged->isEmpty() && $problems->isEmpty() && $openComplaints->isEmpty() && $lostLooking->isEmpty())
                         <x-ui.empty title="Nothing to check" icon="check-circle">Flagged reports, bus problems, new complaints and lost items show up here.</x-ui.empty>
                 @else
@@ -88,6 +100,8 @@
                                                 <b>{{ $position->bus->label() }} · {{ $position->problem->label() }}</b>
                                                 <small>{{ $position->checkpoint?->name ?? '—' }} · {{ $position->problem->reported_at->diffForHumans(short: true) }}</small>
                                         </div>
+                                        <x-admin.forward to="mechanic" kind="problem" :id="$position->problem->id"
+                                            :text="'Bus problem: '.$position->bus->label().PHP_EOL.$position->problem->label().' at '.($position->checkpoint?->name ?? 'unknown place').', reported '.$position->problem->reported_at->format('M j, g:i A').($position->problem->reporter ? ' by '.$position->problem->reporter->name : '')" />
                                     </li>
                             @endforeach
                             @foreach ($openComplaints as $complaint)
@@ -97,7 +111,10 @@
                                                 <b>{{ $complaint->ticket }} · {{ \App\Models\Complaint::CATEGORIES[$complaint->category] ?? $complaint->category }}</b>
                                                 <small>{{ \App\Models\Complaint::STATUSES[$complaint->status] ?? $complaint->status }} · {{ $complaint->created_at->diffForHumans(short: true) }}</small>
                                         </div>
-                                        <x-ui.button size="sm" variant="secondary" :href="route('admin.complaints.index', ['status' => $complaint->status])">Open</x-ui.button>
+                                        <div class="dash-check-actions">
+                                            <x-ui.button size="sm" variant="secondary" :href="route('admin.complaints.index', ['status' => $complaint->status]).'#complaint-'.$complaint->id">Open</x-ui.button>
+                                            <x-admin.forward :complaint="$complaint" />
+                                        </div>
                                     </li>
                             @endforeach
                             @foreach ($lostLooking as $lost)
@@ -107,12 +124,16 @@
                                                 <b>{{ $lost->ticket }} · {{ $lost->itemLabel() }}</b>
                                                 <small>{{ $lost->route?->directionLabel() }}, {{ strtolower($lost->timeLabel()) }}@if ($lost->busLabel()) · {{ $lost->busLabel() }}@endif · {{ $lost->created_at->diffForHumans(short: true) }}</small>
                                         </div>
-                                        <x-ui.button size="sm" variant="secondary" :href="route('admin.lost.index')">Open</x-ui.button>
+                                        <div class="dash-check-actions">
+                                            <x-ui.button size="sm" variant="secondary" :href="route('admin.lost.index').'#lost-'.$lost->id">Open</x-ui.button>
+                                            <x-admin.forward :lost="$lost" />
+                                        </div>
                                     </li>
                             @endforeach
                         </ul>
                 @endif
-            </x-ui.card>
+                </div>
+            </details>
         </div>
     </div>
 
@@ -126,7 +147,7 @@
             @else
                 <ul class="dash-buses">
                     @foreach ($positions as $position)
-                        <li class="dash-bus" style="view-transition-name: dash-bus-{{ $position->bus->id }}">
+                        <li class="dash-bus{{ $loop->index >= 3 ? ' dash-bus-extra' : '' }}" style="view-transition-name: dash-bus-{{ $position->bus->id }}">
                             <p class="dash-bus-no">{{ $position->bus->number }}<small>{{ __($position->bus->class->label()) }}</small></p>
                             <div class="dash-bus-at min-w-0">
                                 <small>{{ $position->route?->name ?? 'No route yet' }}</small>
@@ -153,12 +174,15 @@
                         </li>
                     @endforeach
                 </ul>
+                @if ($positions->count() > 3)
+                    <a class="dash-bus-more" href="{{ route('admin.buses.index') }}">{{ $positions->count() - 3 }} more {{ \Illuminate\Support\Str::plural('bus', $positions->count() - 3) }}</a>
+                @endif
             @endif
         </x-ui.card>
 
     </div>
 
-    <x-ui.card flush title="Latest checkpoint reports" subtitle="The ten most recent reports from all inspectors" class="mt-4 rise" style="--i: 7">
+    <x-ui.card flush title="Latest checkpoint reports" subtitle="The ten most recent reports from all inspectors" class="mt-4 rise dash-desk" style="--i: 7">
         @if ($recent->isEmpty())
             <x-ui.empty title="No reports yet" icon="clock">Reports appear here as inspectors mark buses at checkpoints.</x-ui.empty>
         @else

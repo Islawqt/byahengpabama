@@ -28,6 +28,7 @@
                         @else
                             <span class="muted text-sm">No contact details (demo site)</span>
                         @endif
+                        @if ($report->status === 'looking')<x-admin.forward :lost="$report" />@endif
                         @if ($report->status === 'found')
                             <a class="btn btn-secondary btn-sm" href="{{ route('admin.announcements.create', ['from_lost' => $report->id]) }}"><x-ui.icon name="megaphone" /><span>Post on the board</span></a>
                         @endif

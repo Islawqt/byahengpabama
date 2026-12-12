@@ -32,7 +32,7 @@
     <form method="POST" action="{{ route('admin.settings.update') }}" class="grid gap-5 max-w-3xl">
         @csrf @method('PUT')
         @foreach ($groups as $group => $keys)
-            <x-ui.card :title="$group">
+            <x-ui.card :title="$group" :id="\Illuminate\Support\Str::slug($group)">
                 <div class="grid gap-5">
                     @foreach ($keys as $key)
                         @php($definition = $definitions[$key])

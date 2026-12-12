@@ -117,6 +117,7 @@
             {{-- Updates, top right (desktop; phones have it in the top bar). --}}
             <div class="admin-corner"><x-admin.updates-bell :count="$updates['count']" /></div>
             <x-admin.updates-panel :updates="$updates" />
+            <x-admin.forward-sheet />
             <x-ui.toast />
             @if ($heading)
                 <div class="section-header admin-head">

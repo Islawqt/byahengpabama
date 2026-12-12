@@ -253,3 +253,81 @@ if (fold) {
     });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFlyouts(); });
 }
+
+/* ---------- Forward a complaint, lost item or bus problem to HR or the mechanic ----------
+   Opens the admin's own email, text or call app with the details filled in
+   (never the passenger's contact), and notes it in Activity. */
+const sheet = document.querySelector('[data-forward-sheet]');
+if (sheet) {
+    const scrim = document.querySelector('.fwd-scrim');
+    const textBox = sheet.querySelector('[data-forward-text]');
+    const missing = sheet.querySelector('[data-forward-missing]');
+    const calmF = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let job = null;
+    let opener = null;
+    const contact = (who, what) => (sheet.dataset[`${who}${what}`] || '').trim();
+    const digits = (p) => p.replace(/[^\d+]/g, '');
+
+    function paint() {
+        sheet.querySelectorAll('[data-forward-who]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.forwardWho === job.to)));
+        const name = job.to === 'hr' ? 'HR' : 'the mechanic';
+        const email = contact(job.to, 'Email');
+        const phone = contact(job.to, 'Phone');
+        const subject = job.text.split('\n')[0];
+        const links = {
+            email: email ? `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(job.text)}` : null,
+            text: phone ? `sms:${digits(phone)}?body=${encodeURIComponent(job.text)}` : null,
+            call: phone ? `tel:${digits(phone)}` : null,
+        };
+        sheet.querySelectorAll('[data-forward-via]').forEach((a) => {
+            const href = links[a.dataset.forwardVia];
+            a.toggleAttribute('aria-disabled', !href);
+            a.classList.toggle('is-off', !href);
+            a.href = href || '#';
+        });
+        const lacking = [!email && 'email', !phone && 'mobile number'].filter(Boolean);
+        missing.hidden = !lacking.length;
+        missing.innerHTML = lacking.length
+            ? `No ${lacking.join(' or ')} for ${name} yet. <a href="${sheet.dataset.settings}">Add it in Settings</a>.`
+            : '';
+    }
+
+    function openSheet(button) {
+        opener = button;
+        job = { kind: button.dataset.kind, id: button.dataset.id, to: button.dataset.to || 'hr', text: button.dataset.text || '' };
+        textBox.textContent = job.text;
+        paint();
+        sheet.hidden = false;
+        scrim.hidden = false;
+        sheet.classList.remove('is-popping');
+        void sheet.offsetWidth;
+        if (!calmF()) sheet.classList.add('is-popping');
+        sheet.querySelector('[data-forward-who][aria-checked="true"]')?.focus({ preventScroll: true });
+    }
+
+    function closeSheet() {
+        if (sheet.hidden) return;
+        sheet.hidden = true;
+        scrim.hidden = true;
+        opener?.focus({ preventScroll: true });
+    }
+
+    document.addEventListener('click', (e) => {
+        const button = e.target.closest('[data-forward]');
+        if (button) { e.preventDefault(); openSheet(button); return; }
+        if (e.target.closest('[data-forward-close]')) closeSheet();
+        const who = e.target.closest('[data-forward-who]');
+        if (who && job) { job.to = who.dataset.forwardWho; paint(); }
+        const via = e.target.closest('[data-forward-via]');
+        if (via && job) {
+            if (via.classList.contains('is-off')) { e.preventDefault(); return; }
+            // Note it in Activity, then let the phone open its app.
+            const body = new FormData();
+            body.append('_token', sheet.dataset.csrf);
+            Object.entries({ kind: job.kind, id: job.id, to: job.to, via: via.dataset.forwardVia }).forEach(([k, v]) => body.append(k, v));
+            navigator.sendBeacon?.(sheet.dataset.log, body);
+            setTimeout(closeSheet, 400);
+        }
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+}
