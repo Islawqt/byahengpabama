@@ -2340,6 +2340,16 @@
     .privacy-section > h2 { display: flex; align-items: center; gap: var(--s-2); font-size: var(--fs-lg); margin: 0 0 var(--s-2); }
     .privacy-section > h2 svg { width: 22px; height: 22px; color: var(--brand-text); flex: none; }
     .privacy-section p + p, .privacy-section ul { margin-top: var(--s-2); }
+    /* Opened from a link to one part (for example "How we protect your
+       details" → #lost): that part lights up, then calms to a red outline. */
+    .privacy-section:target { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); animation: privacy-spot 3.2s ease-out both; }
+    @keyframes privacy-spot {
+        0%, 45% { background: var(--brand-tint); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 25%, transparent); }
+        100% { background: var(--surface); box-shadow: 0 0 0 1px var(--brand); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .privacy-section:target { animation: none; background: var(--brand-tint); }
+    }
     .privacy-section ul { padding-left: 1.2rem; display: grid; gap: 4px; }
     .privacy-choice[data-consent-state="yes"] [data-show-when]:not([data-show-when~="yes"]),
     .privacy-choice[data-consent-state="no"] [data-show-when]:not([data-show-when~="no"]),
