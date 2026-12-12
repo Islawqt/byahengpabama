@@ -22,6 +22,13 @@ class SetLocale
     {
         $locale = $request->cookie(self::COOKIE);
 
+        // Ally answers in the language the passenger chats in, which can
+        // differ from the page's: its requests say so in X-Chat-Lang.
+        $chat = $request->header('X-Chat-Lang');
+        if ($request->is('helper/*') && isset(self::LOCALES[$chat])) {
+            $locale = $chat;
+        }
+
         if (! isset(self::LOCALES[$locale]) || $request->is('admin', 'admin/*')) {
             $locale = 'en';
         }

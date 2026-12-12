@@ -396,7 +396,7 @@ function build(root) {
 
     async function load() {
         if (info) return info;
-        const r = await fetch(ep.info, { headers: { Accept: 'application/json' } });
+        const r = await fetch(ep.info, { headers: { Accept: 'application/json', 'X-Chat-Lang': T.lang } });
         if (!r.ok) throw new Error('info');
         info = await r.json();
         // Fetch Ally's words in the other languages now, so a passenger who
@@ -516,7 +516,7 @@ function build(root) {
         await queue;
         const dots = typing();
         try {
-            const r = await fetch(`${ep.buses}?route=${route.id}&stop=${stop.id}${along ? `&at=${along}` : ''}`, { headers: { Accept: 'application/json' } }).finally(() => dots.remove());
+            const r = await fetch(`${ep.buses}?route=${route.id}&stop=${stop.id}${along ? `&at=${along}` : ''}`, { headers: { Accept: 'application/json', 'X-Chat-Lang': T.lang } }).finally(() => dots.remove());
             if (!r.ok) throw new Error('buses');
             const data = await r.json();
             if (!data.buses.length) {
@@ -707,7 +707,7 @@ function build(root) {
     async function postJson(url, body) {
         const send = () => fetch(url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf },
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json', 'X-CSRF-TOKEN': ep.csrf, 'X-Chat-Lang': T.lang },
             body: JSON.stringify(body),
         });
         let r = await send();
@@ -756,7 +756,7 @@ function build(root) {
     async function checkTicket(text) {
         const ticket = (text.match(/(bp|lf)-\d{4}-[a-z0-9]{1,6}/i)?.[0] ?? text).trim().toUpperCase();
         try {
-            const r = await fetch(`${ep.ticket}/${encodeURIComponent(ticket)}`, { headers: { Accept: 'application/json' } });
+            const r = await fetch(`${ep.ticket}/${encodeURIComponent(ticket)}`, { headers: { Accept: 'application/json', 'X-Chat-Lang': T.lang } });
             if (r.status === 404) { say(esc(T.noTicket)); next([[T.topics.ticket, askTicket]]); return; }
             if (!r.ok) throw new Error('ticket');
             const d = await r.json();
