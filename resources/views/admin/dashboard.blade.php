@@ -167,7 +167,7 @@
                 <tbody>
                     @foreach ($recent as $report)
                         <tr style="view-transition-name: dash-report-{{ $report->id }}">
-                            <td data-label="Time" class="num">{{ $report->reported_at->format('M j, g:i A') }}</td>
+                            <td data-label="Time" class="whitespace-nowrap">{{ $report->reported_at->format('M j, g:i A') }}</td>
                             <td data-label="Bus" class="font-semibold">{{ $report->bus->label() }}</td>
                             <td data-label="Checkpoint">{{ $report->checkpoint->name }}</td>
                             <td data-label="Direction">{{ $report->busRoute->name }}</td>

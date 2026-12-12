@@ -33,7 +33,7 @@
                         @php($inForce = $fares->schedule($schedule->bus_class)?->is($schedule))
                         <tr>
                             <td data-label="Class">{{ $schedule->bus_class->label() }}</td>
-                            <td data-label="Base" class="num">₱{{ number_format($schedule->base_fare, 2) }} / {{ rtrim(rtrim(number_format($schedule->base_km, 1), '0'), '.') }} km</td>
+                            <td data-label="Base" class="num whitespace-nowrap">₱{{ number_format($schedule->base_fare, 2) }} / {{ rtrim(rtrim(number_format($schedule->base_km, 1), '0'), '.') }} km</td>
                             <td data-label="Per km" class="num">₱{{ number_format($schedule->rate_per_succeeding_km, 2) }}</td>
                             <td data-label="Discount" class="num">{{ rtrim(rtrim(number_format($schedule->discount_rate * 100, 1), '0'), '.') }}%</td>
                             <td data-label="Rounding">{{ $schedule->rounding->label() }}</td>
@@ -42,7 +42,7 @@
                                 @if ($schedule->official_pdf_url)<br><a href="{{ $schedule->official_pdf_url }}" rel="noopener" target="_blank">Official PDF</a>@endif
                             </td>
                             <td data-label="Effective">
-                                {{ $schedule->effective_date->format('M j, Y') }}
+                                <span class="whitespace-nowrap">{{ $schedule->effective_date->format('M j, Y') }}</span>
                                 <br><x-ui.badge :tone="$inForce ? 'ok' : ($schedule->effective_date->isFuture() ? 'info' : 'neutral')">{{ $inForce ? 'In force' : ($schedule->effective_date->isFuture() ? 'Upcoming' : 'Past') }}</x-ui.badge>
                             </td>
                             <td>
@@ -92,7 +92,7 @@
                 @csrf @method('PUT')
                 <div class="card card-flush">
                     <table class="data-table" data-stack="md">
-                        <thead><tr><th>#</th><th>Stop</th><th>km from start</th><th>Minutes from start</th><th class="num">Fare from start</th><th>Remove</th></tr></thead>
+                        <thead><tr><th class="num">#</th><th>Stop</th><th>km from start</th><th>Minutes from start</th><th class="num">Fare from start</th><th>Remove</th></tr></thead>
                         <tbody>
                             @foreach ($route->checkpoints as $i => $stop)
                                 <tr>
@@ -175,10 +175,10 @@
                     @foreach ($checkpoints as $checkpoint)
                         @php($cb = $errors->getBag('checkpoint'.$checkpoint->id))
                         <tr>
-                            <td data-label="Code" class="num">{{ $checkpoint->code }}</td>
+                            <td data-label="Code" class="whitespace-nowrap font-mono text-sm">{{ $checkpoint->code }}</td>
                             <td data-label="Name" class="font-semibold">{{ $checkpoint->name }}</td>
                             <td data-label="Location">{{ $checkpoint->location ?? '—' }}</td>
-                            <td data-label="Map pin" class="num">{{ $checkpoint->pin() ?? 'Not set' }}</td>
+                            <td data-label="Map pin" class="whitespace-nowrap text-sm">{{ $checkpoint->pin() ?? 'Not set' }}</td>
                             <td>
                                 <details class="inline-details" @if ($cb->any()) open @endif>
                                     <summary class="btn btn-secondary btn-sm">Edit</summary>

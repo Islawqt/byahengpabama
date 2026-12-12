@@ -14,7 +14,7 @@
                 </div>
                 <form method="POST" action="{{ route('admin.backups.store') }}">
                     @csrf
-                    <x-ui.button type="submit" data-busy-label="Backing up…"><x-ui.icon name="download" />Back up now</x-ui.button>
+                    <x-ui.button type="submit" icon="download" data-busy-label="Backing up…">Back up now</x-ui.button>
                 </form>
             </div>
             @if ($stale)
@@ -41,7 +41,7 @@
                                     <td data-label="Made" class="num">{{ $file['at']->format('M j, Y g:i A') }}</td>
                                     <td data-label="File" class="muted">{{ $file['name'] }}</td>
                                     <td data-label="Size" class="num">{{ \Illuminate\Support\Number::fileSize($file['size'], 1) }}</td>
-                                    <td data-label="Download"><x-ui.button variant="secondary" size="sm" :href="route('admin.backups.download', $file['name'])"><x-ui.icon name="download" />Download</x-ui.button></td>
+                                    <td data-label="Download"><x-ui.button variant="secondary" size="sm" icon="download" :href="route('admin.backups.download', $file['name'])">Download</x-ui.button></td>
                                 </tr>
                             @endforeach
                         </tbody>

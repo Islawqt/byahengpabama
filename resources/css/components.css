@@ -151,6 +151,8 @@
     }
 
     .btn svg { width: 20px; height: 20px; flex: none; }
+    /* An icon put inside the label stays on the same line as the words. */
+    :where(.btn) > :where(span) { display: inline-flex; align-items: center; gap: var(--s-2); }
 
     .btn-primary {
         background: var(--brand);
@@ -761,24 +763,27 @@
 
         .data-table tbody tr:last-child { border-bottom: 0; }
 
+        /* Label on the left, the value (all of it, even "Valencia · 35m ago")
+           in one column on the right. */
         .data-table td {
-            display: grid;
-            grid-template-columns: minmax(88px, 36%) minmax(0, 1fr);
-            gap: var(--s-3);
-            padding: 3px 0;
+            position: relative;
+            padding: 4px 0 4px calc(max(88px, 36%) + var(--s-3));
             border: 0;
             overflow-wrap: anywhere;
         }
 
         .data-table td::before {
             content: attr(data-label);
+            position: absolute;
+            top: 6px;
+            left: 0;
+            width: max(88px, 36%);
             color: var(--ink-2);
             font-size: var(--fs-sm);
             font-weight: 600;
+            line-height: 1.3;
         }
-
-        .data-table td > * { justify-self: start; }
-        .data-table td:not([data-label]) { display: block; }
+        .data-table td:not([data-label]) { padding-left: 0; }
         .data-table td:not([data-label])::before { display: none; }
         .data-table .num { text-align: left; }
     }
@@ -807,24 +812,27 @@
         }
 
         .data-table[data-stack="md"] td {
-            display: grid;
-            grid-template-columns: minmax(120px, 30%) minmax(0, 1fr);
-            gap: var(--s-3);
-            padding: 3px 0;
+            position: relative;
+            padding: 4px 0 4px calc(max(120px, 30%) + var(--s-3));
             border: 0;
+            overflow-wrap: anywhere;
         }
 
         .data-table[data-stack="md"] td::before {
             content: attr(data-label);
+            position: absolute;
+            top: 6px;
+            left: 0;
+            width: max(120px, 30%);
             color: var(--ink-2);
             font-size: var(--fs-sm);
             font-weight: 600;
+            line-height: 1.3;
         }
 
-        .data-table[data-stack="md"] td > * { justify-self: start; }
-
-        .data-table[data-stack="md"] td:not([data-label]) { display: block; }
+        .data-table[data-stack="md"] td:not([data-label]) { padding-left: 0; }
         .data-table[data-stack="md"] td:not([data-label])::before { display: none; }
+        .data-table[data-stack="md"] .num { text-align: left; }
     }
 
     /* ---------- Misc ---------- */
@@ -1089,8 +1097,8 @@
 
     /* Phones: the language pill is just "EN ▾" (no globe), as in the design. */
     @media (max-width: 767.98px) {
-        .app-header .pick-lang .pick-icon { display: none; }
-        .app-header .pick-lang .pick-btn { padding-left: 12px; }
+        .pick-lang .pick-icon { display: none; }
+        .pick-lang .pick-btn { padding-left: 12px; }
     }
 
     .footer-inner { display: grid; gap: var(--s-4); }
@@ -2502,3 +2510,8 @@
 @media (prefers-reduced-motion: reduce) { .lost-seg i, .lost-row-box, .lost-pill, .lost-radio { transition: none; } }
 .helper-cta { display: flex; width: fit-content; margin-top: 10px; color: #fff; text-decoration: none; }
 .lost-bus { max-width: 10rem; font-weight: 700; letter-spacing: .04em; }
+/* A wide table scrolls sideways inside its card instead of being cut off. */
+.table-scroll { overflow-x: auto; }
+.table-scroll > .data-table { min-width: 640px; }
+@media (max-width: 899.98px) { .table-scroll > .data-table[data-stack] { min-width: 0; } }
+@media (max-width: 599.98px) { .table-scroll > .data-table { min-width: 0; } }

@@ -113,8 +113,9 @@
         </x-ui.card>
 
         {{-- Travel times --}}
-        <x-ui.card class="span-8" flush title="Travel times between checkpoints"
+        <x-ui.card class="span-12" flush title="Travel times between checkpoints"
             subtitle="Measured from the reports of the same bus on the same trip. If a segment is often slower, update its minutes in Routes & fares.">
+            <div class="table-scroll">
             <table class="data-table" data-stack="md">
                 <thead><tr><th>Segment</th><th class="num">Trips</th><th class="num">Average</th><th class="num">Shortest</th><th class="num">Longest</th><th class="num">Estimate uses</th><th></th></tr></thead>
                 <tbody>
@@ -134,6 +135,24 @@
                     @endforeach
                 </tbody>
             </table>
+            </div>
+        </x-ui.card>
+
+        {{-- Lookups per hour --}}
+        <x-ui.card class="span-12" title="Passenger lookups by hour of the day" subtitle="When passengers check for buses.">
+            @if ($data['summary']['lookups'] === 0)
+                <x-ui.empty title="No lookups in this period" icon="info">Lookups are counted when a passenger picks a stop on Track a bus.</x-ui.empty>
+            @else
+                <ol class="bars bars-tight" style="--count: 24" aria-label="Lookups per hour">
+                    @foreach ($data['hours'] as $hour)
+                        <li style="--v: {{ round($hour['lookups'] / $maxHour, 4) }}; --i: {{ $hour['hour'] }}" title="{{ $hour['label'] }}: {{ $hour['lookups'] }} lookups">
+                            <span class="bar-value num">{{ $hour['lookups'] ?: '' }}</span>
+                            <span class="bar"></span>
+                            <span class="bar-label">{{ $hour['hour'] % 3 === 0 ? $hour['label'] : '' }}</span>
+                        </li>
+                    @endforeach
+                </ol>
+            @endif
         </x-ui.card>
 
         {{-- Reports per checkpoint --}}
@@ -149,23 +168,6 @@
                     @endforeach
                 </tbody>
             </table>
-        </x-ui.card>
-
-        {{-- Lookups per hour --}}
-        <x-ui.card class="span-8" title="Passenger lookups by hour of the day" subtitle="When passengers check for buses.">
-            @if ($data['summary']['lookups'] === 0)
-                <x-ui.empty title="No lookups in this period" icon="info">Lookups are counted when a passenger picks a stop on Track a bus.</x-ui.empty>
-            @else
-                <ol class="bars bars-tight" style="--count: 24" aria-label="Lookups per hour">
-                    @foreach ($data['hours'] as $hour)
-                        <li style="--v: {{ round($hour['lookups'] / $maxHour, 4) }}; --i: {{ $hour['hour'] }}" title="{{ $hour['label'] }}: {{ $hour['lookups'] }} lookups">
-                            <span class="bar-value num">{{ $hour['lookups'] ?: '' }}</span>
-                            <span class="bar"></span>
-                            <span class="bar-label">{{ $hour['hour'] % 3 === 0 ? $hour['label'] : '' }}</span>
-                        </li>
-                    @endforeach
-                </ol>
-            @endif
         </x-ui.card>
 
         {{-- Lookups per stop --}}
@@ -185,7 +187,7 @@
         </x-ui.card>
 
         {{-- Fare pairs --}}
-        <x-ui.card class="span-6" flush title="Fares checked most often">
+        <x-ui.card class="span-4" flush title="Fares checked most often">
             @if (empty($data['pairs']))
                 <x-ui.empty title="No fares checked in this period" icon="info" />
             @else
@@ -201,7 +203,7 @@
         </x-ui.card>
 
         {{-- Announcement reach --}}
-        <x-ui.card class="span-6" flush title="Announcement views" subtitle="Times each post was opened since it was published.">
+        <x-ui.card class="span-12" flush title="Announcement views" subtitle="Times each post was opened since it was published.">
             @if (empty($data['announcements']))
                 <x-ui.empty title="No announcements published yet" icon="info" />
             @else
