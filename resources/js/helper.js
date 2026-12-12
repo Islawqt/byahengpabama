@@ -11,7 +11,7 @@ import { appKind } from './app-promo.js';
 // Checked in this order: an emergency always comes first.
 const KEYWORDS = [
     ['urgent', ['911', 'emergency', 'emerhensya', 'emergensya', 'accident', 'aksidente', 'naaksidente', 'injured', 'nasamdan', 'samad', 'sugat', 'dugo', 'blood', 'fire', 'sunog', 'saklolo', 'holdap', 'hold-up', 'holdup', 'robbery', 'tulisan', 'harass', 'gihasi', 'danger', 'delikado kaayo']],
-    ['ticket', ['bp-', 'ticket', 'tiket', 'status sa', 'status ng']],
+    ['ticket', ['bp-', 'lf-', 'ticket', 'tiket', 'status sa', 'status ng']],
     ['complaint', ['complaint', 'complain', 'reklamo', 'ireklamo', 'overcharg', 'sobra ang', 'sobra og', 'rude', 'bastos', 'reckless', 'kusog kaayo', 'wala mohunong', 'hindi huminto', 'did not stop', "didn't stop", 'abusado']],
     ['lost', ['lost', 'nawala', 'nawad-an', 'nabilin', 'naiwan', 'wallet', 'pitaka', 'bag ', 'cellphone', 'naiwala']],
     // A fare question that mentions students still wants the fare (the card shows the discount).
@@ -606,11 +606,12 @@ function build(root) {
     const contactCard = (c) => `<dl class="helper-contacts">${Object.entries(T.labels).filter(([k]) => c[k]).map(([k, label]) => `
         <div><dt>${esc(label)}</dt><dd>${k === 'hotline' && tel(c[k]).length > 6 ? `<a href="tel:${esc(tel(c[k]))}">${esc(c[k])}</a>` : esc(c[k])}</dd></div>`).join('')}</dl>`;
 
+    // Lost item: the Report a lost item form first, the hotline second.
     function showLost() {
         withInfo((data) => {
-            say(esc(T.lostText));
-            say(data.contacts.hotline ? contactCard({ hotline: data.contacts.hotline }) : esc(T.askTerminal));
-            next([[T.topics.contact, showContacts]]);
+            say(`${esc(T.lostText)}<a class="btn btn-primary btn-sm helper-cta" href="${esc(T.pages.lost)}">${esc(T.reportLost)}</a>`);
+            if (data.contacts.hotline) say(`${esc(T.orCall)}${contactCard({ hotline: data.contacts.hotline })}`);
+            next([[T.topics.ticket, askTicket], [T.topics.contact, showContacts]]);
         });
     }
 
@@ -753,7 +754,7 @@ function build(root) {
     }
 
     async function checkTicket(text) {
-        const ticket = (text.match(/bp-\d{4}-[a-z0-9]{1,6}/i)?.[0] ?? text).trim().toUpperCase();
+        const ticket = (text.match(/(bp|lf)-\d{4}-[a-z0-9]{1,6}/i)?.[0] ?? text).trim().toUpperCase();
         try {
             const r = await fetch(`${ep.ticket}/${encodeURIComponent(ticket)}`, { headers: { Accept: 'application/json' } });
             if (r.status === 404) { say(esc(T.noTicket)); next([[T.topics.ticket, askTicket]]); return; }
@@ -840,7 +841,7 @@ function build(root) {
 
     function match(text) {
         const t = ` ${text.toLowerCase()} `;
-        if (/bp-\d{4}-[a-z0-9]{1,6}/i.test(text)) return 'ticket';
+        if (/(bp|lf)-\d{4}-[a-z0-9]{1,6}/i.test(text)) return 'ticket';
         return KEYWORDS.find(([, words]) => words.some((w) => t.includes(w)))?.[0] ?? null;
     }
 
@@ -882,7 +883,7 @@ function build(root) {
             if (place === 'restricted') { topic('restricted'); return; }
             if (place) { guide(place); return; }
         }
-        if (key === 'ticket' && /bp-\d{4}-[a-z0-9]{1,6}/i.test(text)) { checkTicket(text); return; }
+        if (key === 'ticket' && /(bp|lf)-\d{4}-[a-z0-9]{1,6}/i.test(text)) { checkTicket(text); return; }
         // Emergencies and short questions: the rules answer at once. A full
         // sentence goes to the AI first when it is on (rules can misread long
         // Bisaya or Taglish), and the rules are the fallback.

@@ -8,6 +8,7 @@
         'routes' => ['admin.routes', 'Routes & fares', 'pin'],
         'bulletins' => ['admin.announcements.index', 'News', 'megaphone'],
         'complaints' => ['admin.complaints.index', 'Complaints', 'mail'],
+        'lost' => ['admin.lost.index', 'Lost items', 'search'],
         'analytics' => ['admin.analytics', 'Analytics', 'chart'],
         'accounts' => ['admin.accounts.index', 'Accounts', 'check-circle'],
         'activity' => ['admin.activity', 'Activity', 'refresh'],
@@ -15,6 +16,7 @@
         'settings' => ['admin.settings', 'Settings', 'clock'],
     ];
     $newComplaints = \App\Models\Complaint::where('status', 'new')->count();
+    $lostLooking = \App\Models\LostItemReport::where('status', 'looking')->count();
     $user = auth()->user();
     $initials = $user->initials();
 @endphp
@@ -48,6 +50,7 @@
                         <a href="{{ route($route) }}" @if ($active === $key) aria-current="page" @endif>
                             <x-ui.icon :name="$icon" /><span>{{ $label }}</span>
                             @if ($key === 'complaints' && $newComplaints)<span class="admin-count" title="New complaints">{{ $newComplaints }}</span>@endif
+                            @if ($key === 'lost' && $lostLooking)<span class="admin-count" title="Lost items still being looked for">{{ $lostLooking }}</span>@endif
                         </a>
                     @endforeach
                     {{-- Temporary: jump to the other views while testing. To be removed. --}}
@@ -92,7 +95,7 @@
                     @if ($key === 'complaints' && $newComplaints)<span class="admin-count admin-count-tab">{{ $newComplaints }}</span>@endif
                 </a>
             @endforeach
-            <button type="button" class="tab admin-more" data-admin-menu aria-expanded="false" aria-controls="admin-panel" @if (in_array($active, ['routes', 'analytics', 'accounts', 'activity', 'settings'], true)) aria-current="page" @endif>
+            <button type="button" class="tab admin-more" data-admin-menu aria-expanded="false" aria-controls="admin-panel" @if (in_array($active, ['routes', 'lost', 'analytics', 'accounts', 'activity', 'settings'], true)) aria-current="page" @endif>
                 <x-ui.icon name="menu" /><span>More</span>
             </button>
         </nav>

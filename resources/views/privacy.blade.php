@@ -3,7 +3,7 @@
     <p class="lede mt-2">{{ __('ByahengPabama follows the Data Privacy Act of 2012 (Republic Act No. 10173).') }}</p>
 
     @php($choice = request()->cookie('bp_consent'))
-    @php($sections = ['passengers' => [__('Passengers'), 'bus'], 'trip-counts' => [__('Trip counts'), 'chart'], 'ally' => [__('Chat helper (Ally)'), 'chat'], 'staff' => [__('Staff'), 'check-circle'], 'cookies' => [__('Cookies and visit records'), 'info'], 'who' => [__('Who sees the data'), 'globe'], 'why' => [__('Why we use it'), 'help'], 'keep' => [__('How long we keep it'), 'clock'], 'rights' => [__('Your rights'), 'mail']])
+    @php($sections = ['passengers' => [__('Passengers'), 'bus'], 'trip-counts' => [__('Trip counts'), 'chart'], 'ally' => [__('Chat helper (Ally)'), 'chat'], 'lost' => [__('Lost items'), 'search'], 'staff' => [__('Staff'), 'check-circle'], 'cookies' => [__('Cookies and visit records'), 'info'], 'who' => [__('Who sees the data'), 'globe'], 'why' => [__('Why we use it'), 'help'], 'keep' => [__('How long we keep it'), 'clock'], 'rights' => [__('Your rights'), 'mail']])
     <nav class="privacy-toc" aria-label="{{ __('On this page') }}">
         @foreach ($sections as $id => [$label])<a href="#{{ $id }}">{{ $label }}</a>@endforeach
     </nav>
@@ -50,6 +50,12 @@
             <p>{{ __('If you use the chat\'s microphone, your phone\'s browser turns your voice into text. Some browsers do this through their maker, such as Google or Apple.') }}</p>
         </section>
 
+        <section class="privacy-section" id="lost">
+            <h2><x-ui.icon name="search" />{{ __('Lost items') }}</h2>
+            <p>{{ __('If you report a lost item, we keep what you lost, your trip, your description and your phone number, so Pabama staff can look for it and call you. Only Pabama admins can see lost item reports.') }}</p>
+            <p>{{ __('Your phone number is used only to call you about your item. The whole report, with the number, is deleted 90 days after you send it.') }}</p>
+        </section>
+
         <section class="privacy-section" id="staff">
             <h2><x-ui.icon name="check-circle" />{{ __('Staff') }}</h2>
             <p>{{ __('For admins and Line Inspectors we keep the name, email and password (scrambled, never readable) needed to log in, and each bus report with who filed it and when. These are used only to run the bus tracking and are kept while the account is active.') }}</p>
@@ -65,7 +71,7 @@
 
         <section class="privacy-section" id="who">
             <h2><x-ui.icon name="globe" />{{ __('Who sees the data') }}</h2>
-            <p>{{ __('Only Pabama Corporation\'s admins can see complaints, staff accounts and reports. We never sell data, and the site uses no ads or tracking from other companies.') }}</p>
+            <p>{{ __('Only Pabama Corporation\'s admins can see complaints, lost item reports, staff accounts and reports. We never sell data, and the site uses no ads or tracking from other companies.') }}</p>
             <p>{{ __('Data leaves this site only in these cases: the company that hosts the server stores it for us, and, when the chat\'s AI is turned on, unclear chat questions go to Groq as described above.') }}</p>
         </section>
 
@@ -75,6 +81,7 @@
                 <li>{{ __('Trip counts: only if you accept (consent, Section 12(a) of the Data Privacy Act).') }}</li>
                 <li>{{ __('Chat questions: to run and improve bus information for passengers (legitimate interest, Section 12(f)).') }}</li>
                 <li>{{ __('Complaints: because you choose to send one (consent, Section 12(a)). Giving a contact number or email is optional.') }}</li>
+                <li>{{ __('Lost item reports: because you choose to send one (consent, Section 12(a)). A phone number is needed so staff can return your item.') }}</li>
                 <li>{{ __('Staff accounts and bus reports: needed for staff to do their work for Pabama (Section 12(b)).') }}</li>
             </ul>
         </section>
@@ -83,6 +90,7 @@
             <h2><x-ui.icon name="clock" />{{ __('How long we keep it') }}</h2>
             <ul>
                 <li>{{ __('Complaints: deleted one year after they are filed.') }}</li>
+                <li>{{ __('Lost item reports, with the phone number: deleted 90 days after they are sent.') }}</li>
                 <li>{{ __('Trip counts: kept only as totals with no personal details.') }}</li>
                 <li>{{ __('Chat questions sorted by AI: the answer is remembered on our server for one day.') }}</li>
                 <li>{{ __('Staff accounts and their bus reports: while the account is active.') }}</li>

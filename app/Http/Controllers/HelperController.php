@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Announcement;
 use App\Models\BusRoute;
 use App\Models\Complaint;
+use App\Models\LostItemReport;
 use App\Services\BusPosition;
 use App\Services\BusTracker;
 use App\Services\FareMatrix;
@@ -192,7 +193,21 @@ class HelperController extends Controller
     /** Where a ticket stands. No details or contact are shown. */
     public function complaint(string $ticket): JsonResponse
     {
-        $complaint = Complaint::where('ticket', strtoupper(trim($ticket)))->first();
+        $ticket = strtoupper(trim($ticket));
+
+        // LF-…: a lost item report (the "Lost something?" form).
+        if (str_starts_with($ticket, 'LF-')) {
+            $report = LostItemReport::where('ticket', $ticket)->first();
+            abort_unless($report, 404);
+
+            return response()->json([
+                'ticket' => $report->ticket,
+                'status' => __($report->statusLabel()),
+                'filed' => $report->created_at->diffForHumans(),
+            ]);
+        }
+
+        $complaint = Complaint::where('ticket', $ticket)->first();
         abort_unless($complaint, 404);
 
         return response()->json([

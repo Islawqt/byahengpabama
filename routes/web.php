@@ -38,6 +38,10 @@ Route::get('/fares', FareController::class)->name('fares');
 Route::view('/privacy', 'privacy')->name('privacy');
 Route::view('/terms', 'terms')->name('terms');
 Route::view('/padala', 'padala')->name('padala');
+// Lost something?: report an item left on a bus and get a ticket.
+Route::get('/lost', [\App\Http\Controllers\LostItemController::class, 'create'])->name('lost.create');
+Route::post('/lost', [\App\Http\Controllers\LostItemController::class, 'store'])->middleware('throttle:complaints')->name('lost.store');
+Route::get('/lost/sent', [\App\Http\Controllers\LostItemController::class, 'sent'])->name('lost.sent');
 Route::get('/app', [\App\Http\Controllers\AppController::class, 'show'])->name('app');
 Route::get('/.well-known/assetlinks.json', [\App\Http\Controllers\AppController::class, 'assetLinks'])->name('assetlinks');
 Route::get('/announcements', [AnnouncementController::class, 'index'])->name('announcements.index');
@@ -86,6 +90,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('admin.analytics');
     Route::get('/complaints', [ComplaintController::class, 'index'])->name('admin.complaints.index');
+    Route::get('/lost-items', [\App\Http\Controllers\Admin\LostItemController::class, 'index'])->name('admin.lost.index');
+    Route::patch('/lost-items/{lostItem}', [\App\Http\Controllers\Admin\LostItemController::class, 'update'])->name('admin.lost.update');
     Route::patch('/complaints/{complaint}', [ComplaintController::class, 'update'])->name('admin.complaints.update');
     Route::get('/analytics/report', [AnalyticsController::class, 'download'])->middleware('throttle:20,1')->name('admin.analytics.download');
     Route::get('/buses', [BusController::class, 'index'])->name('admin.buses.index');
