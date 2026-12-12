@@ -58,3 +58,12 @@ it('gives complaint and lost item cards an anchor the bell can open', function (
     $c = Complaint::create(['category' => 'other', 'details' => 'New one']);
     $this->actingAs($admin)->get('/admin/complaints')->assertSee('id="complaint-'.$c->id.'"', false);
 });
+
+it('groups the sidebar into Complaints, Reports and System, open on the current page', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $this->actingAs($admin)->get('/admin/lost-items')->assertOk()
+        ->assertSee('aria-controls="admin-group-complaints"', false)
+        ->assertSee('class="admin-group is-open"', false)
+        ->assertSee('aria-controls="admin-group-reports"', false)
+        ->assertSee('aria-controls="admin-group-system"', false);
+});

@@ -22,6 +22,8 @@ class LostItemController extends Controller
             'routes' => BusRoute::query()->orderBy('id')->get(),
             // Numbers only? Then phones show the number pad.
             'numericBuses' => Bus::active()->pluck('number')->every(fn ($n) => ctype_digit((string) $n)),
+            // Checked on the phone as the passenger types: is this a Pabama bus? (Bus numbers are public.)
+            'busList' => Bus::active()->get(['number', 'class'])->mapWithKeys(fn (Bus $b) => [strtoupper((string) $b->number) => __($b->class->label())]),
         ]);
     }
 

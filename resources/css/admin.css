@@ -517,3 +517,36 @@ html[data-text="xl"] { font-size: 125%; }
         .updates-toast.is-shown .updates-timer { animation: none; }
     }
 }
+
+/* ---------- Sidebar dropdown groups (computers); phones keep the flat More grid ---------- */
+@layer components {
+    .admin-group-head { display: none; }
+    @media (max-width: 1023.98px) {
+        .admin-group, .admin-sub, .admin-sub > div { display: contents; }
+    }
+    @media (min-width: 1024px) {
+        .admin-group-head {
+            display: flex; align-items: center; gap: var(--s-3); width: 100%;
+            min-height: 44px; padding: 0 var(--s-3); border: 0; border-radius: 12px;
+            background: none; color: #CFCDC6; font: inherit; font-size: var(--fs-sm); font-weight: 600; text-align: left; cursor: pointer;
+            transition: background-color 160ms ease, color 160ms ease;
+        }
+        .admin-group-head svg { width: 20px; height: 20px; flex: none; }
+        .admin-group-head > span:first-of-type { flex: 1; }
+        .admin-group-head .admin-count { margin-left: 0; }
+        .admin-group-head:hover { background: var(--side-2); color: #FFFFFF; }
+        .admin-group-head[data-current] { color: #FFFFFF; }
+        .admin-group-head:focus-visible { outline: 3px solid var(--side-red); outline-offset: 2px; }
+        .admin-group-head .admin-group-chev { width: 16px; height: 16px; opacity: .7; transition: rotate 200ms ease; }
+        .admin-group.is-open .admin-group-chev { rotate: 180deg; }
+        .admin-sub { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms cubic-bezier(.2, .8, .2, 1); }
+        .admin-sub > div { min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 2px; }
+        .admin-group.is-open .admin-sub, html:not(.js) .admin-sub { grid-template-rows: 1fr; }
+        .admin-sub a { position: relative; min-height: 38px; margin-left: 22px; padding-left: var(--s-3); font-size: var(--fs-sm); }
+        .admin-sub a svg { width: 16px; height: 16px; }
+        .admin-sub a::before { content: ""; position: absolute; left: -10px; top: 4px; bottom: 4px; width: 1px; background: var(--side-line); }
+        .admin-sub > div { padding-top: 2px; }
+        .admin-group.is-open .admin-sub > div { padding-bottom: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) { .admin-sub, .admin-group-head .admin-group-chev { transition: none; } }
+}

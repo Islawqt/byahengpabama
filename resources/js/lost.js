@@ -119,3 +119,42 @@ if (form) {
 
     show(current, false);
 }
+
+/* ---------- Bus number: is it a Pabama bus? ----------
+   Checked on the phone as the passenger types (the bus list comes with the
+   page, so it works with weak signal). Never blocks sending: a passenger may
+   misread the number, and the report is still useful. */
+const busInput = document.querySelector('[data-bus-list]');
+const busCheck = document.querySelector('[data-bus-check]');
+if (busInput && busCheck) {
+    let list = {};
+    try { list = JSON.parse(busInput.dataset.busList || '{}'); } catch (e) { list = {}; }
+    const numbers = Object.keys(list);
+    const longest = Math.max(0, ...numbers.map((n) => n.length));
+    const clean = (v) => v.replace(/^\s*(bus|#)\s*/i, '').trim().toUpperCase();
+    let wait = null;
+    const show = (done = false) => {
+        const n = clean(busInput.value);
+        let state = '';
+        let text = '';
+        if (n && list[n]) {
+            state = 'ok';
+            text = busInput.dataset.busOk.replace(':bus', n).replace(':class', list[n]);
+        } else if (n && (done || !(n.length < longest && numbers.some((k) => k.startsWith(n))))) {
+            // Still typing the start of a real number? Wait before saying it's unknown.
+            state = 'unknown';
+            text = busInput.dataset.busUnknown.replace(':bus', n);
+        }
+        busCheck.hidden = !state;
+        busCheck.className = `lost-bus-check${state ? ` is-${state}` : ''}`;
+        busCheck.textContent = text;
+        busInput.classList.toggle('is-ok', state === 'ok');
+        busInput.classList.toggle('is-unknown', state === 'unknown');
+    };
+    busInput.addEventListener('input', () => {
+        clearTimeout(wait);
+        wait = setTimeout(show, 300);
+    });
+    busInput.addEventListener('blur', () => { clearTimeout(wait); show(true); });
+    if (busInput.value) show(true);
+}

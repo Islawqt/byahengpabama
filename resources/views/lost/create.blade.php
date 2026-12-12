@@ -66,8 +66,12 @@
                 </div>
                 <p class="lost-label"><label for="lost-bus">{{ __('Bus number') }}</label> <span class="lost-optional">· {{ __('optional') }}</span></p>
                 <input id="lost-bus" class="input lost-bus" type="text" name="bus_number" maxlength="20" value="{{ old('bus_number') }}"
-                    inputmode="{{ $numericBuses ? 'numeric' : 'text' }}" autocomplete="off" autocapitalize="characters" placeholder="104" data-tag-prefix="{{ __('Bus') }}">
-                <p class="lost-help">{{ __('Painted on the front and sides of the bus. Leave it blank if you are not sure.') }}</p>
+                    inputmode="{{ $numericBuses ? 'numeric' : 'text' }}" autocomplete="off" autocapitalize="characters" placeholder="104" data-tag-prefix="{{ __('Bus') }}"
+                    aria-describedby="lost-bus-why lost-bus-check" data-bus-list='@json($busList, JSON_HEX_APOS | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT)'
+                    data-bus-ok="{{ __('Bus :bus is a Pabama bus (:class). Staff will check this bus first.') }}"
+                    data-bus-unknown="{{ __('Bus :bus is not in Pabama\'s bus list. Check the number on the bus, or leave it blank. You can still send.') }}">
+                <p class="lost-help" id="lost-bus-why">{{ __('Adding it helps staff find your item faster.') }} {{ __('Painted on the front and sides of the bus. Leave it blank if you are not sure.') }}</p>
+                <p class="lost-bus-check" id="lost-bus-check" data-bus-check aria-live="polite" hidden></p>
                 @error('bus_number')<p class="field-error"><x-ui.icon name="alert" /><span>{{ $message }}</span></p>@enderror
                 @if ($errors->hasAny(['bus_route_id', 'time_of_day']))<p class="field-error"><x-ui.icon name="alert" /><span>{{ $errors->first('bus_route_id') ?: $errors->first('time_of_day') }}</span></p>@endif
                 <p class="field-error" data-step-error hidden><x-ui.icon name="alert" /><span>{{ __('Pick the direction and the time of your trip.') }}</span></p>

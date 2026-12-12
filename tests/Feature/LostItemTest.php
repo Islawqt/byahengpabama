@@ -167,3 +167,11 @@ it('lists lost items still being looked for under Needs your check', function ()
     $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertOk()
         ->assertSee('Lost item')->assertSee($report->ticket)->assertDontSee('Already claimed');
 });
+
+it('tells passengers the bus number speeds up the search and checks it against the bus list on the phone', function () {
+    $bus = Bus::create(['number' => '109', 'plate_number' => 'KAB 1090']);
+    $this->get('/lost')->assertOk()
+        ->assertSee('Adding it helps staff find your item faster.')
+        ->assertSee('data-bus-list=', false)->assertSee('"'.$bus->number.'":"Ordinary"', false)
+        ->assertSee('data-bus-check', false);
+});
