@@ -595,7 +595,7 @@
 
         .phone-home { padding: var(--s-5) 0 var(--s-2); text-align: center; }
         .phone-home .stage-greeting { margin: 0; }
-        .hero-title.phone-title { margin: var(--s-2) auto var(--s-2); max-width: 20ch; font-size: 1.65rem; line-height: 1.15; }
+        .hero-title.phone-title { margin: var(--s-2) auto var(--s-2); max-width: 20ch; font-family: var(--font-heading); font-size: 1.65rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink); }
         .phone-lede { margin: 0 auto; max-width: 32ch; }
         .phone-home .phone-photo { margin: var(--s-4) auto -4%; }
         .phone-cta { position: relative; gap: var(--s-2); }
@@ -607,9 +607,10 @@
         }
         .phone-mystop > .pulsoicon:first-child { flex: none; color: var(--brand); }
         .phone-mystop-main { display: grid; flex: 1; min-width: 0; }
+        .phone-mystop-main b { font-family: var(--font-heading); }
         .phone-mystop-main small, .phone-mystop-eta small { color: var(--ink-2); font-size: var(--fs-sm); }
         .phone-mystop-eta { display: grid; justify-items: end; flex: none; }
-        .phone-mystop-eta b { color: var(--brand-text, var(--brand)); font-size: 1.1rem; }
+        .phone-mystop-eta b { color: var(--brand-text, var(--brand)); font-family: var(--font-heading); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 
         .phone-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin-top: var(--s-4); }
         .phone-tiles a {
