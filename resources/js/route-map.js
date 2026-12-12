@@ -262,9 +262,12 @@ function stepAside() {
         if (covering.length) {
             const leftNeed = Math.max(...covering.map((t) => cx - t.left + 12));
             const rightNeed = Math.max(...covering.map((t) => t.right + 12 - cx));
-            // Room on each side for the dot and, when its name goes that way, the name.
-            const fitsLeft = cx - leftNeed - (shed ? 8 : w + 10) > holderBox.left + 4;
-            const fitsRight = cx + rightNeed + (shed ? w + 8 : end ? w + 10 : w + 10) < holderBox.right - 4;
+            // Room left over on each side once the dot and its name have moved that way.
+            const roomLeft = cx - leftNeed - (shed ? 8 : w + 10) - (holderBox.left + 4);
+            const roomRight = holderBox.right - 4 - (cx + rightNeed + (shed ? w + 8 : w + 10));
+            // Its own side when the name fits there, else whichever side has more room.
+            const fitsLeft = roomLeft >= 0 || (roomRight < 0 && roomLeft >= roomRight);
+            const fitsRight = roomRight >= 0 || (roomLeft < 0 && roomRight > roomLeft);
             if (shed) {
                 if (fitsRight || !fitsLeft) shift = rightNeed;
                 else { shift = -leftNeed; swap = true; }
