@@ -408,6 +408,15 @@
     [data-theme="dark"] .sr-glow, [data-theme="dark"] .sr-beam { opacity: 1; }
     [data-theme="dark"] .sr-tail { fill: #FF3B3B; }
 
+    /* "How it works" sits on a solid card, so the road and the bus pass under it
+       and its text stays readable in light and dark. */
+    .has-road .how {
+        position: relative; z-index: 1;
+        padding: var(--s-4) var(--s-5);
+        border: 1px solid var(--border); border-radius: var(--r-lg);
+        background: var(--surface);
+    }
+
     /* Text that sits on the page (not in a card) keeps a soft halo over the road. */
     .has-road .section-header, .has-road #how-h { text-shadow: 0 0 6px var(--canvas), 0 0 12px var(--canvas); }
 
