@@ -21,7 +21,9 @@ class AnnouncementCategoryController extends Controller
     {
         return view('admin.announcements.categories', [
             'categories' => AnnouncementCategory::query()->orderByDesc('is_default')->orderBy('name')->get(),
-            'counts' => Announcement::query()->selectRaw('category, count(*) as n')->groupBy('category')->pluck('n', 'category'),
+            // Posts per category, by name (the view looks them up by name).
+            'counts' => Announcement::query()->selectRaw('announcement_category_id, count(*) as n')->groupBy('announcement_category_id')
+                ->pluck('n', 'announcement_category_id')->mapWithKeys(fn ($n, $id) => [AnnouncementCategory::nameFor((int) $id) => $n]),
         ]);
     }
 
@@ -56,7 +58,7 @@ class AnnouncementCategoryController extends Controller
             return back()->withErrors(['category' => 'Pick another default before removing "'.$category->name.'".']);
         }
 
-        if (Announcement::where('category', $category->name)->exists()) {
+        if (Announcement::where('announcement_category_id', $category->id)->exists()) {
             return back()->withErrors(['category' => '"'.$category->name.'" is used by posts. Change or delete those posts first.']);
         }
 

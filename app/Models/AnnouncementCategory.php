@@ -7,8 +7,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * A category for bulletin posts. Posts store the name, so a category in use
- * cannot be removed.
+ * A category for bulletin posts. Posts point to it by id
+ * (announcements.announcement_category_id), so a category in use cannot be removed.
  */
 class AnnouncementCategory extends Model
 {
@@ -65,6 +65,18 @@ class AnnouncementCategory extends Model
     public static function defaultName(): string
     {
         return self::byName()->firstWhere('is_default', true)?->name ?? 'Lost and Found';
+    }
+
+    /** The id of the category with this name (null if there is none). */
+    public static function idFor(string $name): ?int
+    {
+        return self::byName()->get($name)?->id;
+    }
+
+    /** The name of the category with this id. */
+    public static function nameFor(?int $id): ?string
+    {
+        return $id === null ? null : self::byName()->firstWhere('id', $id)?->name;
     }
 
     public static function toneFor(?string $name): string

@@ -71,7 +71,7 @@ test('lost and found is a built-in default category, and admins can add their ow
     $this->post('/admin/bulletins', ['title' => 'Typhoon', 'body' => 'No trips.', 'category' => 'Weather', 'publish' => 'now'])->assertRedirect();
     $this->post('/admin/bulletins', ['title' => 'Bag found', 'body' => 'Claim at CDO.', 'category' => 'Lost and Found', 'bus_number' => '110', 'publish' => 'now']);
 
-    expect(Announcement::where('category', 'Weather')->exists())->toBeTrue();
+    expect(Announcement::inCategory('Weather')->exists())->toBeTrue();
     $this->get('/announcements?category=Weather')->assertSee('Typhoon')->assertDontSee('Bag found');
     $this->get(route('announcements.show', Announcement::firstWhere('title', 'Bag found')))->assertSee('Bus 110')->assertSee('Left something on the bus?');
 

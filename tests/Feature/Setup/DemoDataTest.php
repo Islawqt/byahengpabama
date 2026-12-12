@@ -68,8 +68,8 @@ test('9 posts in English and Filipino: 1 pinned, 1 scheduled, 1 expired, 1 draft
     seedDemo();
 
     expect(Announcement::count())->toBe(9)
-        ->and(Announcement::where('category', 'Lost and Found')->whereNotNull('bus_number')->count())->toBe(3)
-        ->and(Announcement::whereNull('title_fil')->count())->toBe(0)
+        ->and(Announcement::inCategory('Lost and Found')->whereNotNull('bus_number')->count())->toBe(3)
+        ->and(Announcement::whereDoesntHave('translations', fn ($q) => $q->where('locale', 'fil')->whereNotNull('title'))->count())->toBe(0)
         ->and(Announcement::where('is_pinned', true)->count())->toBe(1)
         ->and(Announcement::where('published_at', '>', now())->count())->toBe(1)
         ->and(Announcement::where('expires_at', '<', now())->count())->toBe(1)
