@@ -89,3 +89,21 @@ it('keeps bulletin management away from inspectors', function () {
     $this->actingAs($inspector)->get('/admin/bulletins')->assertForbidden();
     $this->post('/admin/bulletins', ['title' => 'x'])->assertForbidden();
 });
+
+it('keeps Tagalog and Bisaya versions in their own table and links the category by id', function () {
+    $post = post(['title' => 'Holiday trips', 'category' => 'Schedule', 'title_fil' => 'Biyahe sa Undas', 'body_ceb' => 'Dugang byahe.']);
+
+    expect($post->fresh()->announcement_category_id)->toBe(\App\Models\AnnouncementCategory::idFor('Schedule'))
+        ->and($post->fresh()->category)->toBe('Schedule')
+        ->and(\App\Models\AnnouncementTranslation::where('announcement_id', $post->id)->pluck('locale')->sort()->values()->all())->toBe(['ceb', 'fil'])
+        ->and($post->fresh()->title_fil)->toBe('Biyahe sa Undas')
+        ->and($post->fresh()->body_ceb)->toBe('Dugang byahe.');
+
+    // Clearing a language removes its row.
+    $post->fresh()->update(['title_fil' => null]);
+    expect(\App\Models\AnnouncementTranslation::where('announcement_id', $post->id)->pluck('locale')->all())->toBe(['ceb']);
+
+    // Deleting the post deletes its versions.
+    $post->delete();
+    expect(\App\Models\AnnouncementTranslation::count())->toBe(0);
+});

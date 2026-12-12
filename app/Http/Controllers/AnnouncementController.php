@@ -19,7 +19,7 @@ class AnnouncementController extends Controller
             'category' => $category,
             'categories' => Announcement::categories(),
             'posts' => Announcement::live()
-                ->when($category, fn ($q) => $q->where('category', $category))
+                ->when($category, fn ($q) => $q->inCategory($category))
                 ->orderByDesc('is_pinned')
                 ->latest('published_at')
                 ->paginate(10)
