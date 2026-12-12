@@ -587,5 +587,13 @@
     "Send again": "Send again",
     "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.": "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.",
     "No signal. Showing the page from :time (:min min ago).": "No signal. Showing the page from :time (:min min ago).",
-    "No bus on the way yet": "No bus on the way yet"
+    "No bus on the way yet": "No bus on the way yet",
+    "Total for :count people": "Total for :count people",
+    "All fares from :stop": "All fares from :stop",
+    "To start from another stop, change “Where will you get on?” above.": "To start from another stop, change “Where will you get on?” above.",
+    "How many are riding?": "How many are riding?",
+    "Full fare": "Full fare",
+    "20% off, show your ID": "20% off, show your ID",
+    "One less": "One less",
+    "One more": "One more"
 }

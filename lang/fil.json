@@ -587,5 +587,13 @@
     "Send again": "Ipadala ulit",
     "Not sent yet: no signal. Your complaint is kept here and sends by itself when signal returns.": "Hindi pa naipadala: walang signal. Naka-save dito ang reklamo mo at kusang ipapadala pagbalik ng signal.",
     "No signal. Showing the page from :time (:min min ago).": "Walang signal. Ipinapakita ang page mula :time (:min min na ang nakalipas).",
-    "No bus on the way yet": "Wala pang bus na papunta"
+    "No bus on the way yet": "Wala pang bus na papunta",
+    "Total for :count people": "Kabuuan para sa :count tao",
+    "All fares from :stop": "Lahat ng pamasahe mula :stop",
+    "To start from another stop, change “Where will you get on?” above.": "Para magsimula sa ibang hintuan, palitan ang “Saan ka sasakay?” sa itaas.",
+    "How many are riding?": "Ilan kayong sasakay?",
+    "Full fare": "Buong pamasahe",
+    "20% off, show your ID": "20% bawas, ipakita ang ID",
+    "One less": "Bawasan ng isa",
+    "One more": "Dagdagan ng isa"
 }

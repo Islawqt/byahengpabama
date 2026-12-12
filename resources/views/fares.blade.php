@@ -12,7 +12,7 @@
             <x-fare-calculator :matrices="$matrices" :type="$type" :route="$route->id" :from="$from" :to="$to" />
         </x-ui.card>
 
-        <section class="section" aria-labelledby="matrix-h">
+        <section class="section fares-matrix" aria-labelledby="matrix-h">
             <div class="flex flex-wrap items-end justify-between gap-3">
                 <div>
                     <h2 id="matrix-h">{{ __('Fare matrix') }}</h2>
@@ -28,8 +28,11 @@
                 </nav>
             </div>
 
-            <p class="field-hint mt-3 matrix-swipe">{{ __('Swipe the table sideways to see every stop.') }}</p>
-            <div class="card card-flush mt-2 matrix-wrap" tabindex="0" role="region" aria-label="{{ __('Fare matrix') }}">
+            {{-- Phones: a short list from one stop (fares.js) instead of the wide table. --}}
+            <div class="fares-from phone-only mt-3" data-fare-list data-route="{{ $route->id }}" data-class="{{ $tableClass->value }}"></div>
+
+            <p class="field-hint mt-3 matrix-swipe desk-only">{{ __('Swipe the table sideways to see every stop.') }}</p>
+            <div class="card card-flush mt-2 matrix-wrap desk-only" tabindex="0" role="region" aria-label="{{ __('Fare matrix') }}">
                 <table class="matrix">
                     <thead>
                         <tr><th scope="col">{{ __('From ↓ / To →') }}</th>
@@ -64,6 +67,6 @@
     <x-tour :steps="[
         ['[data-tour=calc]', __('Fare calculator'), __('Choose where you get on and off, and the bus type. Tap the arrows to switch the stops for the trip back.')],
         ['[data-tour=matrix-options]', __('Direction and bus type'), __('Switch the table to the other direction or bus type.')],
-        ['.matrix-wrap', __('Fare matrix'), __('Find where you get on at the left and where you get off at the top. The smaller amount is the discounted fare.')],
+        [['.matrix-wrap', '.fares-from'], __('Fare matrix'), __('Find where you get on at the left and where you get off at the top. The smaller amount is the discounted fare.')],
     ]" />
 </x-layouts.public>

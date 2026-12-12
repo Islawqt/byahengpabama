@@ -15,6 +15,22 @@ document.querySelectorAll('[data-fare-calc]').forEach((form) => {
     const swap = field('swap');
     if (swap) swap.hidden = false;
 
+    // How many are riding (1 regular to start). Never fewer than 1 person in all.
+    const count = { regular: 1, discount: 0 };
+    const people = field('people');
+    if (people) {
+        people.hidden = false;
+        people.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-step]');
+            if (!button) return;
+            const key = button.dataset.for;
+            count[key] = Math.min(20, Math.max(0, count[key] + Number(button.dataset.step)));
+            if (count.regular + count.discount === 0) count[key] = 1;
+            people.querySelectorAll('[data-count]').forEach((out) => { out.textContent = count[out.dataset.count]; });
+            show();
+        });
+    }
+
     // The direction in which "from" comes before "to".
     function routeFor(from, to) {
         return data.matrices.find((m) => {
@@ -30,6 +46,7 @@ document.querySelectorAll('[data-fare-calc]').forEach((form) => {
         const to = field('to').value;
         if (!from || !to) {
             result.innerHTML = `<p class="fare-calc-note">${esc(data.pick)}</p>`;
+            list();
             return;
         }
         if (from === to) {
@@ -53,8 +70,41 @@ document.querySelectorAll('[data-fare-calc]').forEach((form) => {
                 <div class="fare-calc-disc">
                     <span>${esc(data.discount)}</span>
                     <strong class="num">${money(row[c][1])}</strong>
-                </div>
+                </div>${total(row[c])}
             </div>`).join('');
+        list();
+    }
+
+    // "Total for 3 people  ₱101.36", with how it adds up (2 × ₱36.20 + 1 × ₱28.96).
+    function total([regular, discounted]) {
+        const n = count.regular + count.discount;
+        if (n === 1 && count.regular === 1) return '';
+        const parts = [];
+        if (count.regular) parts.push(`${count.regular} × ${money(regular)}`);
+        if (count.discount) parts.push(`${count.discount} × ${money(discounted)}`);
+        const sum = count.regular * regular + count.discount * discounted;
+        return `<div class="fare-calc-total"><span>${esc(data.total.replace(':count', n))}<small>${esc(parts.join(' + '))}</small></span><strong class="num">${money(sum)}</strong></div>`;
+    }
+
+    // Phones (Fares page): every fare from the stop where they get on, as a
+    // short list instead of the wide table. Follows "Where will you get on?".
+    function list() {
+        const box = document.querySelector('[data-fare-list]');
+        if (!box) return;
+        const m = data.matrices.find((x) => String(x.id) === box.dataset.route);
+        if (!m) return;
+        const ids = m.stops.map((s) => String(s.id));
+        let from = field('from').value;
+        if (ids.indexOf(from) < 0 || ids.indexOf(from) === ids.length - 1) from = ids[0];
+        const cls = box.dataset.class;
+        const name = m.stops.find((s) => String(s.id) === from)?.name ?? '';
+        const rows = m.stops.slice(ids.indexOf(from) + 1).map((s) => {
+            const fare = m.fares[`${from}-${s.id}`]?.[cls];
+            return fare ? `<li><span>${esc(s.name)}</span><span class="fares-from-price"><strong class="num">${money(fare[0])}</strong><small class="num">${money(fare[1])}</small></span></li>` : '';
+        }).join('');
+        box.innerHTML = `<p class="fares-from-title">${esc(data.listFrom.replace(':stop', name))}</p>
+            <p class="field-hint">${esc(data.listHint)}</p>
+            <ul class="fares-from-list card"><li class="fares-from-head" aria-hidden="true"><span>${esc(data.listHead)}</span><span class="fares-from-price"><span>${esc(data.listRegular)}</span><small>${esc(data.listDiscount)}</small></span></li>${rows}</ul>`;
     }
 
     swap?.addEventListener('click', () => {
