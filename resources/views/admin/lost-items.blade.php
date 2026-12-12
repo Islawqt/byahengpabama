@@ -16,7 +16,7 @@
                             <p class="font-semibold text-lg">{{ $report->itemLabel() }} · {{ $report->route?->directionLabel() }}, {{ strtolower($report->timeLabel()) }}</p>
                             <p class="muted text-sm mt-1">
                                 {{ $report->ticket }} · Sent {{ $report->created_at->format('M j, Y g:i A') }} ({{ $report->created_at->diffForHumans() }})
-                                · {{ $report->bus ? $report->bus->label() : 'Bus not known' }}
+                                · {{ $report->busLabel() ?? 'Bus not known' }}@if ($report->bus_number && ! $report->bus_id) <span title="No bus in the system has this number">(not in the bus list)</span>@endif
                             </p>
                         </div>
                         <x-ui.badge :tone="$report->tone()">{{ $report->statusLabel() }}</x-ui.badge>

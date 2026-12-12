@@ -2478,3 +2478,4 @@
 .lost-status { color: var(--warn); }
 @media (prefers-reduced-motion: reduce) { .lost-seg i, .lost-row-box, .lost-pill, .lost-radio { transition: none; } }
 .helper-cta { display: flex; width: fit-content; margin-top: 10px; color: #fff; text-decoration: none; }
+.lost-bus { max-width: 10rem; font-weight: 700; letter-spacing: .04em; }

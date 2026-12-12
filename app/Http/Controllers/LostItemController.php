@@ -20,7 +20,8 @@ class LostItemController extends Controller
     {
         return view('lost.create', [
             'routes' => BusRoute::query()->orderBy('id')->get(),
-            'buses' => Bus::active()->get(['id', 'number'])->sortBy('number', SORT_NATURAL)->values(),
+            // Numbers only? Then phones show the number pad.
+            'numericBuses' => Bus::active()->pluck('number')->every(fn ($n) => ctype_digit((string) $n)),
         ]);
     }
 
@@ -32,7 +33,7 @@ class LostItemController extends Controller
             'item' => ['required', Rule::in(array_keys(LostItemReport::ITEMS))],
             'bus_route_id' => ['required', 'integer', Rule::exists('bus_routes', 'id')],
             'time_of_day' => ['required', Rule::in(array_keys(LostItemReport::TIMES))],
-            'bus_id' => ['nullable', 'integer', Rule::exists('buses', 'id')],
+            'bus_number' => ['nullable', 'string', 'max:20', 'regex:/^[#\pL\d\s-]+$/u'],
             'description' => ['required', 'string', 'min:3', 'max:500'],
             'contact_type' => ['required', Rule::in(['phone', 'email'])],
             'phone' => ['exclude_unless:contact_type,phone', 'required', 'string', 'max:20'],
@@ -48,6 +49,7 @@ class LostItemController extends Controller
             'phone.required' => __('Enter your mobile number so staff can reach you.'),
             'email.required' => __('Enter your email so staff can reach you.'),
             'email.email' => __('Enter an email, for example juan@gmail.com.'),
+            'bus_number.regex' => __('Type only the bus number, for example 104.'),
         ]);
 
         if ($data['contact_type'] === 'phone') {
@@ -60,6 +62,10 @@ class LostItemController extends Controller
             $data['contact'] = mb_strtolower(trim($data['email']));
         }
         unset($data['website'], $data['phone'], $data['email'], $data['contact_type']);
+
+        // Keep the number as typed; link the bus when one has that number.
+        $data['bus_number'] = LostItemReport::normalizeBusNumber($data['bus_number'] ?? null);
+        $data['bus_id'] = $data['bus_number'] ? Bus::where('number', $data['bus_number'])->value('id') : null;
 
         // On the shared demo site, contact details are never kept.
         if (config('app.demo')) {
