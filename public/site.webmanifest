@@ -4,7 +4,7 @@
     "description": "Pabama bus tracking and fares",
     "start_url": "/passenger",
     "display": "standalone",
-    "background_color": "#FFFFFF",
+    "background_color": "#B00000",
     "theme_color": "#B00000",
     "icons": [
         {
