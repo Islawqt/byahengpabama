@@ -143,3 +143,27 @@ it('links to the Lost items part of the Data Privacy page, which can light up', 
     $this->get('/privacy')->assertOk()->assertSee('id="lost"', false)->assertSee('deleted 90 days after you send it');
     expect(file_get_contents(resource_path('css/components.css')))->toContain('.privacy-section:target');
 });
+
+it('turns a found item into a Lost and Found post, without the description or contact', function () {
+    $bus = Bus::factory()->create(['number' => '107']);
+    $report = lostReport(['item' => 'phone', 'bus_id' => $bus->id, 'bus_number' => '107', 'status' => 'found', 'description' => 'Secret: cracked case']);
+    $admin = User::factory()->admin()->create();
+
+    $this->actingAs($admin)->get('/admin/lost-items?status=found')->assertSee(route('admin.announcements.create', ['from_lost' => $report->id]), false);
+
+    $this->get(route('admin.announcements.create', ['from_lost' => $report->id]))->assertOk()
+        ->assertSee('Found: a phone on Bus 107')->assertSee('Natagpuan: isang cellphone sa Bus 107')->assertSee('Nakit-an: usa ka cellphone sa Bus 107')
+        ->assertSee('<option value="Lost and Found" selected', false)
+        ->assertDontSee('cracked case')->assertDontSee('0917 123 4567');
+
+    // A plain new post is unchanged.
+    $this->get(route('admin.announcements.create'))->assertOk()->assertDontSee('Found: a phone');
+});
+
+it('lists lost items still being looked for under Needs your check', function () {
+    $report = lostReport();
+    lostReport(['description' => 'Already claimed', 'status' => 'claimed']);
+
+    $this->actingAs(User::factory()->admin()->create())->get('/admin')->assertOk()
+        ->assertSee('Lost item')->assertSee($report->ticket)->assertDontSee('Already claimed');
+});

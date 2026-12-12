@@ -37,6 +37,8 @@ class DashboardController extends Controller
             'lead' => $this->lead($route, $onRoute),
             'newComplaints' => Complaint::where('status', 'new')->count(),
             'openComplaints' => Complaint::whereIn('status', ['new', 'in_progress'])->latest()->limit(3)->get(),
+            // Passengers waiting to hear about a lost item.
+            'lostLooking' => \App\Models\LostItemReport::with('route.checkpoints')->where('status', 'looking')->latest()->limit(3)->get(),
             // Reports sent after the inspector was asked "Is this the right bus?".
             'flagged' => CheckpointReport::with(['bus', 'checkpoint', 'inspector'])->whereNotNull('flag')->where('reported_at', '>=', now()->subDays(3))->latest('reported_at')->get(),
             'stats' => [

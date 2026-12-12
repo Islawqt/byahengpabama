@@ -28,6 +28,9 @@
                         @else
                             <span class="muted text-sm">No contact details (demo site)</span>
                         @endif
+                        @if ($report->status === 'found')
+                            <a class="btn btn-secondary btn-sm" href="{{ route('admin.announcements.create', ['from_lost' => $report->id]) }}"><x-ui.icon name="megaphone" /><span>Post on the board</span></a>
+                        @endif
                         @foreach (\App\Models\LostItemReport::STATUSES as $key => $label)
                             @continue($key === $report->status)
                             <form method="POST" action="{{ route('admin.lost.update', $report) }}">

@@ -156,4 +156,10 @@ test('demo:tick sends idle buses out from each terminal, one every 15 minutes', 
 test('demo:tick never runs on the real site', function () {
     config(['app.demo' => false]);
     $this->artisan('demo:tick')->assertFailed();
+test('3 sample lost item reports, one at each stage, with no contact details', function () {
+    seedDemo();
+
+    expect(\App\Models\LostItemReport::orderBy('created_at')->pluck('status')->all())->toBe(['claimed', 'found', 'looking'])
+        ->and(\App\Models\LostItemReport::whereNotNull('contact')->count())->toBe(0)
+        ->and(\App\Models\LostItemReport::whereNotNull('bus_id')->count())->toBe(2);
 });

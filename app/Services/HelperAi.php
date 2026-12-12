@@ -120,9 +120,9 @@ class HelperAi
         The message may be English, Tagalog, Bisaya (Cebuano) or a mix.
         Reply with JSON only: {"topic": ..., "from": ..., "to": ..., "place": ..., "also": ..., "cls": ..., "disc": ..., "near": ...}.
         Read for meaning, not keywords: passengers write short, misspelled, mixed-language or texting-style messages
-        (pila = how much, asa/nasaan = where, kanus-a/kailan = when, plete/pamasahe = fare, padulong/papunta = going to, gikan/galing = from).
+        (pila = how much, asa/nasaan = where, kanus-a/kailan = when, plete/pamasahe = fare, padulong/papunta = going to, gikan/galing = from, taga X = lives in X, naa ko sa X = I am at X, byahe/biyahe = trip, karong gabii/ngayong gabi = tonight).
         topic is one of:
-        bus (when the next bus arrives or where a bus is), fare (how much a trip costs),
+        bus (when the next bus arrives, where a bus is, or whether there is still a trip today or tonight), fare (how much a trip costs),
         news (announcements, schedules, advisories), lost (lost or left item),
         contact (hotline, office, hours, email), discount (student, senior, PWD),
         complaint (report bad service, overcharging, rude staff, reckless driving),
