@@ -56,8 +56,15 @@ function fallBack() {
     document.querySelectorAll('.route-card').forEach((c) => c.classList.add('is-fallback'));
 }
 
+// Phones: a thinner red line, so the small map isn't all line.
+function weights() {
+    const narrow = (holder?.offsetWidth || innerWidth) < 600;
+    return narrow ? { line: 4, casing: 7, trip: 6 } : { line: 7, casing: 12, trip: 9 };
+}
+
+// The map is light in both themes, so the line stays deep Pabama red (dark mode's lighter red looks pale pink on it).
 function brand() {
-    return getComputedStyle(document.documentElement).getPropertyValue('--brand').trim() || '#B00000';
+    return '#B00000';
 }
 
 async function loadLeaflet() {
@@ -467,7 +474,7 @@ function drawTrip() {
     const seg = road.points.slice(road.at[Math.min(a, b)], road.at[Math.max(a, b)] + 1);
     if (seg.length < 2) return;
     layers.trip = [
-        L.polyline(seg, { renderer, className: 'route-map-trip', weight: 9, interactive: false, lineJoin: 'round' }).addTo(map),
+        L.polyline(seg, { renderer, className: 'route-map-trip', weight: weights().trip, interactive: false, lineJoin: 'round' }).addTo(map),
     ];
     // Stops on the trip stay strong; the rest fade back.
     layers.stops.forEach((m, i) => m.getElement()?.firstElementChild?.classList.toggle('is-off-trip', i < Math.min(a, b) || i > Math.max(a, b)));
@@ -558,8 +565,9 @@ function drawRoute() {
     layers?.trip?.forEach((l) => l.remove());
     selected = null;
     buildRoad([]);
-    const casing = L.polyline(road.points, { renderer, className: 'route-map-casing', weight: 12, opacity: 1, interactive: false }).addTo(map);
-    const line = L.polyline(road.points, { renderer, className: 'route-map-line', color: brand(), weight: 7, opacity: 1, interactive: false, lineJoin: 'round' }).addTo(map);
+    const w = weights();
+    const casing = L.polyline(road.points, { renderer, className: 'route-map-casing', weight: w.casing, opacity: 1, interactive: false }).addTo(map);
+    const line = L.polyline(road.points, { renderer, className: 'route-map-line', color: brand(), weight: w.line, opacity: 1, interactive: false, lineJoin: 'round' }).addTo(map);
     const last = data.stops.length - 1;
     const stops = data.stops.map((stop, i) => {
         const end = i === 0 || i === last;

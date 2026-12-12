@@ -6,7 +6,7 @@ it('shows the dashboard with the route card, tiles and the menu', function () {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin)->get('/admin')->assertOk()
         ->assertSee('Dashboard')->assertSee('On the road now')->assertSee('Passenger lookups')
-        ->assertSee('Needs your check')->assertSee('class="spark"', false);
+        ->assertSee('To do')->assertSee('class="spark"', false);
 });
 
 it('shows the test links only to admins and only when turned on', function () {

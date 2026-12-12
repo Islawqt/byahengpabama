@@ -89,6 +89,28 @@ class Settings
             'hint' => 'Leave empty to use the standard message in English, Tagalog, or Bisaya.',
         ],
 
+        // Who complaints, lost items and bus problems are forwarded to (Forward button).
+        'forward.hr_email' => [
+            'default' => '', 'max' => 120,
+            'label' => 'HR email',
+            'hint' => 'Complaints and lost items are forwarded here.',
+        ],
+        'forward.hr_phone' => [
+            'default' => '', 'max' => 40,
+            'label' => 'HR mobile number',
+            'hint' => 'For Text and Call on the Forward button.',
+        ],
+        'forward.mechanic_email' => [
+            'default' => '', 'max' => 120,
+            'label' => 'Mechanic email',
+            'hint' => 'Bus problems are forwarded here.',
+        ],
+        'forward.mechanic_phone' => [
+            'default' => '', 'max' => 40,
+            'label' => 'Mechanic mobile number',
+            'hint' => 'For Text and Call on the Forward button.',
+        ],
+
         // Pabama Corporation's details, shown in the footer and the lost-and-found box.
         // The defaults are placeholders until Pabama gives the real ones.
         'company.hotline' => [
@@ -123,6 +145,7 @@ class Settings
         'Arrival estimates and reports' => ['tracking.', 'eta.', 'reports.', 'routes.'],
         'Chat helper (Ally)' => ['helper.'],
         'Pabama Corporation details' => ['company.'],
+        'Forwarding (HR and mechanic)' => ['forward.'],
         'Data privacy' => ['privacy.'],
         'Test version notice (demo only)' => ['notice.'],
     ];

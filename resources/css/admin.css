@@ -94,6 +94,8 @@
     .admin-more { border: 0; background: none; font: inherit; font-size: var(--fs-xs); cursor: pointer; }
     .admin-tabbar { z-index: 50; }
     .admin-tabbar .tab { position: relative; }
+    /* The count sits on the icon's corner, out of the flow, so its tab's label stays level with the others. */
+    .admin-tabbar .tab .admin-count-tab { position: absolute; top: 2px; left: calc(50% + 6px); }
 
     /* Phones and tablets: a slim charcoal top bar and a bottom tab bar.
        More slides up a sheet with every page and the account actions. */
@@ -655,5 +657,81 @@ html[data-text="xl"] { font-size: 125%; }
     @media (prefers-reduced-motion: reduce) {
         .admin-anim .admin-shell, .admin-anim .admin-fold, .admin-disc, .admin-theme .theme-switch { transition: none; }
         .admin-mini .admin-group.is-flying .admin-sub, .admin-tip { animation: none; }
+    }
+}
+
+/* ---------- Forward sheet ---------- */
+@layer components {
+    .fwd-btn svg { width: 16px; height: 16px; }
+    .fwd-scrim { position: fixed; inset: 0; z-index: 88; background: rgb(0 0 0 / .45); }
+    .fwd-scrim[hidden], .fwd-sheet[hidden] { display: none; }
+    .fwd-sheet {
+        position: fixed; z-index: 89; display: flex; flex-direction: column; gap: var(--s-3);
+        padding: var(--s-3) var(--s-4) calc(var(--s-4) + env(safe-area-inset-bottom));
+        background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+        box-shadow: 0 18px 44px rgb(0 0 0 / .25);
+    }
+    @media (max-width: 767.98px) {
+        .fwd-sheet { inset: auto 0 0 0; border-radius: 22px 22px 0 0; max-height: 88dvh; overflow-y: auto; }
+        .fwd-sheet .updates-grab { display: block; align-self: center; width: 40px; height: 5px; border-radius: 9px; background: var(--border); }
+        .fwd-sheet.is-popping { animation: updates-sheet 380ms cubic-bezier(.3, 1.25, .5, 1); }
+    }
+    @media (min-width: 768px) {
+        .fwd-sheet { top: 50%; left: 50%; width: min(440px, calc(100vw - 32px)); translate: -50% -50%; border-radius: 18px; }
+        .fwd-sheet .updates-grab { display: none; }
+        .fwd-sheet.is-popping { animation: updates-pop 320ms cubic-bezier(.3, 1.4, .5, 1); }
+    }
+    .fwd-head { display: flex; align-items: center; }
+    .fwd-head h2 { flex: 1; margin: 0; font-size: var(--fs-lg); font-weight: 800; }
+    .fwd-x { display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--ink-2); cursor: pointer; }
+    .fwd-x:hover { background: var(--surface-2); }
+    .fwd-sub, .fwd-note { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
+    .fwd-note { font-size: var(--fs-xs); }
+    .fwd-who { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .fwd-who button { min-height: 44px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 800; cursor: pointer; }
+    .fwd-who button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+    .fwd-text { margin: 0; padding: var(--s-3); border: 1px solid var(--border); border-radius: 12px; background: var(--surface-2); color: var(--ink); font: inherit; font-size: var(--fs-sm); line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 40dvh; overflow-y: auto; }
+    .fwd-how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .fwd-how .btn { justify-content: center; }
+    .fwd-how .btn.is-off { opacity: .4; pointer-events: auto; cursor: not-allowed; }
+    .fwd-missing { margin: 0; padding: var(--s-2) var(--s-3); border-radius: 10px; background: var(--warn-tint, #FFF4D6); color: var(--ink); font-size: var(--fs-sm); }
+    .fwd-missing[hidden] { display: none; }
+    .fwd-missing a { color: var(--brand-text); font-weight: 700; }
+}
+
+/* ---------- Dashboard: To do dropdown; phones keep only what admins act on ---------- */
+@layer components {
+    .dash-todo > summary { list-style: none; cursor: pointer; display: flex; align-items: flex-start; gap: var(--s-3); }
+    .dash-todo > summary::-webkit-details-marker { display: none; }
+    .dash-todo > summary > div { flex: 1; min-width: 0; }
+    .dash-todo .card-title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .dash-todo-count { padding: 0 9px; border-radius: 999px; background: #C62828; color: #FFFFFF; font-size: 13px; line-height: 1.6; }
+    .dash-todo-late { padding: 0 9px; border-radius: 999px; background: var(--brand-tint); color: var(--brand-text); font-size: 12px; line-height: 1.7; }
+    .dash-todo-chev { flex: none; width: 20px; height: 20px; margin-top: 4px; color: var(--ink-2); transition: rotate 200ms ease; }
+    .dash-todo[open] .dash-todo-chev { rotate: 180deg; }
+    @media (prefers-reduced-motion: no-preference) { .dash-todo[open] .dash-todo-body { animation: updates-sheet 280ms cubic-bezier(.3, 1.2, .5, 1); } }
+    .dash-check-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dash-bus-more { display: none; }
+
+    @media (max-width: 767.98px) {
+        .dash-desk { display: none !important; }
+        /* Numbers in one row, no charts. */
+        .dash-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+        .dash-tiles .spark-tile { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 2px; min-width: 0; min-height: 0; padding: 10px 4px; border-radius: 14px; text-align: center; }
+        .dash-tiles .spark-hint, .dash-tiles .spark, .dash-tiles .spark-icon { display: none; }
+        .dash-tiles .spark-label { justify-content: center; font-size: 11px; line-height: 1.2; overflow-wrap: anywhere; }
+        .dash-tiles .spark-value { justify-content: center; font-size: 1.35rem; }
+        .dash-tiles .spark-value small { display: none; }
+        /* The map: square, its key under it. */
+        .hero-trip .route-map-canvas { height: auto; aspect-ratio: 1 / 1; }
+        .hero-trip .route-map-key { position: static; max-width: none; justify-content: center; border-radius: 0; box-shadow: none; border-top: 1px solid var(--border); background: #FFFFFF; }
+        /* Buses: the three latest, then a link. */
+        .dash-bus-extra { display: none; }
+        .dash-bus-more { display: block; padding: var(--s-3) 0 0; border-top: 1px solid var(--border); color: var(--brand-text); font-weight: 800; text-align: center; text-decoration: none; }
+        .admin-main .card-subtitle { display: none; }
+        .dash-check-row { gap: 6px 8px; padding: 10px 0; }
+        .dash-check-row .dash-check-text { flex-basis: calc(100% - 110px); }
+        .dash-check-actions { margin-left: auto; }
+        .dash-check-actions .btn { min-height: 34px; padding-inline: 12px; }
     }
 }

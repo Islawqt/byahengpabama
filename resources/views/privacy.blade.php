@@ -72,6 +72,7 @@
         <section class="privacy-section" id="who">
             <h2><x-ui.icon name="globe" />{{ __('Who sees the data') }}</h2>
             <p>{{ __('Only Pabama Corporation\'s admins can see complaints, lost item reports, staff accounts and reports. We never sell data, and the site uses no ads or tracking from other companies.') }}</p>
+            <p>{{ __('To fix a complaint or find a lost item, an admin may forward its details to Pabama\'s HR or maintenance staff. Your phone number or email is not included; staff reply through the admin.') }}</p>
             <p>{{ __('Data leaves this site only in these cases: the company that hosts the server stores it for us, and, when the chat\'s AI is turned on, unclear chat questions go to Groq as described above.') }}</p>
         </section>
 

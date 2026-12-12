@@ -90,6 +90,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('admin.analytics');
     Route::get('/updates', [\App\Http\Controllers\Admin\UpdatesController::class, 'index'])->middleware('throttle:30,1')->name('admin.updates');
+    Route::post('/forward', \App\Http\Controllers\Admin\ForwardController::class)->middleware('throttle:60,1')->name('admin.forward');
     Route::post('/updates/seen', [\App\Http\Controllers\Admin\UpdatesController::class, 'seen'])->middleware('throttle:30,1')->name('admin.updates.seen');
     Route::get('/complaints', [ComplaintController::class, 'index'])->name('admin.complaints.index');
     Route::get('/lost-items', [\App\Http\Controllers\Admin\LostItemController::class, 'index'])->name('admin.lost.index');
