@@ -292,38 +292,30 @@
         z-index: 100;
         display: grid;
         place-items: center;
-        background: #FFFFFF; /* same white as the phone's own launch screen */
+        background: #B00000; /* same red as the phone's own launch screen (site.webmanifest) */
+        color: #FFFFFF;
         transition: opacity 360ms ease;
     }
-
-    [data-theme="dark"].show-splash .app-splash { background: var(--canvas); }
     .splash-out .app-splash { opacity: 0; pointer-events: none; }
 
-    .splash-stage { display: grid; justify-items: center; gap: var(--s-3); }
-    .splash-bus { width: min(64vw, 260px); height: auto; overflow: visible; }
-    .splash-speed line { stroke: var(--border-strong); stroke-width: 4; }
-    .splash-road { stroke: var(--border-strong); stroke-width: 3; stroke-dasharray: 18 12; stroke-linecap: round; }
-    .splash-wheel { transform-box: fill-box; transform-origin: center; }
-    .splash-text { color: var(--ink-2); font-weight: 700; letter-spacing: 0.01em; }
-    .splash-dots span { display: inline-block; }
+    .splash-stage { display: grid; justify-items: center; gap: 4px; text-align: center; }
+    .splash-logo {
+        display: grid; place-items: center; width: 112px; height: 112px; margin-bottom: var(--s-4);
+        border-radius: 50%; background: #FFFFFF;
+    }
+    .splash-logo img { width: 66px; height: auto; }
+    .splash-name { font-family: var(--font-heading); font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; }
+    .splash-by { color: #FFD9D3; font-size: var(--fs-sm); font-weight: 600; }
 
     @media (prefers-reduced-motion: no-preference) {
-        .show-splash .splash-wheel { animation: splash-spin 0.5s linear infinite; }
-        .show-splash .splash-body { animation: splash-bob 0.36s ease-in-out infinite alternate; }
-        .show-splash .splash-road { animation: splash-road 0.45s linear infinite; }
-        .show-splash .splash-speed line { animation: splash-speed 0.6s ease-out infinite; }
-        .show-splash .splash-speed line:nth-child(2) { animation-delay: 0.2s; }
-        .show-splash .splash-speed line:nth-child(3) { animation-delay: 0.4s; }
-        .show-splash .splash-dots span { animation: splash-dot 1.2s ease-in-out infinite; }
-        .show-splash .splash-dots span:nth-child(2) { animation-delay: 0.2s; }
-        .show-splash .splash-dots span:nth-child(3) { animation-delay: 0.4s; }
+        .show-splash .splash-logo { animation: splash-in 450ms cubic-bezier(.2, .8, .2, 1) both, splash-pulse 1.1s ease-out 300ms; }
+        .show-splash .splash-name { animation: splash-up 450ms cubic-bezier(.2, .8, .2, 1) 200ms both; }
+        .show-splash .splash-by { animation: splash-up 450ms cubic-bezier(.2, .8, .2, 1) 340ms both; }
     }
 
-    @keyframes splash-spin { to { transform: rotate(360deg); } }
-    @keyframes splash-bob { to { transform: translateY(-2px); } }
-    @keyframes splash-road { to { stroke-dashoffset: 30; } }
-    @keyframes splash-speed { 0% { opacity: 0; transform: translateX(14px); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateX(-10px); } }
-    @keyframes splash-dot { 0%, 60%, 100% { opacity: 0.2; } 30% { opacity: 1; } }
+    @keyframes splash-in { from { opacity: 0; transform: scale(.85); } }
+    @keyframes splash-up { from { opacity: 0; transform: translateY(10px); } }
+    @keyframes splash-pulse { 0% { box-shadow: 0 0 0 0 rgb(255 255 255 / .55); } 100% { box-shadow: 0 0 0 28px rgb(255 255 255 / 0); } }
 }
 
 /* ---------- Phone tab bar: the current tab sits in a dip of the bar ---------- */

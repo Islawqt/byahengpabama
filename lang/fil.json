@@ -167,7 +167,6 @@
     "Flat tire": "Na-flat ang gulong",
     "Other problem": "Ibang problema",
     ":problem reported :time": ":problem, iniulat :time",
-    "Loading": "Sandali lang",
     ":class bus · regular fare, with the discounted fare below": ":class na bus · regular na pamasahe, at sa ilalim ang may discount",
     "Based on LTFRB rates. The fare matrix posted inside the bus is the official one.": "Batay sa rates ng LTFRB. Ang fare matrix na nakapaskil sa loob ng bus ang opisyal.",
     "Bus :number": "Bus :number",
@@ -589,5 +588,6 @@
     "Full fare": "Buong pamasahe",
     "20% off, show your ID": "20% bawas, ipakita ang ID",
     "One less": "Bawasan ng isa",
-    "One more": "Dagdagan ng isa"
+    "One more": "Dagdagan ng isa",
+    "by Pabama Tours": "mula sa Pabama Tours"
 }

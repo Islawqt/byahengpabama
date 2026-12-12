@@ -167,7 +167,6 @@
     "Flat tire": "Flat tire",
     "Other problem": "Other problem",
     ":problem reported :time": ":problem reported :time",
-    "Loading": "Loading",
     ":class bus · regular fare, with the discounted fare below": ":class bus · regular fare, with the discounted fare below",
     "Based on LTFRB rates. The fare matrix posted inside the bus is the official one.": "Based on LTFRB rates. The fare matrix posted inside the bus is the official one.",
     "Bus :number": "Bus :number",
@@ -589,5 +588,6 @@
     "Full fare": "Full fare",
     "20% off, show your ID": "20% off, show your ID",
     "One less": "One less",
-    "One more": "One more"
+    "One more": "One more",
+    "by Pabama Tours": "by Pabama Tours"
 }
