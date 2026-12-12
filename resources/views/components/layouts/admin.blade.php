@@ -17,6 +17,13 @@
     ];
     $newComplaints = \App\Models\Complaint::where('status', 'new')->count();
     $lostLooking = \App\Models\LostItemReport::where('status', 'looking')->count();
+    $counts = ['complaints' => $newComplaints, 'lost' => $lostLooking];
+    // The sidebar: single pages, and dropdown groups on computers.
+    $nav = ['tracking', 'buses', 'routes', 'bulletins',
+        ['id' => 'complaints', 'label' => 'Complaints', 'icon' => 'mail', 'keys' => ['complaints', 'lost']],
+        ['id' => 'reports', 'label' => 'Reports', 'icon' => 'chart', 'keys' => ['analytics', 'activity']],
+        ['id' => 'system', 'label' => 'System', 'icon' => 'monitor', 'keys' => ['accounts', 'backups', 'settings']],
+    ];
     $user = auth()->user();
     $initials = $user->initials();
     $updates = \App\Support\AdminUpdates::for($user);
@@ -47,12 +54,34 @@
             </div>
             <div class="admin-panel" id="admin-panel">
                 <nav class="admin-nav" aria-label="Admin">
-                    @foreach ($links as $key => [$route, $label, $icon])
-                        <a href="{{ route($route) }}" @if ($active === $key) aria-current="page" @endif>
-                            <x-ui.icon :name="$icon" /><span>{{ $label }}</span>
-                            @if ($key === 'complaints' && $newComplaints)<span class="admin-count" title="New complaints">{{ $newComplaints }}</span>@endif
-                            @if ($key === 'lost' && $lostLooking)<span class="admin-count" title="Lost items still being looked for">{{ $lostLooking }}</span>@endif
-                        </a>
+                    @foreach ($nav as $entry)
+                        @if (is_string($entry))
+                            @php([$route, $label, $icon] = $links[$entry])
+                            <a href="{{ route($route) }}" @if ($active === $entry) aria-current="page" @endif>
+                                <x-ui.icon :name="$icon" /><span>{{ $label }}</span>
+                            </a>
+                        @else
+                            {{-- Computers: a dropdown group (open while you're on one of its pages).
+                                 Phones: the group melts away and its pages sit in the More grid. --}}
+                            @php($open = in_array($active, $entry['keys'], true))
+                            @php($groupCount = collect($entry['keys'])->sum(fn ($k) => $counts[$k] ?? 0))
+                            <div class="admin-group{{ $open ? ' is-open' : '' }}" data-admin-group>
+                                <button type="button" class="admin-group-head" aria-expanded="{{ $open ? 'true' : 'false' }}" aria-controls="admin-group-{{ $entry['id'] }}" @if ($open) data-current @endif>
+                                    <x-ui.icon :name="$entry['icon']" /><span>{{ $entry['label'] }}</span>
+                                    @if ($groupCount)<span class="admin-count" title="Need attention">{{ $groupCount }}</span>@endif
+                                    <x-ui.icon name="chevron-down" class="admin-group-chev" />
+                                </button>
+                                <div class="admin-sub" id="admin-group-{{ $entry['id'] }}"><div>
+                                    @foreach ($entry['keys'] as $key)
+                                        @php([$route, $label, $icon] = $links[$key])
+                                        <a href="{{ route($route) }}" @if ($active === $key) aria-current="page" @endif>
+                                            <x-ui.icon :name="$icon" /><span>{{ $label }}</span>
+                                            @if ($counts[$key] ?? 0)<span class="admin-count" title="{{ $key === 'lost' ? 'Lost items still being looked for' : 'New complaints' }}">{{ $counts[$key] }}</span>@endif
+                                        </a>
+                                    @endforeach
+                                </div></div>
+                            </div>
+                        @endif
                     @endforeach
                     {{-- Temporary: jump to the other views while testing. To be removed. --}}
                     <p class="admin-nav-label">Testing shortcuts · to be removed</p>

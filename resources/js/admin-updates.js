@@ -164,3 +164,13 @@ if (panel) {
     // Back to the tab after a while: check at once.
     document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 }
+
+/* Sidebar dropdown groups (computers): tap a group to open or close it. */
+document.querySelectorAll('[data-admin-group]').forEach((group) => {
+    const head = group.querySelector('.admin-group-head');
+    head.addEventListener('click', () => {
+        const open = !group.classList.contains('is-open');
+        group.classList.toggle('is-open', open);
+        head.setAttribute('aria-expanded', String(open));
+    });
+});

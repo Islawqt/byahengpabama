@@ -2504,6 +2504,18 @@
 .lost-form:not(.is-stepped) .lost-step + .lost-step { padding-top: var(--s-5); border-top: 1px solid var(--border); }
 .lost-q { padding: 0; margin-bottom: 6px; font-size: var(--fs-xl); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
 .lost-help { margin: -2px 0 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.lost-bus.is-ok { border-color: #1F7A45; }
+.lost-bus.is-unknown { border-color: #C98A00; }
+.lost-bus-check { display: flex; gap: 8px; align-items: flex-start; margin: 2px 0 0; font-size: var(--fs-sm); line-height: 1.4; font-weight: 600; }
+.lost-bus-check[hidden] { display: none; }
+.lost-bus-check::before { flex: none; display: grid; place-items: center; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; color: #FFFFFF; font-size: 12px; font-weight: 800; }
+.lost-bus-check.is-ok { color: #1F7A45; }
+.lost-bus-check.is-ok::before { content: "✓"; background: #1F7A45; }
+.lost-bus-check.is-unknown { color: #8A5D00; }
+.lost-bus-check.is-unknown::before { content: "!"; background: #C98A00; }
+[data-theme="dark"] .lost-bus-check.is-ok { color: #7FD3A2; }
+[data-theme="dark"] .lost-bus-check.is-unknown { color: #F2C14E; }
+@media (prefers-reduced-motion: no-preference) { .lost-bus-check:not([hidden]) { animation: helper-bubble 300ms cubic-bezier(.3, 1.4, .5, 1); transform-origin: 0 50%; } }
 .lost-label { margin: 4px 0 -4px; font-size: var(--fs-sm); font-weight: 700; }
 .lost-optional { font-weight: 400; color: var(--ink-3); }
 .lost-rows { display: grid; gap: 8px; }
