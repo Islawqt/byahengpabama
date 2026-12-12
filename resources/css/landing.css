@@ -627,3 +627,19 @@
     html.is-offline [data-eta], html.is-offline .bus-row-eta, html.is-offline .strip-bus { opacity: .55; }
     .is-no-signal, .is-no-signal:hover { background: #7A4A00 !important; border-color: #7A4A00 !important; color: #FFF7E6 !important; }
 }
+
+/* Computers: the whole hero, down to the route strip, fits the first screen.
+   On shorter screens (laptops, Windows at 125%) the bus photo and the gaps
+   shrink with the window height instead of pushing the route below the fold. */
+@layer components {
+    @media (min-width: 1024px) {
+        .stage-hero { padding-top: clamp(0px, calc(100svh - 820px), var(--s-4)); }
+        .stage-title { font-size: clamp(2rem, 5.6svh, 2.75rem); }
+        .stage-bus { width: clamp(340px, calc((100svh - 490px) * 1.6), 600px); margin-top: clamp(var(--s-2), 2svh, var(--s-5)); }
+        .stage-hero .hero-strip { margin-top: clamp(var(--s-2), calc(100svh - 860px), var(--s-5)); }
+        /* The notes keep a fixed gap, so a shorter bus never squeezes them together. */
+        .callout-a, .callout-b { top: 2%; }
+        .callout-c, .callout-d { top: calc(2% + 96px); }
+        .stage-actions { margin-top: var(--s-4); }
+    }
+}
