@@ -40,6 +40,7 @@ class SampleClear extends Command
                 ->delete();
             Announcement::whereIn('id', SampleRecord::idsFor(Announcement::class))->delete();
             LostItemReport::whereIn('id', SampleRecord::idsFor(LostItemReport::class))->delete();
+            \App\Models\Complaint::whereIn('id', SampleRecord::idsFor(\App\Models\Complaint::class))->delete();
             Bus::whereIn('id', $buses)->delete();
             User::whereIn('id', SampleRecord::idsFor(User::class))->delete();
             SampleRecord::query()->delete();

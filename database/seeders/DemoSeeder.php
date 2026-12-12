@@ -125,6 +125,8 @@ class DemoSeeder extends Seeder
 
         $this->announcements($users->first());
         $this->lostItems($buses);
+        // Complaints and an overdue lost item, so the admin bell has new and overdue items.
+        \App\Support\Sample\DemoInbox::seed();
 
         // Only in the demo database: on a real one these would mix with
         // real passengers' lookups and could not be told apart later.

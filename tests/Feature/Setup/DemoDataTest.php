@@ -158,10 +158,30 @@ test('demo:tick never runs on the real site', function () {
     $this->artisan('demo:tick')->assertFailed();
 });
 
-test('3 sample lost item reports, one at each stage, with no contact details', function () {
+test('4 sample lost item reports, every stage plus one overdue, with no contact details', function () {
     seedDemo();
 
-    expect(\App\Models\LostItemReport::orderBy('created_at')->pluck('status')->all())->toBe(['claimed', 'found', 'looking'])
+    expect(\App\Models\LostItemReport::orderBy('created_at')->pluck('status')->all())->toBe(['looking', 'claimed', 'found', 'looking'])
         ->and(\App\Models\LostItemReport::whereNotNull('contact')->count())->toBe(0)
-        ->and(\App\Models\LostItemReport::whereNotNull('bus_id')->count())->toBe(2);
+        ->and(\App\Models\LostItemReport::whereNotNull('bus_id')->count())->toBe(3);
+});
+
+test('demo admin bell has new and overdue items that match the demo data, with no contact details', function () {
+    seedDemo();
+    $admin = User::where('email', 'admin@demo.test')->first();
+    $u = \App\Support\AdminUpdates::for($admin);
+
+    expect($u['overdue'])->toBe(3)   // 2 complaints + 1 lost item past 3 days
+        ->and($u['unread'])->toBeGreaterThanOrEqual(4)
+        ->and(\App\Models\Complaint::whereNotNull('contact')->count())->toBe(0)
+        ->and(SampleRecord::idsFor(\App\Models\Complaint::class))->toHaveCount(6);
+
+    // Old ones get handled by the tick, so the overdue list never grows forever.
+    \App\Models\Complaint::query()->update(['created_at' => now()->subDays(8)]);
+    \App\Support\Sample\DemoInbox::tick();
+    expect(\App\Models\Complaint::whereIn('status', ['new', 'in_progress'])->count())->toBe(0);
+
+    // sample:clear removes them.
+    $this->artisan('sample:clear', ['--force' => true]);
+    expect(\App\Models\Complaint::count())->toBe(0);
 });

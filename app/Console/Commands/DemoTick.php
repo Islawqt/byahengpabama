@@ -80,6 +80,11 @@ class DemoTick extends Command
             $this->line(sprintf('Bus %s marked at %s', $report->bus->number, Str::ascii($report->checkpoint->name)));
         }
 
+        // Now and then a new complaint or lost item (the admin bell rings), and old ones get handled.
+        if ($ticket = \App\Support\Sample\DemoInbox::tick()) {
+            $this->line('New sample '.$ticket);
+        }
+
         // Keep two days of fake GPS points.
         BusLocation::whereIn('bus_id', $gpsBuses->pluck('id'))->where('recorded_at', '<', now()->subDays(2))->delete();
 
