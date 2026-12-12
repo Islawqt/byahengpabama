@@ -826,3 +826,8 @@ document.addEventListener('submit', (event) => {
     const back = () => { label.innerHTML = was; delete label.dataset.busy; button.classList.remove('is-no-signal'); };
     setTimeout(back, 3500);
 });
+
+// ---------- Arriving: cards fade up once ----------
+// <html class="fx-first"> lets the page's cards fade up in order when it
+// opens (motion.css). After that, live updates redraw lists without replaying it.
+setTimeout(() => document.documentElement.classList.remove('fx-first'), 1200);
