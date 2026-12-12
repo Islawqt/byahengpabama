@@ -156,6 +156,8 @@ test('demo:tick sends idle buses out from each terminal, one every 15 minutes', 
 test('demo:tick never runs on the real site', function () {
     config(['app.demo' => false]);
     $this->artisan('demo:tick')->assertFailed();
+});
+
 test('3 sample lost item reports, one at each stage, with no contact details', function () {
     seedDemo();
 
