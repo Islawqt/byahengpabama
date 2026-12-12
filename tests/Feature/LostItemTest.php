@@ -127,3 +127,8 @@ it('takes a phone number in any usual form, or an email instead', function () {
     $admin = User::factory()->admin()->create();
     $this->actingAs($admin)->get('/admin/lost-items')->assertSee('mailto:juan@gmail.com', false)->assertSee('Email juan@gmail.com');
 });
+
+it('links to the Lost items part of the Data Privacy page, which can light up', function () {
+    $this->get('/privacy')->assertOk()->assertSee('id="lost"', false)->assertSee('deleted 90 days after you send it');
+    expect(file_get_contents(resource_path('css/components.css')))->toContain('.privacy-section:target');
+});
