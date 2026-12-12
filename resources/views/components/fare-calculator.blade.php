@@ -22,6 +22,13 @@
         'denied' => __('Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.'),
         'failed' => __('Could not find your location. Pick your stop from the list.'),
         'finding' => __('Finding your location…'),
+        'total' => __('Total for :count people'),
+        'regular' => __('Regular'),
+        'listFrom' => __('All fares from :stop'),
+        'listHint' => __('To start from another stop, change “Where will you get on?” above.'),
+        'listHead' => __('Going to'),
+        'listRegular' => __('Regular'),
+        'listDiscount' => __('Discounted'),
     ];
 @endphp
 @if ($first)
@@ -47,6 +54,20 @@
                     <label><input class="choice-input" type="radio" name="type" value="{{ $value }}" @checked($type === $value) data-fc="type"><span class="segment">{{ $label }}</span></label>
                 @endforeach
             </div>
+        </fieldset>
+        {{-- How many are riding: the total is worked out below each fare. --}}
+        <fieldset class="fieldset fare-people" data-fc="people" hidden>
+            <legend class="field-label">{{ __('How many are riding?') }}</legend>
+            @foreach (['regular' => [__('Regular'), __('Full fare'), 1], 'discount' => [__('Student, senior or PWD'), __('20% off, show your ID'), 0]] as $key => [$label, $note, $start])
+                <div class="people-row">
+                    <span class="people-label">{{ $label }}<small>{{ $note }}</small></span>
+                    <span class="stepper">
+                        <button type="button" class="stepper-btn" data-step="-1" data-for="{{ $key }}" aria-label="{{ __('One less') }}: {{ $label }}">−</button>
+                        <output class="stepper-value num" data-count="{{ $key }}">{{ $start }}</output>
+                        <button type="button" class="stepper-btn" data-step="1" data-for="{{ $key }}" aria-label="{{ __('One more') }}: {{ $label }}">+</button>
+                    </span>
+                </div>
+            @endforeach
         </fieldset>
     </div>
     <output class="fare-calc-result" data-fc="result" aria-live="polite"></output>
