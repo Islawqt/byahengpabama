@@ -11,12 +11,12 @@ use Illuminate\Support\Str;
  */
 class LostItemReport extends Model
 {
+    /** What passengers pick, each with a short hint ("umbrella" was folded into "other"). */
     public const ITEMS = [
-        'bag' => 'Bag',
-        'phone' => 'Phone',
-        'wallet' => 'Wallet or ID',
-        'umbrella' => 'Umbrella',
-        'other' => 'Something else',
+        'bag' => ['Bag', 'Backpack, handbag, plastic bag'],
+        'phone' => ['Phone', 'Or charger, earphones'],
+        'wallet' => ['Wallet or ID', 'Cards, money, documents'],
+        'other' => ['Something else', 'Umbrella, clothes, others'],
     ];
 
     public const TIMES = [
@@ -31,10 +31,10 @@ class LostItemReport extends Model
         'claimed' => 'Claimed',
     ];
 
-    /** Reports, with the phone number, are kept 90 days (Data Privacy page), then deleted. */
+    /** Reports, with the phone number or email, are kept 90 days (Data Privacy page), then deleted. */
     public const KEEP_DAYS = 90;
 
-    protected $fillable = ['item', 'bus_route_id', 'time_of_day', 'bus_id', 'description', 'phone', 'status', 'locale'];
+    protected $fillable = ['item', 'bus_route_id', 'time_of_day', 'bus_id', 'description', 'contact', 'status', 'locale'];
 
     public static function pruneOld(): void
     {
@@ -65,7 +65,38 @@ class LostItemReport extends Model
 
     public function itemLabel(): string
     {
-        return self::ITEMS[$this->item] ?? $this->item;
+        return self::ITEMS[$this->item][0] ?? ucfirst((string) $this->item);
+    }
+
+    public function contactIsEmail(): bool
+    {
+        return str_contains((string) $this->contact, '@');
+    }
+
+    /** tel: or mailto: link for the Call / Email button. */
+    public function contactLink(): ?string
+    {
+        if (blank($this->contact)) {
+            return null;
+        }
+
+        return $this->contactIsEmail() ? 'mailto:'.$this->contact : 'tel:'.preg_replace('/[^0-9+]/', '', $this->contact);
+    }
+
+    /**
+     * A Philippine mobile number as staff dial it (0917 123 4567), from
+     * 917…, 0917… or +63 917…; null if it isn't one.
+     */
+    public static function normalizePhone(string $raw): ?string
+    {
+        $digits = preg_replace('/\D/', '', $raw);
+        $digits = match (true) {
+            str_starts_with($digits, '63') && strlen($digits) === 12 => '0'.substr($digits, 2),
+            str_starts_with($digits, '9') && strlen($digits) === 10 => '0'.$digits,
+            default => $digits,
+        };
+
+        return preg_match('/^09\d{9}$/', $digits) ? substr($digits, 0, 4).' '.substr($digits, 4, 3).' '.substr($digits, 7) : null;
     }
 
     public function timeLabel(): string

@@ -2401,26 +2401,70 @@
 /* Send a parcel page: plain list with dots. */
 .padala-list { display: grid; gap: var(--s-2); margin: 0; padding-left: 1.2em; list-style: disc; line-height: 1.5; }
 
-/* Lost something?: one step at a time (resources/js/lost.js). Without the
-   script every step shows, stacked, with one Send button. */
-.lost-form .lost-step + .lost-step { margin-top: var(--s-6); }
-.lost-form.is-stepped .lost-step + .lost-step { margin-top: 0; }
-.lost-step[hidden] { display: none; }
-.lost-progress { margin-bottom: var(--s-4); }
-.lost-progress[hidden] { display: none; }
-.lost-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.lost-bar span { display: block; width: 25%; height: 100%; border-radius: inherit; background: var(--brand); transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
-.lost-progress .field-hint { margin-top: 6px; }
-.lost-actions { display: flex; gap: var(--s-2); justify-content: flex-end; }
-.lost-actions .btn-lg { flex: 1; }
-.lost-actions [hidden] { display: none; }
-.lost-privacy { display: flex; gap: 6px; align-items: flex-start; }
-.lost-privacy svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
-.lost-sent { text-align: center; }
-.lost-sent-icon { display: flex; justify-content: center; }
-.lost-sent-icon svg { width: 44px; height: 44px; color: var(--ok, #1f8a4c); }
-.lost-ticket { margin: 4px 0 0; font-size: 1.6rem; font-weight: 800; letter-spacing: .06em; }
-@media (prefers-reduced-motion: reduce) { .lost-bar span { transition: none; } }
+/* Lost something?: a booking-style form (resources/js/lost.js). Header
+   bar, four-part progress, radio rows, pills, Back / Continue that stay put.
+   Without the script every step shows, stacked, with one Send button. */
+.lost-form { margin-top: var(--s-5); border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--surface); overflow: hidden; }
+.lost-head { display: flex; align-items: center; gap: var(--s-2); padding: 12px var(--s-4); border-bottom: 1px solid var(--border); }
+.lost-head img { flex: none; }
+.lost-head-title { margin: 0; font-size: var(--fs-md); font-weight: 700; }
+.lost-close { margin-left: auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--ink-2); }
+.lost-close:hover { background: var(--surface-2); }
+.lost-close svg { width: 20px; height: 20px; }
+.lost-body { display: grid; gap: var(--s-4); padding: var(--s-4); }
+.lost-progress[hidden], .lost-step[hidden], .lost-tags[hidden], .lost-input[hidden], .lost-foot [hidden] { display: none; }
+.lost-progress { display: grid; gap: 8px; }
+.lost-seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.lost-seg i { height: 4px; border-radius: 2px; background: var(--surface-2); transition: background-color 280ms ease-out; }
+.lost-seg i.on { background: var(--brand); }
+.lost-meta { display: flex; justify-content: space-between; margin: 0; font-size: var(--fs-xs); color: var(--ink-3); }
+.lost-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.lost-tag { min-height: 32px; padding: 4px 10px; border: 0; border-radius: var(--r-sm); background: var(--surface-2); color: var(--ink-2); font: inherit; font-size: var(--fs-xs); font-weight: 600; cursor: pointer; }
+.lost-tag::after { content: " ✎"; color: var(--brand-text); }
+.lost-step { display: grid; gap: var(--s-3); min-width: 0; margin: 0; padding: 0; border: 0; }
+.lost-form:not(.is-stepped) .lost-step + .lost-step { padding-top: var(--s-5); border-top: 1px solid var(--border); }
+.lost-q { padding: 0; margin-bottom: 6px; font-size: var(--fs-xl); font-weight: 800; line-height: 1.25; letter-spacing: -.01em; }
+.lost-help { margin: -2px 0 0; font-size: var(--fs-sm); color: var(--ink-2); }
+.lost-label { margin: 4px 0 -4px; font-size: var(--fs-sm); font-weight: 700; }
+.lost-optional { font-weight: 400; color: var(--ink-3); }
+.lost-rows { display: grid; gap: 8px; }
+.lost-row { position: relative; display: flex; }
+.lost-row-box { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); cursor: pointer; transition: border-color 150ms, background-color 150ms; }
+.lost-row-box b { display: block; font-weight: 700; }
+.lost-row-box small { display: block; font-size: var(--fs-xs); color: var(--ink-3); }
+.lost-radio { flex: none; width: 20px; height: 20px; border: 2px solid var(--border-strong); border-radius: 50%; transition: border-width 150ms, border-color 150ms; }
+.choice-input:checked + .lost-row-box { border-color: var(--brand); background: var(--brand-tint); }
+.choice-input:checked + .lost-row-box .lost-radio { border: 6px solid var(--brand); }
+.lost-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.lost-pills > label { position: relative; display: flex; }
+.lost-pill { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--r-md); font-weight: 600; cursor: pointer; transition: border-color 150ms, background-color 150ms; }
+.choice-input:checked + .lost-pill { border-color: var(--brand); background: var(--brand-tint); color: var(--brand-text); }
+.choice-input:focus-visible + .lost-row-box, .choice-input:focus-visible + .lost-pill, .lost-switch .choice-input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
+.lost-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: var(--r-md); background: var(--surface-2); }
+.lost-switch > label { position: relative; display: flex; }
+.lost-switch span { display: flex; flex: 1; align-items: center; justify-content: center; gap: 6px; min-height: 40px; border-radius: var(--r-sm); color: var(--ink-2); font-weight: 600; cursor: pointer; }
+.lost-switch svg { width: 18px; height: 18px; }
+.lost-switch .choice-input:checked + span { background: var(--surface); color: var(--ink); box-shadow: 0 0 0 1px var(--border-strong); }
+.lost-input { position: relative; display: flex; align-items: center; }
+.lost-prefix { position: absolute; left: 14px; color: var(--ink-3); font-weight: 600; pointer-events: none; }
+.lost-input:has(.lost-prefix) .input { padding-left: 52px; }
+.lost-privacy { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: var(--r-md); background: var(--surface-2); color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; text-decoration: none; }
+.lost-privacy span { flex: 1; }
+.lost-privacy svg { width: 18px; height: 18px; flex: none; }
+.lost-privacy svg:first-child { color: var(--ok); }
+.lost-privacy:hover { color: var(--ink); }
+.lost-foot { position: sticky; bottom: 0; display: flex; gap: var(--s-2); padding: 12px var(--s-4); border-top: 1px solid var(--border); background: var(--surface); }
+.lost-foot .btn-primary { flex: 1; }
+.lost-done { display: flex; gap: 12px; align-items: center; }
+.lost-done > svg { width: 32px; height: 32px; flex: none; color: var(--ok); }
+.lost-done .lost-help { margin: 2px 0 0; }
+.lost-done .lost-q { font-size: var(--fs-lg); margin: 0; }
+.lost-receipt { margin: 0; border: 1px solid var(--border); border-radius: var(--r-md); }
+.lost-receipt > div { display: flex; justify-content: space-between; gap: var(--s-3); padding: 10px 14px; border-top: 1px solid var(--border); }
+.lost-receipt > div:first-child { border-top: 0; }
+.lost-receipt dt { color: var(--ink-3); font-size: var(--fs-sm); }
+.lost-receipt dd { margin: 0; font-weight: 700; text-align: right; }
+.lost-receipt dd.num { letter-spacing: .04em; }
+.lost-status { color: var(--warn); }
+@media (prefers-reduced-motion: reduce) { .lost-seg i, .lost-row-box, .lost-pill, .lost-radio { transition: none; } }
 .helper-cta { display: flex; width: fit-content; margin-top: 10px; color: #fff; text-decoration: none; }
-.lost-step legend.field-label, .lost-step > .field > .field-label { font-size: var(--fs-lg); font-weight: 700; margin-bottom: var(--s-2); }
-.lost-step .choice { font-size: var(--fs-md, 1rem); overflow-wrap: normal; }

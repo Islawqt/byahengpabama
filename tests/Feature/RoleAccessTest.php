@@ -40,7 +40,7 @@ function fillUri(string $uri): string
         'fareSchedule' => FareSchedule::first()->id,
         'announcement' => Announcement::create(['title' => 't', 'body' => 'b', 'category' => 'Advisory'])->id,
         'complaint' => Complaint::create(['category' => 'other', 'details' => 'Test complaint'])->id,
-        'lostItem' => \App\Models\LostItemReport::create(['item' => 'bag', 'bus_route_id' => BusRoute::first()->id, 'time_of_day' => 'morning', 'description' => 'Test bag', 'phone' => '09171234567'])->id,
+        'lostItem' => \App\Models\LostItemReport::create(['item' => 'bag', 'bus_route_id' => BusRoute::first()->id, 'time_of_day' => 'morning', 'description' => 'Test bag', 'contact' => '0917 123 4567'])->id,
         'report' => \App\Models\CheckpointReport::create(['bus_id' => Bus::factory()->create()->id, 'bus_route_id' => BusRoute::first()->id, 'checkpoint_id' => Checkpoint::first()->id, 'reported_at' => now()])->id,
         'file' => 'byahengpabama-2026-01-01-0000.sql',
     }, $uri);

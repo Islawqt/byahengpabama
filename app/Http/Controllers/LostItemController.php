@@ -34,8 +34,9 @@ class LostItemController extends Controller
             'time_of_day' => ['required', Rule::in(array_keys(LostItemReport::TIMES))],
             'bus_id' => ['nullable', 'integer', Rule::exists('buses', 'id')],
             'description' => ['required', 'string', 'min:3', 'max:500'],
-            // Philippine mobile or landline: digits, spaces, + and dashes, 7 to 13 digits.
-            'phone' => ['required', 'string', 'max:20', 'regex:/^\+?[\d\s-]{7,20}$/'],
+            'contact_type' => ['required', Rule::in(['phone', 'email'])],
+            'phone' => ['exclude_unless:contact_type,phone', 'required', 'string', 'max:20'],
+            'email' => ['exclude_unless:contact_type,email', 'required', 'email:filter', 'max:120'],
             // A hidden field people never see: bots that fill every box are turned away.
             'website' => ['prohibited'],
         ], [
@@ -44,18 +45,29 @@ class LostItemController extends Controller
             'time_of_day.required' => __('Pick the time of your trip.'),
             'description.required' => __('Describe the item so staff can recognize it.'),
             'description.min' => __('Describe the item so staff can recognize it.'),
-            'phone.required' => __('Enter your phone number so staff can call you.'),
-            'phone.regex' => __('Enter a phone number, for example 0917 123 4567.'),
+            'phone.required' => __('Enter your mobile number so staff can reach you.'),
+            'email.required' => __('Enter your email so staff can reach you.'),
+            'email.email' => __('Enter an email, for example juan@gmail.com.'),
         ]);
-        unset($data['website']);
 
-        // On the shared demo site, phone numbers are never kept.
+        if ($data['contact_type'] === 'phone') {
+            $phone = LostItemReport::normalizePhone($data['phone']);
+            if ($phone === null) {
+                return back()->withInput()->withErrors(['phone' => __('Enter a mobile number, for example 0917 123 4567.')]);
+            }
+            $data['contact'] = $phone;
+        } else {
+            $data['contact'] = mb_strtolower(trim($data['email']));
+        }
+        unset($data['website'], $data['phone'], $data['email'], $data['contact_type']);
+
+        // On the shared demo site, contact details are never kept.
         if (config('app.demo')) {
-            $data['phone'] = null;
+            $data['contact'] = null;
         }
 
         // The same report sent twice (double tap, weak signal): one ticket.
-        $same = LostItemReport::where('description', $data['description'])->where('phone', $data['phone'])
+        $same = LostItemReport::where('description', $data['description'])->where('contact', $data['contact'])
             ->where('created_at', '>=', now()->subMinutes(10))->first();
 
         $report = $same ?? LostItemReport::create($data + ['locale' => app()->getLocale(), 'status' => 'looking']);
@@ -65,8 +77,8 @@ class LostItemController extends Controller
 
     public function sent(Request $request): View|RedirectResponse
     {
-        $ticket = $request->session()->get('lost_ticket');
+        $report = LostItemReport::with('route.checkpoints')->firstWhere('ticket', (string) $request->session()->get('lost_ticket'));
 
-        return $ticket ? view('lost.sent', ['ticket' => $ticket]) : redirect()->route('lost.create');
+        return $report ? view('lost.sent', ['report' => $report]) : redirect()->route('lost.create');
     }
 }

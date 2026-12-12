@@ -20,7 +20,8 @@ class TranslationKeys
         'Overcharging', 'Rude driver or conductor', 'Reckless driving', 'Bus did not stop', 'Something else',
         'New', 'In progress', 'Resolved',
         // Lost something? form (App\Models\LostItemReport)
-        'Bag', 'Phone', 'Wallet or ID', 'Umbrella', 'Morning', 'Afternoon', 'Evening', 'Looking', 'Found', 'Claimed',
+        'Bag', 'Phone', 'Wallet or ID', 'Morning', 'Afternoon', 'Evening', 'Looking', 'Found', 'Claimed',
+        'Backpack, handbag, plastic bag', 'Or charger, earphones', 'Cards, money, documents', 'Umbrella, clothes, others',
     ];
 
     private const SKIP = ['admin/', 'layouts/admin', 'layouts/staff', 'profile/', 'styleguide', 'inspector.blade'];
