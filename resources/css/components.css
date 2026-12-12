@@ -2100,6 +2100,10 @@
     @media (prefers-reduced-motion: no-preference) {
         .route-map-stop-dot.is-waiting { scale: 0; }
         .route-map-stop-dot.is-popping { animation: map-dot-pop 360ms cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+        /* Its line grows out from the route, then the name appears. */
+        .route-map-stop-dot.is-popping .route-map-rib i { animation: map-rib-grow 280ms cubic-bezier(0.2, 0.8, 0.2, 1) 90ms backwards; }
+        .route-map-stop-dot.is-popping .route-map-rib b,
+        .route-map-stop-dot.is-popping .route-map-name { animation: map-name-in 300ms cubic-bezier(0.3, 1.5, 0.6, 1) 260ms backwards; }
         .route-map.is-drawing .route-map-chip { opacity: 0; }
         .route-map.is-landing .route-map-chip { animation: map-tag-in 380ms cubic-bezier(0.3, 1.5, 0.6, 1) backwards; animation-delay: calc(var(--i, 0) * 60ms); }
         .route-map.is-landing .route-map-chip.is-next { animation: map-pin-drop 520ms cubic-bezier(0.3, 1.2, 0.5, 1) backwards; }
@@ -2120,7 +2124,9 @@
         .route-map-me.is-found { animation: map-dot-pop 460ms cubic-bezier(0.3, 1.6, 0.6, 1) both; }
         .route-map-me.is-found::after { content: ""; position: absolute; inset: 0; border: 2px solid #1A73E8; border-radius: 50%; animation: map-here-ring 1.1s ease-out 3; }
     }
-    @keyframes map-dot-pop { from { scale: 0; } }
+    @keyframes map-rib-grow { from { transform: scaleX(0); } }
+@keyframes map-name-in { from { opacity: 0; transform: scale(0.7); } }
+@keyframes map-dot-pop { from { scale: 0; } }
     @keyframes map-tag-in { from { opacity: 0; scale: 0.3; } }
     @keyframes map-pin-drop { 0% { opacity: 0; translate: 0 -22px; } 55% { opacity: 1; translate: 0 3px; } 100% { translate: 0 0; } }
     @keyframes map-here-ring { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 3.2; } }
@@ -2290,7 +2296,41 @@
 
     /* The map comes first and is big, like a map app. */
     .route-card.is-hero-map .route-map-canvas { height: clamp(320px, 52dvh, 560px); }
-    .route-map-stop-dot.is-shed { width: 11px; height: 11px; border-radius: 3px; background: #2E9D5B; border-color: var(--surface); }
+    /* "On the road now" (Home) and "Along the route": a square map, like a map tile. */
+    .hero-live .route-map, .route-card.is-hero-map .route-map { width: 100%; max-width: 620px; margin-inline: auto; }
+    .hero-live .route-map-canvas, .route-card.is-hero-map .route-map-canvas { height: auto; aspect-ratio: 1 / 1; }
+    /* Their map key sits under the square, so it never covers the route. */
+    .hero-live .route-map-key, .route-card.is-hero-map .route-map-key { position: static; max-width: none; justify-content: center; border-radius: 0; box-shadow: none; border-top: 1px solid var(--border); background: #FFFFFF; }
+
+    /* A waiting shed sits off the line: its mark is the square at the end of its dashed line. */
+    .route-map-stop-dot.is-shed { width: 8px; height: 8px; margin: 4px; border: 0; background: transparent; box-shadow: none; }
+    .route-map-stop-dot.is-shed.is-here { width: 16px; height: 16px; margin: 0; border: 3px solid #FFFFFF; background: #1A73E8; box-shadow: 0 0 0 6px rgb(26 115 232 / 0.25), 0 1px 3px rgb(0 0 0 / 0.35); }
+    .route-map-stop-dot.is-shed.is-selected { background: var(--brand); border-radius: 50%; }
+
+    /* Stop names on short horizontal lines (route-map.js). The map is light in both themes. */
+    .route-map-rib {
+        position: absolute; top: 50%; display: flex; align-items: center;
+        white-space: nowrap; translate: 0 -50%; pointer-events: auto;
+        color: #1A1A1A; font-family: var(--font-heading); font-size: 12px; font-weight: 700; line-height: 1;
+    }
+    .route-map-rib i { display: block; flex: none; width: 24px; height: 2px; background: #6E655E; transition: width 200ms ease; }
+    .route-map-rib b { display: none; flex: none; }
+    .route-map-name { padding: 2px 4px; text-shadow: 0 0 3px #FFFFFF, 0 0 3px #FFFFFF, 0 0 3px #FFFFFF, 0 0 2px #FFFFFF; }
+    .route-map-rib.is-left { right: 100%; flex-direction: row-reverse; }
+    .route-map-rib.is-left i { transform-origin: right center; }
+    .route-map-rib.is-right { left: 50%; }
+    .route-map-rib.is-right i { width: 20px; background: repeating-linear-gradient(90deg, #1F7A45 0 4px, transparent 4px 7px); transform-origin: left center; }
+    .route-map-rib.is-right b { display: block; width: 9px; height: 9px; border-radius: 2px; background: #1F7A45; box-shadow: 0 0 0 1.5px #FFFFFF; }
+    .route-map-rib.is-right .route-map-name { font-weight: 600; color: #3A3532; }
+    .route-map-rib.is-end { left: 100%; }
+    .route-map-rib.is-end i { width: 2px; background: none; }
+    .route-map-rib.is-end .route-map-name { font-size: 13px; font-weight: 800; }
+    .route-map-rib.is-left.is-long i { width: 58px; }
+    .route-map-rib.is-right.is-long i { width: 54px; }
+    .route-map-rib.is-quiet .route-map-name { display: none; }
+    .route-map-stop-dot.is-selected .route-map-name { color: var(--brand); }
+    .route-map-stop-dot.is-selected .route-map-rib b { background: var(--brand); }
+    .route-map-stop-dot.is-off-trip .route-map-rib { opacity: .55; }
 
     /* Map key, bottom left inside the map. The map is light in both themes. */
     .route-map-key {
@@ -2302,8 +2342,14 @@
         pointer-events: none;
     }
     .route-map-key li { display: inline-flex; align-items: center; gap: 6px; }
-    .route-map-key .route-map-key-dot { margin: 0; cursor: default; flex: none; }
-    .route-map-key .route-map-key-dot::after { content: none; }
+    .route-map-key-mark { display: inline-flex; align-items: center; flex: none; }
+    .route-map-key-mark i { display: block; width: 12px; height: 2px; background: #6E655E; }
+    .route-map-key-mark b { display: block; width: 10px; height: 10px; border: 2.5px solid #1A1A1A; border-radius: 50%; background: #FFFFFF; box-sizing: border-box; }
+    .route-map-key-mark.is-end i { display: none; }
+    .route-map-key-mark.is-end b { width: 13px; height: 13px; border-width: 3px; }
+    .route-map-key-mark.is-stop { flex-direction: row-reverse; }
+    .route-map-key-mark.is-shed i { background: repeating-linear-gradient(90deg, #1F7A45 0 3px, transparent 3px 5px); }
+    .route-map-key-mark.is-shed b { width: 9px; height: 9px; border: 0; border-radius: 2px; background: #1F7A45; }
     .route-map-key-bus { display: inline-grid; place-items: center; width: 18px; height: 18px; border-radius: 5px; background: var(--brand); color: #FFFFFF; }
     .route-map-key-bus svg { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
     .route-map-stop-dot.is-off-trip { opacity: .45; }

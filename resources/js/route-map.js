@@ -11,10 +11,11 @@
  * - Home shows every bus on the road. Track a bus, once a stop is picked,
  *   shows only the next bus to that stop (with its ETA) and the stop as a
  *   blue dot, like a map app's "you are here".
- * - No names of our own: the map pictures already name the towns, so we only
- *   add small dots and small bus tags centred on the red line, which keep the
- *   map's own place names readable. A station's name shows in the card below
- *   when it is tapped.
+ * - A plain, light map without place names, so the route stands out. Each
+ *   stop gets a short horizontal line with its name: checkpoints to the left
+ *   (a dot on the red line), waiting sheds to the right (a green square at
+ *   the end of a dashed line), terminals named beside their ring. Names that
+ *   would overlap get a longer line, or only the line if still crowded.
  * - Falls back to the plain line diagram (no map pictures) when the phone
  *   saves data, is offline, or the map cannot load.
  * - The bus section is replaced every 30 s (tracker.js); the same map moves
@@ -78,9 +79,8 @@ async function roadFor(url) {
 
 /* ---------- Map pictures: CARTO Voyager with its key, else OpenStreetMap ---------- */
 
-// CARTO comes in two layers: the map, and its place names on top. The names
-// go in their own pane above the red line (but under the dots and bus tags),
-// so the line never hides a town's name.
+// CARTO "light" without place names: our own stop names are the only names,
+// so nothing fights with them.
 function cartoUrl(style, key) {
     return `https://basemaps.cartocdn.com/rastertiles/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(key)}`;
 }
@@ -93,14 +93,8 @@ function setTiles() {
     const key = tileState.osm ? null : data.tiles?.key;
     const credit = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
     if (key) {
-        if (!map.getPane('labels')) {
-            map.createPane('labels');
-            map.getPane('labels').style.zIndex = 450; // over the line (400), under the markers (600)
-            map.getPane('labels').style.pointerEvents = 'none';
-        }
         tiles = [
-            L.tileLayer(cartoUrl('voyager_nolabels', key), { maxZoom: 18, attribution: `${credit}, © <a href="https://carto.com/attribution/">CARTO</a>` }),
-            L.tileLayer(cartoUrl('voyager_only_labels', key), { maxZoom: 18, pane: 'labels' }),
+            L.tileLayer(cartoUrl('light_nolabels', key), { maxZoom: 18, attribution: `${credit}, © <a href="https://carto.com/attribution/">CARTO</a>` }),
         ];
     } else {
         tiles = [L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: credit })];
@@ -167,8 +161,8 @@ function bounds() {
     return L.latLngBounds(data.stops.map((s) => [s.lat, s.lng]));
 }
 
-// Small even margins: tags sit on the line, so nothing sticks out to one side.
-const FIT = { padding: [32, 32] };
+// Room on both sides for the stop names (checkpoints left, sheds right).
+const FIT = { paddingTopLeft: [104, 30], paddingBottomRight: [96, 30] };
 
 function drawInfo() {
     const box = current?.querySelector('[data-route-map-info]');
@@ -200,8 +194,47 @@ function drawInfo() {
         ${canPick ? `<button type="button" class="btn btn-secondary btn-sm mt-3" data-route-map-pick="${stop.id}">${esc(data.t.show)}</button>` : ''}`;
 }
 
+/** Stop names that overlap: a longer line first, then only the line. */
+// Measured without transforms, so it also works while the names are still hidden for the intro.
+function box(rib) {
+    const name = rib.querySelector('.route-map-name');
+    const btn = rib.parentElement;
+    const at = btn.parentElement.getBoundingClientRect();
+    const left = at.left + btn.offsetLeft + rib.offsetLeft + name.offsetLeft;
+    const top = at.top + btn.offsetTop + rib.offsetTop + name.offsetTop;
+    return { left, top, right: left + name.offsetWidth, bottom: top + name.offsetHeight };
+}
+
+function declutterNames() {
+    const kept = { left: [], right: [] };
+    const hit = (a, b) => !(a.right + 3 < b.left || b.right + 3 < a.left || a.bottom + 1 < b.top || b.bottom + 1 < a.top);
+    // Terminals always keep their names, then checkpoints, then waiting sheds.
+    const rank = (rib) => (rib.classList.contains('is-end') ? 0 : rib.classList.contains('is-left') ? 1 : 2);
+    const ribs = layers.stops.map((m) => m.getElement()?.querySelector('.route-map-rib')).filter(Boolean)
+        .sort((a, b) => rank(a) - rank(b));
+    ribs.forEach((rib) => {
+        rib.classList.remove('is-long', 'is-quiet');
+        const side = rib.classList.contains('is-left') ? 'left' : 'right';
+        if (rank(rib) === 0) {
+            kept.right.push(box(rib));
+            kept.left.push(box(rib));
+            return;
+        }
+        if (kept[side].some((k) => hit(box(rib), k))) {
+            rib.classList.add('is-long');
+            if (kept[side].some((k) => hit(box(rib), k))) {
+                rib.classList.remove('is-long');
+                rib.classList.add('is-quiet');
+                return;
+            }
+        }
+        kept[side].push(box(rib));
+    });
+}
+
 function declutter() {
     if (!layers) return;
+    declutterNames();
     // Bus tags that overlap each other: keep the first, fade the rest until you zoom in.
     const kept = [];
     const hit = (a, b) => !(a.right + 2 < b.left || b.right + 2 < a.left || a.bottom + 2 < b.top || b.bottom + 2 < a.top);
@@ -469,7 +502,11 @@ function drawRoute() {
     const last = data.stops.length - 1;
     const stops = data.stops.map((stop, i) => {
         const end = i === 0 || i === last;
-        const icon = L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8], html: `<button type="button" class="route-map-stop-dot${end ? ' is-end' : ''}${stop.shed ? ' is-shed' : ''}${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}"></button>` });
+        // The name on a short horizontal line: sheds right, checkpoints left, terminals beside the ring.
+        const side = stop.shed ? 'is-right' : (end ? 'is-end' : 'is-left');
+        const name = stop.shed ? stop.name.replace(/\s+waiting shed$/i, '') : stop.name;
+        const rib = `<span class="route-map-rib ${side}" aria-hidden="true"><i></i><b></b><span class="route-map-name">${esc(name)}</span></span>`;
+        const icon = L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8], html: `<button type="button" class="route-map-stop-dot${end ? ' is-end' : ''}${stop.shed ? ' is-shed' : ''}${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}">${rib}</button>` });
         return L.marker([stop.lat, stop.lng], { icon, keyboard: false, title: stop.name }).addTo(map)
             .on('click', () => select(stop.id));
     });
@@ -518,8 +555,8 @@ async function show(card) {
         holder = document.createElement('div');
         holder.className = 'route-map';
         // Map key: what each mark means (same marks as on the map).
-        const key = [['is-end', data.t.lTerminal], ['', data.t.lStop], ['is-shed', data.t.lShed]]
-            .map(([cls, label]) => `<li><span class="route-map-key-dot route-map-stop-dot ${cls}" aria-hidden="true"></span>${esc(label)}</li>`).join('')
+        const key = [['is-end', data.t.lTerminal], ['is-stop', data.t.lStop], ['is-shed', data.t.lShed]]
+            .map(([cls, label]) => `<li><span class="route-map-key-mark ${cls}" aria-hidden="true"><i></i><b></b></span>${esc(label)}</li>`).join('')
             + `<li><span class="route-map-key-bus" aria-hidden="true">${BUS_ICON}</span>${esc(data.t.lBus)}</li>`;
         holder.innerHTML = `<div class="route-map-canvas"></div><button type="button" class="route-map-full" data-route-map-full hidden>← ${esc(data.t.full)}</button>`
             + `<ul class="route-map-key" aria-label="${esc(data.t.legend)}">${key}</ul>`;
