@@ -200,7 +200,7 @@ function box(rib) {
     const name = rib.querySelector('.route-map-name');
     const btn = rib.parentElement;
     const at = btn.parentElement.getBoundingClientRect();
-    const left = at.left + btn.offsetLeft + rib.offsetLeft + name.offsetLeft;
+    const left = at.left + btn.offsetLeft + Number(btn.dataset.aside || 0) + rib.offsetLeft + name.offsetLeft;
     const top = at.top + btn.offsetTop + rib.offsetTop + name.offsetTop;
     return { left, top, right: left + name.offsetWidth, bottom: top + name.offsetHeight };
 }
@@ -214,7 +214,8 @@ function declutterNames() {
         .sort((a, b) => rank(a) - rank(b));
     ribs.forEach((rib) => {
         rib.classList.remove('is-long', 'is-quiet');
-        const side = rib.classList.contains('is-left') ? 'left' : 'right';
+        const swapped = rib.parentElement.classList.contains('is-swap');
+        const side = rib.classList.contains('is-left') !== swapped ? 'left' : 'right';
         if (rank(rib) === 0) {
             kept.right.push(box(rib));
             kept.left.push(box(rib));
@@ -232,9 +233,66 @@ function declutterNames() {
     });
 }
 
+/*
+ * A bus tag never covers a stop: the stop (its dot, line and name) slides
+ * sideways on a longer line until it clears the tag, and slides back when the
+ * bus leaves. Checkpoints and terminals slide left (a terminal's name flips to
+ * the left too), sheds slide right; at the edge of the map, the other way.
+ */
+function stepAside() {
+    const holderBox = map.getContainer().getBoundingClientRect();
+    const tags = layers.chips.map((c) => c.getElement()?.firstElementChild)
+        .filter((el) => el && !el.classList.contains('is-hidden'))
+        .map((el) => el.getBoundingClientRect());
+    layers.stops.forEach((m) => {
+        const btn = m.getElement()?.firstElementChild;
+        const rib = btn?.querySelector('.route-map-rib');
+        if (!btn || !rib) return;
+        const at = m.getElement().getBoundingClientRect();
+        const cx = at.left + at.width / 2;
+        const cy = at.top + at.height / 2;
+        const end = rib.classList.contains('is-end');
+        const shed = rib.classList.contains('is-right');
+        const w = rib.offsetWidth;
+        // What the stop covers when it sits in its own spot.
+        const span = shed ? [cx - 6, cx + 6 + w] : end ? [cx - 10, cx + 10 + w] : [cx - 10 - w, cx + 10];
+        const covering = tags.filter((t) => t.bottom > cy - 10 && t.top < cy + 10 && t.right > span[0] && t.left < span[1]);
+        let shift = 0;
+        let swap = false;
+        if (covering.length) {
+            const leftNeed = Math.max(...covering.map((t) => cx - t.left + 12));
+            const rightNeed = Math.max(...covering.map((t) => t.right + 12 - cx));
+            // Room on each side for the dot and, when its name goes that way, the name.
+            const fitsLeft = cx - leftNeed - (shed ? 8 : w + 10) > holderBox.left + 4;
+            const fitsRight = cx + rightNeed + (shed ? w + 8 : end ? w + 10 : w + 10) < holderBox.right - 4;
+            if (shed) {
+                if (fitsRight || !fitsLeft) shift = rightNeed;
+                else { shift = -leftNeed; swap = true; }
+            } else if (fitsLeft || !fitsRight) {
+                shift = -leftNeed;
+            } else {
+                shift = rightNeed;
+                swap = !end;
+            }
+        }
+        shift = Math.round(shift);
+        btn.dataset.aside = String(shift);
+        btn.style.setProperty('--aside', `${shift}px`);
+        btn.style.setProperty('--aside-w', `${Math.max(0, Math.abs(shift) - (end ? 9 : 7))}px`);
+        btn.classList.toggle('is-aside-l', shift < 0);
+        btn.classList.toggle('is-aside-r', shift > 0);
+        btn.classList.toggle('is-swap', swap);
+    });
+}
+
 function declutter() {
     if (!layers) return;
+    declutterChips();
+    stepAside();
     declutterNames();
+}
+
+function declutterChips() {
     // Bus tags that overlap each other: keep the first, fade the rest until you zoom in.
     const kept = [];
     const hit = (a, b) => !(a.right + 2 < b.left || b.right + 2 < a.left || a.bottom + 2 < b.top || b.bottom + 2 < a.top);
@@ -505,7 +563,7 @@ function drawRoute() {
         // The name on a short horizontal line: sheds right, checkpoints left, terminals beside the ring.
         const side = stop.shed ? 'is-right' : (end ? 'is-end' : 'is-left');
         const name = stop.shed ? stop.name.replace(/\s+waiting shed$/i, '') : stop.name;
-        const rib = `<span class="route-map-rib ${side}" aria-hidden="true"><i></i><b></b><span class="route-map-name">${esc(name)}</span></span>`;
+        const rib = `<span class="route-map-con" aria-hidden="true"></span><span class="route-map-rib ${side}" aria-hidden="true"><i></i><b></b><span class="route-map-name">${esc(name)}</span></span>`;
         const icon = L.divIcon({ className: '', iconSize: [16, 16], iconAnchor: [8, 8], html: `<button type="button" class="route-map-stop-dot${end ? ' is-end' : ''}${stop.shed ? ' is-shed' : ''}${stop.id === data.here ? ' is-here' : ''}" aria-label="${esc(stop.name)}">${rib}</button>` });
         return L.marker([stop.lat, stop.lng], { icon, keyboard: false, title: stop.name }).addTo(map)
             .on('click', () => select(stop.id));
