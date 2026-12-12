@@ -6,7 +6,7 @@
     <div class="bento">
         <x-ui.card flush class="span-8" title="Categories">
             <table class="data-table" data-stack="md">
-                <thead><tr><th>Category</th><th>Tagalog</th><th>Posts</th><th></th></tr></thead>
+                <thead><tr><th>Category</th><th>Tagalog</th><th class="num">Posts</th><th></th></tr></thead>
                 <tbody>
                     @foreach ($categories as $category)
                         <tr>

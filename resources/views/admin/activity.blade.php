@@ -9,11 +9,11 @@
                     <tbody>
                         @foreach ($logs as $log)
                             <tr>
-                                <td class="num">{{ $log->created_at->format('M j, g:i A') }}</td>
+                                <td class="whitespace-nowrap">{{ $log->created_at->format('M j, g:i A') }}</td>
                                 <td>{{ $log->user_name ?? '—' }}</td>
                                 <td>{{ \App\Http\Controllers\Admin\ActivityController::LABELS[$log->action] ?? $log->action }}</td>
                                 <td>{{ $log->target ?? '—' }}</td>
-                                <td class="num muted">{{ $log->ip }}</td>
+                                <td class="muted">{{ $log->ip }}</td>
                             </tr>
                         @endforeach
                     </tbody>

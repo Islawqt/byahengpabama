@@ -338,3 +338,12 @@
     .check-icon svg { width: 24px; height: 24px; }
     #report-form .confirm-bar { margin: 0; border-radius: 0; }
 }
+
+/* Inspector header on phones: one line. The post name shortens with "…",
+   Help shows its icon only, and the Demo tag makes room. */
+@media (max-width: 479.98px) {
+    .inspector-page .post-pill { min-width: 0; flex: 0 1 auto; padding: 0 12px; }
+    .inspector-page .post-pill span { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .inspector-page .app-header .brand-mark .badge { display: none; }
+    .inspector-page .app-header-actions { flex: none; }
+}
