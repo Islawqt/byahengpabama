@@ -67,3 +67,8 @@ it('groups the sidebar into Complaints, Reports and System, open on the current 
         ->assertSee('aria-controls="admin-group-reports"', false)
         ->assertSee('aria-controls="admin-group-system"', false);
 });
+
+it('gives computers a droplet that folds the sidebar to icons, remembered before the page draws', function () {
+    $this->actingAs(User::factory()->create(['role' => 'admin']))->get('/admin')->assertOk()
+        ->assertSee('data-admin-fold', false)->assertSee("localStorage.getItem('admin-mini')", false)->assertSee('data-admin-tip', false);
+});

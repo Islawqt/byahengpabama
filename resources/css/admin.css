@@ -550,3 +550,100 @@ html[data-text="xl"] { font-size: 125%; }
     }
     @media (prefers-reduced-motion: reduce) { .admin-sub, .admin-group-head .admin-group-chev { transition: none; } }
 }
+
+/* ---------- Computers: fold the sidebar to icons (the droplet on its edge) ----------
+   The page content stretches into the room it leaves. Icons never move while it
+   folds (the folded width keeps them centred), labels fade out first and back in
+   last, so the slide stays smooth. Transitions only run while folding (.admin-anim),
+   so pages don't animate on load. */
+@layer components {
+    .admin-fold, .admin-tip { display: none; }
+    @media (min-width: 1024px) {
+        .admin-shell { --side-w: 248px; grid-template-columns: var(--side-w) minmax(0, 1fr); }
+        .admin-mini .admin-shell { --side-w: 68px; }
+        .admin-anim .admin-shell { transition: grid-template-columns 340ms cubic-bezier(.32, .72, 0, 1); }
+
+        .admin-fold {
+            position: fixed; left: calc(var(--side-w) - 1px); top: 50%; z-index: 60;
+            display: block; width: 28px; height: 64px; padding: 0; translate: 0 -50%;
+            border: 0; background: none; cursor: pointer; filter: drop-shadow(3px 0 4px rgb(0 0 0 / .16));
+        }
+        .admin-anim .admin-fold { transition: left 340ms cubic-bezier(.32, .72, 0, 1); }
+        .admin-fold-shape { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .admin-fold-shape path { fill: var(--side); transition: fill 160ms ease; }
+        .admin-fold:hover .admin-fold-shape path, .admin-fold:focus-visible .admin-fold-shape path { fill: #B00000; }
+        .admin-fold:focus-visible { outline: none; }
+        .admin-fold-arrow {
+            position: absolute; left: 3px; top: 50%; width: 22px; translate: 0 -54%;
+            color: var(--side-ink); font-family: var(--font-heading); font-size: 15px; font-weight: 800; letter-spacing: -2px; text-align: center; line-height: 1;
+            transition: translate 160ms ease;
+        }
+        .admin-fold-arrow::before { content: "«"; }
+        .admin-mini .admin-fold-arrow::before { content: "»"; }
+        .admin-fold:hover .admin-fold-arrow { color: #FFFFFF; translate: -2px -54%; }
+        .admin-mini .admin-fold:hover .admin-fold-arrow { translate: 2px -54%; }
+
+        /* Labels: fade out first when folding, back in last when unfolding. */
+        .admin-brand-text, .admin-nav > a > span, .admin-group-head > span, .admin-group-chev, .admin-nav-label,
+        .admin-theme > span, .admin-user .btn > span {
+            transition: opacity 140ms ease 170ms;
+        }
+        .admin-mini .admin-brand-text, .admin-mini .admin-nav > a > span:not(.admin-count), .admin-mini .admin-group-head > span:not(.admin-count),
+        .admin-mini .admin-group-chev, .admin-mini .admin-nav-label, .admin-mini .admin-theme > span, .admin-mini .admin-user .btn > span {
+            opacity: 0; transition-delay: 0ms; pointer-events: none;
+        }
+        /* Sticky makes its own layer: lift it over the page so the group pop-outs show on top. */
+        .admin-side { overflow-x: hidden; z-index: 30; }
+        .admin-nav a, .admin-group-head { white-space: nowrap; }
+        .admin-mini .admin-side { overflow-y: auto; scrollbar-width: none; }
+        .admin-disc { transition: width 340ms cubic-bezier(.32, .72, 0, 1), height 340ms cubic-bezier(.32, .72, 0, 1); }
+        .admin-mini .admin-disc { width: 44px; height: 44px; }
+        .admin-mini .admin-initials { font-size: 1rem; }
+        .admin-mini .admin-disc img { width: 28px; }
+        .admin-mini .admin-brand-text { height: 0; overflow: hidden; }
+        .admin-mini .admin-nav-label { height: 1px; margin: var(--s-2) 4px; overflow: hidden; background: var(--side-line); }
+
+        /* Counts sit on the icon. */
+        .admin-group-head { position: relative; }
+        .admin-mini .admin-nav > a > .admin-count, .admin-mini .admin-group-head > .admin-count {
+            position: absolute; top: 3px; left: 26px; min-width: 18px; margin: 0; padding: 0 5px; font-size: 10px; line-height: 1.6;
+            box-shadow: 0 0 0 2px var(--side);
+        }
+
+        /* Groups: closed when folded; hover or focus opens them beside the icon. */
+        .admin-mini .admin-sub { display: none; }
+        .admin-mini .admin-group.is-flying .admin-sub {
+            display: block; position: fixed; left: calc(var(--side-w) + 8px); top: var(--fly-top, 0); z-index: 90;
+            width: 220px; padding: 6px; border-radius: 14px; background: var(--side); box-shadow: 0 14px 34px rgb(0 0 0 / .35);
+            transform-origin: left center; animation: admin-fly 260ms cubic-bezier(.3, 1.4, .5, 1);
+        }
+        .admin-mini .admin-group.is-flying .admin-sub > div { overflow: visible; padding: 0; }
+        .admin-mini .admin-group.is-flying .admin-sub a { margin-left: 0; }
+        .admin-mini .admin-group.is-flying .admin-sub a::before { content: none; }
+        .admin-mini .admin-group.is-flying .admin-sub::before {
+            content: attr(data-title); display: block; padding: 6px 10px 4px; color: var(--side-ink-2); font-size: 11px; font-weight: 800;
+        }
+        @keyframes admin-fly { from { opacity: 0; scale: .9; } }
+
+        /* Theme switch and Log out shrink to fit. */
+        .admin-mini .admin-theme { justify-content: center; padding-inline: 0; }
+        .admin-mini .admin-theme > span { width: 0; overflow: hidden; }
+        .admin-theme .theme-switch { transition: scale 340ms cubic-bezier(.32, .72, 0, 1), margin 340ms cubic-bezier(.32, .72, 0, 1); }
+        .admin-mini .admin-theme .theme-switch { scale: .6; margin-inline: -15px; }
+        .admin-mini .admin-user { flex-direction: column; padding-inline: 0; }
+        .admin-mini .admin-user .btn > span { width: 0; overflow: hidden; }
+
+        /* Names of icons when folded. */
+        .admin-tip {
+            position: fixed; left: calc(var(--side-w) + 10px); z-index: 95; translate: 0 -50%;
+            padding: 6px 10px; border-radius: 8px; background: #1A1614; color: #FFFFFF;
+            font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; pointer-events: none;
+            animation: admin-fly 200ms cubic-bezier(.3, 1.4, .5, 1);
+        }
+        .admin-mini .admin-tip:not([hidden]) { display: block; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .admin-anim .admin-shell, .admin-anim .admin-fold, .admin-disc, .admin-theme .theme-switch { transition: none; }
+        .admin-mini .admin-group.is-flying .admin-sub, .admin-tip { animation: none; }
+    }
+}
