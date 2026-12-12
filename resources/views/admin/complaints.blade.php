@@ -11,7 +11,7 @@
     @else
         <div class="grid gap-4">
             @foreach ($complaints as $complaint)
-                <x-ui.card>
+                <x-ui.card :id="'complaint-'.$complaint->id" class="admin-jump">
                     <div class="flex flex-wrap items-start justify-between gap-3">
                         <div class="min-w-0">
                             <p class="font-semibold text-lg">{{ $complaint->ticket }} · {{ $complaint->categoryLabel() }}</p>

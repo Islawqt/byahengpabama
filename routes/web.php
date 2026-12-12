@@ -89,6 +89,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->group(function () {
     Route::get('/', DashboardController::class)->name('admin');
 
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('admin.analytics');
+    Route::get('/updates', [\App\Http\Controllers\Admin\UpdatesController::class, 'index'])->middleware('throttle:30,1')->name('admin.updates');
+    Route::post('/updates/seen', [\App\Http\Controllers\Admin\UpdatesController::class, 'seen'])->middleware('throttle:30,1')->name('admin.updates.seen');
     Route::get('/complaints', [ComplaintController::class, 'index'])->name('admin.complaints.index');
     Route::get('/lost-items', [\App\Http\Controllers\Admin\LostItemController::class, 'index'])->name('admin.lost.index');
     Route::patch('/lost-items/{lostItem}', [\App\Http\Controllers\Admin\LostItemController::class, 'update'])->name('admin.lost.update');

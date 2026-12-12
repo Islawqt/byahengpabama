@@ -50,6 +50,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'must_change_password' => 'boolean',
+            'notifications_seen_at' => 'datetime',
         ];
     }
 
