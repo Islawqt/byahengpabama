@@ -1,5 +1,5 @@
 {{-- Phone Home: a welcome first, like the PC Home: greeting, headline, the
-     bus, one big "Track a bus" button, then Fares, News and Send a parcel.
+     bus, one big "Track a bus" button, then Fares, News, Send a parcel and Lost something? (2 × 2).
      A passenger who picked a stop on Track a bus on an earlier visit also
      gets one small card with the next bus to that stop. Under 640px only. --}}
 @php
@@ -63,5 +63,6 @@
         <a href="{{ route('fares') }}"><x-ui.icon name="calculator" /><span>{{ __('Fares') }}</span></a>
         <a href="{{ route('announcements.index') }}"><x-ui.icon name="megaphone" /><span>{{ __('News') }}</span></a>
         <a href="{{ route('padala') }}"><x-ui.icon name="mail" /><span>{{ __('Send a parcel') }}</span></a>
+        <a href="{{ route('lost.create') }}"><x-ui.icon name="search" /><span>{{ __('Lost something?') }}</span></a>
     </nav>
 </section>

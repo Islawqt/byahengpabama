@@ -19,6 +19,8 @@ class TranslationKeys
         // Ally (chat helper) complaints (App\Models\Complaint)
         'Overcharging', 'Rude driver or conductor', 'Reckless driving', 'Bus did not stop', 'Something else',
         'New', 'In progress', 'Resolved',
+        // Lost something? form (App\Models\LostItemReport)
+        'Bag', 'Phone', 'Wallet or ID', 'Umbrella', 'Morning', 'Afternoon', 'Evening', 'Looking', 'Found', 'Claimed',
     ];
 
     private const SKIP = ['admin/', 'layouts/admin', 'layouts/staff', 'profile/', 'styleguide', 'inspector.blade'];
@@ -39,7 +41,7 @@ class TranslationKeys
             $keys = [...$keys, ...self::scan($file->getContents())];
         }
 
-        foreach (['app/Support/Duration.php', 'app/Support/HelperText.php', 'app/Http/Controllers/HelperController.php', 'app/Http/Controllers/Auth/ChangePasswordController.php', 'app/Http/Controllers/Auth/PasswordResetLinkController.php', 'app/Http/Middleware/DemoGuard.php', 'app/Models/BusRoute.php'] as $php) {
+        foreach (['app/Support/Duration.php', 'app/Support/HelperText.php', 'app/Http/Controllers/HelperController.php', 'app/Http/Controllers/LostItemController.php', 'app/Http/Controllers/Auth/ChangePasswordController.php', 'app/Http/Controllers/Auth/PasswordResetLinkController.php', 'app/Http/Middleware/DemoGuard.php', 'app/Models/BusRoute.php'] as $php) {
             $keys = [...$keys, ...self::scan(file_get_contents(base_path($php)))];
         }
 

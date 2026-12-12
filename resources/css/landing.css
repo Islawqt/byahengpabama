@@ -656,7 +656,7 @@
         .phone-mystop-eta { display: grid; justify-items: end; flex: none; }
         .phone-mystop-eta b { color: var(--brand-text, var(--brand)); font-family: var(--font-heading); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
 
-        .phone-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s-2); margin-top: var(--s-4); }
+        .phone-tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--s-2); margin-top: var(--s-4); }
         .phone-tiles a {
             display: grid; justify-items: center; gap: 6px; padding: var(--s-3) var(--s-1);
             border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface);

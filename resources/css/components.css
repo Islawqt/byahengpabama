@@ -2415,3 +2415,27 @@
 
 /* Send a parcel page: plain list with dots. */
 .padala-list { display: grid; gap: var(--s-2); margin: 0; padding-left: 1.2em; list-style: disc; line-height: 1.5; }
+
+/* Lost something?: one step at a time (resources/js/lost.js). Without the
+   script every step shows, stacked, with one Send button. */
+.lost-form .lost-step + .lost-step { margin-top: var(--s-6); }
+.lost-form.is-stepped .lost-step + .lost-step { margin-top: 0; }
+.lost-step[hidden] { display: none; }
+.lost-progress { margin-bottom: var(--s-4); }
+.lost-progress[hidden] { display: none; }
+.lost-bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.lost-bar span { display: block; width: 25%; height: 100%; border-radius: inherit; background: var(--brand); transition: width 320ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.lost-progress .field-hint { margin-top: 6px; }
+.lost-actions { display: flex; gap: var(--s-2); justify-content: flex-end; }
+.lost-actions .btn-lg { flex: 1; }
+.lost-actions [hidden] { display: none; }
+.lost-privacy { display: flex; gap: 6px; align-items: flex-start; }
+.lost-privacy svg { width: 16px; height: 16px; flex: none; margin-top: 2px; }
+.lost-sent { text-align: center; }
+.lost-sent-icon { display: flex; justify-content: center; }
+.lost-sent-icon svg { width: 44px; height: 44px; color: var(--ok, #1f8a4c); }
+.lost-ticket { margin: 4px 0 0; font-size: 1.6rem; font-weight: 800; letter-spacing: .06em; }
+@media (prefers-reduced-motion: reduce) { .lost-bar span { transition: none; } }
+.helper-cta { display: flex; width: fit-content; margin-top: 10px; color: #fff; text-decoration: none; }
+.lost-step legend.field-label, .lost-step > .field > .field-label { font-size: var(--fs-lg); font-weight: 700; margin-bottom: var(--s-2); }
+.lost-step .choice { font-size: var(--fs-md, 1rem); overflow-wrap: normal; }

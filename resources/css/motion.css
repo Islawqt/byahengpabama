@@ -428,6 +428,7 @@ body { overflow-x: clip; }
         html.fx-first:not(.lite) .phone-tiles > a { animation-delay: calc(120ms + var(--fx-i, 0) * 60ms); }
         html.fx-first:not(.lite) .phone-tiles > a:nth-child(2) { --fx-i: 1; }
         html.fx-first:not(.lite) .phone-tiles > a:nth-child(3) { --fx-i: 2; }
+        html.fx-first:not(.lite) .phone-tiles > a:nth-child(4) { --fx-i: 3; }
 
         :is(.phone-cta, .phone-mystop, .phone-tiles > a, .quick-tile) {
             transition: transform 360ms cubic-bezier(0.34, 1.56, 0.64, 1), border-color 150ms;
