@@ -174,3 +174,82 @@ document.querySelectorAll('[data-admin-group]').forEach((group) => {
         head.setAttribute('aria-expanded', String(open));
     });
 });
+
+/* ---------- Computers: fold the sidebar to icons (the droplet) ---------- */
+const fold = document.querySelector('[data-admin-fold]');
+if (fold) {
+    const root = document.documentElement;
+    const tip = document.querySelector('[data-admin-tip]');
+    const label = () => {
+        const mini = root.classList.contains('admin-mini');
+        fold.setAttribute('aria-label', mini ? 'Show sidebar labels' : 'Hide sidebar labels');
+        fold.title = mini ? 'Show sidebar' : 'Hide sidebar';
+        fold.setAttribute('aria-expanded', String(!mini));
+    };
+    label();
+    let done = null;
+    fold.addEventListener('click', () => {
+        clearTimeout(done);
+        root.classList.add('admin-anim');
+        const mini = root.classList.toggle('admin-mini');
+        try { localStorage.setItem('admin-mini', mini ? '1' : '0'); } catch (e) { /* private mode */ }
+        label();
+        closeFlyouts();
+        tip.hidden = true;
+        // After the slide: maps and charts take the new width once (not every frame).
+        done = setTimeout(() => {
+            root.classList.remove('admin-anim');
+            window.dispatchEvent(new Event('resize'));
+        }, 380);
+    });
+
+    const folded = () => root.classList.contains('admin-mini') && matchMedia('(min-width: 1024px)').matches;
+    const middle = (el) => { const r = el.getBoundingClientRect(); return r.top + r.height / 2; };
+
+    // Folded: a page's name shows beside its icon.
+    document.querySelectorAll('.admin-nav > a, .admin-theme, .admin-user .btn').forEach((el) => {
+        const show = () => {
+            if (!folded()) return;
+            tip.textContent = el.querySelector('span:not(.admin-count)')?.textContent.trim() || el.getAttribute('aria-label') || '';
+            if (!tip.textContent) return;
+            tip.style.top = `${middle(el)}px`;
+            tip.hidden = false;
+        };
+        el.addEventListener('mouseenter', show);
+        el.addEventListener('focusin', show);
+        el.addEventListener('mouseleave', () => { tip.hidden = true; });
+        el.addEventListener('focusout', () => { tip.hidden = true; });
+    });
+
+    // Folded: a group's pages pop out beside its icon (hover, focus, or tap).
+    let shut = null;
+    function closeFlyouts(except) {
+        document.querySelectorAll('.admin-group.is-flying').forEach((g) => { if (g !== except) g.classList.remove('is-flying'); });
+    }
+    document.querySelectorAll('[data-admin-group]').forEach((group) => {
+        const head = group.querySelector('.admin-group-head');
+        const sub = group.querySelector('.admin-sub');
+        sub.dataset.title = head.querySelector('span')?.textContent.trim() || '';
+        const open = () => {
+            if (!folded()) return;
+            clearTimeout(shut);
+            closeFlyouts(group);
+            tip.hidden = true;
+            group.style.setProperty('--fly-top', `${Math.max(8, head.getBoundingClientRect().top - 30)}px`);
+            group.classList.add('is-flying');
+        };
+        const later = () => { shut = setTimeout(() => group.classList.remove('is-flying'), 200); };
+        group.addEventListener('mouseenter', open);
+        group.addEventListener('mouseleave', later);
+        group.addEventListener('focusin', open);
+        group.addEventListener('focusout', (e) => { if (!group.contains(e.relatedTarget)) later(); });
+        // A tap on the folded icon opens the pop-out instead of the (hidden) list.
+        head.addEventListener('click', (e) => {
+            if (!folded()) return;
+            e.stopImmediatePropagation();
+            if (group.classList.contains('is-flying')) group.classList.remove('is-flying');
+            else open();
+        }, true);
+    });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeFlyouts(); });
+}

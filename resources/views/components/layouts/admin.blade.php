@@ -33,6 +33,9 @@
         <x-slot:head>{{ $head }}</x-slot:head>
     @endisset
 
+    {{-- Computers: the sidebar can fold to icons (the droplet on its edge). Set before the
+         sidebar is drawn, so a folded sidebar doesn't flash open on every page. --}}
+    <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">try { if (localStorage.getItem('admin-mini') === '1') document.documentElement.classList.add('admin-mini'); } catch (e) {}</script>
     <div class="admin-shell">
         <aside class="admin-side" data-admin-side>
             <div class="admin-top">
@@ -102,6 +105,11 @@
                 </div>
             </div>
         </aside>
+        <button type="button" class="admin-fold" data-admin-fold aria-label="Hide sidebar labels" title="Hide sidebar">
+            <svg class="admin-fold-shape" viewBox="0 0 28 64" aria-hidden="true" focusable="false"><path d="M0 0 C0 10 4 14 10 18 C20 24 26 26 26 32 C26 38 20 40 10 46 C4 50 0 54 0 64 Z" /></svg>
+            <span class="admin-fold-arrow" aria-hidden="true"></span>
+        </button>
+        <div class="admin-tip" data-admin-tip hidden></div>
         <div class="admin-scrim" data-admin-menu hidden></div>
 
         <main id="main" class="admin-main">
