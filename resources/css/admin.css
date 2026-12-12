@@ -580,8 +580,18 @@ html[data-text="xl"] { font-size: 125%; }
         }
         .admin-fold-arrow::before { content: "«"; }
         .admin-mini .admin-fold-arrow::before { content: "»"; }
-        .admin-fold:hover .admin-fold-arrow { color: #FFFFFF; translate: -2px -54%; }
-        .admin-mini .admin-fold:hover .admin-fold-arrow { translate: 2px -54%; }
+        .admin-fold:hover .admin-fold-arrow, .admin-fold:focus-visible .admin-fold-arrow { color: #FFFFFF; }
+        /* The arrows push toward where the sidebar will go: twice when a page opens, then
+           still; gently and on repeat while the mouse is on the droplet. Never nonstop. */
+        @media (prefers-reduced-motion: no-preference) {
+            .admin-fold-arrow { animation: admin-push-l 900ms cubic-bezier(.3, .7, .3, 1) 600ms 2; }
+            .admin-mini .admin-fold-arrow { animation-name: admin-push-r; }
+            .admin-fold:hover .admin-fold-arrow, .admin-fold:focus-visible .admin-fold-arrow { animation: admin-push-l 1.1s cubic-bezier(.3, .7, .3, 1) infinite; }
+            .admin-mini .admin-fold:hover .admin-fold-arrow, .admin-mini .admin-fold:focus-visible .admin-fold-arrow { animation-name: admin-push-r; }
+            .admin-anim .admin-fold-arrow { animation: none; }
+        }
+        @keyframes admin-push-l { 30% { transform: translateX(-3px); } 45% { transform: translateX(0); } 60% { transform: translateX(-2px); } }
+        @keyframes admin-push-r { 30% { transform: translateX(3px); } 45% { transform: translateX(0); } 60% { transform: translateX(2px); } }
 
         /* Labels: fade out first when folding, back in last when unfolding. */
         .admin-brand-text, .admin-nav > a > span, .admin-group-head > span, .admin-group-chev, .admin-nav-label,
