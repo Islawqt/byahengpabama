@@ -1,4 +1,4 @@
-<x-layouts.admin title="Lost items" active="lost" heading="Lost items" intro="Reported by passengers with the Lost something? form. Call the passenger, then mark the item Found or Claimed. Reports and phone numbers are deleted 90 days after they are sent.">
+<x-layouts.admin title="Lost items" active="lost" heading="Lost items" intro="Reported by passengers with the Lost something? form. Call the passenger, then mark the item Found or Claimed. Reports, with the phone number or email, are deleted 90 days after they are sent.">
     <nav class="chips mb-5" aria-label="Filter by status">
         @foreach (\App\Models\LostItemReport::STATUSES as $key => $label)
             <a class="chip" href="{{ route('admin.lost.index', ['status' => $key]) }}" @if ($status === $key) aria-current="true" @endif>{{ $label }} ({{ $counts[$key] ?? 0 }})</a>
@@ -23,10 +23,10 @@
                     </div>
                     <p class="mt-3" style="white-space: pre-line; overflow-wrap: anywhere">{{ $report->description }}</p>
                     <div class="flex flex-wrap items-center gap-2 mt-4">
-                        @if ($report->phone)
-                            <a class="btn btn-secondary btn-sm" href="tel:{{ preg_replace('/[^0-9+]/', '', $report->phone) }}"><x-ui.icon name="phone" /><span>Call {{ $report->phone }}</span></a>
+                        @if ($report->contact)
+                            <a class="btn btn-secondary btn-sm" href="{{ $report->contactLink() }}"><x-ui.icon :name="$report->contactIsEmail() ? 'mail' : 'phone'" /><span>{{ $report->contactIsEmail() ? 'Email' : 'Call' }} {{ $report->contact }}</span></a>
                         @else
-                            <span class="muted text-sm">No phone number (demo site)</span>
+                            <span class="muted text-sm">No contact details (demo site)</span>
                         @endif
                         @foreach (\App\Models\LostItemReport::STATUSES as $key => $label)
                             @continue($key === $report->status)

@@ -52,8 +52,8 @@
 
         <section class="privacy-section" id="lost">
             <h2><x-ui.icon name="search" />{{ __('Lost items') }}</h2>
-            <p>{{ __('If you report a lost item, we keep what you lost, your trip, your description and your phone number, so Pabama staff can look for it and call you. Only Pabama admins can see lost item reports.') }}</p>
-            <p>{{ __('Your phone number is used only to call you about your item. The whole report, with the number, is deleted 90 days after you send it.') }}</p>
+            <p>{{ __('If you report a lost item, we keep what you lost, your trip, your description and the phone number or email you give, so Pabama staff can look for it and contact you. Only Pabama admins can see lost item reports.') }}</p>
+            <p>{{ __('Your phone number or email is used only to contact you about your item. The whole report, with your contact details, is deleted 90 days after you send it.') }}</p>
         </section>
 
         <section class="privacy-section" id="staff">
@@ -81,7 +81,7 @@
                 <li>{{ __('Trip counts: only if you accept (consent, Section 12(a) of the Data Privacy Act).') }}</li>
                 <li>{{ __('Chat questions: to run and improve bus information for passengers (legitimate interest, Section 12(f)).') }}</li>
                 <li>{{ __('Complaints: because you choose to send one (consent, Section 12(a)). Giving a contact number or email is optional.') }}</li>
-                <li>{{ __('Lost item reports: because you choose to send one (consent, Section 12(a)). A phone number is needed so staff can return your item.') }}</li>
+                <li>{{ __('Lost item reports: because you choose to send one (consent, Section 12(a)). A phone number or email is needed so staff can return your item.') }}</li>
                 <li>{{ __('Staff accounts and bus reports: needed for staff to do their work for Pabama (Section 12(b)).') }}</li>
             </ul>
         </section>
@@ -90,7 +90,7 @@
             <h2><x-ui.icon name="clock" />{{ __('How long we keep it') }}</h2>
             <ul>
                 <li>{{ __('Complaints: deleted one year after they are filed.') }}</li>
-                <li>{{ __('Lost item reports, with the phone number: deleted 90 days after they are sent.') }}</li>
+                <li>{{ __('Lost item reports, with the phone number or email: deleted 90 days after they are sent.') }}</li>
                 <li>{{ __('Trip counts: kept only as totals with no personal details.') }}</li>
                 <li>{{ __('Chat questions sorted by AI: the answer is remembered on our server for one day.') }}</li>
                 <li>{{ __('Staff accounts and their bus reports: while the account is active.') }}</li>

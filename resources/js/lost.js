@@ -1,5 +1,6 @@
-// Lost something?: show one step at a time with a progress bar. Without this
-// script the form shows every step on one page and still works.
+// Lost something?: one step at a time, four-part progress, earlier answers
+// as tags to tap and change. Without this script the form shows every step
+// on one page and still works.
 const form = document.querySelector('[data-lost-form]');
 
 if (form) {
@@ -8,17 +9,51 @@ if (form) {
     const back = form.querySelector('[data-lost-back]');
     const next = form.querySelector('[data-lost-next]');
     const send = form.querySelector('[data-lost-send]');
-    const bar = form.querySelector('[data-lost-bar]');
+    const segs = [...form.querySelectorAll('.lost-seg i')];
     const count = form.querySelector('[data-lost-count]');
+    const name = form.querySelector('[data-lost-name]');
+    const tags = form.querySelector('[data-lost-tags]');
     let current = Math.min(Math.max(Number(form.dataset.start) || 1, 1), total);
 
-    // A step is done when every radio group in it has a pick and every
-    // required box has text.
+    // Phone or email: show one box at a time; the hidden one isn't sent.
+    const contactType = () => form.querySelector('[data-contact-type]:checked')?.value ?? 'phone';
+    const showContact = () => {
+        form.querySelectorAll('[data-contact]').forEach((box) => {
+            const on = box.dataset.contact === contactType();
+            box.hidden = !on;
+            box.querySelector('input').disabled = !on;
+        });
+    };
+    const contactOk = () => {
+        const value = form.querySelector(`[data-contact="${contactType()}"] input`).value.trim();
+        return contactType() === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) : value.replace(/\D/g, '').length >= 10;
+    };
+
+    // A step is done when each required choice is picked and each box filled.
     const done = (step) => {
-        const groups = new Set([...step.querySelectorAll('input[type=radio]')].map((r) => r.name));
-        const picked = [...groups].every((name) => step.querySelector(`input[name="${name}"]:checked`));
+        const groups = new Set([...step.querySelectorAll('input[type=radio]:not([data-optional])')].map((r) => r.name));
+        const picked = [...groups].every((group) => step.querySelector(`input[name="${group}"]:checked`));
         const filled = [...step.querySelectorAll('[data-required]')].every((el) => el.value.trim().length >= 3);
-        return picked && filled;
+        return picked && filled && (step.dataset.step !== String(total) || contactOk());
+    };
+
+    // Answers from earlier steps, as small tags; tap one to go back to it.
+    const drawTags = () => {
+        tags.replaceChildren();
+        steps.slice(0, current - 1).forEach((step, i) => {
+            const words = [...step.querySelectorAll('input:checked[data-tag]')].map((r) => r.dataset.tag);
+            const text = step.querySelector('textarea')?.value.trim();
+            if (text) words.push(text.length > 24 ? `${text.slice(0, 24)}…` : text);
+            if (!words.length) return;
+            const tag = document.createElement('button');
+            tag.type = 'button';
+            tag.className = 'lost-tag';
+            tag.textContent = words.join(' · ');
+            tag.setAttribute('aria-label', `${words.join(', ')}. ${tags.dataset.edit ?? 'Change'}`);
+            tag.addEventListener('click', () => show(i + 1));
+            tags.append(tag);
+        });
+        tags.hidden = !tags.children.length;
     };
 
     const show = (n, focus = true) => {
@@ -27,14 +62,15 @@ if (form) {
             step.hidden = i + 1 !== n;
             step.querySelector('[data-step-error]').hidden = true;
         });
-        bar.style.width = `${(n / total) * 100}%`;
+        segs.forEach((seg, i) => seg.classList.toggle('on', i < n));
         count.textContent = count.dataset.template.replace(':step', n).replace(':total', total);
+        name.textContent = steps[n - 1].dataset.name;
         back.hidden = n === 1;
         next.hidden = n === total;
         send.hidden = n !== total;
+        drawTags();
         if (focus) {
-            const first = steps[n - 1].querySelector('input:checked, input:not([type=hidden]):not([tabindex="-1"]), textarea, select');
-            first?.focus({ preventScroll: true });
+            steps[n - 1].querySelector('input:checked, input:not([type=hidden]):not([disabled]), textarea, select')?.focus({ preventScroll: true });
             form.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
         }
     };
@@ -43,18 +79,19 @@ if (form) {
         const step = steps[current - 1];
         if (!done(step)) {
             step.querySelector('[data-step-error]').hidden = false;
-            return false;
+            return;
         }
         show(current + 1);
-        return true;
     };
 
     form.classList.add('is-stepped');
     form.querySelector('[data-lost-progress]').hidden = false;
     next.addEventListener('click', tryNext);
     back.addEventListener('click', () => show(current - 1));
+    form.querySelectorAll('[data-contact-type]').forEach((r) => r.addEventListener('change', showContact));
+    showContact();
 
-    // Enter in a box goes to the next step instead of sending early.
+    // Enter in a one-line box goes to the next step instead of sending early.
     form.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' && current < total && e.target.tagName === 'INPUT') {
             e.preventDefault();
@@ -62,9 +99,9 @@ if (form) {
         }
     });
 
-    // One tap is the whole answer on step 1: move on by itself.
+    // On step 1 one tap is the whole answer: move on by itself.
     form.querySelectorAll('[data-auto-next] input[type=radio]').forEach((radio) => {
-        radio.addEventListener('change', () => setTimeout(() => { if (current === 1) tryNext(); }, 220));
+        radio.addEventListener('change', () => setTimeout(() => { if (current === 1) tryNext(); }, 240));
     });
 
     // Picking or typing clears that step's warning.
