@@ -107,3 +107,11 @@ test('sample:clear never removes real records', function () {
 
     expect($real->fresh())->not->toBeNull()->and($admin->fresh())->not->toBeNull();
 });
+
+test('3 sample lost item reports, one at each stage, with no contact details', function () {
+    seedDemo();
+
+    expect(\App\Models\LostItemReport::orderBy('created_at')->pluck('status')->all())->toBe(['claimed', 'found', 'looking'])
+        ->and(\App\Models\LostItemReport::whereNotNull('contact')->count())->toBe(0)
+        ->and(\App\Models\LostItemReport::whereNotNull('bus_id')->count())->toBe(2);
+});

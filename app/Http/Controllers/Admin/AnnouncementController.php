@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Announcement;
 use App\Models\AnnouncementCategory;
+use App\Models\LostItemReport;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -24,9 +25,44 @@ class AnnouncementController extends Controller
         ]);
     }
 
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('admin.announcements.form', ['post' => new Announcement(['category' => AnnouncementCategory::defaultName()])]);
+        $found = LostItemReport::with('route.checkpoints', 'bus')->find($request->integer('from_lost'));
+
+        return view('admin.announcements.form', [
+            'post' => $found ? $this->foundPost($found) : new Announcement(['category' => AnnouncementCategory::defaultName()]),
+        ]);
+    }
+
+    /**
+     * A Lost and Found post started from a found item: what and where, in the
+     * three languages. The description stays out, so the owner can prove the
+     * item is theirs by describing it, and the passenger's contact never shows.
+     */
+    private function foundPost(LostItemReport $report): Announcement
+    {
+        $item = ['bag' => ['a bag', 'isang bag', 'usa ka bag'], 'phone' => ['a phone', 'isang cellphone', 'usa ka cellphone'],
+            'wallet' => ['a wallet or ID', 'isang wallet o ID', 'usa ka pitaka o ID'], 'other' => ['an item', 'isang gamit', 'usa ka butang']][$report->item]
+            ?? ['an item', 'isang gamit', 'usa ka butang'];
+        $time = ['morning' => ['morning', 'umaga', 'buntag'], 'afternoon' => ['afternoon', 'hapon', 'hapon'], 'evening' => ['evening', 'gabi', 'gabii']][$report->time_of_day]
+            ?? ['', '', ''];
+        $bus = $report->bus?->number ?? $report->bus_number;
+        $place = $report->route?->destination()?->name ? preg_replace('/\s+(Agora\s+)?Terminal$/i', '', $report->route->destination()->name) : null;
+        $where = $bus ? "Bus {$bus}" : null;
+
+        return new Announcement([
+            'category' => AnnouncementCategory::byName()->has('Lost and Found') ? 'Lost and Found' : AnnouncementCategory::defaultName(),
+            'bus_number' => $bus,
+            'title' => 'Found: '.$item[0].($where ? " on {$where}" : ''),
+            'body' => 'We found '.$item[0].($where ? " on {$where}" : ' on one of our buses').($place ? " (to {$place}, {$time[0]} trip)" : '').".\n\n"
+                .'Is it yours? Call the Pabama hotline or ask at the terminal, and describe the item so staff know it is yours.',
+            'title_fil' => 'Natagpuan: '.$item[1].($where ? " sa {$where}" : ''),
+            'body_fil' => 'May natagpuan kaming '.preg_replace('/^isang /', '', $item[1]).($where ? " sa {$where}" : ' sa isa sa aming bus').($place ? " (papuntang {$place}, biyahe ng {$time[1]})" : '').".\n\n"
+                .'Sa iyo ba ito? Tumawag sa hotline ng Pabama o magtanong sa terminal, at ilarawan ang gamit para malaman ng staff na sa iyo ito.',
+            'title_ceb' => 'Nakit-an: '.$item[2].($where ? " sa {$where}" : ''),
+            'body_ceb' => 'Naay among nakit-an nga '.preg_replace('/^usa ka /', '', $item[2]).($where ? " sa {$where}" : ' sa usa sa among bus').($place ? " (padulong {$place}, byahe sa {$time[2]})" : '').".\n\n"
+                .'Imo ba kini? Tawag sa hotline sa Pabama o pangutana sa terminal, ug ihulagway ang butang aron mahibal-an sa staff nga imo kini.',
+        ]);
     }
 
     public function store(Request $request): RedirectResponse

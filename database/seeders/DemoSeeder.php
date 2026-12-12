@@ -6,6 +6,7 @@ use App\Enums\BusClass;
 use App\Enums\Role;
 use App\Models\Announcement;
 use App\Models\Bus;
+use App\Models\LostItemReport;
 use App\Models\BusRoute;
 use App\Models\SampleRecord;
 use App\Models\User;
@@ -123,6 +124,7 @@ class DemoSeeder extends Seeder
         }
 
         $this->announcements($users->first());
+        $this->lostItems($buses);
 
         // Only in the demo database: on a real one these would mix with
         // real passengers' lookups and could not be told apart later.
@@ -405,6 +407,30 @@ class DemoSeeder extends Seeder
 
         foreach ($posts as $post) {
             $this->remember(Announcement::create($post + ['created_by' => $admin->id]));
+        }
+    }
+
+    /**
+     * Three lost item reports, one at each stage, so Admin › Lost items has
+     * something to show. No contact details: the demo never keeps them.
+     */
+    private function lostItems($buses): void
+    {
+        $bus = fn (string $number) => $buses->firstWhere('number', $number);
+        $reports = [
+            ['item' => 'bag', 'route' => 's', 'time_of_day' => 'afternoon', 'bus' => '104', 'description' => 'Black backpack, Jansport, school ID inside', 'status' => 'looking', 'ago' => 120],
+            ['item' => 'phone', 'route' => 'n', 'time_of_day' => 'evening', 'bus' => '107', 'description' => 'Black Samsung phone with a cracked case', 'status' => 'found', 'ago' => 60 * 26],
+            ['item' => 'wallet', 'route' => 's', 'time_of_day' => 'morning', 'bus' => null, 'description' => 'Brown wallet with a student ID', 'status' => 'claimed', 'ago' => 60 * 72],
+        ];
+
+        foreach ($reports as $r) {
+            $report = LostItemReport::create([
+                'item' => $r['item'], 'bus_route_id' => $this->routes[$r['route']]->id, 'time_of_day' => $r['time_of_day'],
+                'bus_id' => $r['bus'] ? $bus($r['bus'])?->id : null, 'bus_number' => $r['bus'],
+                'description' => $r['description'], 'contact' => null, 'status' => $r['status'], 'locale' => 'en',
+            ]);
+            $report->forceFill(['created_at' => now()->subMinutes($r['ago']), 'updated_at' => now()->subMinutes(intdiv($r['ago'], 2))])->save();
+            $this->remember($report);
         }
     }
 

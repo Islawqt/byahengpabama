@@ -24,7 +24,9 @@ const KEYWORDS = [
     ['howWorks', ['how does it work', 'how does this work', 'how do you know', 'paano gumagana', 'paano mo nalalaman', 'paano mo alam', 'unsaon pagtrabaho', 'unsaon nimo pagkahibalo', 'accurate', 'tama ba', 'sakto ba', 'gps']],
     ['fare', ['fare', 'plete', 'pliti', 'pamasahe', 'price', 'magkano', 'tagpila', 'pila ang', 'pila akong', 'how much', 'bayad']],
     ['discount', ['discount', 'diskwento', 'student', 'estudyante', 'senior', 'pwd', 'tigulang']],
-    ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'abot', 'darating', 'dating', 'unsa oras', 'anong oras', 'what time', 'eta', 'track', 'bus']],
+    // Trip words ("naa pay byahe karong gabii?", "may biyahe pa?", "last trip") are bus questions too.
+    ['bus', ['next bus', 'sunod nga bus', 'susunod na bus', 'asa na', 'nasaan', 'where is', 'kanus-a', 'kailan', 'when', 'arrive', 'moabot', 'abot', 'darating', 'dating', 'unsa oras', 'anong oras', 'what time', 'eta', 'track', 'bus',
+        'byahe', 'biyahe', 'trip', 'last bus', 'ulahing', 'katapusang', 'huling', 'naa pay', 'may bus pa', 'meron pa', 'mayroon pa', 'mobiya', 'molarga', 'aalis', 'lalarga', 'leave', 'depart', 'tonight', 'gabii', 'ngayong gabi', 'mamaya', 'unya']],
     ['news', ['announcement', 'news', 'balita', 'pahibalo', 'anunsyo', 'advisory', 'abiso', 'schedule']],
     ['contact', ['hotline', 'contact', 'number', 'numero', 'office', 'opisina', 'hours', 'oras', 'email', 'call', 'tawag', 'address']],
     ['thanks', ['thank', 'salamat', 'tenkyu', 'thx', ' ty ']],
@@ -924,12 +926,25 @@ function build(root) {
 
     // One stop in a fare question: "from/gikan/mula/galing X" is where they get
     // on; otherwise ("sa X", "to X", "padung X") it is where they are going.
-    const FROM_WORDS = ['from', 'gikan', 'mula', 'galing', 'sakay', 'mosakay', 'sumakay', 'sasakay'];
-    function startsHere(text, stop) {
+    // "taga Don Carlos ko" (I'm from), "naa ko sa Valencia" (I'm at) also say where they are.
+    const FROM_WORDS = ['from', 'gikan', 'mula', 'galing', 'sakay', 'mosakay', 'sumakay', 'sasakay', 'taga', 'nasa', 'andito', 'nandito'];
+    const AT_PHRASE = /\b(naa|ari|diri|dri|ania|nia|andito|nandito|nasa) (ko|ako|kami|mi)?\s*(dri |diri |dito )?(sa )?$/;
+    const TO_WORDS = ['to', 'padung', 'padulong', 'paingon', 'papunta', 'papuntang', 'going', 'hangtod', 'hanggang', 'towards'];
+    const wordsBefore = (text, stop) => {
         const t = norm(text);
         const at = t.indexOf(norm(stop.name).trim().split(' ')[0]);
-        const before = t.slice(0, Math.max(0, at)).trim().split(' ').slice(-2);
-        return FROM_WORDS.some((w) => before.includes(w));
+        return t.slice(0, Math.max(0, at)).trim();
+    };
+    function startsHere(text, stop) {
+        const before = wordsBefore(text, stop);
+        return FROM_WORDS.some((w) => before.split(' ').slice(-2).includes(w)) || AT_PHRASE.test(`${before} `.replace(/\s+$/, ' '));
+    }
+    const goesHere = (text, stop) => TO_WORDS.some((w) => wordsBefore(text, stop).split(' ').slice(-2).includes(w));
+    // Two stops in the order the trip goes, not the order they were typed:
+    // "padung Kibawe, taga Don Carlos ko" is Don Carlos → Kibawe.
+    function tripOrder(text, [a, b]) {
+        if (!a || !b) return [a, b];
+        return goesHere(text, a) || startsHere(text, b) ? [b, a] : [a, b];
     }
 
     // "aircon", "ordinary" and the student, senior or PWD fare, when named.
@@ -948,7 +963,7 @@ function build(root) {
 
     function withStops(key, text) {
         if (!info) return false; // stop names are known once the chat has loaded them
-        const [from, to] = stopsIn(text, info);
+        const [from, to] = tripOrder(text, stopsIn(text, info));
         if (!from) return false;
         nearNote(from, to);
         const pick = farePick(text);
@@ -973,7 +988,7 @@ function build(root) {
             if (named.length || pick.cls || pick.disc) return withStops('fare', text) || (ctx.from && ctx.to && (showFare(info, stopById(info, ctx.from), stopById(info, ctx.to), { cls: pick.cls ?? ctx.cls, disc: pick.disc || ctx.disc }), true));
             return false;
         }
-        if (named.length) { nearNote(named[0]); busFrom(info, named[0], named[1] ?? null); return true; }
+        if (named.length) { const [a, b] = tripOrder(text, named); nearNote(a); busFrom(info, a, b ?? null); return true; }
         return false;
     }
 

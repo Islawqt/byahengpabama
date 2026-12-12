@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Announcement;
 use App\Models\Bus;
 use App\Models\CheckpointReport;
+use App\Models\LostItemReport;
 use App\Models\SampleRecord;
 use App\Models\User;
 use Illuminate\Console\Command;
@@ -38,6 +39,7 @@ class SampleClear extends Command
                 ->orWhereIn('bus_id', $buses)
                 ->delete();
             Announcement::whereIn('id', SampleRecord::idsFor(Announcement::class))->delete();
+            LostItemReport::whereIn('id', SampleRecord::idsFor(LostItemReport::class))->delete();
             Bus::whereIn('id', $buses)->delete();
             User::whereIn('id', SampleRecord::idsFor(User::class))->delete();
             SampleRecord::query()->delete();

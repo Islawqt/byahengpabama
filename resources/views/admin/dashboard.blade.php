@@ -62,10 +62,10 @@
                 :hint="$newComplaints ? ($newComplaints === 1 ? '1 new complaint' : $newComplaints.' new complaints').' to read' : 'All caught up'" />
             <x-admin.spark-tile :i="4" label="Passenger lookups" icon="search" :value="$stats['lookups_today']" :values="$week['lookups']" color="var(--ok)" />
         </div>
-            <x-ui.card title="Needs your check" subtitle="Reports to check, bus problems and new complaints, in one place." class="rise dash-check" style="--i: 5">
+            <x-ui.card title="Needs your check" subtitle="Reports to check, bus problems, new complaints and lost items, in one place." class="rise dash-check" style="--i: 5">
                 @php($problems = $positions->filter(fn ($x) => $x->problem))
-                @if ($flagged->isEmpty() && $problems->isEmpty() && $openComplaints->isEmpty())
-                        <x-ui.empty title="Nothing to check" icon="check-circle">Flagged reports, bus problems and new complaints show up here.</x-ui.empty>
+                @if ($flagged->isEmpty() && $problems->isEmpty() && $openComplaints->isEmpty() && $lostLooking->isEmpty())
+                        <x-ui.empty title="Nothing to check" icon="check-circle">Flagged reports, bus problems, new complaints and lost items show up here.</x-ui.empty>
                 @else
                         <ul>
                             @foreach ($flagged as $report)
@@ -98,6 +98,16 @@
                                                 <small>{{ \App\Models\Complaint::STATUSES[$complaint->status] ?? $complaint->status }} · {{ $complaint->created_at->diffForHumans(short: true) }}</small>
                                         </div>
                                         <x-ui.button size="sm" variant="secondary" :href="route('admin.complaints.index', ['status' => $complaint->status])">Open</x-ui.button>
+                                    </li>
+                            @endforeach
+                            @foreach ($lostLooking as $lost)
+                                    <li class="dash-check-row">
+                                        <x-ui.badge tone="info">Lost item</x-ui.badge>
+                                        <div class="dash-check-text">
+                                                <b>{{ $lost->ticket }} · {{ $lost->itemLabel() }}</b>
+                                                <small>{{ $lost->route?->directionLabel() }}, {{ strtolower($lost->timeLabel()) }}@if ($lost->busLabel()) · {{ $lost->busLabel() }}@endif · {{ $lost->created_at->diffForHumans(short: true) }}</small>
+                                        </div>
+                                        <x-ui.button size="sm" variant="secondary" :href="route('admin.lost.index')">Open</x-ui.button>
                                     </li>
                             @endforeach
                         </ul>
