@@ -10,7 +10,7 @@
         {{-- The hero: one direction on the map, and the bus furthest along it. --}}
         @if ($route && $map)
                         @php($p = $lead['position'] ?? null)
-            <section class="hero-trip route-card rise" style="--i: 0" aria-labelledby="hero-h" data-tour="map">
+            <section class="hero-trip route-card rise" id="dash-map" style="--i: 0" aria-labelledby="hero-h" data-tour="map">
                 <div class="hero-trip-head dash-desk">
                     <div>
                         <p class="hero-trip-label">{{ $p ? 'BUS '.$p->bus->number.' · '.mb_strtoupper(__($p->bus->class->label())) : 'NO BUS ON THE ROAD' }}</p>
@@ -35,7 +35,7 @@
                 @if ($routes->count() > 1)
                     <nav class="direction-switch" aria-label="Direction">
                         @foreach ($routes as $option)
-                            <a href="{{ route('admin', ['route' => $option->id]) }}" @if ($option->is($route)) aria-current="true" @endif>{{ $option->directionLabel() }}</a>
+                            <a href="{{ route('admin', ['route' => $option->id]) }}" data-swap="#dash-map" @if ($option->is($route)) aria-current="true" @endif>{{ $option->directionLabel() }}</a>
                         @endforeach
                     </nav>
                 @endif

@@ -116,9 +116,33 @@ media.addEventListener('change', () => {
     if (root.dataset.themePref === 'system') applyTheme('system');
 });
 
-// Links marked data-swap="#id" (the direction switch on the landing page)
-// load the new content into that element in place: no reload, no scroll
-// jump, a short fade. If anything fails, the link works as a normal link.
+// Links marked data-swap="#id" (the direction switches on Home and the admin
+// dashboard) load the new content into that element in place: no reload, no
+// scroll jump, a short fade. If anything fails, the link works as a normal link.
+// The other direction is fetched ahead (when idle, or on hover/touch), so a tap
+// shows it at once; a copy is used for 30 seconds at most.
+const ahead = new Map();
+const AHEAD_MS = 30000;
+function fetchAhead(href) {
+    const hit = ahead.get(href);
+    if (hit && Date.now() - hit.at < AHEAD_MS) return hit.page;
+    const page = fetch(href, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' })
+        .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`HTTP ${r.status}`))));
+    page.catch(() => ahead.delete(href));
+    ahead.set(href, { at: Date.now(), page });
+    return page;
+}
+function prefetchSwaps() {
+    if (navigator.connection?.saveData) return;
+    const idle = window.requestIdleCallback || ((f) => setTimeout(f, 1500));
+    idle(() => document.querySelectorAll('a[data-swap]:not([aria-current])').forEach((a) => fetchAhead(a.href)));
+}
+prefetchSwaps();
+['pointerenter', 'touchstart', 'focusin'].forEach((type) => document.addEventListener(type, (event) => {
+    const link = event.target.closest?.('a[data-swap]:not([aria-current])');
+    if (link) fetchAhead(link.href);
+}, { capture: true, passive: true }));
+
 document.addEventListener('click', async (event) => {
     const link = event.target.closest('a[data-swap]');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
@@ -135,9 +159,9 @@ document.addEventListener('click', async (event) => {
 
     target.setAttribute('aria-busy', 'true');
     try {
-        const [response] = await Promise.all([fetch(link.href, { headers: { 'X-Requested-With': 'fetch' }, credentials: 'same-origin' }), slid]);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const fresh = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector(link.dataset.swap);
+        const [html] = await Promise.all([fetchAhead(link.href), slid]);
+        ahead.delete(link.href); // used: the next tap gets fresh numbers
+        const fresh = new DOMParser().parseFromString(html, 'text/html').querySelector(link.dataset.swap);
         if (!fresh) throw new Error('Nothing to swap in');
 
         const href = link.getAttribute('href');
@@ -148,6 +172,7 @@ document.addEventListener('click', async (event) => {
             fresh.querySelector(`a[data-swap][href="${CSS.escape(href)}"]`)?.focus({ preventScroll: true });
         };
         history.replaceState(null, '', link.href);
+        setTimeout(prefetchSwaps, 0);
         if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.startViewTransition(swap);
         } else {

@@ -73,6 +73,18 @@ async function loadLeaflet() {
     return L;
 }
 
+/* Map key: which kinds of marks are hidden (remembered on this phone). */
+const HIDE_KEY = 'route-map-hide';
+function hiddenKinds() {
+    try { return JSON.parse(localStorage.getItem(HIDE_KEY) || '[]'); } catch (e) { return []; }
+}
+/** A stop whose kind is hidden takes no room when names are placed. */
+function kindHidden(btn) {
+    if (!holder || btn.classList.contains('is-here')) return false;
+    const k = btn.classList.contains('is-end') ? 'end' : btn.classList.contains('is-shed') ? 'shed' : 'stop';
+    return holder.classList.contains(`hide-${k}`);
+}
+
 async function roadFor(url) {
     if (roads[url]) return roads[url];
     try {
@@ -217,7 +229,7 @@ function declutterNames() {
     const hit = (a, b) => !(a.right + 3 < b.left || b.right + 3 < a.left || a.bottom + 1 < b.top || b.bottom + 1 < a.top);
     // Terminals always keep their names, then checkpoints, then waiting sheds.
     const rank = (rib) => (rib.classList.contains('is-end') ? 0 : rib.classList.contains('is-left') ? 1 : 2);
-    const ribs = layers.stops.map((m) => m.getElement()?.querySelector('.route-map-rib')).filter(Boolean)
+    const ribs = layers.stops.map((m) => m.getElement()?.querySelector('.route-map-rib')).filter((r) => r && !kindHidden(r.parentElement))
         .sort((a, b) => rank(a) - rank(b));
     ribs.forEach((rib) => {
         rib.classList.remove('is-long', 'is-quiet');
@@ -249,7 +261,7 @@ function declutterNames() {
 function stepAside() {
     const holderBox = map.getContainer().getBoundingClientRect();
     const tags = layers.chips.map((c) => c.getElement()?.firstElementChild)
-        .filter((el) => el && !el.classList.contains('is-hidden'))
+        .filter((el) => el && !el.classList.contains('is-hidden') && !holder.classList.contains('hide-bus'))
         .map((el) => el.getBoundingClientRect());
     layers.stops.forEach((m) => {
         const btn = m.getElement()?.firstElementChild;
@@ -340,7 +352,10 @@ function showFull() {
 // the direction changes and when a stop is picked; never on the 30-second
 // refresh. Waits until the map is on screen. Reduced motion: no drawing.
 
+// The first draw takes its time; a direction switch is quick, so it feels instant.
 const DRAW_MS = 1500;
+const SWITCH_MS = 600;
+let drawMs = DRAW_MS;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
 function routePaths() {
@@ -393,7 +408,7 @@ function play(mine, then) {
     const start = performance.now();
     const frame = (now) => {
         if (intro !== mine) return;
-        const t = Math.min(1, (now - start) / DRAW_MS);
+        const t = Math.min(1, (now - start) / drawMs);
         const done = ease(t);
         // Measured every frame: the line's length on screen changes if the map zooms meanwhile.
         paths.forEach((p) => {
@@ -599,6 +614,8 @@ function drawRoute() {
         }
         drawTrip(); // on the saved road, or on the straight lines between stops
         drawIn(focusTrip);
+        // Fetch the other direction's road while idle, so switching is instant.
+        (window.requestIdleCallback || ((f) => setTimeout(f, 800)))(() => (data.roads || []).forEach(roadFor));
     });
 }
 
@@ -624,12 +641,27 @@ async function show(card) {
         holder = document.createElement('div');
         holder.className = 'route-map';
         // Map key: what each mark means (same marks as on the map).
-        const key = [['is-end', data.t.lTerminal], ['is-stop', data.t.lStop], ['is-shed', data.t.lShed]]
-            .map(([cls, label]) => `<li><span class="route-map-key-mark ${cls}" aria-hidden="true"><i></i><b></b></span>${esc(label)}</li>`).join('')
-            + `<li><span class="route-map-key-bus" aria-hidden="true">${BUS_ICON}</span>${esc(data.t.lBus)}</li>`;
+        // Each entry also hides or shows its marks on the map (remembered on this phone).
+        const shown = (k) => !hiddenKinds().includes(k);
+        const entry = (k, mark, label) => `<li><button type="button" class="route-map-key-btn" data-route-map-kind="${k}" aria-pressed="${shown(k)}">${mark}${esc(label)}</button></li>`;
+        const key = [['end', 'is-end', data.t.lTerminal], ['stop', 'is-stop', data.t.lStop], ['shed', 'is-shed', data.t.lShed]]
+            .map(([k, cls, label]) => entry(k, `<span class="route-map-key-mark ${cls}" aria-hidden="true"><i></i><b></b></span>`, label)).join('')
+            + entry('bus', `<span class="route-map-key-bus" aria-hidden="true">${BUS_ICON}</span>`, data.t.lBus);
         holder.innerHTML = `<div class="route-map-canvas"></div><button type="button" class="route-map-full" data-route-map-full hidden>← ${esc(data.t.full)}</button>`
             + `<ul class="route-map-key" aria-label="${esc(data.t.legend)}">${key}</ul>`;
         slot.append(holder);
+        hiddenKinds().forEach((k) => holder.classList.add(`hide-${k}`));
+        holder.querySelector('.route-map-key').addEventListener('click', (e) => {
+            const btn = e.target.closest('[data-route-map-kind]');
+            if (!btn) return;
+            const k = btn.dataset.routeMapKind;
+            const show = btn.getAttribute('aria-pressed') !== 'true';
+            btn.setAttribute('aria-pressed', String(show));
+            holder.classList.toggle(`hide-${k}`, !show);
+            const kinds = hiddenKinds().filter((x) => x !== k).concat(show ? [] : [k]);
+            try { localStorage.setItem(HIDE_KEY, JSON.stringify(kinds)); } catch (err) { /* private mode */ }
+            declutter();
+        });
         // A still picture: no dragging, pinching or zoom buttons, so it never
         // gets in the way of scrolling the page. Tapping a stop or a bus tag
         // still glides in, and "Full route" glides back out.
@@ -653,6 +685,7 @@ async function show(card) {
     }
 
     const newRoute = routeId !== data.route;
+    drawMs = newRoute && routeId !== null ? SWITCH_MS : DRAW_MS;
     const picked = !newRoute && data.here && data.here !== lastHere;
     routeId = data.route;
     lastHere = data.here;
