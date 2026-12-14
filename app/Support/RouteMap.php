@@ -38,6 +38,9 @@ final class RouteMap
             'route' => $route->id,
             'mode' => $here ? 'next' : 'all',
             'road' => route('passenger.road', ['route' => $route->id, 'v' => $route->road_line_updated_at?->timestamp ?? 0]),
+            // The other directions' roads, fetched in the background so switching direction is instant.
+            'roads' => \App\Models\BusRoute::query()->whereKeyNot($route->id)->get(['id', 'road_line_updated_at'])
+                ->map(fn ($r) => route('passenger.road', ['route' => $r->id, 'v' => $r->road_line_updated_at?->timestamp ?? 0]))->values()->all(),
             'stops' => $route->checkpoints->filter(fn ($c) => $c->latitude !== null && $c->longitude !== null)
                 ->map(fn ($c) => ['id' => $c->id, 'name' => $c->name, 'lat' => (float) $c->latitude, 'lng' => (float) $c->longitude, 'km' => (float) $c->pivot->km_from_origin, 'shed' => (bool) $c->is_shed])
                 ->values()->all(),
