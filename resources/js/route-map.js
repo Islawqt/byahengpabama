@@ -22,7 +22,8 @@
  *   into the new section and only its buses are redrawn.
  */
 
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Reduce motion, or Lite mode (slow phones): the route shows at once, no drawing in.
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite');
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const BUS_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21v-3M16 21v-3"/></svg>';
 
