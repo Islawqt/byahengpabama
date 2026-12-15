@@ -65,3 +65,7 @@ it('gives the phone Track a bus button a ride scene instead of a bus icon', func
     expect($m[0] ?? '')->toContain('data-cta-ride')->toContain('cta-ride')
         ->and($m[1] ?? '')->not->toContain('<svg');
 });
+
+it('has the soft scroll blur on Home, hidden from screen readers', function () {
+    $this->get('/')->assertOk()->assertSee('data-scroll-blur', false)->assertSee('class="scroll-blur" data-scroll-blur aria-hidden="true"', false);
+});

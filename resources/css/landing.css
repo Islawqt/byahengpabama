@@ -736,3 +736,58 @@
         [data-cta-ride].is-riding .cta-ride { opacity: 1; }
     }
 }
+
+/* ---------- Computers: hero split, left-aligned (Dec 15) ----------
+   People scan a page from the top-left (F-pattern, Nielsen Norman Group), so
+   the greeting, headline and Track a bus sit on the left, above the fold; the
+   bus photo with its four facts on the right; the live route strip full width
+   below. Phones and tablets keep the centred layout. */
+@layer components {
+    @media (min-width: 1024px) {
+        .stage-hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+            grid-template-areas: "greet stage" "title stage" "lede stage" "act stage" "strip strip";
+            column-gap: var(--s-8, 48px);
+            align-items: center;
+            max-width: 1180px;
+            margin-inline: auto;
+            text-align: left;
+        }
+        .stage-hero > .stage-greeting { grid-area: greet; align-self: end; margin: 0 0 var(--s-2); }
+        .stage-hero > .stage-title { grid-area: title; margin: 0; max-width: 20ch; line-height: 1.12; }
+        .stage-hero > .stage-lede { grid-area: lede; margin: var(--s-3) 0 0; max-width: 34ch; }
+        .stage-hero > .stage-actions { grid-area: act; align-self: start; align-items: flex-start; margin-top: var(--s-5); }
+        .stage-hero > .stage { grid-area: stage; max-width: none; margin: 0; padding: 0; }
+        .stage-hero > .hero-strip { grid-area: strip; width: 100%; max-width: none; }
+        .stage-hero .stage-bus { width: 100%; max-width: 600px; margin: 0 auto; }
+        .stage-hero .stage-hint { display: none; }
+
+        /* The four facts: a quiet 2 x 2 list under the photo instead of floating cards. */
+        .stage-hero .callouts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2) var(--s-5); margin: var(--s-1) 0 0; }
+        .stage-hero .callout { position: static; width: auto; padding: 0; border: 0; background: none; box-shadow: none; }
+        .stage-hero .callout-icon { width: 28px; height: 28px; }
+    }
+}
+
+/* ---------- Soft blur along the bottom of the screen while scrolling (Home) ----------
+   Content fades into a light frosted edge as it scrolls under the bottom of
+   the screen. Shown once the page is scrolled, hidden at the very end, and
+   above the phone tab bar. Off in Lite mode and for "reduce transparency". */
+@layer components {
+    .scroll-blur {
+        position: fixed; inset: auto 0 0 0; z-index: 35; height: 88px;
+        pointer-events: none; opacity: 0; transition: opacity 320ms ease;
+        background: linear-gradient(to top, color-mix(in srgb, var(--canvas) 70%, transparent), transparent);
+        -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+        -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
+        mask-image: linear-gradient(to top, #000 30%, transparent);
+    }
+    .scroll-blur.is-on { opacity: 1; }
+    .has-tabbar .scroll-blur { bottom: calc(var(--tap) + 14px + env(safe-area-inset-bottom)); }
+    @media (min-width: 768px) { .has-tabbar .scroll-blur { bottom: 0; } }
+    html.lite .scroll-blur { display: none; }
+    @media (prefers-reduced-transparency: reduce) { .scroll-blur { display: none; } }
+    @media (prefers-reduced-motion: reduce) { .scroll-blur { transition: none; } }
+    @media print { .scroll-blur { display: none; } }
+}

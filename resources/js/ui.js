@@ -811,6 +811,22 @@ document.addEventListener('click', (event) => {
     }));
 })();
 
+// ---------- Home: soft blur at the bottom of the screen while scrolling ----------
+// Shown once the page is scrolled a little, hidden at the very end so the
+// footer reads clearly. One passive listener, work done once per frame.
+(() => {
+    const blur = document.querySelector('[data-scroll-blur]');
+    if (!blur) return;
+    let ticking = false;
+    const update = () => {
+        ticking = false;
+        const end = document.documentElement.scrollHeight - innerHeight - 40;
+        blur.classList.toggle('is-on', scrollY > 60 && scrollY < end);
+    };
+    addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+})();
+
 // ---------- No signal: one strip on every page ----------
 // Keeps what is on screen, says how old it is, and clears when signal returns.
 // The inspector page has its own note (with the reports waiting), so not there.
