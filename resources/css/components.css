@@ -1604,6 +1604,9 @@
     .pick-btn:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
     .pick-icon { display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 999px; background: var(--brand); color: var(--brand-ink); }
     .pick-icon svg { width: 18px; height: 18px; }
+    /* Header: the language pill matches the dark mode switch (36 px), so the two line up. */
+    .app-header-actions .pick-lang .pick-btn { min-height: 36px; }
+    .app-header-actions .pick-lang .pick-icon { width: 30px; height: 30px; }
     .pick-chev { width: 16px; height: 16px; color: var(--ink-2); transition: transform 200ms ease; }
     .pick[open] .pick-chev { transform: rotate(180deg); }
 
