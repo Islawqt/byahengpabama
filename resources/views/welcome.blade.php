@@ -106,7 +106,7 @@
         @endif
 
         <div class="stage-actions">
-            <x-ui.button size="lg" class="cta-go" :href="route('passenger')" icon-after="arrow-right">{{ __('Track a bus') }}</x-ui.button>
+            <a class="btn btn-lg btn-primary cta-go" href="{{ route('passenger') }}" data-cta-ride><span class="cta-label">{{ __('Track a bus') }}<x-ui.icon name="arrow-right" /></span><span class="cta-ride" aria-hidden="true"></span></a>
             <p class="stage-hint">{{ __('Or tap the bus.') }}</p>
         </div>
     </section>
