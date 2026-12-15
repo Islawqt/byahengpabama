@@ -26,6 +26,7 @@ Opens the admin pages of $3 in its own window.
 Tip: right-click the .exe > Send to > Desktop (create shortcut).
 Updates come from the website itself, so there is nothing to reinstall.
 TXT
+[ -n "$KEEP" ] && exit 0
 (cd "$OUT" && rm -f "$1.zip" && zip -qr9 "$1.zip" "$1")
 rm -rf "$D"
 ls -la "$OUT/$1.zip"
