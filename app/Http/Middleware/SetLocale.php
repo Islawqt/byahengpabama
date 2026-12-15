@@ -11,7 +11,7 @@ class SetLocale
 {
     public const COOKIE = 'bp_lang';
 
-    public const LOCALES = ['en' => 'English', 'fil' => 'Tagalog', 'ceb' => 'Bisaya'];
+    public const LOCALES = ['en' => 'English', 'fil' => 'Tagalog', 'ceb' => 'Cebuano'];
 
     /**
      * English, Tagalog (code fil) or Bisaya (code ceb), from the language switch

@@ -523,7 +523,7 @@ function askNewVisitor() {
     const langs = document.createElement('nav');
     langs.className = 'lang-seg';
     langs.setAttribute('aria-label', d.langLabel);
-    [['en', 'English', d.langEn], ['fil', 'Tagalog', d.langFil], ['ceb', 'Bisaya', d.langCeb]].forEach(([code, name, href]) => {
+    [['en', 'English', d.langEn], ['fil', 'Tagalog', d.langFil], ['ceb', 'Cebuano', d.langCeb]].forEach(([code, name, href]) => {
         const a = document.createElement('a');
         a.href = href;
         a.lang = code;

@@ -24,8 +24,8 @@
                 <x-ui.field label="Title (Tagalog, optional)" name="title_fil" :value="$post->title_fil" maxlength="150" lang="fil" />
                 <x-ui.field label="Message (Tagalog, optional)" name="body_fil" type="textarea" :value="$post->body_fil" maxlength="2500" rows="7" lang="fil" hint="Shown when a passenger picks Tagalog." />
                 <hr class="divider">
-                <x-ui.field label="Title (Bisaya, optional)" name="title_ceb" :value="$post->title_ceb" maxlength="150" lang="ceb" />
-                <x-ui.field label="Message (Bisaya, optional)" name="body_ceb" type="textarea" :value="$post->body_ceb" maxlength="2500" rows="7" lang="ceb" hint="Shown when a passenger picks Bisaya. Left empty, the English shows." />
+                <x-ui.field label="Title (Cebuano, optional)" name="title_ceb" :value="$post->title_ceb" maxlength="150" lang="ceb" />
+                <x-ui.field label="Message (Cebuano, optional)" name="body_ceb" type="textarea" :value="$post->body_ceb" maxlength="2500" rows="7" lang="ceb" hint="Shown when a passenger picks Bisaya. Left empty, the English shows." />
             </div>
         </x-ui.card>
 
