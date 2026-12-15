@@ -58,3 +58,10 @@ it('welcomes first, and shows the saved stop only from the next visit', function
     $this->withCookie('bp_home_stop', "{$route->id}:{$stop->id}")->get('/')
         ->assertSee('phone-mystop', false)->assertSee($stop->name);
 });
+
+it('gives the phone Track a bus button a ride scene instead of a bus icon', function () {
+    $html = $this->get('/')->assertOk()->getContent();
+    preg_match('/<a class="btn btn-lg btn-primary w-full phone-cta"[^>]*>(.*?)<\/a>/s', $html, $m);
+    expect($m[0] ?? '')->toContain('data-cta-ride')->toContain('cta-ride')
+        ->and($m[1] ?? '')->not->toContain('<svg');
+});

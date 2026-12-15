@@ -870,3 +870,87 @@ if (location.hash.length > 1) {
         addEventListener('load', () => { again(); setTimeout(again, 400); }, { once: true });
     }
 }
+
+/* ---------- Home "Track a bus": a little ride while the next page loads ----------
+   A plain button until tapped. Then the label squishes away and a road scene
+   glides up: the bus pulls away fast and slows as the wait goes on (it never
+   loops or stops), trees, sheds and terminals pass, and the sun or moon follows
+   the phone's clock. Navigation starts at once; the ride only fills the wait. */
+const ride = document.querySelector('[data-cta-ride]');
+if (ride) {
+    const box = ride.querySelector('.cta-ride');
+    const hour = new Date().getHours();
+    const time = hour >= 5 && hour < 10 ? 'morning' : hour >= 10 && hour < 15 ? 'noon' : hour >= 15 && hour < 18 ? 'afternoon' : 'night';
+    // [start height, end height] of the sun or moon (px from the top), and its glow.
+    const SKY = {
+        morning: [30, 10, 'rgb(255 200 120 / .35)'],
+        noon: [6, 5, 'rgb(255 240 190 / .3)'],
+        afternoon: [10, 30, 'rgb(255 170 90 / .4)'],
+        night: [8, 7, 'rgb(200 215 255 / .16)'],
+    }[time];
+    let built = false;
+    let raf = 0;
+    const parts = {};
+
+    const build = () => {
+        if (built) return;
+        built = true;
+        box.classList.toggle('is-night', time === 'night');
+        const strip = ['b', 't', 't big', 's', 't', 't big', 't', 's', 'b', 't big', 't', 's', 't', 't big', 's', 't']
+            .concat(['b', 't', 't big', 's', 't', 't big', 't', 's', 'b', 't big', 't', 's', 't', 't big', 's', 't'])
+            .map((k) => `<i class="${k}"></i>`).join('');
+        const stars = time === 'night'
+            ? Array.from({ length: 10 }, (_, i) => `<i class="cta-ride-star" style="left:${8 + ((i * 37) % 88)}%;top:${4 + ((i * 13) % 18)}px"></i>`).join('')
+            : '';
+        box.innerHTML = `<span class="cta-ride-sky"></span>${stars}<span class="cta-ride-orb ${time === 'night' ? 'is-moon' : 'is-sun'}"></span>
+            <span class="cta-ride-ground"><span class="cta-ride-strip">${strip}</span><span class="cta-ride-road"><span class="cta-ride-lane"></span></span>
+            <span class="cta-ride-beam"></span><span class="cta-ride-bus"></span></span>`;
+        ['sky', 'orb', 'strip', 'lane', 'bus', 'beam'].forEach((k) => { parts[k] = box.querySelector(`.cta-ride-${k}`); });
+    };
+
+    const paint = (busX, travelled, k) => {
+        const w = ride.clientWidth;
+        const x = 22 + k * (w - 56);
+        const y = SKY[0] + (SKY[1] - SKY[0]) * k;
+        parts.orb.style.transform = `translate(${x}px, ${y}px)`;
+        parts.sky.style.background = `radial-gradient(130px 56px at ${x + 7}px ${y + 7}px, ${SKY[2]}, transparent 70%)`;
+        const loop = parts.strip.scrollWidth / 2 || 1;
+        parts.strip.style.transform = `translateX(${-(travelled % loop)}px)`;
+        parts.lane.style.transform = `translateX(${-((travelled * 1.6) % 14)}px)`;
+        const bx = busX * (w - 28 - 40);
+        parts.bus.style.transform = `translateX(${bx}px)`;
+        parts.beam.style.transform = `translateX(${bx}px)`;
+    };
+
+    ride.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        build();
+        ride.classList.add('is-riding');
+        paint(0, 0, 0);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        const start = performance.now();
+        let last = start;
+        let busX = 0;
+        let travelled = 0;
+        const frame = (now) => {
+            const t = (now - start) / 1000;
+            const dt = (now - last) / 1000;
+            last = now;
+            // Pulls away fast, then slows the longer the wait: never stops, never loops.
+            const target = 0.75 * (1 - Math.exp(-t / 1.6));
+            const speed = Math.max(0, target - busX);
+            busX = target;
+            travelled += (45 + speed * 2600) * dt + 25 * dt;
+            paint(busX, travelled, Math.min(1, t / 6));
+            raf = requestAnimationFrame(frame);
+        };
+        raf = requestAnimationFrame(frame);
+    });
+
+    // Back to Home from the next page: a plain button again.
+    window.addEventListener('pageshow', (e) => {
+        if (!e.persisted) return;
+        cancelAnimationFrame(raf);
+        ride.classList.remove('is-riding');
+    });
+}

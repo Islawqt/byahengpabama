@@ -26,7 +26,8 @@
         </span>
     </a>
 
-    <a class="btn btn-lg btn-primary w-full phone-cta" href="{{ route('passenger') }}"><x-ui.icon name="bus" /><span>{{ __('Track a bus') }}</span></a>
+    {{-- A plain button; when tapped, a little road scene rides in while the next page loads (ui.js). --}}
+    <a class="btn btn-lg btn-primary w-full phone-cta" href="{{ route('passenger') }}" data-cta-ride><span class="cta-label">{{ __('Track a bus') }}</span><span class="cta-ride" aria-hidden="true"></span></a>
 
     @if ($homeStop)
         {{-- Their stop, from an earlier visit: the next bus, kept fresh. --}}
