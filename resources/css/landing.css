@@ -698,8 +698,10 @@
        (bus, trees, sheds, terminals; sun or moon by the phone's clock). Drawn
        in the button's own colours, so it fits light and dark mode. */
     .cta-label { transform-origin: 50% 0; transition: transform 480ms cubic-bezier(.4, 0, .2, 1), opacity 320ms ease, filter 320ms ease; }
-    /* The scene grows in from the button's left edge, inside the button's own shape (never outside it). */
-    .cta-ride { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; color: currentColor; clip-path: inset(0 100% 0 0 round var(--r-sm)); transition: clip-path 650ms cubic-bezier(.65, 0, .35, 1); }
+    /* The scene grows up from the button's bottom edge, inside the button's own shape (never outside it). */
+    .cta-ride { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; color: currentColor; clip-path: inset(100% 0 0 0 round var(--r-sm)); transition: clip-path 560ms cubic-bezier(.22, 1, .36, 1); }
+    .cta-ride-ground, .cta-ride-sky { transform: translateY(8px); transition: transform 560ms cubic-bezier(.22, 1, .36, 1); }
+    [data-cta-ride].is-riding .cta-ride-ground, [data-cta-ride].is-riding .cta-ride-sky { transform: none; }
     [data-cta-ride].is-riding .cta-label { transform: translateY(-60%) scaleY(.35); opacity: 0; filter: blur(2px); }
     [data-cta-ride].is-riding .cta-ride { clip-path: inset(0 0 0 0 round var(--r-sm)); }
     .cta-ride-sky { position: absolute; inset: 0; }
@@ -734,6 +736,7 @@
         .cta-label, .cta-ride { transition: opacity 200ms ease; }
         [data-cta-ride].is-riding .cta-label { transform: none; }
         .cta-ride { clip-path: none; opacity: 0; }
+        .cta-ride-ground, .cta-ride-sky { transform: none; transition: none; }
         [data-cta-ride].is-riding .cta-ride { opacity: 1; }
     }
 }
