@@ -1,0 +1,20 @@
+// Puts the Pabama icon and the app's name into the Windows .exe (no Wine needed).
+import * as ResEdit from 'resedit';
+import * as PELibrary from 'pe-library';
+import fs from 'fs';
+const [exe, ico, name, desc] = process.argv.slice(2);
+const pe = PELibrary.NtExecutable.from(fs.readFileSync(exe), { ignoreCert: true });
+const res = PELibrary.NtExecutableResource.from(pe);
+const icon = ResEdit.Data.IconFile.from(fs.readFileSync(ico));
+const groups = ResEdit.Resource.IconGroupEntry.fromEntries(res.entries);
+const id = groups.length ? groups[0].id : 1, lang = groups.length ? groups[0].lang : 1033;
+ResEdit.Resource.IconGroupEntry.replaceIconsForResource(res.entries, id, lang, icon.icons.map((i) => i.data));
+const vi = ResEdit.Resource.VersionInfo.fromEntries(res.entries)[0];
+const l = { lang: 1033, codepage: 1200 };
+vi.setStringValues(l, { ProductName: name, FileDescription: desc, CompanyName: 'Pabama Corporation', OriginalFilename: `${name}.exe`, InternalName: name, LegalCopyright: '© 2026 Pabama Corporation' });
+vi.removeStringValue(l, 'OriginalFilename'); vi.setStringValues(l, { OriginalFilename: `${name}.exe` });
+vi.setFileVersion(1, 0, 0, 0, 1033); vi.setProductVersion(1, 0, 0, 0, 1033);
+vi.outputToResourceEntries(res.entries);
+res.outputResource(pe);
+fs.writeFileSync(exe, Buffer.from(pe.generate()));
+console.log('icon + version set:', exe);
