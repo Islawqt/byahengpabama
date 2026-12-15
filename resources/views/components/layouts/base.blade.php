@@ -44,13 +44,16 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#F4F3EF">
 @include('partials.icons', ['manifest' => $manifest])
-{{-- Light mode for slow phones ("lite"): no decorative animation. Set before
-     the page paints, from the phone's memory, Data Saver, or an earlier check
-     that found this phone slow (ui.js measures it once). --}}
+{{-- Lite mode (phones only, not the admin pages): fewer animations. Set before
+     the page paints. The person's own choice (the Lite mode switch) wins;
+     otherwise: Data Saver, 2 GB of memory or less, 2 cores or less, or an
+     earlier check that found this phone slow (ui.js measures it once). --}}
 <script nonce="{{ \Illuminate\Support\Facades\Vite::cspNonce() }}">
     try {
-        var n = navigator, lite = localStorage.getItem('bp-lite');
-        if (lite === '1' || (lite !== '0' && ((n.connection && n.connection.saveData) || (n.deviceMemory && n.deviceMemory <= 3)))) {
+        var n = navigator, user = localStorage.getItem('bp-lite-user'), lite = localStorage.getItem('bp-lite');
+        if (matchMedia('(pointer: coarse)').matches && !/^\/admin(\/|$)/.test(location.pathname)
+            && (user === '1' || (user !== '0' && (lite === '1' || (lite !== '0' && ((n.connection && n.connection.saveData)
+                || (n.deviceMemory && n.deviceMemory <= 3) || (n.hardwareConcurrency && n.hardwareConcurrency <= 2))))))) {
             document.documentElement.classList.add('lite');
         }
     } catch (e) {}

@@ -768,6 +768,9 @@ document.addEventListener('click', (event) => {
     const root = document.documentElement;
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem('bp-lite-at') || 'null'); } catch (e) { saved = null; }
+    // Phones only, never the admin pages, and never once the person chose with the switch.
+    if (!matchMedia('(pointer: coarse)').matches || /^\/admin(\/|$)/.test(location.pathname)) return;
+    try { if (localStorage.getItem('bp-lite-user') !== null) return; } catch (e) { /* private mode */ }
     if (root.classList.contains('lite') && !saved) return; // memory or Data Saver already decided
     if (saved && Date.now() - saved < 14 * 864e5) return;
     const measure = () => {
@@ -788,6 +791,24 @@ document.addEventListener('click', (event) => {
     };
     const later = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
     addEventListener('load', () => later(measure, { timeout: 4000 }), { once: true });
+})();
+
+// ---------- Lite mode switch (Home and Get the app; phones only) ----------
+// On: fewer animations. The choice is kept on the phone and wins over the
+// automatic check. Most of it takes effect right away (CSS reads html.lite).
+(() => {
+    const root = document.documentElement;
+    const switches = document.querySelectorAll('[data-lite-toggle]');
+    if (!switches.length || !matchMedia('(pointer: coarse)').matches) return;
+    const sync = () => switches.forEach((b) => b.setAttribute('aria-checked', String(root.classList.contains('lite'))));
+    document.querySelectorAll('[data-lite-row]').forEach((row) => { row.hidden = false; });
+    sync();
+    switches.forEach((b) => b.addEventListener('click', () => {
+        const on = !root.classList.contains('lite');
+        root.classList.toggle('lite', on);
+        try { localStorage.setItem('bp-lite-user', on ? '1' : '0'); } catch (e) { /* private mode */ }
+        sync();
+    }));
 })();
 
 // ---------- No signal: one strip on every page ----------

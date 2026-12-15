@@ -72,7 +72,7 @@ export function spotlight(key) {
     setTimeout(() => document.addEventListener('pointerdown', end, true), 300);
     return true;
 }
-const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calmMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite'); // Lite mode too
 
 // Words that give away the language of a typed message. Words Tagalog and
 // Bisaya share (salamat, gusto, mga, sa, ko, mo, wala, pila, lagi, nako, nag)
@@ -105,7 +105,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const money = (n) => `₱${Number(n).toFixed(2)}`;
 const fill = (s, vars) => s.replace(/:([a-z]+)/g, (m, k) => (k in vars ? vars[k] : m));
 const tel = (n) => String(n || '').replace(/[^0-9+]/g, '');
-const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('lite'); // Lite mode too
 const pause = (ms) => new Promise((r) => { setTimeout(r, calm() ? 0 : ms); });
 
 let ui = null;

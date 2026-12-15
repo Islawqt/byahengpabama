@@ -25,5 +25,7 @@
         @include('partials.ios-steps', ['class' => 'mt-3'])
     </section>
 
+    @include('partials.lite-toggle', ['class' => 'mt-4'])
+
     <p class="muted mt-6">{{ __('On a computer? Open byahengpabama.site on your phone.') }}</p>
 </x-layouts.public>

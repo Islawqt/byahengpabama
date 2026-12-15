@@ -131,6 +131,7 @@
     </nav>
 
     @include('partials.app-card')
+    @include('partials.lite-toggle')
 
     {{-- Live route, beside how it works --}}
     <div class="road-grid desk-only">
@@ -255,6 +256,7 @@
         ['.helper-fab', __('Ally'), __('Ask about the next bus, fares or contacts, or file a complaint. For emergencies it shows who to call.')],
         ['.pick-lang', __('Language'), __('Switch between English, Tagalog and Bisaya.')],
         ['.theme-switch', __('Light or dark'), __('Tap to switch between light and dark. Each time you open the site, it starts like your phone.')],
+        ['.lite-row', __('Lite mode'), __('Fewer animations for slower phones. Turn it off for the full experience.')],
         ['.help-btn', __('Help'), __('Tap Help on any page to see its guide again.')],
     ]" />
 </x-layouts.public>
