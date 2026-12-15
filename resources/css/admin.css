@@ -735,3 +735,16 @@ html[data-text="xl"] { font-size: 125%; }
         .dash-check-actions .btn { min-height: 34px; padding-inline: 12px; }
     }
 }
+
+/* ---------- Log out: the open door; armed after a tap on the folded sidebar ---------- */
+@layer components {
+    [data-admin-logout] { display: grid; justify-items: start; gap: 2px; }
+    [data-admin-logout] .btn svg { transition: transform 260ms cubic-bezier(.34, 1.56, .64, 1); transform-origin: 30% 50%; }
+    [data-admin-logout] .btn:hover svg, [data-admin-logout] .btn.is-armed svg { transform: translateX(2px) rotate(-6deg); }
+    [data-admin-logout] .btn.is-armed { background: var(--brand); color: var(--brand-ink); }
+    .admin-logout-hint { font-size: var(--fs-xs); color: var(--side-ink-2, var(--ink-3)); min-height: 0; }
+    .admin-logout-hint:empty { display: none; }
+    .admin-mini .admin-logout-hint { display: none; }
+    @media (prefers-reduced-motion: reduce) { [data-admin-logout] .btn svg { transition: none; } }
+}
+

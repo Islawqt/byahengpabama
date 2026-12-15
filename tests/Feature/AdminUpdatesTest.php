@@ -89,3 +89,10 @@ it('forwards complaints and lost items without the passenger contact, logs it, a
     $this->actingAs(User::factory()->create(['role' => 'inspector']))
         ->post('/admin/forward', ['kind' => 'complaint', 'id' => $c->id, 'to' => 'hr', 'via' => 'email'])->assertForbidden();
 });
+
+it('shows Log out with the open door, ready for the two-tap folded sidebar', function () {
+    $admin = User::factory()->create(['role' => 'admin']);
+    $html = $this->actingAs($admin)->get('/admin')->assertOk()->getContent();
+    expect($html)->toContain('data-admin-logout')->toContain('data-admin-logout-hint')
+        ->and(\App\Support\Icons::get('door')[0])->toBe('door-open');
+});

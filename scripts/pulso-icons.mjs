@@ -43,6 +43,7 @@ export const MAP = {
     'theme': 'sun-moon',
     'wifi-off': 'wifi-off',
     'x': 'x',
+    'door': 'door-open',
 };
 
 const out = {};
