@@ -642,7 +642,45 @@
         .hero-title.phone-title { margin: var(--s-2) auto var(--s-2); max-width: 20ch; font-family: var(--font-heading); font-size: 1.65rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.01em; color: var(--ink); }
         .phone-lede { margin: 0 auto; max-width: 32ch; }
         .phone-home .phone-photo { margin: var(--s-4) auto -4%; }
-        .phone-cta { position: relative; gap: var(--s-2); }
+        .phone-cta { position: relative; gap: var(--s-2); overflow: hidden; isolation: isolate; }
+
+        /* Tap: the label squishes up and fades, a road scene glides up from below
+           (bus, trees, sheds, terminals; sun or moon by the phone's clock). Drawn
+           in the button's own colours, so it fits light and dark mode. */
+        .cta-label { display: inline-block; transform-origin: 50% 0; transition: transform 480ms cubic-bezier(.4, 0, .2, 1), opacity 320ms ease, filter 320ms ease; }
+        .cta-ride { position: absolute; inset: 0; z-index: -1; overflow: hidden; border-radius: inherit; color: currentColor; transform: translateY(100%); transition: transform 520ms cubic-bezier(.22, 1, .36, 1); }
+        .phone-cta.is-riding .cta-label { transform: translateY(-60%) scaleY(.35); opacity: 0; filter: blur(2px); }
+        .phone-cta.is-riding .cta-ride { transform: none; }
+        .cta-ride-sky { position: absolute; inset: 0; }
+        .cta-ride-orb { position: absolute; left: 0; top: 0; width: 13px; height: 13px; border-radius: 50%; will-change: transform; }
+        .cta-ride-orb.is-sun { background: radial-gradient(circle at 40% 40%, #FFF6D8, #FFD36B 60%, #FFB347); box-shadow: 0 0 12px 3px rgb(255 214 120 / .55); }
+        .cta-ride-orb.is-moon { background: #F4F1E6; box-shadow: 0 0 10px 2px rgb(220 230 255 / .45); }
+        .cta-ride-orb.is-moon::after { content: ""; position: absolute; left: 4px; top: -2px; width: 11px; height: 11px; border-radius: 50%; background: var(--btn-bg, var(--brand)); }
+        .cta-ride-star { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: currentColor; opacity: .7; }
+        .cta-ride-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; }
+        .cta-ride-strip { position: absolute; left: 0; bottom: 6px; display: flex; align-items: flex-end; height: 18px; will-change: transform; }
+        .cta-ride-strip > i { flex: none; position: relative; margin-right: 18px; opacity: .32; }
+        .cta-ride-strip .t { width: 9px; height: 12px; }
+        .cta-ride-strip .t::before { content: ""; position: absolute; left: 0; top: 0; width: 9px; height: 8px; border-radius: 50% 50% 45% 45%; background: currentColor; }
+        .cta-ride-strip .t::after { content: ""; position: absolute; left: 3.5px; bottom: 0; width: 2px; height: 5px; background: currentColor; }
+        .cta-ride-strip .t.big { transform: scale(1.3); transform-origin: 50% 100%; }
+        .cta-ride-strip .s { width: 15px; height: 10px; opacity: .5; }
+        .cta-ride-strip .s::before { content: ""; position: absolute; left: -2px; top: 0; width: 19px; height: 3px; border-radius: 2px; background: currentColor; }
+        .cta-ride-strip .s::after { content: ""; position: absolute; left: 1px; top: 3px; width: 13px; height: 7px; border-inline: 2px solid currentColor; box-sizing: border-box; }
+        .cta-ride-strip .b { width: 28px; height: 12px; border-radius: 2px 2px 0 0; background: currentColor; opacity: .38; }
+        .cta-ride-road { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgb(0 0 0 / .18); }
+        .cta-ride-lane { position: absolute; left: 0; bottom: 2.5px; width: 200%; height: 1px; background: repeating-linear-gradient(90deg, currentColor 0 7px, transparent 7px 14px); opacity: .55; will-change: transform; }
+        .cta-ride-bus { position: absolute; left: 14px; bottom: 5px; width: 40px; height: 14px; border-radius: 3px 8px 2px 2px; background: currentColor; will-change: transform; }
+        .cta-ride-bus::before { content: ""; position: absolute; left: 4px; right: 8px; top: 2px; height: 4px; border-radius: 1px; background: repeating-linear-gradient(90deg, var(--btn-bg, var(--brand)) 0 5px, transparent 5px 6px); opacity: .9; }
+        .cta-ride-bus::after { content: ""; position: absolute; left: 5px; bottom: -3px; width: 6px; height: 6px; border-radius: 50%; background: #1A1614; box-shadow: 24px 0 0 #1A1614; }
+        .cta-ride-beam { position: absolute; left: 38px; bottom: 1px; width: 40px; height: 10px; background: linear-gradient(90deg, rgb(255 236 170 / .7), transparent); clip-path: polygon(0 35%, 100% 0, 100% 100%, 0 75%); display: none; }
+        .cta-ride.is-night .cta-ride-beam { display: block; }
+        @media (prefers-reduced-motion: reduce) {
+            .cta-label, .cta-ride { transition: opacity 200ms ease; }
+            .phone-cta.is-riding .cta-label { transform: none; }
+            .cta-ride { transform: none; opacity: 0; }
+            .phone-cta.is-riding .cta-ride { opacity: 1; }
+        }
 
         .phone-mystop {
             display: flex; align-items: center; gap: var(--s-3); margin-top: var(--s-3);
