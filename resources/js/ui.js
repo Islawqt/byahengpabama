@@ -871,13 +871,12 @@ if (location.hash.length > 1) {
     }
 }
 
-/* ---------- Home "Track a bus": a little ride while the next page loads ----------
+/* ---------- Home "Track a bus" (phones and computers): a little ride while the next page loads ----------
    A plain button until tapped. Then the label squishes away and a road scene
    glides up: the bus pulls away fast and slows as the wait goes on (it never
    loops or stops), trees, sheds and terminals pass, and the sun or moon follows
    the phone's clock. Navigation starts at once; the ride only fills the wait. */
-const ride = document.querySelector('[data-cta-ride]');
-if (ride) {
+document.querySelectorAll('[data-cta-ride]').forEach((ride) => {
     const box = ride.querySelector('.cta-ride');
     const hour = new Date().getHours();
     const time = hour >= 5 && hour < 10 ? 'morning' : hour >= 10 && hour < 15 ? 'noon' : hour >= 15 && hour < 18 ? 'afternoon' : 'night';
@@ -953,4 +952,4 @@ if (ride) {
         cancelAnimationFrame(raf);
         ride.classList.remove('is-riding');
     });
-}
+});
