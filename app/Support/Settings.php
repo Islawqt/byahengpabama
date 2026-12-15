@@ -86,7 +86,7 @@ class Settings
         'notice.text' => [
             'default' => '', 'max' => 240,
             'label' => 'Notice message',
-            'hint' => 'Leave empty to use the standard message in English, Tagalog, or Bisaya.',
+            'hint' => 'Leave empty to use the standard message in English, Tagalog, or Cebuano.',
         ],
 
         // Who complaints, lost items and bus problems are forwarded to (Forward button).

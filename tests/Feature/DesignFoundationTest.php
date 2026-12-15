@@ -80,7 +80,7 @@ test('the landing page has one hero button, a language menu, a one-tap theme swi
         ->and($html)->toContain('data-theme-toggle')
         ->and($html)->toContain('role="switch"')
         ->and($html)->toContain('>Tagalog<')
-        ->and($html)->toContain('>Bisaya<')
+        ->and($html)->toContain('>Cebuano<')
         ->and($html)->toContain('data-swap="#hero-live"')
         ->and($html)->toContain('class="route-path"');
 });
