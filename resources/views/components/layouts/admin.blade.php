@@ -99,9 +99,12 @@
                 </div>
                 <div class="admin-user">
                     <x-ui.help-button />
-                    <form method="POST" action="{{ route('logout') }}">
+                    {{-- Folded sidebar: the first tap on the door opens the sidebar and
+                         lights up Log out; the second tap logs out (admin-updates.js). --}}
+                    <form method="POST" action="{{ route('logout') }}" data-admin-logout>
                         @csrf
-                        <x-ui.button type="submit" variant="quiet" size="sm" icon="arrow-right">Log out</x-ui.button>
+                        <x-ui.button type="submit" variant="quiet" size="sm" icon="door" title="Log out">Log out</x-ui.button>
+                        <span class="admin-logout-hint" role="status" data-admin-logout-hint></span>
                     </form>
                 </div>
             </div>

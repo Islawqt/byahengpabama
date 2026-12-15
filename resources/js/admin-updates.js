@@ -175,6 +175,31 @@ document.querySelectorAll('[data-admin-group]').forEach((group) => {
     });
 });
 
+/* ---------- Log out from the folded sidebar: two taps ---------- */
+// Folded, the door alone is easy to hit by mistake. The first tap opens the
+// sidebar and lights up "Log out"; a second tap (within 6 s) logs out.
+const logout = document.querySelector('[data-admin-logout]');
+if (logout) {
+    const root = document.documentElement;
+    const btn = logout.querySelector('button[type=submit]');
+    const hint = logout.querySelector('[data-admin-logout-hint]');
+    let armed = false; let calmDown = null;
+    const disarm = () => { armed = false; clearTimeout(calmDown); btn.classList.remove('is-armed'); if (hint) hint.textContent = ''; };
+    logout.addEventListener('submit', (e) => {
+        const isFolded = root.classList.contains('admin-mini') && matchMedia('(min-width: 1024px)').matches;
+        if (armed || !isFolded) return;
+        e.preventDefault();
+        document.querySelector('[data-admin-fold]')?.click();
+        armed = true;
+        btn.classList.add('is-armed');
+        if (hint) hint.textContent = 'Tap again to log out';
+        btn.focus({ preventScroll: true });
+        calmDown = setTimeout(disarm, 6000);
+    });
+    document.addEventListener('pointerdown', (e) => { if (armed && !logout.contains(e.target)) disarm(); });
+    document.addEventListener('keydown', (e) => { if (armed && e.key === 'Escape') disarm(); });
+}
+
 /* ---------- Computers: fold the sidebar to icons (the droplet) ---------- */
 const fold = document.querySelector('[data-admin-fold]');
 if (fold) {
