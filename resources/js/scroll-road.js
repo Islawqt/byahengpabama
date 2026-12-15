@@ -14,8 +14,11 @@
 const NS = 'http://www.w3.org/2000/svg';
 const holder = document.querySelector('[data-route-map-data]');
 const main = document.getElementById('main');
-// The road starts just below the Track a bus button, never behind the headline.
-const start = document.querySelector('.stage-actions') || document.querySelector('.stage-hero');
+// The road starts below the hero: under the Track a bus button or the route strip,
+// whichever is lower (computers put the button beside the bus, above the strip).
+const startEls = [...document.querySelectorAll('.stage-hero .stage-actions, .stage-hero .hero-strip')];
+const start = startEls[0] || document.querySelector('.stage-hero');
+const startBottom = () => Math.max(...(startEls.length ? startEls : [start]).map((e) => e.getBoundingClientRect().bottom));
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -105,7 +108,7 @@ async function boot(data) {
         const H = main.offsetHeight;
         const vh = innerHeight;
         const maxScroll = document.documentElement.scrollHeight - vh;
-        top = start.getBoundingClientRect().bottom + scrollY - mainTop + 24;
+        top = startBottom() + scrollY - mainTop + 24;
         // The end must be reachable: the bus sits ~60% down the screen.
         bottom = Math.min(H - 40, maxScroll + vh * 0.6 - mainTop);
         if (bottom - top < 300) { layer.hidden = true; return; }

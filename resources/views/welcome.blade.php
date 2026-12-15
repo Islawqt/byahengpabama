@@ -130,6 +130,9 @@
         </a>
     </nav>
 
+    {{-- Soft frosted edge at the bottom of the screen while scrolling (ui.js). --}}
+    <div class="scroll-blur" data-scroll-blur aria-hidden="true"></div>
+
     @include('partials.app-card')
     @include('partials.lite-toggle')
 
