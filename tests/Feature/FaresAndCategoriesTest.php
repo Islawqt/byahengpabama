@@ -58,7 +58,7 @@ test('the chosen trip is highlighted on the route line', function () {
 test('the fare page shows a calculator and the full matrix for each bus type', function () {
     $this->get('/fares')->assertOk()->assertSee('Fare calculator')->assertSee('data-fare-calc', false)->assertSee('₱12.00');
     $this->get('/fares?type=aircon')->assertSee('Aircon bus · regular fare')->assertSee('₱12.25');
-    $this->get('/')->assertSee('How much is my fare?')->assertSee(route('fares'), false);
+    $this->get('/')->assertSee('Check fares')->assertSee(route('fares'), false);
 });
 
 test('lost and found is a built-in default category, and admins can add their own', function () {

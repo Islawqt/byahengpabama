@@ -795,3 +795,145 @@
     @media (prefers-reduced-motion: reduce) { .scroll-blur { transition: none; } }
     @media print { .scroll-blur { display: none; } }
 }
+
+/* ===== Dec 2026 computer Home: hero, one search card with three tabs,
+   the stops along the route, and Highlights (News + Tourism).
+   Phones (< 640px) never see these: they are .desk-only. ===== */
+@layer components {
+    /* Hero: words on the left, the Pabama bus on the right. */
+    .home-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--s-5);
+        padding: var(--s-6) 0 var(--s-7);
+    }
+    .home-eyebrow { color: var(--brand-text); font-size: var(--fs-sm); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .home-title { margin-top: var(--s-2); font-size: clamp(2rem, 3.6vw, 3rem); line-height: 1.1; font-weight: 800; }
+    .home-title-to { white-space: nowrap; }
+    .home-lede { margin-top: var(--s-3); max-width: 34rem; color: var(--ink-2); font-size: var(--fs-lg); }
+    .home-hero .home-hero-bus { width: 100%; margin: 0; }
+
+    /* The search card rides up over the bottom of the hero. */
+    .home-search { position: relative; z-index: 2; margin-top: calc(var(--s-6) * -1); padding: 0; overflow: hidden; box-shadow: 0 10px 30px rgb(0 0 0 / .12); }
+    .home-tabs { display: flex; border-bottom: 1px solid var(--border); }
+    .home-tabs [role="tab"] {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: var(--tap); padding: var(--s-3) var(--s-5);
+        border: 0; border-bottom: 3px solid transparent; background: none;
+        color: var(--ink-2); font: inherit; font-weight: 600; cursor: pointer;
+    }
+    .home-tabs [role="tab"] svg { width: 20px; height: 20px; }
+    .home-tabs [role="tab"]:hover { color: var(--ink); }
+    .home-tabs [role="tab"][aria-selected="true"] { color: var(--brand-text); border-bottom-color: var(--brand); }
+    .home-tabs [role="tab"]:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+    .home-panel { padding: var(--s-5); }
+    .home-panel-more { margin-top: var(--s-3); }
+
+    /* From ⇄ To → Track my bus. Stop names are long: the fields share the room and never cut them. */
+    .home-track { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; align-items: end; gap: var(--s-3); }
+    .home-field { display: grid; gap: 6px; min-width: 0; }
+    .home-field-label { color: var(--ink-2); font-size: var(--fs-sm); font-weight: 600; }
+    .home-field .select { width: 100%; text-overflow: clip; white-space: normal; }
+    .home-swap {
+        display: grid; place-items: center; width: var(--tap); height: var(--tap);
+        border: 1px solid var(--border); border-radius: 999px; background: var(--surface);
+        color: var(--ink); font-size: 1.25rem; cursor: pointer;
+    }
+    .home-swap:hover { background: var(--surface-2); }
+    .home-go { white-space: nowrap; }
+    @media (max-width: 899.98px) {
+        .home-track { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
+        .home-go { grid-column: 1 / -1; }
+    }
+
+    /* Live map tab: the map's own card sits inside the search card, so no second border. */
+    .home-map.route-card { border: 0; padding: 0; background: none; box-shadow: none; }
+    .home-map-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
+
+    /* Along the route: the reporting stops on one line. */
+    .home-along, .home-highlights { margin-top: var(--s-7); }
+    .home-stops-line {
+        position: relative;
+        display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+        margin: 0; padding: 0; list-style: none;
+    }
+    .home-stops-line::before {   /* the road between the dots */
+        content: ""; position: absolute; top: 21px; left: calc(50% / var(--n)); right: calc(50% / var(--n));
+        height: 4px; border-radius: 2px; background: var(--border);
+    }
+    .home-stop {
+        position: relative; display: grid; justify-items: center; gap: 8px; width: 100%;
+        padding: 12px 4px; border: 0; background: none; color: var(--ink-2);
+        font: inherit; font-size: var(--fs-sm); text-align: center; cursor: pointer;
+    }
+    .home-stop-dot { width: 22px; height: 22px; border: 4px solid var(--surface); border-radius: 50%; background: var(--ink-3); box-shadow: 0 0 0 2px var(--border); }
+    .home-stop-name { overflow-wrap: anywhere; }
+    .home-stop:hover { color: var(--ink); }
+    .home-stop[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
+    .home-stop[aria-pressed="true"] .home-stop-dot { background: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+    .home-stop:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-md); }
+    .home-stop-info {
+        display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
+        margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--border);
+    }
+    .home-stop-info[hidden] { display: none; }
+    .home-stop-info-text { display: grid; gap: 2px; }
+    .home-ride { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--brand-text); white-space: nowrap; }
+    .home-ride svg { width: 18px; height: 18px; }
+
+    /* Highlights: two slides (News, Tourism), three cards each. */
+    .hl-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
+    .hl-tabs [role="tab"] { min-height: 40px; padding: 0 var(--s-4); border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-weight: 600; cursor: pointer; }
+    .hl-tabs [role="tab"][aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .15); }
+    .hl-tabs [role="tab"]:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    .hl-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); margin: 0; padding: 0; list-style: none; }
+    .hl-grid > li { display: flex; }
+    .hl-card { display: flex; flex-direction: column; gap: var(--s-2); width: 100%; color: inherit; text-decoration: none; transition: border-color 150ms ease, transform 150ms ease; }
+    .hl-card:hover { border-color: var(--brand); transform: translateY(-2px); }
+    .hl-kind { color: var(--brand-text); font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    .hl-title { font-size: var(--fs-lg); font-weight: 700; line-height: 1.3; }
+    .hl-foot { display: inline-flex; align-items: center; gap: 6px; margin-top: auto; font-size: var(--fs-sm); }
+    .hl-slide[hidden] { display: none; }
+    .hl-dots { display: flex; justify-content: center; gap: 8px; margin-top: var(--s-4); }
+    .hl-dots span { width: 8px; height: 8px; border-radius: 999px; background: var(--border); transition: width 200ms ease, background 200ms ease; }
+    .hl-dots span.is-on { width: 22px; background: var(--brand); }
+
+    /* An arrow that points up and out: the link opens another site. */
+    .tour-out { width: 16px; height: 16px; flex: none; transform: rotate(-45deg); }
+
+    /* Phones: Tourism highlights, three compact rows between the tiles and Lite mode. */
+    .tour-rows { margin-top: var(--s-5); }
+    .tour-rows-title { margin-bottom: var(--s-3); font-size: var(--fs-lg); font-weight: 700; }
+    .tour-row {
+        display: flex; align-items: center; justify-content: space-between; gap: var(--s-3);
+        min-height: 56px; padding: var(--s-3) var(--s-4); margin-top: var(--s-2);
+        border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface);
+        color: var(--ink); text-decoration: none; transition: border-color 150ms ease;
+    }
+    .tour-row:hover { border-color: var(--brand); }
+    .tour-row-text { display: grid; gap: 2px; }
+    .tour-row-text small { color: var(--ink-2); font-size: var(--fs-sm); }
+    .lite .tour-row, .lite .hl-card, .lite .hl-dots span { transition: none; }
+    @media (prefers-reduced-motion: reduce) { .tour-row, .hl-card, .hl-dots span { transition: none; } .hl-card:hover { transform: none; } }
+
+    /* Header on the computer Home: Get the app sits next to light/dark. Phones keep their header. */
+    .header-app { display: none; }
+    @media (min-width: 768px) { .header-app { display: inline-flex; } }
+    /* Islaw removed the globe from the language picker on the new header. */
+    .home-header .pick-icon { display: none; }
+
+    /* Footer on the computer Home: one row of links. The phone keeps its own footer row. */
+    .footer-home { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-5); padding-top: var(--s-3); border-top: 1px solid var(--border); font-size: var(--fs-sm); color: var(--ink-2); }
+    .footer-home a { color: var(--ink); font-weight: 600; }
+    .footer-home > :last-child { margin-left: auto; }
+    @media (min-width: 640px) {
+        .footer-legal-home { display: none; }
+        .lite-row-home { display: none !important; }   /* Lite mode is for phones only */
+    }
+    @media (max-width: 1023.98px) {
+        .home-hero { grid-template-columns: 1fr; }
+        .home-hero .home-hero-bus { width: min(100%, 560px); margin-inline: auto; }
+        .hl-grid { grid-template-columns: 1fr; }
+    }
+}

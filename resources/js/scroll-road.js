@@ -16,7 +16,8 @@ const holder = document.querySelector('[data-route-map-data]');
 const main = document.getElementById('main');
 // The road starts below the hero: under the Track a bus button or the route strip,
 // whichever is lower (computers put the button beside the bus, above the strip).
-const startEls = [...document.querySelectorAll('.stage-hero .stage-actions, .stage-hero .hero-strip')];
+// Dec 2026 layout: under the search card ([data-road-start]).
+const startEls = [...document.querySelectorAll('.stage-hero .stage-actions, .stage-hero .hero-strip, [data-road-start]')];
 const start = startEls[0] || document.querySelector('.stage-hero');
 const startBottom = () => Math.max(...(startEls.length ? startEls : [start]).map((e) => e.getBoundingClientRect().bottom));
 

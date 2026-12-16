@@ -602,6 +602,11 @@ if (helper) {
     // button tucks into the edge so it doesn't cover what they are reading,
     // then comes back once they stop.
     const fab = helper.querySelector('.helper-fab');
+    // Phones: the tab bar's real height, so the button floats just above it.
+    const bar = document.querySelector('.tabbar');
+    if (fab && bar && 'ResizeObserver' in window) {
+        new ResizeObserver(() => document.documentElement.style.setProperty('--tabbar-h', `${bar.offsetHeight}px`)).observe(bar);
+    }
     if (fab) {
         let idle;
         const tuck = (event) => {
