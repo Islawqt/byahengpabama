@@ -137,3 +137,13 @@ test('admins edit a bus plate and class', function () {
     expect($bus->fresh()->plate_number)->toBe('ABC 1234')
         ->and($bus->fresh()->class->value)->toBe('aircon');
 });
+
+test('a bus number must have 4 digits, like the numbers painted on Pabama buses', function () {
+    $this->actingAs($this->admin)->post(route('admin.buses.store'), ['number' => '104', 'class' => 'ordinary'])
+        ->assertSessionHasErrors(['number' => 'Pabama bus numbers have 4 digits, for example 8801.']);
+    $this->actingAs($this->admin)->post(route('admin.buses.store'), ['number' => '8814', 'class' => 'super_deluxe'])
+        ->assertSessionHasNoErrors();
+
+    expect(Bus::where('number', '8814')->value('class')->value)->toBe('super_deluxe')
+        ->and(Bus::where('number', '104')->exists())->toBeFalse();
+});

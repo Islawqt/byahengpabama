@@ -40,42 +40,42 @@ class DemoSeeder extends Seeder
     private const POSTS = ['CDO' => 0, 'MFT' => 0, 'MLY' => 1, 'VLC' => 1, 'MRG' => 2, 'DCR' => 2, 'KBW' => 2];
 
     /**
-     * Fictional plates in LTO format. 112 is in the shop.
+     * Fictional plates in LTO format. 8812 is in the shop.
      *
      * @var array<string, array{0: string, 1: BusClass, 2?: bool}>
      */
     private const BUSES = [
-        '101' => ['KAB 3101', BusClass::Ordinary],
-        '102' => ['KAB 3102', BusClass::Ordinary],
-        '103' => ['KAC 5103', BusClass::Aircon],
-        '104' => ['KAB 3104', BusClass::Ordinary],
-        '105' => ['KAB 3105', BusClass::Ordinary],
-        '106' => ['KAC 5106', BusClass::Aircon],
-        '107' => ['KAB 3107', BusClass::Ordinary],
-        '108' => ['KAB 3108', BusClass::Ordinary],
-        '109' => ['KAB 3109', BusClass::Ordinary],
-        '110' => ['KAC 5110', BusClass::Aircon],
-        '111' => ['KAB 3111', BusClass::Ordinary],
-        '112' => ['KAB 3112', BusClass::Ordinary, false],
+        '8801' => ['KAB 3101', BusClass::Ordinary],
+        '8802' => ['KAB 3102', BusClass::Ordinary],
+        '8803' => ['KAC 5103', BusClass::Aircon],
+        '8804' => ['KAB 3104', BusClass::Ordinary],
+        '8805' => ['KAB 3105', BusClass::Ordinary],
+        '8806' => ['KAC 5106', BusClass::Aircon],
+        '8807' => ['KAB 3107', BusClass::Ordinary],
+        '8808' => ['KAB 3108', BusClass::Ordinary],
+        '8809' => ['KAB 3109', BusClass::Ordinary],
+        '8810' => ['KAC 5110', BusClass::Aircon],
+        '8811' => ['KAB 3111', BusClass::Ordinary],
+        '8812' => ['KAB 3112', BusClass::Ordinary, false],
     ];
 
     /**
      * Right now: [bus, direction (s/n), checkpoint code, minutes ago].
      * Covers in transit, incoming, at terminal, arrived, running late
-     * (108) and silent for 45+ minutes (109).
+     * (8808) and silent for 45+ minutes (8809).
      */
     private const NOW = [
-        ['101', 's', 'VLC', 3],
-        ['102', 's', 'MLY', 12],   // "Incoming" for someone waiting at Valencia
-        ['103', 'n', 'MRG', 8],
-        ['104', 'n', 'MFT', 6],
-        ['105', 's', 'CDO', 5],    // at the terminal
-        ['106', 'n', 'KBW', 10],   // at the terminal
-        ['107', 's', 'KBW', 20],   // finished its trip
-        ['108', 'n', 'DCR', 38],   // late: Don Carlos → Maramag takes about 25 min
-        ['109', 's', 'VLC', 55],   // late and silent for 55 min
-        ['110', 'n', 'VLC', 18],
-        ['111', 's', 'MFT', 30],
+        ['8801', 's', 'VLC', 3],
+        ['8802', 's', 'MLY', 12],   // "Incoming" for someone waiting at Valencia
+        ['8803', 'n', 'MRG', 8],
+        ['8804', 'n', 'MFT', 6],
+        ['8805', 's', 'CDO', 5],    // at the terminal
+        ['8806', 'n', 'KBW', 10],   // at the terminal
+        ['8807', 's', 'KBW', 20],   // finished its trip
+        ['8808', 'n', 'DCR', 38],   // late: Don Carlos → Maramag takes about 25 min
+        ['8809', 's', 'VLC', 55],   // late and silent for 55 min
+        ['8810', 'n', 'VLC', 18],
+        ['8811', 's', 'MFT', 30],
     ];
 
     /** @var Collection<int, User> */
@@ -241,7 +241,7 @@ class DemoSeeder extends Seeder
             $this->addReports($bus, $direction, $current);
         }
 
-        // Bus 112 went to the shop two days ago; its last report stays old.
+        // Bus 8812 went to the shop two days ago; its last report stays old.
     }
 
     /**
@@ -344,34 +344,34 @@ class DemoSeeder extends Seeder
                 'body_fil' => 'Simula ngayong linggo, may bus na aalis sa Kibawe araw-araw nang 4:00 AM. Darating ito sa CDO Agora Terminal nang mga 8:00 AM.',
             ],
             [
-                'category' => 'Lost and Found', 'is_pinned' => false, 'bus_number' => '104',
+                'category' => 'Lost and Found', 'is_pinned' => false, 'bus_number' => '8804',
                 'published_at' => now()->subDay()->setTime(16, 20), 'expires_at' => now()->addDays(14),
-                'title' => 'Found: black backpack on Bus 104',
-                'title_fil' => 'Naiwang gamit: itim na backpack sa Bus 104',
-                'title_ceb' => "Nabilin nga gamit: itom nga backpack sa Bus 104",
-                'body_ceb' => "Naay nabilin nga itom nga backpack sa Bus 104 (Kibawe → CDO) gahapon sa hapon. Makuha kini sa tag-iya sa ticket office sa CDO Agora Terminal. Pagdala lang og valid ID ug isulti unsay sulod niini.",
-                'body' => 'A black backpack was left on Bus 104 (Kibawe → CDO) yesterday afternoon. The owner can claim it at the CDO Agora Terminal ticket office. Please bring a valid ID and tell us what is inside.',
-                'body_fil' => 'May naiwang itim na backpack sa Bus 104 (Kibawe → CDO) kahapon ng hapon. Puwede itong kunin ng may-ari sa ticket office ng CDO Agora Terminal. Magdala lang ng valid ID at sabihin kung ano ang laman nito.',
+                'title' => 'Found: black backpack on Bus 8804',
+                'title_fil' => 'Naiwang gamit: itim na backpack sa Bus 8804',
+                'title_ceb' => "Nabilin nga gamit: itom nga backpack sa Bus 8804",
+                'body_ceb' => "Naay nabilin nga itom nga backpack sa Bus 8804 (Kibawe → CDO) gahapon sa hapon. Makuha kini sa tag-iya sa ticket office sa CDO Agora Terminal. Pagdala lang og valid ID ug isulti unsay sulod niini.",
+                'body' => 'A black backpack was left on Bus 8804 (Kibawe → CDO) yesterday afternoon. The owner can claim it at the CDO Agora Terminal ticket office. Please bring a valid ID and tell us what is inside.',
+                'body_fil' => 'May naiwang itim na backpack sa Bus 8804 (Kibawe → CDO) kahapon ng hapon. Puwede itong kunin ng may-ari sa ticket office ng CDO Agora Terminal. Magdala lang ng valid ID at sabihin kung ano ang laman nito.',
             ],
             [
-                'category' => 'Lost and Found', 'is_pinned' => false, 'bus_number' => '110',
+                'category' => 'Lost and Found', 'is_pinned' => false, 'bus_number' => '8810',
                 'published_at' => now()->subHours(5), 'expires_at' => now()->addDays(14),
-                'title' => 'Found: umbrella and school ID on Bus 110',
-                'title_fil' => 'Naiwang gamit: payong at school ID sa Bus 110',
-                'title_ceb' => "Nabilin nga gamit: payong ug school ID sa Bus 110",
-                'body_ceb' => "Naay nakit-an nga asul nga payong ug school ID sa Bus 110 (CDO → Kibawe) ganina sa buntag. Makuha kini sa tag-iya sa opisina sa Valencia checkpoint.\n\nNaa pud kay nawala? Tawag sa among hotline ug isulti ang numero sa bus, imong byahe, ug oras sa imong pagsakay.",
-                'body' => "A blue umbrella and a school ID were found on Bus 110 (CDO → Kibawe) this morning. The owner can claim them at the Valencia checkpoint office.\n\nLost something too? Call our hotline and tell us the bus number, your trip, and the time you rode.",
-                'body_fil' => "May nakitang asul na payong at school ID sa Bus 110 (CDO → Kibawe) kaninang umaga. Puwede itong kunin ng may-ari sa opisina sa Valencia checkpoint.\n\nMay nawala ka rin ba? Tumawag sa aming hotline at sabihin ang numero ng bus, ang biyahe mo, at oras ng iyong sakay.",
+                'title' => 'Found: umbrella and school ID on Bus 8810',
+                'title_fil' => 'Naiwang gamit: payong at school ID sa Bus 8810',
+                'title_ceb' => "Nabilin nga gamit: payong ug school ID sa Bus 8810",
+                'body_ceb' => "Naay nakit-an nga asul nga payong ug school ID sa Bus 8810 (CDO → Kibawe) ganina sa buntag. Makuha kini sa tag-iya sa opisina sa Valencia checkpoint.\n\nNaa pud kay nawala? Tawag sa among hotline ug isulti ang numero sa bus, imong byahe, ug oras sa imong pagsakay.",
+                'body' => "A blue umbrella and a school ID were found on Bus 8810 (CDO → Kibawe) this morning. The owner can claim them at the Valencia checkpoint office.\n\nLost something too? Call our hotline and tell us the bus number, your trip, and the time you rode.",
+                'body_fil' => "May nakitang asul na payong at school ID sa Bus 8810 (CDO → Kibawe) kaninang umaga. Puwede itong kunin ng may-ari sa opisina sa Valencia checkpoint.\n\nMay nawala ka rin ba? Tumawag sa aming hotline at sabihin ang numero ng bus, ang biyahe mo, at oras ng iyong sakay.",
             ],
             [
-                'category' => 'Lost and Found', 'is_pinned' => false, 'bus_number' => '107',
+                'category' => 'Lost and Found', 'is_pinned' => false, 'bus_number' => '8807',
                 'published_at' => now()->subDays(3)->setTime(18, 10), 'expires_at' => now()->addDays(11),
-                'title' => 'Looking for: a phone left on Bus 107',
-                'title_fil' => 'Hinahanap: cellphone na naiwan sa Bus 107',
-                'title_ceb' => "Gipangita: cellphone nga nabilin sa Bus 107",
-                'body_ceb' => "Naay pasahero nga nakabilin og itom nga cellphone sa Bus 107 (Kibawe → CDO), sa byahe sa 5:00 PM. Kung nakita nimo o napunit nimo kini nga wala tuyoa, tawag sa among hotline o ihatag sa bisan kinsang Line Inspector.",
-                'body' => 'A passenger left a black phone on Bus 107 (Kibawe → CDO) on the 5:00 PM trip. If you saw it or picked it up by mistake, please call our hotline or hand it to any Line Inspector.',
-                'body_fil' => 'May pasaherong nakaiwan ng itim na cellphone sa Bus 107 (Kibawe → CDO), sa biyahe ng 5:00 PM. Kung nakita mo o nadampot mo ito nang hindi sinasadya, tumawag sa aming hotline o iabot sa kahit sinong Line Inspector.',
+                'title' => 'Looking for: a phone left on Bus 8807',
+                'title_fil' => 'Hinahanap: cellphone na naiwan sa Bus 8807',
+                'title_ceb' => "Gipangita: cellphone nga nabilin sa Bus 8807",
+                'body_ceb' => "Naay pasahero nga nakabilin og itom nga cellphone sa Bus 8807 (Kibawe → CDO), sa byahe sa 5:00 PM. Kung nakita nimo o napunit nimo kini nga wala tuyoa, tawag sa among hotline o ihatag sa bisan kinsang Line Inspector.",
+                'body' => 'A passenger left a black phone on Bus 8807 (Kibawe → CDO) on the 5:00 PM trip. If you saw it or picked it up by mistake, please call our hotline or hand it to any Line Inspector.',
+                'body_fil' => 'May pasaherong nakaiwan ng itim na cellphone sa Bus 8807 (Kibawe → CDO), sa biyahe ng 5:00 PM. Kung nakita mo o nadampot mo ito nang hindi sinasadya, tumawag sa aming hotline o iabot sa kahit sinong Line Inspector.',
             ],
             [
                 'category' => 'Holiday', 'is_pinned' => false,
@@ -418,8 +418,8 @@ class DemoSeeder extends Seeder
     {
         $bus = fn (string $number) => $buses->firstWhere('number', $number);
         $reports = [
-            ['item' => 'bag', 'route' => 's', 'time_of_day' => 'afternoon', 'bus' => '104', 'description' => 'Black backpack, Jansport, school ID inside', 'status' => 'looking', 'ago' => 120],
-            ['item' => 'phone', 'route' => 'n', 'time_of_day' => 'evening', 'bus' => '107', 'description' => 'Black Samsung phone with a cracked case', 'status' => 'found', 'ago' => 60 * 26],
+            ['item' => 'bag', 'route' => 's', 'time_of_day' => 'afternoon', 'bus' => '8804', 'description' => 'Black backpack, Jansport, school ID inside', 'status' => 'looking', 'ago' => 120],
+            ['item' => 'phone', 'route' => 'n', 'time_of_day' => 'evening', 'bus' => '8807', 'description' => 'Black Samsung phone with a cracked case', 'status' => 'found', 'ago' => 60 * 26],
             ['item' => 'wallet', 'route' => 's', 'time_of_day' => 'morning', 'bus' => null, 'description' => 'Brown wallet with a student ID', 'status' => 'claimed', 'ago' => 60 * 72],
         ];
 

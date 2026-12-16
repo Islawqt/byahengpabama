@@ -77,19 +77,25 @@ class FareSchedule extends Model
      */
     public function fare(float $km): float
     {
-        $fare = $km <= $this->base_km
-            ? $this->base_fare
-            : $this->base_fare + ($km - $this->base_km) * $this->rate_per_succeeding_km;
-
-        return $this->rounding->apply($fare);
+        return $this->rounding->apply($this->unrounded($km));
     }
 
     /**
-     * Students, senior citizens and PWDs: the regular fare less the discount, then rounded.
+     * Students, senior citizens and PWDs: the discount is taken from the fare
+     * before rounding, then rounded once, as on the LTFRB guide (Super Deluxe:
+     * ₱2.16 × km, i.e. 80% of ₱2.70; 15 km = ₱32.40 → ₱32.50).
      */
     public function discountedFare(float $km): float
     {
-        return $this->rounding->apply($this->fare($km) * (1 - $this->discount_rate));
+        return $this->rounding->apply($this->unrounded($km) * (1 - $this->discount_rate));
+    }
+
+    /** base_fare for the first base_km, then the rate for each km after. */
+    private function unrounded(float $km): float
+    {
+        return $km <= $this->base_km
+            ? $this->base_fare
+            : $this->base_fare + ($km - $this->base_km) * $this->rate_per_succeeding_km;
     }
 
     public function creator(): BelongsTo

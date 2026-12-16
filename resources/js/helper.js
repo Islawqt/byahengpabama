@@ -580,9 +580,10 @@ function build(root) {
         const row = m?.fares[`${from.id}-${to.id}`];
         if (!row) { say(esc(T.same)); next([[T.anotherTrip, askFare]]); return; }
         setStop(from.name);
-        // Aircon first, as on the bus; regular and discounted side by side.
-        // A class or discount named in the question is marked on the card.
-        const rows = ['aircon', 'ordinary'].filter((c) => row[c]).map((c) => `
+        // Most comfortable class first, ordinary last; regular and discounted side
+        // by side. Only the classes Pabama runs are in the row. A class or discount
+        // named in the question is marked on the card.
+        const rows = ['luxury', 'super_deluxe', 'deluxe', 'aircon', 'ordinary'].filter((c) => row[c]).map((c) => `
             <tr class="${opts.cls === c ? 'is-asked' : ''}"><th scope="row">${esc(T.classShort[c])}</th><td class="${opts.disc ? '' : (opts.cls === c ? 'is-asked-cell' : '')}">${money(row[c][0])}</td><td class="is-disc${opts.disc && (!opts.cls || opts.cls === c) ? ' is-asked-cell' : ''}">${money(row[c][1])}</td></tr>`).join('');
         say(`<div class="helper-fare-card">
                 <p class="helper-fare-head"><strong>${esc(fill(T.fareFor, { from: from.name, to: to.name }))}</strong>${row.km ? `<small>${esc(fill(T.aboutKm, { km: Math.round(row.km) }))}</small>` : ''}</p>
@@ -947,8 +948,9 @@ function build(root) {
         return goesHere(text, a) || startsHere(text, b) ? [b, a] : [a, b];
     }
 
-    // "aircon", "ordinary" and the student, senior or PWD fare, when named.
-    const CLASS_WORDS = { aircon: ['aircon', 'air con', 'aircondition', 'de aircon', 'ac bus', 'naay aircon'], ordinary: ['ordinary', 'ordinaryo', 'non aircon', 'non-aircon', 'walay aircon', 'walang aircon', 'regular bus'] };
+    // A bus class and the student, senior or PWD fare, when named. Longer names
+    // first, so "super deluxe" isn't read as "deluxe".
+    const CLASS_WORDS = { super_deluxe: ['super deluxe', 'superdeluxe', 'super-deluxe', 'double decker', 'double-decker'], luxury: ['luxury', 'premium'], deluxe: ['deluxe', 'de luxe'], aircon: ['aircon', 'air con', 'aircondition', 'de aircon', 'ac bus', 'naay aircon'], ordinary: ['ordinary', 'ordinaryo', 'non aircon', 'non-aircon', 'walay aircon', 'walang aircon', 'regular bus'] };
     const DISC_WORDS = ['student', 'estudyante', 'senior', 'pwd', 'tigulang', 'discount', 'diskwento', 'discounted'];
     function farePick(text) {
         const t = ` ${text.toLowerCase()} `;

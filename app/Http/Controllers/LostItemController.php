@@ -51,7 +51,7 @@ class LostItemController extends Controller
             'phone.required' => __('Enter your mobile number so staff can reach you.'),
             'email.required' => __('Enter your email so staff can reach you.'),
             'email.email' => __('Enter an email, for example juan@gmail.com.'),
-            'bus_number.regex' => __('Type only the bus number, for example 104.'),
+            'bus_number.regex' => __('Type only the bus number, for example 8801.'),
         ]);
 
         if ($data['contact_type'] === 'phone') {

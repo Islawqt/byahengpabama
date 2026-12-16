@@ -14,7 +14,7 @@ class TranslationKeys
     public const DYNAMIC = [
         'In Transit', 'Incoming', 'At Terminal', 'Arrived', 'No recent report',
         'Advisory', 'Schedule', 'Fare Update', 'Holiday', 'Route Change',
-        'Ordinary', 'Aircon', 'Ordinary bus', 'Aircon bus', 'Admin', 'Line Inspector',
+        'Ordinary', 'Aircon', 'Deluxe', 'Super Deluxe', 'Luxury', 'Admin', 'Line Inspector',
         'Breakdown', 'Flat tire', 'Other problem',
         // Ally (chat helper) complaints (App\Models\Complaint)
         'Overcharging', 'Rude driver or conductor', 'Reckless driving', 'Bus did not stop', 'Something else',

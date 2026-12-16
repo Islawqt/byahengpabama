@@ -5,7 +5,9 @@
 @props(['matrices', 'type' => 'all', 'route' => null, 'from' => null, 'to' => null])
 @php
     $first = collect($matrices)->firstWhere('id', $route) ?? collect($matrices)->first();
-    $labels = ['ordinary' => __('Ordinary bus'), 'aircon' => __('Aircon bus')];
+    // Only the bus classes Pabama runs (with a fare in force), in LTFRB order.
+    $classes = app(\App\Services\FareCalculator::class)->classes();
+    $labels = collect($classes)->mapWithKeys(fn ($c) => [$c->value => __(':type bus', ['type' => __($c->label())])])->all();
     // Every stop once, in the order of the first direction (CDO Agora Terminal → Kibawe).
     $stops = collect($matrices)->first() ? collect(collect($matrices)->first()['stops']) : collect();
     // No stop is picked until the passenger picks one, so no fare shows by default.
@@ -50,7 +52,7 @@
         <fieldset class="fieldset">
             <legend class="field-label">{{ __('Bus type') }}</legend>
             <div class="segmented">
-                @foreach (['all' => __('Both'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')] as $value => $label)
+                @foreach (['all' => count($classes) === 2 ? __('Both') : __('All')] + collect($classes)->mapWithKeys(fn ($c) => [$c->value => __($c->label())])->all() as $value => $label)
                     <label><input class="choice-input" type="radio" name="type" value="{{ $value }}" @checked($type === $value) data-fc="type"><span class="segment">{{ $label }}</span></label>
                 @endforeach
             </div>

@@ -54,14 +54,15 @@ class PassengerController extends Controller
             $to = null;
         }
 
-        // All, Aircon or Ordinary: remembered on this phone.
-        $type = BusPreference::fromRequest($request);
+        // All or one bus class: remembered on this phone.
+        $classes = $fares->classes();
+        $type = BusPreference::fromRequest($request, $classes);
 
         $fare = null;
         if ($to) {
             $km = $route->distanceBetween($from, $to);
-            $fare = ['km' => $km, 'classes' => collect(BusClass::cases())
-                ->filter(fn (BusClass $class) => $fares->schedule($class) && (! $type || $type === $class))
+            $fare = ['km' => $km, 'classes' => collect($classes)
+                ->filter(fn (BusClass $class) => ! $type || $type === $class)
                 ->map(fn (BusClass $class) => [
                     'class' => $class,
                     'regular' => $fares->regular($km, $class),
@@ -129,6 +130,7 @@ class PassengerController extends Controller
             'goalMinutes' => $goalMinutes,
             'fare' => $fare,
             'type' => BusPreference::value($type),
+            'classes' => $classes,
             'buses' => $buses,
             'onRoute' => $onRoute,
             'map' => RouteMap::data($route, $onRoute, $tracker, $picked ? $from : null, $picked ? $buses->first() : null, $to),

@@ -40,5 +40,14 @@ class FareScheduleSeeder extends Seeder
                 'source_reference' => 'LTFRB provincial fare matrix (regular aircon), released 15 Mar 2026 — VERIFY MC no. and Pabama\'s posted matrix',
             ],
         );
+
+        // In force from Sept 28, 2026 for every class (also added on live sites by
+        // the 2026_12_16 migration).
+        foreach (\App\Support\ProvincialFares::rows() as $row) {
+            FareSchedule::firstOrCreate(
+                ['bus_class' => $row['bus_class'], 'effective_date' => $row['effective_date']],
+                $row,
+            );
+        }
     }
 }

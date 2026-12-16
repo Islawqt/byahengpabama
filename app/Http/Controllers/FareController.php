@@ -20,8 +20,8 @@ class FareController extends Controller
     {
         $routes = BusRoute::with('checkpoints')->orderBy('id')->get();
         $route = $routes->firstWhere('id', $request->integer('route')) ?? $routes->first();
-        $type = BusPreference::fromRequest($request);
         $classes = $matrix->classes();
+        $type = BusPreference::fromRequest($request, $classes);
         // The table shows one class at a time: the passenger's, or the first one there is.
         $tableClass = $type && in_array($type, $classes, true) ? $type : ($classes[0] ?? null);
 

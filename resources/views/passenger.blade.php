@@ -91,7 +91,7 @@
                 <fieldset class="fieldset" data-tour="type">
                     <legend class="visually-hidden">{{ __('Bus type') }}</legend>
                     <div class="segmented type-chips">
-                        @foreach (['all' => __('All'), 'aircon' => __('Aircon'), 'ordinary' => __('Ordinary')] as $value => $label)
+                        @foreach (['all' => __('All')] + collect($classes)->mapWithKeys(fn ($c) => [$c->value => __($c->label())])->all() as $value => $label)
                             <label><input class="choice-input" type="radio" name="type" value="{{ $value }}" @checked($type === $value)><span class="segment">{{ $label }}</span></label>
                         @endforeach
                     </div>
@@ -127,7 +127,7 @@
 
                     @if ($buses->isEmpty())
                         <section class="card card-flush bus-list" data-tour="buses">
-                            <x-ui.empty :title="$type === 'all' ? __('No buses on their way yet') : __('No :type buses on their way yet', ['type' => __(ucfirst($type))])" icon="bus">
+                            <x-ui.empty :title="$type === 'all' ? __('No buses on their way yet') : __('No :type buses on their way yet', ['type' => __(\App\Enums\BusClass::from($type)->label())])" icon="bus">
                                 {{ __('Buses appear here once a Line Inspector reports them before your stop.') }}
                             </x-ui.empty>
                     {{-- The fare for this trip, one short row (big price, km, discount). --}}
@@ -264,7 +264,7 @@
     <x-tour :steps="[
         [['#trip-from-q', '#from'], __('Your stop'), __('Choose the stop where you are waiting.')],
         [['#trip-to-q', '#to'], __('Where you are going'), __('Optional. Choose your stop to see the fare and your part of the route.')],
-        ['[data-tour=type]', __('Bus type'), __('Show all buses, aircon buses only, or ordinary buses only.')],
+        ['[data-tour=type]', __('Bus type'), __('Show all buses, or only one bus type.')],
         ['[data-tour=buses]', __('Buses coming'), __('The first bus is the next to arrive. Tap a bus to see where it was last seen.')],
         ['[data-tour=fare]', __('Fare'), __('Your regular fare and the student, senior or PWD fare.')],
         ['[data-tour=route]', __('Along the route'), __('Shows every stop and where the buses are. Your part of the trip is highlighted.')],

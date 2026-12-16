@@ -39,7 +39,7 @@ test('demo buses: 12 with LTO plates, ordinary and aircon, one in maintenance', 
     expect(Bus::count())->toBe(12)
         ->and(Bus::pluck('plate_number')->every(fn ($p) => preg_match('/^[A-Z]{3} \d{4}$/', $p)))->toBeTrue()
         ->and(Bus::where('class', 'aircon')->count())->toBeGreaterThan(0)
-        ->and(Bus::where('is_active', false)->pluck('number')->all())->toBe(['112']);
+        ->and(Bus::where('is_active', false)->pluck('number')->all())->toBe(['8812']);
 });
 
 test('right now: every status, one bus running late and one silent for 45+ minutes', function () {
@@ -51,9 +51,9 @@ test('right now: every status, one bus running late and one silent for 45+ minut
         BusPosition::IN_TRANSIT, BusPosition::AT_TERMINAL, BusPosition::ARRIVED,
     )
         // Seeding takes a moment, so allow a minute either way.
-        ->and($positions['101']->report->reported_at->diffInMinutes(now()))->toBeBetween(2, 4)
-        ->and($positions['108']->report->reported_at->diffInMinutes(now()))->toBeBetween(37, 39)
-        ->and((int) $positions['109']->report->reported_at->diffInMinutes(now()))->toBeGreaterThanOrEqual(45);
+        ->and($positions['8801']->report->reported_at->diffInMinutes(now()))->toBeBetween(2, 4)
+        ->and($positions['8808']->report->reported_at->diffInMinutes(now()))->toBeBetween(37, 39)
+        ->and((int) $positions['8809']->report->reported_at->diffInMinutes(now()))->toBeGreaterThanOrEqual(45);
 });
 
 test('14 days of history, and nothing in the future', function () {

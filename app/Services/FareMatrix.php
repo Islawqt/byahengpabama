@@ -13,14 +13,14 @@ class FareMatrix
 {
     public function __construct(private FareCalculator $fares) {}
 
-    /** Bus classes that have a fare schedule in force. @return list<BusClass> */
+    /** Bus classes Pabama runs that have a fare in force. @return list<BusClass> */
     public function classes(): array
     {
-        return array_values(array_filter(BusClass::cases(), fn (BusClass $c) => $this->fares->schedule($c) !== null));
+        return $this->fares->classes();
     }
 
     /**
-     * @return array{id: int, name: string, stops: list<array{id: int, name: string}>, fares: array<string, array{km: float, ordinary?: array{0: float, 1: float}, aircon?: array{0: float, 1: float}}>}
+     * @return array{id: int, name: string, stops: list<array{id: int, name: string}>, fares: array<string, array{km: float, <class>?: array{0: float, 1: float}}>}
      */
     public function forRoute(BusRoute $route): array
     {
@@ -48,8 +48,7 @@ class FareMatrix
 
     /**
      * Cheapest regular fare a passenger can actually pay between two stops,
-     * for "Fares from ₱…". (The ₱12 minimum fare covers the first 5 km, but
-     * no two stops on the line are that close.)
+     * for "Fares from ₱…".
      */
     public function lowest(): ?float
     {

@@ -148,7 +148,7 @@ class HelperAi
         what the new message changes.
         also is a second topic when the message clearly asks two things (for example the next bus and the fare),
         one of bus, fare, news, contact, discount; else null.
-        cls is "aircon" or "ordinary" when the passenger names a bus class; else null.
+        cls is "ordinary", "aircon", "deluxe", "super_deluxe" or "luxury" when the passenger names a bus class; else null.
         disc is true when they ask about the student, senior or PWD fare; else false.
         place is only for topic guide, one of: track (bus tracking page), route (route map),
         fare (fare calculator), matrix (fare matrix), news (announcements page), lost (lost and found),
@@ -180,7 +180,7 @@ class HelperAi
             'to' => $topic && $to !== $from ? $to : null,
             'place' => $topic === 'guide' && in_array($data['place'] ?? null, self::PLACES, true) ? $data['place'] : null,
             'also' => $topic ? $also : null,
-            'cls' => $topic && in_array($data['cls'] ?? null, ['aircon', 'ordinary'], true) ? $data['cls'] : null,
+            'cls' => $topic && \App\Enums\BusClass::tryFrom((string) ($data['cls'] ?? '')) ? $data['cls'] : null,
             'disc' => $topic && ($data['disc'] ?? false) === true,
             'near' => $topic ? $near : null,
         ];

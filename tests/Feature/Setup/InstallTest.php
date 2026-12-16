@@ -26,7 +26,7 @@ test('first install creates the admin and only reference data', function () {
     expect($admin->role)->toBe(Role::Admin)
         ->and($admin->must_change_password)->toBeFalse()
         ->and(BusRoute::count())->toBe(2)
-        ->and(FareSchedule::count())->toBe(2) // ordinary and aircon
+        ->and(FareSchedule::count())->toBe(7) // March 2026 ordinary and aircon, then all 5 classes from Sept 28, 2026
         ->and(Bus::count())->toBe(0)
         ->and(CheckpointReport::count())->toBe(0);
 

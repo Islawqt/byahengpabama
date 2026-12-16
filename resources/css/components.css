@@ -571,6 +571,9 @@
     }
 
     .segmented > label { position: relative; display: flex; }
+    /* Five or more choices (every bus class): rows of three instead of one squeezed row. */
+    .segmented:not(.type-chips):has(> label:nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .segmented .segment { text-align: center; }
 
     .segment {
         display: flex;
