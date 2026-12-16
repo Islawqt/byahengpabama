@@ -852,35 +852,7 @@
     .home-map-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
 
     /* Along the route: the reporting stops on one line. */
-    .home-along, .home-highlights { margin-top: var(--s-7); }
-    .home-stops-line {
-        position: relative;
-        display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr));
-        margin: 0; padding: 0; list-style: none;
-    }
-    .home-stops-line::before {   /* the road between the dots */
-        content: ""; position: absolute; top: 21px; left: calc(50% / var(--n)); right: calc(50% / var(--n));
-        height: 4px; border-radius: 2px; background: var(--border);
-    }
-    .home-stop {
-        position: relative; display: grid; justify-items: center; gap: 8px; width: 100%;
-        padding: 12px 4px; border: 0; background: none; color: var(--ink-2);
-        font: inherit; font-size: var(--fs-sm); text-align: center; cursor: pointer;
-    }
-    .home-stop-dot { width: 22px; height: 22px; border: 4px solid var(--surface); border-radius: 50%; background: var(--ink-3); box-shadow: 0 0 0 2px var(--border); }
-    .home-stop-name { overflow-wrap: anywhere; }
-    .home-stop:hover { color: var(--ink); }
-    .home-stop[aria-pressed="true"] { color: var(--ink); font-weight: 700; }
-    .home-stop[aria-pressed="true"] .home-stop-dot { background: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
-    .home-stop:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: var(--r-md); }
-    .home-stop-info {
-        display: flex; align-items: center; justify-content: space-between; gap: var(--s-4);
-        margin-top: var(--s-3); padding-top: var(--s-3); border-top: 1px solid var(--border);
-    }
-    .home-stop-info[hidden] { display: none; }
-    .home-stop-info-text { display: grid; gap: 2px; }
-    .home-ride { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--brand-text); white-space: nowrap; }
-    .home-ride svg { width: 18px; height: 18px; }
+    .home-highlights { margin-top: var(--s-7); }
 
     /* Highlights: two slides (News, Tourism), three cards each. */
     .hl-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--surface-2); }
@@ -936,4 +908,43 @@
         .home-hero .home-hero-bus { width: min(100%, 560px); margin-inline: auto; }
         .hl-grid { grid-template-columns: 1fr; }
     }
+}
+
+/* Dec 17 fixes on the computer Home: greeting back, tiles + How it works in place of
+   "Along the route", Use my location and bus type in the Track panel, road vs cards. */
+@layer components {
+    /* The hero photo bleeds past its column to the screen edge on purpose; the page
+       itself never scrolls sideways (clip, not hidden, so sticky headers still work). */
+    html:has(.home-hero) { overflow-x: clip; }
+    .home-hero { padding-top: var(--s-4); }
+    .home-hero .stage-greeting { margin: 0; }
+
+    /* Track panel: From's label row holds Use my location; errors and bus type span the row. */
+    .home-field-label-row { display: flex; align-items: center; justify-content: space-between; gap: var(--s-2); min-height: 22px; }
+    .home-locate { min-height: 0; padding: 0; border: 0; background: none; color: var(--brand-text); font: inherit; font-size: var(--fs-sm); font-weight: 600; display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+    .home-locate:disabled { opacity: .6; cursor: progress; }
+    .home-locate svg { width: 16px; height: 16px; }
+    .home-locate-error { grid-column: 1 / -1; margin: 0; }
+    .home-type { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--s-3); margin: var(--s-1) 0 0; padding: 0; border: 0; }
+    .home-type legend { float: left; margin-right: var(--s-3); padding: 0; }
+
+    .home-quick { margin-top: var(--s-7); }
+
+    /* How it works: one frame (the card); the steps inside have none of their own. */
+    .home-how { position: relative; z-index: 1; margin-top: var(--s-6); }
+    .home-how .how, .has-road .home-how .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-5); padding: 0; border: 0; background: none; }
+    .home-how .how-step { padding-bottom: 0; }
+    .home-how .how-step::before, .home-how .how-step::after { display: none; }
+
+    /* Highlights: the heading and its News/Tourism switch sit on a solid bar, so the
+       road passes under it instead of through the words. */
+    .has-road .home-highlights .section-header {
+        position: relative; z-index: 1; align-items: center;
+        padding: var(--s-3) var(--s-4); border: 1px solid var(--border); border-radius: var(--r-lg);
+        background: var(--surface); text-shadow: none;
+    }
+
+    /* The river stays quiet behind the cards. */
+    .sr-river { opacity: .6; }
+    [data-theme="dark"] .sr-river { opacity: .35; }
 }

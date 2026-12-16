@@ -67,7 +67,6 @@
     "Checking buses often?": "Get the app (Nov 27). CHECK: should sound like everyday spoken Filipino. Share / Add to Home Screen / Add stay in English (the iPhone's own button names).",
     "Tap the download button above.": "Get the app (Nov 27). CHECK: should sound like everyday spoken Filipino. Share / Add to Home Screen / Add stay in English (the iPhone's own button names).",
     "(opens in a new tab)": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
-    ":count tracking checkpoint|:count tracking checkpoints": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "About us": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Any stop": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Check back later.": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
@@ -78,13 +77,9 @@
     "Highlights": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "How to get here": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "No route yet": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
-    "Northern Mindanao bus guide": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Official Bukidnon tourism page": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Places of interest": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Province of Bukidnon": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
-    "Ride here": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
-    "See where your bus was last reported and check the fare before you ride.": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
-    "Service updates": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Swap From and To": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Tap a stop to see it, then Ride here to see the buses coming to it.": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "The latest news from Pabama, and places to visit in Bukidnon.": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
@@ -92,6 +87,5 @@
     "Tourism highlights": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Track a bus, check the fare, or see the route map.": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
     "Track my bus": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
-    "What do you want to do?": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look.",
-    "to": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look."
+    "What do you want to do?": "Landing page (Dec 17 redesign). CHECK: new string, needs a native speaker's look."
 }
