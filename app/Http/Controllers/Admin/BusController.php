@@ -43,9 +43,11 @@ class BusController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'number' => ['required', 'string', 'max:20', 'unique:buses,number'],
+            'number' => ['required', 'digits:4', 'unique:buses,number'], // Pabama bus numbers have 4 digits (8801)
             'plate_number' => ['nullable', 'string', 'max:20', 'unique:buses,plate_number'],
             'class' => ['required', Rule::enum(BusClass::class)],
+        ], [
+            'number.digits' => 'Pabama bus numbers have 4 digits, for example 8801.',
         ]);
 
         $bus = Bus::create($validated);

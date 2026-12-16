@@ -105,11 +105,12 @@ test('the fare is shown when the passenger picks a destination', function () {
     $cdo = Checkpoint::where('code', 'CDO')->first();
     $valencia = Checkpoint::where('code', 'VLC')->first();
 
-    // ₱12 for the first 5 km + 103 km × ₱2.20 = ₱238.60, 20% off = ₱190.88
+    // Ordinary from Sept 28, 2026: ₱12 for the first 5 km + 103 km × ₱2.20 = ₱238.60 → ₱238.50;
+    // 20% off the exact fare = ₱190.88 → ₱191.00 (nearest 25 centavos)
     $this->get("/passenger?route={$this->route->id}&from={$cdo->id}&to={$valencia->id}")
         ->assertOk()
-        ->assertSee('₱238.60')
-        ->assertSee('₱190.88');
+        ->assertSee('₱238.50')
+        ->assertSee('₱191.00');
 });
 
 test('no fare is shown when no fare schedule is in force', function () {
@@ -245,9 +246,22 @@ test('the direction follows the stops picked, and a stop cannot be both From and
 });
 
 test('Ordinary is the bus type until the passenger picks another, and their pick is kept', function () {
+    Bus::factory()->create(['number' => '8801', 'class' => BusClass::Ordinary]); // Pabama runs ordinary buses
     reportAt($this->route, '30', 'MLY', 5)->update(['class' => BusClass::Aircon]);
     $valencia = Checkpoint::where('code', 'VLC')->value('id');
 
     expect(arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia}")))->not->toContain('Bus 30');
     $this->withUnencryptedCookie('bus_type', 'all')->get("/passenger?route={$this->route->id}&from={$valencia}")->assertSee('Bus 30');
+});
+
+test('only the bus types Pabama runs are offered, and a missing default falls back to all', function () {
+    reportAt($this->route, '8814', 'MLY', 5)->update(['class' => BusClass::SuperDeluxe]);
+    $valencia = Checkpoint::where('code', 'VLC')->value('id');
+    $html = $this->get("/passenger?route={$this->route->id}&from={$valencia}")->assertOk()->getContent();
+
+    // No ordinary bus: the page starts on "All", so the Super Deluxe bus shows.
+    expect(arrivals($this->get("/passenger?route={$this->route->id}&from={$valencia}")))->toContain('Bus 8814')
+        ->and($html)->toContain('value="super_deluxe"')
+        ->and($html)->not->toContain('name="type" value="ordinary"')
+        ->and($html)->not->toContain('name="type" value="luxury"');
 });

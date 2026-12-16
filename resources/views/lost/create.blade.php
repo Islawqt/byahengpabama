@@ -66,7 +66,7 @@
                 </div>
                 <p class="lost-label"><label for="lost-bus">{{ __('Bus number') }}</label> <span class="lost-optional">· {{ __('optional') }}</span></p>
                 <input id="lost-bus" class="input lost-bus" type="text" name="bus_number" maxlength="20" value="{{ old('bus_number') }}"
-                    inputmode="{{ $numericBuses ? 'numeric' : 'text' }}" autocomplete="off" autocapitalize="characters" placeholder="104" data-tag-prefix="{{ __('Bus') }}"
+                    inputmode="{{ $numericBuses ? 'numeric' : 'text' }}" autocomplete="off" autocapitalize="characters" placeholder="8801" data-tag-prefix="{{ __('Bus') }}"
                     aria-describedby="lost-bus-why lost-bus-check" data-bus-list='@json($busList, JSON_HEX_APOS | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT)'
                     data-bus-ok="{{ __('Bus :bus is a Pabama bus (:class). Staff will check this bus first.') }}"
                     data-bus-unknown="{{ __('Bus :bus is not in Pabama\'s bus list. Check the number on the bus, or leave it blank. You can still send.') }}">

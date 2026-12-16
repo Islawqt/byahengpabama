@@ -52,7 +52,7 @@
         <x-ui.card class="span-4" title="Add a bus">
             <form method="POST" action="{{ route('admin.buses.store') }}" class="grid gap-4">
                 @csrf
-                <x-ui.field label="Bus number" name="number" required placeholder="e.g. 18" hint="Shown to passengers as “Bus 18”." />
+                <x-ui.field label="Bus number" name="number" required placeholder="e.g. 8801" hint="4 digits, as painted on the bus. Shown to passengers as “Bus 8801”." inputmode="numeric" maxlength="4" pattern="[0-9]{4}" />
                 <x-ui.field label="Plate number (optional)" name="plate_number" placeholder="e.g. KVD 4118" />
                 <x-ui.select label="Class" name="class" :options="collect($classes)->mapWithKeys(fn ($c) => [$c->value => $c->label()])->all()" selected="ordinary" hint="Decides which fare applies." />
                 <x-ui.button type="submit" data-busy-label="Adding…">Add bus</x-ui.button>

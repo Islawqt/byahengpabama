@@ -52,7 +52,7 @@ class WelcomeController extends Controller
             'fare' => $fares->schedule(),
             'fareFrom' => $matrix->lowest(),
             'fareMatrices' => $matrix->classes() ? $routes->map(fn (BusRoute $r) => $matrix->forRoute($r))->all() : [],
-            'busType' => BusPreference::value(BusPreference::fromRequest($request)),
+            'busType' => BusPreference::value(BusPreference::fromRequest($request, app(\App\Services\FareCalculator::class)->classes())),
             // The newest report on any route, for the "Latest report" note beside the bus.
             'lastSeen' => $tracker->positions()->filter(fn (BusPosition $p) => $p->report && $p->checkpoint)
                 ->sortByDesc(fn (BusPosition $p) => $p->report->reported_at)->first(),
