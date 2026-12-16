@@ -32,7 +32,7 @@ use Illuminate\Support\Str;
 class DemoTick extends Command
 {
     protected $signature = 'demo:tick
-        {--gps=103,106,110 : Bus numbers that drive with live GPS}
+        {--gps=8803,8806,8810 : Bus numbers that drive with live GPS}
         {--from=6 : First hour buses move}
         {--to=21 : Hour buses stop}';
 

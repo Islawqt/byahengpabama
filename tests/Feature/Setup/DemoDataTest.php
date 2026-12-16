@@ -118,13 +118,13 @@ test('demo:tick drives 3 live GPS buses by day and rests at night', function () 
         ->and(\App\Models\GpsDevice::count())->toBe(3);
 
     $live = app(BusTracker::class)->positions()->filter(fn (BusPosition $p) => $p->isLive());
-    expect($live->map(fn ($p) => $p->bus->number)->sort()->values()->all())->toBe(['103', '106', '110']);
+    expect($live->map(fn ($p) => $p->bus->number)->sort()->values()->all())->toBe(['8803', '8806', '8810']);
 
     // A minute later the GPS buses have moved forward.
-    $before = \App\Models\BusLocation::where('bus_id', Bus::where('number', '103')->value('id'))->value('km_along');
+    $before = \App\Models\BusLocation::where('bus_id', Bus::where('number', '8803')->value('id'))->value('km_along');
     $this->travel(1)->minutes();
     $this->artisan('demo:tick')->assertSuccessful();
-    $after = \App\Models\BusLocation::where('bus_id', Bus::where('number', '103')->value('id'))->latest('id')->value('km_along');
+    $after = \App\Models\BusLocation::where('bus_id', Bus::where('number', '8803')->value('id'))->latest('id')->value('km_along');
     expect((float) $after)->toBeGreaterThan((float) $before);
 
     $count = \App\Models\BusLocation::count();
