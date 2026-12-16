@@ -4,7 +4,7 @@ use App\Models\Announcement;
 use Database\Seeders\CorridorSeeder;
 
 // The Dec 2026 computer Home: new header, one search card, Along the route,
-// Highlights (News + Tourism) and a shorter footer. Phones keep their Home.
+// the latest News (Tourism off for now) and a shorter footer. Phones keep their Home.
 
 beforeEach(fn () => $this->seed(CorridorSeeder::class));
 
@@ -27,22 +27,18 @@ it('shows one search card with Track a bus, Check fares and Route map', function
         ->assertSee('data-road-start', false);
 });
 
-it('links the three Bukidnon tourism pages in a new tab', function () {
+it('shows no tourism links for now (off until there are credited photos)', function () {
     $html = $this->get('/')->getContent();
 
-    foreach (['places-of-interest-2', 'kaamulan-festival', 'how-to-get-here'] as $page) {
-        expect($html)->toContain('href="https://bukidnon.gov.ph/'.$page.'/" target="_blank" rel="noopener"');
-    }
-    // Once as the phone rows, once as the computer slide.
-    expect(substr_count($html, 'https://bukidnon.gov.ph/kaamulan-festival/'))->toBe(2);
+    expect($html)->not->toContain('bukidnon.gov.ph')->not->toContain('Tourism');
 });
 
-it('shows the three latest posts in the News slide', function () {
+it('shows the three latest posts under News', function () {
     foreach (['First', 'Second', 'Third', 'Fourth'] as $i => $title) {
         Announcement::create(['title' => $title.' trip', 'body' => 'Body.', 'category' => 'Advisory', 'published_at' => now()->subHours(4 - $i)]);
     }
 
-    $this->get('/')->assertSee('data-highlights', false)
+    $this->get('/')->assertSee('home-highlights', false)
         ->assertSee('Fourth trip')->assertSee('Third trip')->assertSee('Second trip');
 });
 

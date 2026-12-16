@@ -50,8 +50,8 @@
         @include('partials.phone-home')
     @endif
 
-    {{-- Phones: Tourism highlights, between the four tiles and Lite mode. --}}
-    @include('partials.tourism', ['layout' => 'rows'])
+    {{-- Tourism highlights are off for now (Dec 17): partials/tourism.blade.php is kept
+         for when Pabama or the tourism office gives credited photos. --}}
 
     {{-- Soft frosted edge at the bottom of the screen while scrolling (ui.js). --}}
     <div class="scroll-blur" data-scroll-blur aria-hidden="true"></div>
@@ -60,8 +60,8 @@
     @include('partials.lite-toggle', ['class' => 'lite-row-home'])
 
     {{-- ===== Computer layout (Dec 2026 redesign): hero, one search card with
-         three tabs, the stops along the route, and Highlights (News and
-         Tourism). Phones keep the Home above. ===== --}}
+         three tabs, the tiles, How it works and the latest News.
+         Phones keep the Home above. ===== --}}
     <section class="home-hero desk-only" aria-labelledby="home-h">
         <div class="home-hero-text">
             <p class="stage-greeting">{{ $greeting }} <span class="greet-ask">{{ __('Where are you headed today?') }}</span></p>
@@ -229,41 +229,30 @@
         </ol>
     </section>
 
-    {{-- Highlights: News and Tourism, one at a time. Switches every 6 seconds,
-         pauses under the mouse; never by itself with reduced motion or Lite mode (home.js). --}}
-    <section class="home-highlights desk-only" aria-labelledby="hl-h" data-highlights>
+    {{-- Latest news (Tourism is off for now; see the note near the top). --}}
+    <section class="home-highlights desk-only" aria-labelledby="hl-h">
         <div class="section-header">
-            <h2 id="hl-h" class="text-2xl">{{ __('Highlights') }}</h2>
-            <div class="hl-tabs" role="tablist" aria-label="{{ __('Highlights') }}">
-                <button type="button" role="tab" id="hl-tab-news" aria-controls="hl-news" aria-selected="true">{{ __('News') }}</button>
-                <button type="button" role="tab" id="hl-tab-tour" aria-controls="hl-tour" aria-selected="false" tabindex="-1">{{ __('Tourism') }}</button>
-            </div>
-        </div>
-
-        <div class="hl-slide" role="tabpanel" id="hl-news" aria-labelledby="hl-tab-news">
-            @if ($posts->isEmpty())
-                <x-ui.card><x-ui.empty :title="__('No news right now')" icon="info">{{ __('Check back later for advisories and schedule changes.') }}</x-ui.empty></x-ui.card>
-            @else
-                <ul class="hl-grid">
-                    @foreach ($posts->take(3) as $post)
-                        <li>
-                            <a class="card hl-card" href="{{ route('announcements.show', $post) }}">
-                                <span class="hl-kind">{{ \App\Models\AnnouncementCategory::label($post->category) }}</span>
-                                <span class="hl-title">{{ $post->localizedTitle() }}</span>
-                                <time class="hl-foot muted" datetime="{{ $post->published_at->toIso8601String() }}">{{ $post->published_at->isoFormat('LL') }}</time>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-                <p class="home-panel-more"><a class="font-semibold" href="{{ route('announcements.index') }}">{{ __('View all') }}</a></p>
+            <h2 id="hl-h" class="text-2xl">{{ __('News') }}</h2>
+            @if ($posts->isNotEmpty())
+                <a class="font-semibold" href="{{ route('announcements.index') }}">{{ __('View all') }}</a>
             @endif
         </div>
 
-        <div class="hl-slide" role="tabpanel" id="hl-tour" aria-labelledby="hl-tab-tour" hidden>
-            @include('partials.tourism', ['layout' => 'cards'])
-        </div>
-
-        <div class="hl-dots" aria-hidden="true"><span class="is-on"></span><span></span></div>
+        @if ($posts->isEmpty())
+            <x-ui.card><x-ui.empty :title="__('No news right now')" icon="info">{{ __('Check back later for advisories and schedule changes.') }}</x-ui.empty></x-ui.card>
+        @else
+            <ul class="hl-grid">
+                @foreach ($posts->take(3) as $post)
+                    <li>
+                        <a class="card hl-card" href="{{ route('announcements.show', $post) }}">
+                            <span class="hl-kind">{{ \App\Models\AnnouncementCategory::label($post->category) }}</span>
+                            <span class="hl-title">{{ $post->localizedTitle() }}</span>
+                            <time class="hl-foot muted" datetime="{{ $post->published_at->toIso8601String() }}">{{ $post->published_at->isoFormat('LL') }}</time>
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </section>
 
     {{-- Phone steps are as before; the computer gets steps for its new layout.
