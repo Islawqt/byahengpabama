@@ -98,7 +98,7 @@ it('shows the bus, the three tiles, How it works and the latest news on the land
     $this->get('/')->assertOk()
         ->assertSee('pabama-bus-800.webp')->assertSee('pabama-road-800.webp')->assertDontSee('stage-dashes')
         ->assertDontSee('data-home-stops', false)->assertSee('How it works')->assertSee('Check the fare')
-        ->assertSee('data-highlights', false)->assertSee('Holiday trips');
+        ->assertSee('home-highlights', false)->assertSee('Holiday trips');
 });
 
 it('gives every public page a link preview', function () {
