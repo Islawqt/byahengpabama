@@ -1,12 +1,14 @@
 /*
  * Home on a computer (Dec 2026 layout):
  * - the search card's three tabs (Track a bus, Check fares, Route map),
- * - the stops along the route (tap one to see it and "Ride here"),
+ * - Use my location and the bus type chips in the Track a bus tab,
  * - Highlights: News and Tourism, switching every 6 seconds. It pauses while
  *   the mouse or keyboard focus is on it, and never switches by itself with
  *   "reduce motion" or in Lite mode.
  * Phones don't show these parts (.desk-only), so nothing here runs for them.
  */
+
+import { canLocate, here, nearestStop } from './locate.js';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
     || document.documentElement.classList.contains('lite');
@@ -43,6 +45,37 @@ if (search) {
     tabs(search, () => window.dispatchEvent(new Event('resize')));
 }
 
+// Use my location: From becomes the nearest stop (same as Track a bus and the fare calculator).
+const track = document.querySelector('[data-home-track]');
+const locateBtn = track?.querySelector('[data-home-locate]');
+if (track && locateBtn && canLocate()) {
+    locateBtn.hidden = false;
+    const msg = JSON.parse(track.dataset.msg || '{}');
+    const pins = JSON.parse(track.dataset.stops || '[]');
+    const error = track.querySelector('[data-home-locate-error]');
+    locateBtn.addEventListener('click', async () => {
+        const label = locateBtn.querySelector('span');
+        const was = label.textContent;
+        error.hidden = true;
+        locateBtn.disabled = true;
+        label.textContent = msg.finding;
+        try {
+            const stop = nearestStop(await here(), pins);
+            if (!stop) throw new Error('far');
+            const from = track.querySelector('[data-home-from]');
+            const to = track.querySelector('[data-home-to]');
+            from.value = String(stop.id);
+            if (to.value === from.value) to.value = '';
+        } catch (e) {
+            error.textContent = msg[e === 'denied' ? 'denied' : (e?.message === 'far' ? 'far' : 'failed')];
+            error.hidden = false;
+        } finally {
+            locateBtn.disabled = false;
+            label.textContent = was;
+        }
+    });
+}
+
 // From ⇄ To
 document.querySelector('[data-home-swap]')?.addEventListener('click', () => {
     const from = document.querySelector('[data-home-from]');
@@ -52,15 +85,6 @@ document.querySelector('[data-home-swap]')?.addEventListener('click', () => {
     from.value = to.value || '';
     to.value = a || '';
     if (!from.value) from.selectedIndex = 0;
-});
-
-// Along the route
-const stops = document.querySelector('[data-home-stops]');
-stops?.addEventListener('click', (e) => {
-    const stop = e.target.closest('[data-stop]');
-    if (!stop) return;
-    stops.querySelectorAll('[data-stop]').forEach((b) => b.setAttribute('aria-pressed', b === stop ? 'true' : 'false'));
-    stops.querySelectorAll('[data-stop-info]').forEach((p) => { p.hidden = p.dataset.stopInfo !== stop.dataset.stop; });
 });
 
 // Highlights

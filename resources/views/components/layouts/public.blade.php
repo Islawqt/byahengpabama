@@ -71,7 +71,6 @@
                 @if ($home)
                     {{-- Home on a computer: the four links from the new layout. Phones keep the row below. --}}
                     <nav class="footer-home desk-only" aria-label="{{ __('More') }}">
-                        <a href="{{ route('announcements.index') }}">{{ __('Service updates') }}</a>
                         <a href="{{ route('padala') }}">Pabama Express Padala</a>
                         <a href="{{ route('lost.create') }}">{{ __('Report a lost item') }}</a>
                         <a href="{{ route('privacy') }}">{{ __('Data Privacy') }}</a>

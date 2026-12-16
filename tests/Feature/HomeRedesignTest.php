@@ -53,3 +53,20 @@ it('puts the footer links on the computer Home', function () {
         ->assertSee(route('lost.create'), false)
         ->assertSee(route('privacy'), false);
 });
+
+it('greets the passenger and offers Use my location and the bus types Pabama runs in the Track panel', function () {
+    $this->seed([CorridorSeeder::class, FareScheduleSeeder::class]);
+    \App\Models\Bus::factory()->create(['number' => '8801', 'class' => \App\Enums\BusClass::Ordinary]);
+    \App\Models\Bus::factory()->create(['number' => '8814', 'class' => \App\Enums\BusClass::SuperDeluxe]);
+
+    $html = $this->get('/')->assertOk()->getContent();
+
+    expect($html)->toContain('Where are you headed today?')
+        ->toContain('data-home-locate')->toContain('data-stops=')
+        ->toContain('name="type" value="super_deluxe"')->toContain('name="type" value="ordinary"')
+        ->not->toContain('name="type" value="luxury"')        // no Luxury bus, no chip
+        ->not->toContain('Service updates')
+        ->not->toContain('Northern Mindanao bus guide');
+    // Use my location sits beside the label, not inside it.
+    expect($html)->not->toMatch('/<label[^>]*>[^<]*<button[^>]*data-home-locate/');
+});

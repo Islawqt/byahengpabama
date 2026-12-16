@@ -64,9 +64,9 @@
          Tourism). Phones keep the Home above. ===== --}}
     <section class="home-hero desk-only" aria-labelledby="home-h">
         <div class="home-hero-text">
-            <p class="home-eyebrow">{{ __('Northern Mindanao bus guide') }}</p>
-            <h1 id="home-h" class="home-title">Cagayan de Oro <span class="home-title-to"><span aria-hidden="true">⇄</span><span class="sr-only">{{ __('to') }}</span> Kibawe</span></h1>
-            <p class="home-lede">{{ __('See where your bus was last reported and check the fare before you ride.') }}</p>
+            <p class="stage-greeting">{{ $greeting }} <span class="greet-ask">{{ __('Where are you headed today?') }}</span></p>
+            <h1 id="home-h" class="home-title">{{ $headline }}</h1>
+            <p class="home-lede">{{ $lede }}</p>
         </div>
         <a class="stage-bus home-hero-bus" href="{{ route('passenger') }}" aria-label="{{ __('Track a bus') }}" tabindex="-1">
             {{-- Two layers of one photo: the road under the bus dims in dark mode, the bus doesn't. --}}
@@ -92,28 +92,57 @@
 
         <div class="home-panel" role="tabpanel" id="home-panel-track" aria-labelledby="home-tab-track">
             @if ($route)
-                @php($stopNames = $route->checkpoints->pluck('name', 'id'))
-                <form class="home-track" method="GET" action="{{ route('passenger') }}">
-                    <label class="home-field">
-                        <span class="home-field-label">{{ __('From') }}</span>
-                        <select class="select" name="from" required data-home-from>
+                @php
+                    $stopNames = $route->checkpoints->pluck('name', 'id');
+                    $stopPins = $route->checkpoints->map(fn ($s) => ['id' => $s->id, 'name' => $s->name, 'lat' => $s->latitude, 'lng' => $s->longitude])->values();
+                    $locateText = [
+                        'finding' => __('Finding your location…'),
+                        'far' => __('You seem to be far from the Pabama route. Pick your stop from the list.'),
+                        'denied' => __('Location is off for this site. Turn it on in your browser settings, or pick your stop from the list.'),
+                        'failed' => __('Could not find your location. Pick your stop from the list.'),
+                    ];
+                @endphp
+                <form class="home-track" method="GET" action="{{ route('passenger') }}" data-home-track
+                    data-stops="{{ json_encode($stopPins) }}" data-msg="{{ json_encode($locateText) }}">
+                    <input type="hidden" name="route" value="{{ $route->id }}">
+                    {{-- "Use my location" sits beside the label, not inside it, so a tap
+                         on it doesn't also open the stop list. Shown only where the phone
+                         or computer can share its location (home.js). --}}
+                    <div class="home-field">
+                        <div class="home-field-label-row">
+                            <label class="home-field-label" for="home-from">{{ __('From') }}</label>
+                            <button type="button" class="home-locate" data-home-locate hidden><x-ui.icon name="pin" /><span>{{ __('Use my location') }}</span></button>
+                        </div>
+                        <select class="select" id="home-from" name="from" required data-home-from>
                             <option value="" disabled selected>{{ __('Choose your stop') }}</option>
                             @foreach ($stopNames as $id => $name)
                                 <option value="{{ $id }}">{{ $name }}</option>
                             @endforeach
                         </select>
-                    </label>
+                    </div>
                     <button type="button" class="home-swap" data-home-swap aria-label="{{ __('Swap From and To') }}" title="{{ __('Swap From and To') }}"><span aria-hidden="true">⇄</span></button>
-                    <label class="home-field">
-                        <span class="home-field-label">{{ __('To') }}</span>
-                        <select class="select" name="to" data-home-to>
+                    <div class="home-field">
+                        <div class="home-field-label-row"><label class="home-field-label" for="home-to">{{ __('To') }}</label></div>
+                        <select class="select" id="home-to" name="to" data-home-to>
                             <option value="">{{ __('Any stop') }}</option>
                             @foreach ($stopNames as $id => $name)
                                 <option value="{{ $id }}">{{ $name }}</option>
                             @endforeach
                         </select>
-                    </label>
+                    </div>
                     <button type="submit" class="btn btn-primary btn-lg home-go">{{ __('Track my bus') }}<x-ui.icon name="arrow-right" /></button>
+                    <p class="field-error home-locate-error" data-home-locate-error role="status" hidden></p>
+                    {{-- Bus type, the same chips as on Track a bus; only the types Pabama runs. --}}
+                    @if (count($busClasses) > 1)
+                        <fieldset class="fieldset home-type">
+                            <legend class="home-field-label">{{ __('Bus type') }}</legend>
+                            <div class="segmented type-chips">
+                                @foreach (['all' => __('All')] + collect($busClasses)->mapWithKeys(fn ($c) => [$c->value => __($c->label())])->all() as $value => $label)
+                                    <label><input class="choice-input" type="radio" name="type" value="{{ $value }}" @checked($busType === $value)><span class="segment">{{ $label }}</span></label>
+                                @endforeach
+                            </div>
+                        </fieldset>
+                    @endif
                 </form>
             @else
                 <x-ui.empty :title="__('No route yet')" icon="info">{{ __('Check back later.') }}</x-ui.empty>
@@ -160,32 +189,45 @@
         </div>
     </div>
 
-    {{-- The stops where inspectors report. Tap one to see it, then ride from there. --}}
-    @if ($route)
-        @php($reporting = $route->reportingStops())
-        <section class="home-along desk-only" aria-labelledby="along-h" data-home-stops>
-            <div class="section-header">
-                <h2 id="along-h" class="text-2xl">{{ __('Along the route') }}</h2>
-                <p class="muted">{{ trans_choice(':count tracking checkpoint|:count tracking checkpoints', $reporting->count()) }}</p>
-            </div>
-            <div class="card home-stops">
-                <ol class="home-stops-line" style="--n: {{ max(1, $reporting->count()) }}">
-                    @foreach ($reporting as $i => $stop)
-                        <li><button type="button" class="home-stop" data-stop="{{ $stop->id }}" aria-pressed="{{ $i === 0 ? 'true' : 'false' }}" aria-controls="stop-info-{{ $stop->id }}"><span class="home-stop-dot" aria-hidden="true"></span><span class="home-stop-name">{{ $stop->name }}</span></button></li>
-                    @endforeach
-                </ol>
-                @foreach ($reporting as $i => $stop)
-                    <div class="home-stop-info" id="stop-info-{{ $stop->id }}" data-stop-info="{{ $stop->id }}" @if ($i > 0) hidden @endif>
-                        <span class="home-stop-info-text">
-                            <strong>{{ $stop->name }}</strong>
-                            @if ($stop->location)<span class="muted">{{ $stop->location }}</span>@endif
-                        </span>
-                        <a class="home-ride" href="{{ route('passenger', ['route' => $route->id, 'from' => $stop->id]) }}">{{ __('Ride here') }}<x-ui.icon name="arrow-right" /></a>
-                    </div>
-                @endforeach
-            </div>
-        </section>
-    @endif
+    {{-- Mockup: the three tiles and How it works, as on the current site. --}}
+    <nav class="quick desk-only home-quick" aria-label="{{ __('Main') }}">
+        <a class="quick-tile" href="{{ route('passenger') }}">
+            <span class="quick-icon"><x-ui.icon name="bus" animate /></span>
+            <span class="quick-title">{{ __('Track a bus') }}</span>
+            <span class="quick-sub">{{ __('See the buses coming to your stop') }}</span>
+        </a>
+        <a class="quick-tile" href="{{ route('fares') }}">
+            <span class="quick-icon"><x-ui.icon name="calculator" animate /></span>
+            <span class="quick-title">{{ __('Check the fare') }}</span>
+            <span class="quick-sub">{{ __('Regular and discounted') }}</span>
+        </a>
+        <a class="quick-tile" href="{{ route('announcements.index') }}">
+            <span class="quick-icon"><x-ui.icon name="megaphone" animate /></span>
+            <span class="quick-title">{{ __('News') }}</span>
+            <span class="quick-sub">{{ __('Advisories and schedule changes') }}</span>
+        </a>
+    </nav>
+
+    <section class="card home-how desk-only" aria-labelledby="how-h">
+        <h2 id="how-h" class="text-2xl">{{ __('How it works') }}</h2>
+        <ol class="how mt-4">
+            @foreach ([
+                $gps
+                    ? ['phone-screen', __('The bus sends its location'), __('A GPS device on the bus shares where it is every few seconds.')]
+                    : ['phone-screen', __('An inspector marks the bus'), __('When a bus passes a checkpoint, the Line Inspector there reports it right away.')],
+                ['pin', __('You see where it is'), __('Pick your stop to see the buses coming and about how long they will take.')],
+                ['calculator', __('You know the fare'), __('Fares follow LTFRB rates, with the discount for students, seniors and PWDs.')],
+            ] as $n => [$icon, $title, $text])
+                <li class="how-step">
+                    <span class="how-icon"><x-ui.icon :name="$icon" /><span class="how-num">{{ $n + 1 }}</span></span>
+                    <span class="how-body">
+                        <h3 class="card-title">{{ $title }}</h3>
+                        <p class="muted mt-1">{{ $text }}</p>
+                    </span>
+                </li>
+            @endforeach
+        </ol>
+    </section>
 
     {{-- Highlights: News and Tourism, one at a time. Switches every 6 seconds,
          pauses under the mouse; never by itself with reduced motion or Lite mode (home.js). --}}
