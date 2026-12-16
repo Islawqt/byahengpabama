@@ -1755,6 +1755,18 @@
             transition: transform 420ms cubic-bezier(.2, .8, .2, 1), opacity 420ms ease-out;
         }
     }
+    /* Phones (Dec 2026): Ally is a round button with a ring in the page colour,
+       so it stands apart from what is under it, and it floats 16px above the
+       tab bar. --tabbar-h is the bar's real height (ui.js), so it never sits
+       on the News tab. */
+    @media (max-width: 767.98px) {
+        .has-tabbar .helper-fab {
+            bottom: calc(var(--tabbar-h, calc(var(--tap) + 12px + env(safe-area-inset-bottom))) + 16px);
+            border: 3px solid var(--canvas);
+            box-shadow: 0 6px 18px rgb(0 0 0 / .35);
+        }
+        .has-tabbar .helper-fab svg { width: 28px; height: 28px; }
+    }
     /* Hidden but still measured: the chat grows out of it and shrinks back into it. */
     .helper.is-open .helper-fab { visibility: hidden; }
 

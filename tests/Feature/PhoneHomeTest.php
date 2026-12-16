@@ -8,16 +8,16 @@ beforeEach(fn () => $this->seed(CorridorSeeder::class));
 it('folds the full route on phones and keeps the headline honest', function () {
     $this->get('/')->assertOk()
         ->assertSee('data-fold-phone', false)
-        ->assertSee('greet-ask', false)
+        ->assertSee('home-search', false)
         ->assertDontSee('two towns away');
 });
 
 it('explains checkpoint tracking until GPS is switched on', function () {
-    $this->get('/')->assertSee('An inspector marks the bus')->assertDontSee('The bus sends its location');
+    $this->get('/')->assertSee('Bus positions between checkpoints are estimates.')->assertDontSee('Bus positions come from GPS on the bus.');
 
     app(Settings::class)->set('tracking.gps', true);
 
-    $this->get('/')->assertSee('The bus sends its location')->assertDontSee('An inspector marks the bus');
+    $this->get('/')->assertSee('Bus positions come from GPS on the bus.')->assertDontSee('Bus positions between checkpoints are estimates.');
 });
 
 it('shows the parcel page with only what Pabama announced', function () {
