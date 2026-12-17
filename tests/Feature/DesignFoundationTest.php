@@ -85,7 +85,7 @@ test('the landing page has one hero button, a language menu, a one-tap theme swi
         ->and($html)->toContain('class="route-path"');
 });
 
-it('shows the bus, the three tiles, How it works and the latest news on the landing page', function () {
+it('shows the bus, live notes and the announcement cards on the landing page', function () {
     $this->seed([CorridorSeeder::class, FareScheduleSeeder::class]);
     $route = BusRoute::first();
     $bus = Bus::factory()->create(['number' => '14']);
@@ -97,8 +97,9 @@ it('shows the bus, the three tiles, How it works and the latest news on the land
 
     $this->get('/')->assertOk()
         ->assertSee('pabama-bus-800.webp')->assertSee('pabama-road-800.webp')->assertDontSee('stage-dashes')
-        ->assertDontSee('data-home-stops', false)->assertSee('How it works')->assertSee('Check the fare')
-        ->assertSee('home-highlights', false)->assertSee('Holiday trips');
+        ->assertSee('Latest report')->assertSee('Bus 14 · Malaybalay')
+        ->assertSee('Fares from')
+        ->assertSee('data-carousel', false)->assertSee('Holiday trips');
 });
 
 it('gives every public page a link preview', function () {
