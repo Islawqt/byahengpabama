@@ -16,8 +16,7 @@ const holder = document.querySelector('[data-route-map-data]');
 const main = document.getElementById('main');
 // The road starts below the hero: under the Track a bus button or the route strip,
 // whichever is lower (computers put the button beside the bus, above the strip).
-// Dec 2026 layout: under the search card ([data-road-start]).
-const startEls = [...document.querySelectorAll('.stage-hero .stage-actions, .stage-hero .hero-strip, [data-road-start]')];
+const startEls = [...document.querySelectorAll('.stage-hero .stage-actions, .stage-hero .hero-strip')];
 const start = startEls[0] || document.querySelector('.stage-hero');
 const startBottom = () => Math.max(...(startEls.length ? startEls : [start]).map((e) => e.getBoundingClientRect().bottom));
 
@@ -185,29 +184,15 @@ async function boot(data) {
         const kmEnd = Math.max(...km) || 1;
         stopsG.replaceChildren();
         glows.replaceChildren();
-        // The cards on the page, in the road's coordinates. A stop name never sits
-        // half under a card's edge ("Mala…"): it moves to the other side of its
-        // dot, or, with a card on both sides, shows only the dot.
-        const mainLeft0 = main.getBoundingClientRect().left;
-        const boxes = [...main.querySelectorAll('.card, .quick-tile, .news-card, .section-header')].map((c) => {
-            const r = c.getBoundingClientRect();
-            return { x: r.left - mainLeft0, y: r.top + scrollY - mainTop, w: r.width, h: r.height };
-        });
-        const covered = (x, y, w, h) => boxes.some((b) => x < b.x + b.w && x + w > b.x && y < b.y + b.h && y + h > b.y);
         stops = data.stops.map((s, i) => {
             const len = (s.km / kmEnd) * L;
             const p = pointAt(len);
-            const name = s.shed ? '' : s.name;
-            const width = name.length * 6.6 + 8; // 11px bold, roughly
-            const box = (side) => [side > 0 ? p.x + 12 : p.x - 12 - width, p.y - 10, width, 18];
-            let side = p.x < W / 2 ? 1 : -1;
-            if (name && covered(...box(side))) side = -side;
-            const hidden = !name || covered(...box(side));
+            const side = p.x < W / 2 ? 1 : -1;
             const g = el('g', { class: 'sr-stop' }, stopsG);
             el('circle', { cx: p.x, cy: p.y, r: 7 }, g);
             const t = el('text', { x: p.x + side * 16, y: p.y + 4, 'text-anchor': side > 0 ? 'start' : 'end' }, g);
             // Sheds get a dot only: fewer names behind the page text.
-            t.textContent = hidden ? '' : name;
+            t.textContent = s.shed ? '' : s.name;
             el('circle', { class: 'sr-glow', cx: p.x + side * 22, cy: p.y - 12, r: i === 0 || i === data.stops.length - 1 ? 34 : 26 }, glows);
             return { len, g, on: null };
         });

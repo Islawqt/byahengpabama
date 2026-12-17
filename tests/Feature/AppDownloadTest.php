@@ -21,7 +21,7 @@ it('offers the iPhone Home Screen steps, and the Android download only once the 
         ->assertSee('data-app-for="ios"', false)
         ->assertSee('Put ByahengPabama on your Home Screen')
         ->assertDontSee('Download APK')
-        ->assertSee('Get the app');
+        ->assertSee('No sign-up, app optional');
     $this->get('/app')->assertOk()->assertSee('The Android app is coming soon.', false);
 
     file_put_contents($this->apk, str_repeat('x', 1258291)); // 1.2 MB
